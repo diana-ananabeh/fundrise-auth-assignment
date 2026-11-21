@@ -424,3 +424,50 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+
+############################################################
+# FundRise additions (team leader)
+############################################################
+
+# --- .NET: explicit, because the brief requires bin/ and obj/ excluded ---
+bin/
+obj/
+
+# --- SECRETS: never commit these (use dotnet User Secrets instead) ---
+# Each developer creates their own appsettings.Development.json locally.
+# appsettings.Example.json is NOT ignored on purpose: it is a deliverable.
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Angular / Node (needed later for the frontend) ---
+node_modules/
+.angular/
+dist/
+/tmp
+/out-tsc
+.sass-cache/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+coverage/
+.nx/
+
+# --- Editors and OS junk ---
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Files created by the running app (profile photos, cover images) ---
+wwwroot/uploads/
+Uploads/
