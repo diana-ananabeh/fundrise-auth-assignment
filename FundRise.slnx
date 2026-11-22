@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FundRise.API/FundRise.API.csproj" />
+    <Project Path="src/FundRise.Core/FundRise.Core.csproj" />
+    <Project Path="src/FundRise.Infra/FundRise.Infra.csproj" />
+  </Folder>
+</Solution>
