@@ -17,7 +17,9 @@
    git push -u origin feature/fr-16-back-campaign
    ```
 4. **Open a pull request.** Title = issue title. Description: `Closes #24` (the real **issue number**, not the FR number), what changed, how to test. Drag your card to **In Review**.
-5. **Review (a teammate).** Pull the branch, run it, test in Swagger, leave at least one comment, then Approve.
+5. **Review (a teammate).** GitHub doesn't run code, so run it yourself:
+   copy the branch name from the PR → save or stash your own work → `git fetch` → `git switch <branch-name>` → run it and test in Swagger as each role.
+   Then on GitHub: *Files changed* → click the blue **+** on a line to comment → *Review changes* → **Approve**. Finally `git switch main` and `git pull`.
 6. **Merge (the author).** Click Merge, then *Delete branch*. Locally:
    ```
    git switch main

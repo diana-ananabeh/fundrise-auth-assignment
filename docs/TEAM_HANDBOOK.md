@@ -14,7 +14,7 @@ Everything the team needs in one place. If something here is wrong or missing, f
 | Group chat | [fill in] |
 | Target finish | Saturday, December 5, 2026 (our own target; replace it when the instructor announces the real deadline) |
 | Tech | ASP.NET Core Web API (.NET 10), EF Core + Npgsql, PostgreSQL, JWT, Hangfire, PayPal sandbox, QuestPDF, ClosedXML, MailKit, Swagger |
-| Architecture | Onion: Domain, Application, Infrastructure, Api |
+| Architecture | 3 projects: Core, Infrastructure, Api |
 
 ## 2. How we work (the short version)
 
@@ -189,7 +189,13 @@ Follow `WORKFLOW_CHEATSHEET.md`. In short: pull `main`, branch from the issue, c
 
 ### Reviewing a PR (checklist)
 
-1. Pull the branch and run it.
+1. Bring the PR's branch to your computer and run it. GitHub only shows the code; it does not run it.
+   - Copy the branch name from the top of the PR ("... from `feature/fr-16-back-campaign`").
+   - Commit or stash your own unfinished work first, or Git will refuse to switch.
+   - Then run `git fetch` and `git switch feature/fr-16-back-campaign`. In Visual Studio: Git → Manage Branches → expand `remotes/origin` → right-click the branch → Checkout.
+   - Run the project. If the PR added a migration, update your local database (`dotnet ef database update`). Your local database is only for testing, so you can drop and recreate it if it gets out of sync.
+   - To leave your review: on the PR open **Files changed**, hover a line and click the blue **+** to comment. Then click **Review changes** → Approve → Submit.
+   - Afterwards: `git switch main` and `git pull`.
 2. Test the endpoint in Swagger **as each role** that should (and should not) have access.
 3. Read the code. Ask yourself whether you could explain it to the instructor.
 4. Check there are no secrets and no generated files (`bin/`, `obj/`).
@@ -210,11 +216,12 @@ Pair programming credit, on the last line of the message:
 
 These keep our code consistent and match the brief.
 
-**Project structure (Onion):**
-- `FundRise.Domain`: entities and enums. References nothing.
-- `FundRise.Application`: interfaces, DTOs, business services (the status rules live here). References Domain.
-- `FundRise.Infrastructure`: EF Core DbContext and migrations, PayPal client, email, Hangfire jobs. References Application.
-- `FundRise.Api`: controllers, `Program.cs`, Swagger. References Application and Infrastructure.
+**Project structure (3 projects):**
+- `FundRise.Core`: entities, enums, DTOs and interfaces (`IPledgeService`, `INotificationService`, ...). References nothing.
+- `FundRise.Infrastructure`: EF Core DbContext, migrations and seed data, the **service implementations** (the status rules live here, in the service layer), the PayPal client, email, Hangfire jobs. References Core.
+- `FundRise.Api`: controllers, `Program.cs`, JWT and Swagger setup. References Core and Infrastructure.
+
+Controllers stay thin: they check the role, call a service, and return the result. Business rules never live in a controller. If your class used a slightly different split, the team agrees on it once and writes the change here.
 
 **Rules from the brief:**
 - Roles are enforced on the **API**, not only in the UI. Test each endpoint in Swagger as each role.
