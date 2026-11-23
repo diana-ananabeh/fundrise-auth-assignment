@@ -1,6 +1,6 @@
 
 using Microsoft.AspNetCore.Mvc;
-using FundRise.API.Services;
+using FundRise.Core.Service;
 
 namespace FundRise.API.Controllers;
 
@@ -8,11 +8,11 @@ namespace FundRise.API.Controllers;
 [Route("api/paypal-test")]
 public class PayPalTestController : ControllerBase
 {
-    private readonly PayPalService _payPalService;
+    private readonly IPayPalService _payPalService;
     private readonly IWebHostEnvironment _environment;
 
     public PayPalTestController(
-        PayPalService payPalService,
+       IPayPalService payPalService,
         IWebHostEnvironment environment)
     {
         _payPalService = payPalService;

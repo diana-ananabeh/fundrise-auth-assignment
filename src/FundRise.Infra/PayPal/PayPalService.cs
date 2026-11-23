@@ -2,10 +2,14 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using FundRise.Core.Service;
 
-namespace FundRise.API.Services;
+using Microsoft.Extensions.Configuration;
 
-public class PayPalService
+
+namespace FundRise.Infra.PayPal;
+
+public class PayPalService : IPayPalService
 {
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
