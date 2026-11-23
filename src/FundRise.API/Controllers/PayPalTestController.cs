@@ -6,18 +6,14 @@ namespace FundRise.API.Controllers;
 
 [ApiController]
 [Route("api/paypal-test")]
-public class PayPalTestController : ControllerBase
-{
-    private readonly IPayPalService _payPalService;
-    private readonly IWebHostEnvironment _environment;
 
-    public PayPalTestController(
-       IPayPalService payPalService,
-        IWebHostEnvironment environment)
-    {
-        _payPalService = payPalService;
-        _environment = environment;
-    }
+public class PayPalTestController(
+    IPayPalService payPalService,
+    IWebHostEnvironment environment) : ControllerBase
+{
+    private readonly IPayPalService _payPalService = payPalService;
+    private readonly IWebHostEnvironment _environment = environment;
+
 
     [HttpGet("connection")]
     public async Task<IActionResult> TestConnection()

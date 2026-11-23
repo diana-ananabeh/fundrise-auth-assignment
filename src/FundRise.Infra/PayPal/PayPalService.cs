@@ -9,16 +9,13 @@ using Microsoft.Extensions.Configuration;
 
 namespace FundRise.Infra.PayPal;
 
-public class PayPalService : IPayPalService
-{
-    private readonly HttpClient _httpClient;
-    private readonly IConfiguration _configuration;
 
-    public PayPalService(HttpClient httpClient, IConfiguration configuration)
-    {
-        _httpClient = httpClient;
-        _configuration = configuration;
-    }
+public class PayPalService(
+    HttpClient httpClient,
+    IConfiguration configuration) : IPayPalService
+{
+    private readonly HttpClient _httpClient = httpClient;
+    private readonly IConfiguration _configuration = configuration;
 
     public async Task<string> GetAccessTokenAsync()
     {
