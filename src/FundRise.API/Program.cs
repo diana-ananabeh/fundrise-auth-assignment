@@ -9,7 +9,12 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "FundRise API",
-        Version = "v1"
+        Version = "v1",
+        Description = "FundRise solves a real problem. " +
+        "Small community projects, student initiatives and local charities need to raise money quickly," +
+        " but international crowdfunding sites are hard to use locally and give organisers little control." +
+        " FundRise is a simple local crowdfunding platform with a clear goal and deadline for every campaign."
+
     });
 });
 
