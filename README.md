@@ -8,11 +8,11 @@ Built for the Dalil Academy "Software Beyond Borders" final project.
 
 | Member | GitHub | What they owned |
 |---|---|---|
-| (leader) | @username | Foundation (FND-01 to 05), admin dashboard (FR-25, FR-26), ERD, README |
-| | @username | Identity: FR-01, 02, 05, 06, FR-28 reports, demo seed data |
-| | @username | Campaigns: FR-07 to 12, FR-27 |
-| | @username | Payments: FR-16 to 19, 21, 22 |
-| | @username | Social, notifications, jobs: FR-13 to 15, 20, 23, 24, Hangfire jobs |
+| (leader) | @OmarSalah885 | Foundation (FND-01 to 05), admin dashboard (FR-25, FR-26), ERD, README |
+| | @hayatobeidat | Identity: FR-01, 02, 05, 06, FR-28 reports, demo seed data |
+| | @bayan-ishtaiwi | Campaigns: FR-07 to 12, FR-27 |
+| | @obeida048 | Payments: FR-16 to 19, 21, 22 |
+| | @diana-ananabeh | Social, notifications, jobs: FR-13 to 15, 20, 23, 24, Hangfire jobs |
 
 ## Tech stack
 
@@ -34,7 +34,7 @@ Create an empty PostgreSQL database named `fundrise`. Migrations and seed data a
 Copy `appsettings.Example.json` to `appsettings.Development.json` (it is git-ignored) and fill in the connection string. Put the rest in User Secrets:
 
 ```bash
-cd src/FundRise.Api
+cd src/FundRise.API
 dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "<a long random string>"
 dotnet user-secrets set "PayPal:ClientId" "<sandbox client id>"
@@ -44,7 +44,7 @@ dotnet user-secrets set "Smtp:Password" "<smtp password>"
 
 ### 4. Backend
 ```bash
-cd src/FundRise.Api
+cd src/FundRise.API
 dotnet run
 ```
 Swagger: `https://localhost:<port>/swagger` (use the **Authorize** button with the JWT from `/api/auth/login`).

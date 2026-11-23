@@ -10,11 +10,11 @@ Everything the team needs in one place. If something here is wrong or missing, f
 | Board | FundRise Board (GitHub Projects, linked to the repo) |
 | Team leader | Omar Salah (@OmarSalah885) |
 | Instructor | @BayanAlhassoun |
-| Weekly meeting | [fill in day and time] |
-| Group chat | [fill in] |
+| Weekly meeting | [Thursday 11AM -1PM ] |
+| Group chat | [WhatsApp] |
 | Target finish | Saturday, December 5, 2026 (our own target; replace it when the instructor announces the real deadline) |
 | Tech | ASP.NET Core Web API (.NET 10), EF Core + Npgsql, PostgreSQL, JWT, Hangfire, PayPal sandbox, QuestPDF, ClosedXML, MailKit, Swagger |
-| Architecture | 3 projects: Core, Infrastructure, Api |
+| Architecture | 3 projects: Core, Infra, API (same as the lectures) |
 
 ## 2. How we work (the short version)
 
@@ -33,10 +33,10 @@ See `WORKFLOW_CHEATSHEET.md` for the commands.
 | Slot | Person | Owns |
 |---|---|---|
 | A. Leader | Omar | Foundation, Hangfire setup, refunds, final docs and integration |
-| B. Identity | [name] | Accounts, login, profile, user admin, demo seed data |
-| C. Campaigns | [name] | Categories, campaigns, tiers, the status workflow, public list |
-| D. Payments | [name] | Pledges, PayPal, receipts, admin dashboard |
-| E. Social and jobs | [name] | Follows, updates, notifications, email, scheduled jobs |
+| B. Identity | [Hayat Obeidat] | Accounts, login, profile, user admin, demo seed data |
+| C. Campaigns | [Bayan-Ishtaiwi] | Categories, campaigns, tiers, the status workflow, public list |
+| D. Payments | [Obieda Kanani] | Pledges, PayPal, receipts, admin dashboard |
+| E. Social and jobs | [Diana-Ananabeh] | Follows, updates, notifications, email, scheduled jobs |
 
 **Review ring.** The default reviewer of each person's PRs:
 
@@ -216,12 +216,29 @@ Pair programming credit, on the last line of the message:
 
 These keep our code consistent and match the brief.
 
-**Project structure (3 projects):**
-- `FundRise.Core`: entities, enums, DTOs and interfaces (`IPledgeService`, `INotificationService`, ...). References nothing.
-- `FundRise.Infrastructure`: EF Core DbContext, migrations and seed data, the **service implementations** (the status rules live here, in the service layer), the PayPal client, email, Hangfire jobs. References Core.
-- `FundRise.Api`: controllers, `Program.cs`, JWT and Swagger setup. References Core and Infrastructure.
+**Project structure (3 projects, same names and folders as the lectures):**
+- `FundRise.Core` (no NuGet packages for EF or ASP.NET): `Entities`, `DTOs`, `Mappings` (extension methods like `course.ToDto()`), `Validators` (FluentValidation), `Exceptions` (`NotFoundException`, `ConflictException`, `InvalidFileException`), `Repository` (the `IXRepository` interfaces), `Service` (the `IXService` interfaces), `Storage` (`IImageService`, which takes a `Stream`, never an `IFormFile`).
+- `FundRise.Infra`: `Data` (`AppDbContext`, `Configurations/` with one `IEntityTypeConfiguration<T>` per entity, migrations), `Repository` (implementations; each write method calls `SaveChangesAsync` itself), `Service` (implementations: the business and status rules live here), `Security`, `Storage`, and folders for PayPal, email and Hangfire jobs.
+- `FundRise.API`: `Controllers` (thin: check the role, call a service, return the result), `Middleware` (`GlobalExceptionHandler`), `Program.cs`.
+- References: Infra references Core. API references Core and Infra. Core references nothing.
+- Repositories and services are registered with `AddScoped` in `Program.cs`.
 
-Controllers stay thin: they check the role, call a service, and return the result. Business rules never live in a controller. If your class used a slightly different split, the team agrees on it once and writes the change here.
+**How we write code (taken from the lectures):**
+- Async all the way: repository, service, controller. Repository and service methods end in `Async`; controller action names do not.
+- GET endpoints: `AsNoTracking()` and `Select` straight into the response DTO. No queries inside loops. Count with `CountAsync` / `AnyAsync` in the database.
+- Lists are paginated with `PagedResult<T>`: `OrderBy` first, then `Skip` and `Take`, and the page size is capped at 50 with `Math.Clamp`.
+- DTOs are `record`s: one input DTO per action and one response DTO. We never return an entity from an endpoint. Mapping uses extension methods in `Core/Mappings`.
+- Validation: one FluentValidation validator per input DTO, called in the service with `ValidateAndThrowAsync`.
+- Errors: services throw `NotFoundException` (404) or `ConflictException` (409); validation gives 400. `GlobalExceptionHandler` turns them into responses, so there is no try/catch in controllers.
+- Uniqueness: a unique index, and the repository catches `PostgresException` with `UniqueViolation` and throws `ConflictException`.
+- Dates: always `DateTime.UtcNow`, never `DateTime.Now`.
+- Auth: passwords hashed with BCrypt, roles as constants (`Roles.Admin`), typed `JwtSettings`, `Jwt:Key` in User Secrets. Middleware order: `UseStaticFiles`, `UseAuthentication`, `UseAuthorization`, `MapControllers`.
+- Uploads (profile photos, cover images): follow Lecture 9 (`IImageService`, size and extension checks, store only the relative URL, delete an old file only after the database save succeeds). **Save under `wwwroot/uploads/...`, not `wwwroot/images/...`,** because `wwwroot/uploads/` is git-ignored. Demo images used by the seed data go in a different folder (for example `wwwroot/seed/`) so they are committed.
+
+**Where the brief differs from the lecture example (we follow the brief):**
+- The brief has a `Role` entity and `User.RoleId`. The lecture used a plain `Role` string on `User`.
+- Money is `decimal(18,2)` in the brief. The lecture used `HasPrecision(10, 2)`.
+- Seeding runs on startup. `UseSeeding` from Lecture 4 works for roles, the admin and the demo data.
 
 **Rules from the brief:**
 - Roles are enforced on the **API**, not only in the UI. Test each endpoint in Swagger as each role.
@@ -250,7 +267,7 @@ Controllers stay thin: they check the role, call a service, and return the resul
 Never commit a connection string, JWT key, SMTP password or PayPal Client ID and Secret.
 
 ```
-cd src/FundRise.Api
+cd src/FundRise.API
 dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "your-long-random-key"
 dotnet user-secrets set "PayPal:ClientId" "..."
