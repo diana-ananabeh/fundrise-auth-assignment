@@ -1,5 +1,6 @@
 using Microsoft.OpenApi;
-
+using FundRise.Infra.Data;
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -17,6 +18,8 @@ builder.Services.AddSwaggerGen(options =>
 
     });
 });
+builder.Services.AddDbContext<AppDbContext>(opt =>
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
