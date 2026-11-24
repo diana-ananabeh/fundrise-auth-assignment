@@ -1,58 +1,73 @@
 using Microsoft.OpenApi;
-using FundRise.Infra.Data;
-using Microsoft.EntityFrameworkCore;
 using FluentValidation;
-using FundRise.Core.DTOs.Payments;
+using FundRise.API.Extensions;
+using FundRise.API.Middleware;
+using FundRise.Core.Constants;
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
-using FundRise.Core.Validators;
+using FundRise.Infra.Data;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
-
-
-
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddHttpClient<FundRise.Core.Service.IPayPalService, FundRise.Infra.PayPal.PayPalService>();
+
+builder.Services.AddHttpClient<
+    IPayPalService,
+    FundRise.Infra.PayPal.PayPalService>();
+
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "FundRise API",
-        Version = "v1",
-        Description = "FundRise solves a real problem. " +
-        "Small community projects, student initiatives and local charities need to raise money quickly," +
-        " but international crowdfunding sites are hard to use locally and give organisers little control." +
-        " FundRise is a simple local crowdfunding platform with a clear goal and deadline for every campaign."
-
-    });
+    
 });
+
+builder.Services.AddSwaggerWithJwt();
+
 builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    opt.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
 // Payments
 builder.Services.AddScoped<IPledgeRepository, PledgeRepository>();
-
 builder.Services.AddScoped<IPledgeService, PledgeService>();
 
-builder.Services.AddScoped<
-    IValidator<CreatePledgeRequest>,
-    CreatePledgeRequestValidator>();
+builder.Services.AddValidatorsFromAssembly(typeof(Roles).Assembly);
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
+builder.Services.AddIdentityModule();
+builder.Services.AddCampaignsModule();
+builder.Services.AddPaymentsModule();
+builder.Services.AddSocialModule();
+builder.Services.AddPlatformModule();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
+
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "FundRise API v1");
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json", "FundRise API v1");
+
         options.RoutePrefix = string.Empty;
     });
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

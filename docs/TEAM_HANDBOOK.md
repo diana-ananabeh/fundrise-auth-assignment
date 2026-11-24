@@ -254,6 +254,27 @@ These keep our code consistent and match the brief.
 - Every endpoint appears in Swagger with a short summary.
 - Services call `INotificationService`, `IEmailSender`, `IRefundQueue`. Real versions replace the FND-05 stubs later.
 
+## 8b. Registering services, roles and temporary dev endpoints
+
+**Register your services in your own module file.** `API/Extensions/` has `IdentityModule`, `CampaignsModule`, `PaymentsModule`, `SocialModule` and `PlatformModule`. Add your `AddScoped<...>` lines in YOUR file only. `Program.cs` already calls all five, so nobody edits `Program.cs` for services, and we avoid merge conflicts.
+
+**Protect endpoints with the policies** from `Core/Constants/Policies.cs`:
+
+| Policy | Who | Use for |
+|---|---|---|
+| `Policies.AdminOnly` | Admin | approve, reject, cancel, users, categories |
+| `Policies.OwnerOnly` | Campaign Owner | create and edit own campaigns, tiers, updates |
+| `Policies.CanBack` | Backer or Campaign Owner | back and follow campaigns |
+| `Policies.OwnerOrAdmin` | Campaign Owner or Admin | dashboards and report exports |
+
+Policies only check the ROLE. "Is it YOUR campaign?" is checked in the service with `ICurrentUser`: compare `currentUser.Id` with the campaign's `OwnerId`, and throw `ForbiddenException` if they differ. Never take a user id from the URL or body for this.
+
+**Errors:** services throw `BadRequestException` (400, invalid status change), `UnauthorizedException` (401), `ForbiddenException` (403), `NotFoundException` (404), `ConflictException` (409, full tier, duplicate email), `ExternalServiceException` (502, PayPal or SMTP failed). Controllers have no try/catch.
+
+**Temporary dev endpoints (delete them):**
+- `DevAuthController` gives a token for any role: `POST /api/dev/token?role=Admin`. Delete it in the FR-02 pull request (real login).
+- `DevErrorsController` shows every error response. Delete it in DOC-03.
+
 ## 9. Migrations (the most common conflict)
 
 1. Before creating a migration, run `git pull` on `main` and merge it into your branch.
