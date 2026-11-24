@@ -1,26 +1,18 @@
-using Microsoft.OpenApi;
+using FluentValidation;
+using FundRise.API.Extensions;
+using FundRise.API.Middleware;
+using FundRise.Core.Constants;
 using FundRise.Infra.Data;
-using Microsoft.EntityFrameworkCore;
 using FundRise.Infra.Data.Seed;
-
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddHttpClient<FundRise.Core.Service.IPayPalService, FundRise.Infra.PayPal.PayPalService>();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "FundRise API",
-        Version = "v1",
-        Description = "FundRise solves a real problem. " +
-        "Small community projects, student initiatives and local charities need to raise money quickly," +
-        " but international crowdfunding sites are hard to use locally and give organisers little control." +
-        " FundRise is a simple local crowdfunding platform with a clear goal and deadline for every campaign."
+builder.Services.AddSwaggerWithJwt();
 
-    });
-});
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
         .UseSeeding((context, _) =>
@@ -32,13 +24,28 @@ builder.Services.AddDbContext<AppDbContext>(options =>
             await AppDbSeeder.SeedAsync((AppDbContext)context, cancellationToken);
         }));
 
+builder.Services.AddValidatorsFromAssembly(typeof(Roles).Assembly); // finds every validator in Core
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
+builder.Services.AddIdentityModule();
+builder.Services.AddCampaignsModule();
+builder.Services.AddPaymentsModule();
+builder.Services.AddSocialModule();
+builder.Services.AddPlatformModule();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 }
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -49,8 +56,9 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
