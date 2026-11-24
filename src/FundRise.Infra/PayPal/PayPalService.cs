@@ -14,18 +14,15 @@ public class PayPalService(
     HttpClient httpClient,
     IConfiguration configuration) : IPayPalService
 {
-    private readonly HttpClient _httpClient = httpClient;
-    private readonly IConfiguration _configuration = configuration;
-
     public async Task<string> GetAccessTokenAsync()
     {
-        string clientId = _configuration["PayPal:ClientId"]
+        string clientId = configuration["PayPal:ClientId"]
             ?? throw new Exception("PayPal Client ID is missing.");
 
-        string clientSecret = _configuration["PayPal:ClientSecret"]
+        string clientSecret = configuration["PayPal:ClientSecret"]
             ?? throw new Exception("PayPal Client Secret is missing.");
 
-        string baseUrl = _configuration["PayPal:BaseUrl"]
+        string baseUrl = configuration["PayPal:BaseUrl"]
             ?? "https://api-m.sandbox.paypal.com";
 
         string credentials = Convert.ToBase64String(
@@ -47,7 +44,7 @@ public class PayPalService(
             }
         );
 
-        using var response = await _httpClient.SendAsync(request);
+        using var response = await httpClient.SendAsync(request);
 
         response.EnsureSuccessStatusCode();
 
@@ -65,24 +62,29 @@ public async Task<string> CreateOrderAsync()
 {
     string accessToken = await GetAccessTokenAsync();
 
-    string baseUrl = _configuration["PayPal:BaseUrl"]
+    string baseUrl = configuration["PayPal:BaseUrl"]
         ?? "https://api-m.sandbox.paypal.com";
 
     var order = new
+{
+    intent = "CAPTURE",
+    purchase_units = new[]
     {
-        intent = "CAPTURE",
-        purchase_units = new[]
+        new
         {
-            new
+            amount = new
             {
-                amount = new
-                {
-                    currency_code = "USD",
-                    value = "10.00"
-                }
+                currency_code = "USD",
+                value = "10.00"
             }
         }
-    };
+    },
+    application_context = new
+    {
+        return_url = "https://example.com/return",
+        cancel_url = "https://example.com/cancel"
+    }
+};
 
     string json = JsonSerializer.Serialize(order);
 
@@ -100,7 +102,7 @@ public async Task<string> CreateOrderAsync()
         "application/json"
     );
 
-    using var response = await _httpClient.SendAsync(request);
+    using var response = await httpClient.SendAsync(request);
 
     response.EnsureSuccessStatusCode();
 
@@ -137,7 +139,7 @@ public async Task<string> GetOrderAsync(string orderId)
 {
     string accessToken = await GetAccessTokenAsync();
 
-    string baseUrl = _configuration["PayPal:BaseUrl"]
+    string baseUrl = configuration["PayPal:BaseUrl"]
         ?? "https://api-m.sandbox.paypal.com";
 
     using var request = new HttpRequestMessage(
@@ -148,7 +150,7 @@ public async Task<string> GetOrderAsync(string orderId)
     request.Headers.Authorization =
         new AuthenticationHeaderValue("Bearer", accessToken);
 
-    using var response = await _httpClient.SendAsync(request);
+    using var response = await httpClient.SendAsync(request);
 
     response.EnsureSuccessStatusCode();
 
@@ -167,7 +169,7 @@ public async Task<string> CaptureOrderAsync(string orderId)
 {
     string accessToken = await GetAccessTokenAsync();
 
-    string baseUrl = _configuration["PayPal:BaseUrl"]
+    string baseUrl = configuration["PayPal:BaseUrl"]
         ?? "https://api-m.sandbox.paypal.com";
 
     using var request = new HttpRequestMessage(
@@ -184,7 +186,7 @@ public async Task<string> CaptureOrderAsync(string orderId)
         "application/json"
     );
 
-    using var response = await _httpClient.SendAsync(request);
+    using var response = await httpClient.SendAsync(request);
 
     response.EnsureSuccessStatusCode();
 
@@ -203,7 +205,7 @@ public async Task<string> GetCaptureIdAsync(string orderId)
 {
     string accessToken = await GetAccessTokenAsync();
 
-    string baseUrl = _configuration["PayPal:BaseUrl"]
+    string baseUrl = configuration["PayPal:BaseUrl"]
         ?? "https://api-m.sandbox.paypal.com";
 
     using var request = new HttpRequestMessage(
@@ -214,7 +216,7 @@ public async Task<string> GetCaptureIdAsync(string orderId)
     request.Headers.Authorization =
         new AuthenticationHeaderValue("Bearer", accessToken);
 
-    using var response = await _httpClient.SendAsync(request);
+    using var response = await httpClient.SendAsync(request);
 
     response.EnsureSuccessStatusCode();
 
@@ -236,7 +238,7 @@ public async Task<string> RefundCaptureAsync(string captureId)
 {
     string accessToken = await GetAccessTokenAsync();
 
-    string baseUrl = _configuration["PayPal:BaseUrl"]
+    string baseUrl = configuration["PayPal:BaseUrl"]
         ?? "https://api-m.sandbox.paypal.com";
 
     using var request = new HttpRequestMessage(
@@ -253,7 +255,7 @@ public async Task<string> RefundCaptureAsync(string captureId)
         "application/json"
     );
 
-    using var response = await _httpClient.SendAsync(request);
+    using var response = await httpClient.SendAsync(request);
 
     response.EnsureSuccessStatusCode();
 
