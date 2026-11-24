@@ -4,8 +4,8 @@ using System.Text;
 using System.Text.Json;
 using FundRise.Core.DTOs.Payments;
 using FundRise.Core.Service;
-using Microsoft.Extensions.Configuration;
 using FundRise.Core.Exceptions;
+using Microsoft.Extensions.Configuration;
 
 namespace FundRise.Infra.PayPal;
 
@@ -45,9 +45,7 @@ public class PayPalService(
 
         using var response = await httpClient.SendAsync(request);
 
-
-
-response.EnsureSuccessStatusCode();
+        response.EnsureSuccessStatusCode();
 
         string json = await response.Content.ReadAsStringAsync();
 
@@ -68,7 +66,18 @@ response.EnsureSuccessStatusCode();
 
     public async Task<PayPalOrderResponse> CreateOrderAsync(decimal amount)
     {
-        string accessToken = await GetAccessTokenAsync();
+        string accessToken;
+
+        // No PayPal order has been submitted at this stage.
+        try
+        {
+            accessToken = await GetAccessTokenAsync();
+        }
+        catch (Exception)
+        {
+            throw new PayPalOrderCreationException(
+                "Unable to obtain a PayPal access token.");
+        }
 
         string baseUrl = configuration["PayPal:BaseUrl"]
             ?? "https://api-m.sandbox.paypal.com";
@@ -114,14 +123,18 @@ response.EnsureSuccessStatusCode();
 
         using var response = await httpClient.SendAsync(request);
 
+        // Handle confirmed order creation rejection.
         if (response.StatusCode == System.Net.HttpStatusCode.BadRequest ||
-    response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
-{
-    throw new PayPalOrderCreationException(
-        "PayPal rejected the order creation request.");
-}
+            response.StatusCode == System.Net.HttpStatusCode.Unauthorized ||
+            response.StatusCode == System.Net.HttpStatusCode.Forbidden ||
+            response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
+        {
+            throw new PayPalOrderCreationException(
+                "PayPal rejected the order creation request.");
+        }
 
-response.EnsureSuccessStatusCode();
+        response.EnsureSuccessStatusCode();
+
         string responseJson =
             await response.Content.ReadAsStringAsync();
 
