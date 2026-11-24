@@ -13,4 +13,6 @@ public interface IPledgeRepository
     Task UpdateGatewayReferenceAsync(
         int pledgeId,
         string gatewayReference);
+
+    Task MarkPledgeFailedAsync(int pledgeId);
 }

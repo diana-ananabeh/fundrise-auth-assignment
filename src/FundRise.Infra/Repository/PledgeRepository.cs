@@ -2,6 +2,7 @@ using FundRise.Core.Entities;
 using FundRise.Core.Repository;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using FundRise.Core.Enums;
 
 namespace FundRise.Infra.Repository;
 
@@ -68,4 +69,43 @@ public class PledgeRepository(AppDbContext context)
 
         await context.SaveChangesAsync();
     }
+    public async Task MarkPledgeFailedAsync(int pledgeId)
+{
+    await using var transaction =
+        await context.Database.BeginTransactionAsync();
+
+    var pledge = await context.Pledges
+        .AsNoTracking()
+        .FirstOrDefaultAsync(x => x.Id == pledgeId);
+
+    if (pledge is null)
+        return;
+
+    var updatedRows = await context.Pledges
+        .Where(x =>
+            x.Id == pledgeId &&
+            x.Status == PledgeStatus.Pending &&
+            x.GatewayReference == null)
+        .ExecuteUpdateAsync(setters => setters
+            .SetProperty(
+                x => x.Status,
+                PledgeStatus.Failed));
+
+    if (updatedRows == 0)
+        return;
+
+    if (pledge.RewardTierId.HasValue)
+    {
+        await context.RewardTiers
+            .Where(x =>
+                x.Id == pledge.RewardTierId.Value &&
+                x.ClaimedCount > 0)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    x => x.ClaimedCount,
+                    x => x.ClaimedCount - 1));
+    }
+
+    await transaction.CommitAsync();
+}
 }

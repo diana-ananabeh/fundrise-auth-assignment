@@ -1,6 +1,17 @@
 using Microsoft.OpenApi;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using FluentValidation;
+using FundRise.Core.DTOs.Payments;
+using FundRise.Core.Repository;
+using FundRise.Core.Service;
+using FundRise.Core.Validators;
+using FundRise.Infra.Repository;
+using FundRise.Infra.Service;
+
+
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -21,7 +32,14 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Payments
+builder.Services.AddScoped<IPledgeRepository, PledgeRepository>();
 
+builder.Services.AddScoped<IPledgeService, PledgeService>();
+
+builder.Services.AddScoped<
+    IValidator<CreatePledgeRequest>,
+    CreatePledgeRequestValidator>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

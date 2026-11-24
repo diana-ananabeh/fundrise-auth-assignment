@@ -4,13 +4,14 @@ using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
+using FundRise.Core.Exceptions;
 
 namespace FundRise.Infra.Service;
 
 public class PledgeService(
     IPledgeRepository pledgeRepository,
     IValidator<CreatePledgeRequest> validator,
-    IPayPalOrderService payPalOrderService)
+    IPayPalService payPalOrderService)
     : IPledgeService
 {
     public async Task<CreatePledgeResponse> CreatePledgeAsync(
@@ -62,8 +63,20 @@ public class PledgeService(
 pledge = await pledgeRepository
     .CreatePendingPledgeAsync(pledge);
 
-var payPalOrder = await payPalOrderService
-    .CreateOrderAsync(pledge.Amount);
+PayPalOrderResponse payPalOrder;
+
+try
+{
+    payPalOrder = await payPalOrderService
+        .CreateOrderAsync(pledge.Amount);
+}
+catch (PayPalOrderCreationException)
+{
+    await pledgeRepository
+        .MarkPledgeFailedAsync(pledge.Id);
+
+    throw;
+}
 
 await pledgeRepository.UpdateGatewayReferenceAsync(
     pledge.Id,
