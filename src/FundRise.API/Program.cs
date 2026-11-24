@@ -1,33 +1,29 @@
-using Microsoft.OpenApi;
 using FluentValidation;
 using FundRise.API.Extensions;
 using FundRise.API.Middleware;
 using FundRise.Core.Constants;
 using FundRise.Infra.Data;
+using FundRise.Infra.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-
-
-
 builder.Services.AddEndpointsApiExplorer();
-
-builder.Services.AddSwaggerGen(options =>
-{
-    
-});
-
 builder.Services.AddSwaggerWithJwt();
 
-builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+        .UseSeeding((context, _) =>
+        {
+            AppDbSeeder.SeedAsync((AppDbContext)context).GetAwaiter().GetResult();
+        })
+        .UseAsyncSeeding(async (context, _, cancellationToken) =>
+        {
+            await AppDbSeeder.SeedAsync((AppDbContext)context, cancellationToken);
+        }));
 
-
-builder.Services.AddValidatorsFromAssembly(typeof(Roles).Assembly);
-
+builder.Services.AddValidatorsFromAssembly(typeof(Roles).Assembly); // finds every validator in Core
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -42,6 +38,12 @@ builder.Services.AddPlatformModule();
 var app = builder.Build();
 
 app.UseExceptionHandler();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {
