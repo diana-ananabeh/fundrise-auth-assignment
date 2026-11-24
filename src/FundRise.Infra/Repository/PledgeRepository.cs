@@ -3,6 +3,7 @@ using FundRise.Core.Repository;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 using FundRise.Core.Enums;
+using FundRise.Core.Exceptions;
 
 namespace FundRise.Infra.Repository;
 
@@ -43,8 +44,7 @@ public class PledgeRepository(AppDbContext context)
 
         if (updatedRows == 0)
         {
-            throw new InvalidOperationException(
-                "Reward tier is unavailable.");
+            throw new ConflictException("Reward tier is unavailable.");
         }
     }
 

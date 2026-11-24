@@ -11,8 +11,7 @@ namespace FundRise.Infra.Service;
 public class PledgeService(
     IPledgeRepository pledgeRepository,
     IValidator<CreatePledgeRequest> validator,
-    IPayPalService payPalOrderService)
-    : IPledgeService
+    IPayPalService payPalOrderService) : IPledgeService
 {
     public async Task<CreatePledgeResponse> CreatePledgeAsync(
         int backerId,
@@ -24,12 +23,15 @@ public class PledgeService(
             .GetCampaignAsync(request.CampaignId);
 
         if (campaign is null)
-            throw new InvalidOperationException(
-                "Campaign not found.");
+        {
+            throw new NotFoundException("Campaign not found.");
+        }
 
         if (campaign.Status != CampaignStatus.Live)
-            throw new InvalidOperationException(
+        {
+            throw new BadRequestException(
                 "Only live campaigns can receive pledges.");
+        }
 
         if (request.RewardTierId.HasValue)
         {
@@ -37,55 +39,66 @@ public class PledgeService(
                 .GetRewardTierAsync(request.RewardTierId.Value);
 
             if (tier is null || tier.CampaignId != campaign.Id)
-                throw new InvalidOperationException(
+            {
+                throw new NotFoundException(
                     "Reward tier not found in this campaign.");
+            }
 
             if (request.Amount < tier.MinAmount)
-                throw new InvalidOperationException(
+            {
+                throw new BadRequestException(
                     "Amount is below the reward tier minimum.");
+            }
 
             if (tier.Limit.HasValue &&
                 tier.ClaimedCount >= tier.Limit.Value)
-                throw new InvalidOperationException(
+            {
+                throw new ConflictException(
                     "Reward tier is full.");
+            }
         }
 
         var pledge = new Pledge
+        {
+            CampaignId = request.CampaignId,
+            BackerId = backerId,
+            RewardTierId = request.RewardTierId,
+            Amount = request.Amount,
+            Status = PledgeStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        pledge = await pledgeRepository
+            .CreatePendingPledgeAsync(pledge);
+
+        PayPalOrderResponse payPalOrder;
+
+        try
+        {
+            payPalOrder = await payPalOrderService
+                .CreateOrderAsync(pledge.Amount);
+        }
+        catch (PayPalOrderCreationException)
 {
-    CampaignId = request.CampaignId,
-    BackerId = backerId,
-    RewardTierId = request.RewardTierId,
-    Amount = request.Amount,
-    Status = PledgeStatus.Pending,
-    CreatedAt = DateTime.UtcNow
-};
-
-pledge = await pledgeRepository
-    .CreatePendingPledgeAsync(pledge);
-
-PayPalOrderResponse payPalOrder;
-
-try
-{
-    payPalOrder = await payPalOrderService
-        .CreateOrderAsync(pledge.Amount);
-}
-catch (PayPalOrderCreationException)
-{
-    await pledgeRepository
-        .MarkPledgeFailedAsync(pledge.Id);
-
+    await pledgeRepository.MarkPledgeFailedAsync(pledge.Id);
     throw;
 }
+catch (Exception ex) when (
+    ex is HttpRequestException ||
+    ex is OperationCanceledException ||
+    ex is System.Text.Json.JsonException)
+{
+    throw new ExternalServiceException(
+        "Unable to confirm PayPal order creation.");
+}
 
-await pledgeRepository.UpdateGatewayReferenceAsync(
-    pledge.Id,
-    payPalOrder.OrderId);
+        await pledgeRepository.UpdateGatewayReferenceAsync(
+            pledge.Id,
+            payPalOrder.OrderId);
 
-return new CreatePledgeResponse(
-    pledge.Id,
-    payPalOrder.OrderId,
-    payPalOrder.ApprovalUrl);
-
+        return new CreatePledgeResponse(
+            pledge.Id,
+            payPalOrder.OrderId,
+            payPalOrder.ApprovalUrl);
     }
 }

@@ -3,20 +3,14 @@ using FluentValidation;
 using FundRise.API.Extensions;
 using FundRise.API.Middleware;
 using FundRise.Core.Constants;
-using FundRise.Core.Repository;
-using FundRise.Core.Service;
 using FundRise.Infra.Data;
-using FundRise.Infra.Repository;
-using FundRise.Infra.Service;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddHttpClient<
-    IPayPalService,
-    FundRise.Infra.PayPal.PayPalService>();
+
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -31,9 +25,6 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Payments
-builder.Services.AddScoped<IPledgeRepository, PledgeRepository>();
-builder.Services.AddScoped<IPledgeService, PledgeService>();
 
 builder.Services.AddValidatorsFromAssembly(typeof(Roles).Assembly);
 
