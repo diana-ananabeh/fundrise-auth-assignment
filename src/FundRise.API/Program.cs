@@ -1,6 +1,9 @@
 using Microsoft.OpenApi;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using FundRise.Infra.Data.Seed;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -18,11 +21,24 @@ builder.Services.AddSwaggerGen(options =>
 
     });
 });
-builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+        .UseSeeding((context, _) =>
+        {
+            AppDbSeeder.SeedAsync((AppDbContext)context).GetAwaiter().GetResult();
+        })
+        .UseAsyncSeeding(async (context, _, cancellationToken) =>
+        {
+            await AppDbSeeder.SeedAsync((AppDbContext)context, cancellationToken);
+        }));
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -32,6 +48,7 @@ if (app.Environment.IsDevelopment())
         options.RoutePrefix = string.Empty;
     });
 }
+
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
