@@ -9,7 +9,8 @@ namespace FundRise.Infra.Service;
 
 public class PledgeService(
     IPledgeRepository pledgeRepository,
-    IValidator<CreatePledgeRequest> validator)
+    IValidator<CreatePledgeRequest> validator,
+    IPayPalOrderService payPalOrderService)
     : IPledgeService
 {
     public async Task<CreatePledgeResponse> CreatePledgeAsync(
@@ -61,8 +62,17 @@ public class PledgeService(
 pledge = await pledgeRepository
     .CreatePendingPledgeAsync(pledge);
 
-// PayPal integration will be added next.
-throw new NotImplementedException();
+var payPalOrder = await payPalOrderService
+    .CreateOrderAsync(pledge.Amount);
+
+await pledgeRepository.UpdateGatewayReferenceAsync(
+    pledge.Id,
+    payPalOrder.OrderId);
+
+return new CreatePledgeResponse(
+    pledge.Id,
+    payPalOrder.OrderId,
+    payPalOrder.ApprovalUrl);
 
     }
 }
