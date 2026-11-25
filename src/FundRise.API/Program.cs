@@ -45,7 +45,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 }
-
+app.RegisterRecurringJobs();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -58,8 +58,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseHangfireTokenCookie();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseHangfireDashboardForAdmins();
 app.MapControllers();
 
 app.Run();
