@@ -252,7 +252,7 @@ These keep our code consistent and match the brief.
 **Team habits:**
 - DTOs for requests and responses. Don't return entities directly.
 - Every endpoint appears in Swagger with a short summary.
-- Services call `INotificationService`, `IEmailSender`, `IRefundQueue`. Real versions replace the FND-05 stubs later.
+- Services call `INotificationService` and `IRefundQueue`. Real versions replace the FND-05 stubs later. Feature code never calls `IEmailSender` (see "Notifications and emails" in section 8b).
 
 ## 8b. Registering services, roles and temporary dev endpoints
 
@@ -270,6 +270,14 @@ These keep our code consistent and match the brief.
 Policies only check the ROLE. "Is it YOUR campaign?" is checked in the service with `ICurrentUser`: compare `currentUser.Id` with the campaign's `OwnerId`, and throw `ForbiddenException` if they differ. Never take a user id from the URL or body for this.
 
 **Errors:** services throw `BadRequestException` (400, invalid status change), `UnauthorizedException` (401), `ForbiddenException` (403), `NotFoundException` (404), `ConflictException` (409, full tier, duplicate email), `ExternalServiceException` (502, PayPal or SMTP failed). Controllers have no try/catch.
+
+**Notifications and emails (FND-05 rule).**
+- To tell a user that something happened, call `INotificationService` (`NotifyAsync`, `NotifyManyAsync` or `NotifyAdminsAsync`). Never write to the `Notification` table directly, and never call `IEmailSender` for events.
+- The real `NotificationService` (Diana, FR-23 and FR-24) saves the in-app notification and sends the email inside. Adding email later changes one class, not every feature.
+- Call it after the main change has been saved, so nobody is notified about something that failed to save.
+- Do not change the method signatures without telling the team.
+- Refunds work the same way: call `IRefundQueue.EnqueueCampaignRefundsAsync(campaignId)` after the campaign's new status has been saved.
+- Until the real versions exist, the stubs only write a `[STUB]` line to the log.
 
 **Temporary dev endpoints (delete them):**
 - `DevAuthController` gives a token for any role: `POST /api/dev/token?role=Admin`. Delete it in the FR-02 pull request (real login).
