@@ -13,6 +13,7 @@ public class PledgeService(
     IValidator<CreatePledgeRequest> validator,
     IPayPalService payPalOrderService) : IPledgeService
 {
+    // FR-16: Create pledge
     public async Task<CreatePledgeResponse> CreatePledgeAsync(
         int backerId,
         CreatePledgeRequest request)
@@ -82,6 +83,7 @@ public class PledgeService(
         {
             // Confirmed failure: release the reward reservation.
             await pledgeRepository.MarkPledgeFailedAsync(pledge.Id);
+
             throw;
         }
         catch (Exception ex) when (
@@ -94,7 +96,7 @@ public class PledgeService(
                 "Unable to confirm PayPal order creation.");
         }
 
-        // Save the Order ID before checking the approval URL.
+        // Save Order ID before checking the approval URL.
         await pledgeRepository.UpdateGatewayReferenceAsync(
             pledge.Id,
             payPalOrder.OrderId);
@@ -109,5 +111,167 @@ public class PledgeService(
             pledge.Id,
             payPalOrder.OrderId,
             payPalOrder.ApprovalUrl);
+    }
+
+    // FR-17: Capture payment
+    public async Task<CapturePledgeResponse> CapturePledgeAsync(
+        int backerId,
+        string orderId)
+    {
+        if (string.IsNullOrWhiteSpace(orderId))
+        {
+            throw new BadRequestException(
+                "PayPal Order ID is required.");
+        }
+
+        var existingPledge = await pledgeRepository
+            .GetPledgeByGatewayReferenceAsync(orderId);
+
+        if (existingPledge is null)
+        {
+            throw new NotFoundException("Pledge not found.");
+        }
+
+        // Ensure the pledge belongs to the current user.
+        if (existingPledge.BackerId != backerId)
+        {
+            throw new ForbiddenException(
+                "You cannot capture another user's pledge.");
+        }
+
+        // Idempotency: return existing result.
+        if (existingPledge.Status != PledgeStatus.Pending)
+        {
+            return ToCaptureResponse(existingPledge);
+        }
+
+        // Execute capture inside a single transaction.
+        return await pledgeRepository
+            .ExecuteCaptureTransactionAsync(
+                orderId,
+                async () =>
+                {
+                    // Reload pledge after acquiring campaign lock.
+                    var pledge = await pledgeRepository
+                        .GetPledgeByGatewayReferenceAsync(orderId)
+                        ?? throw new NotFoundException(
+                            "Pledge not found.");
+
+                    if (pledge.BackerId != backerId)
+                    {
+                        throw new ForbiddenException(
+                            "You cannot capture another user's pledge.");
+                    }
+
+                    // Prevent duplicate processing.
+                    if (pledge.Status != PledgeStatus.Pending)
+                    {
+                        return ToCaptureResponse(pledge);
+                    }
+
+                    var campaign = await pledgeRepository
+                        .GetCampaignAsync(pledge.CampaignId)
+                        ?? throw new NotFoundException(
+                            "Campaign not found.");
+
+                    // Check for an existing PayPal capture.
+                    var capture = await payPalOrderService
+                        .GetCaptureDetailsAsync(orderId);
+
+                    // Do not capture payments for non-live campaigns.
+                    if (campaign.Status != CampaignStatus.Live)
+                    {
+                        if (!string.IsNullOrWhiteSpace(
+                            capture.CaptureId))
+                        {
+                            throw new ConflictException(
+                                "Existing PayPal capture requires reconciliation.");
+                        }
+
+                        // Mark pledge as failed and release reward tier.
+                        await pledgeRepository
+                            .MarkCaptureFailedAsync(pledge.Id);
+
+                        var failedPledge = await pledgeRepository
+                            .GetPledgeByGatewayReferenceAsync(orderId)
+                            ?? throw new NotFoundException(
+                                "Pledge not found.");
+
+                        return ToCaptureResponse(failedPledge);
+                    }
+
+                    // Capture only if no completed capture exists.
+                    if (capture.Status != "COMPLETED")
+                    {
+                        if (!string.IsNullOrWhiteSpace(
+                            capture.CaptureId))
+                        {
+                            throw new ExternalServiceException(
+                                "Existing PayPal capture is not completed.");
+                        }
+
+                        // The backer must approve the order first.
+                        if (capture.Status != "APPROVED")
+                        {
+                            throw new BadRequestException(
+                                "PayPal order is not approved.");
+                        }
+
+                        capture = await payPalOrderService
+                            .CapturePaymentAsync(orderId);
+                    }
+
+                    // Verify capture completion.
+                    if (capture.Status != "COMPLETED" ||
+                        string.IsNullOrWhiteSpace(capture.CaptureId))
+                    {
+                        throw new ExternalServiceException(
+                            "PayPal payment capture is not completed.");
+                    }
+
+                    // FR-17: Validate captured amount.
+                    if (!capture.Amount.HasValue ||
+                        capture.Amount.Value != pledge.Amount)
+                    {
+                        throw new ExternalServiceException(
+                            "PayPal captured amount does not match the pledge amount.");
+                    }
+
+                    // FR-17: Validate captured currency.
+                    if (!string.Equals(
+                            capture.Currency,
+                            "USD",
+                            StringComparison.Ordinal))
+                    {
+                        throw new ExternalServiceException(
+                            "PayPal captured currency must be USD.");
+                    }
+
+                    // Update pledge and campaign totals atomically.
+                    await pledgeRepository.MarkPledgePaidAsync(
+                        pledge.Id,
+                        capture.CaptureId);
+
+                    // Return the updated pledge.
+                    var paidPledge = await pledgeRepository
+                        .GetPledgeByGatewayReferenceAsync(orderId)
+                        ?? throw new NotFoundException(
+                            "Pledge not found.");
+
+                    return ToCaptureResponse(paidPledge);
+                });
+    }
+
+    // FR-17: Map pledge to capture response
+    private static CapturePledgeResponse ToCaptureResponse(
+        Pledge pledge)
+    {
+        return new CapturePledgeResponse(
+            pledge.Id,
+            pledge.GatewayReference!,
+            pledge.CaptureId,
+            pledge.Amount,
+            pledge.Status.ToString(),
+            pledge.PaidAt);
     }
 }
