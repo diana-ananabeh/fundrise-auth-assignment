@@ -11,7 +11,8 @@ namespace FundRise.Infra.Service;
 public class PledgeService(
     IPledgeRepository pledgeRepository,
     IValidator<CreatePledgeRequest> validator,
-    IPayPalService payPalOrderService) : IPledgeService
+    IPayPalService payPalOrderService,
+    IPdfReceiptService pdfReceiptService) : IPledgeService
 {
     // FR-16: Create pledge
     public async Task<CreatePledgeResponse> CreatePledgeAsync(
@@ -273,5 +274,47 @@ public class PledgeService(
             pledge.Amount,
             pledge.Status.ToString(),
             pledge.PaidAt);
+    }
+
+    // FR-18: Get current backer's pledges
+    public async Task<List<MyPledgeResponse>> GetMyPledgesAsync(
+        int backerId)
+    {
+        var pledges = await pledgeRepository
+            .GetMyPledgesAsync(backerId);
+
+        return pledges.Select(pledge => new MyPledgeResponse(
+            pledge.Id,
+            pledge.CampaignId,
+            pledge.Campaign!.Title,
+            pledge.Amount,
+            pledge.RewardTier?.Title,
+            pledge.Status.ToString(),
+            pledge.CreatedAt,
+            pledge.PaidAt,
+            pledge.Status == PledgeStatus.Paid
+        )).ToList();
+    }
+
+    // FR-18: Generate receipt for an owned and paid pledge
+    public async Task<byte[]> GetReceiptAsync(
+        int pledgeId,
+        int backerId)
+    {
+        var pledge = await pledgeRepository
+            .GetMyPledgeByIdAsync(pledgeId, backerId);
+
+        if (pledge is null)
+        {
+            throw new NotFoundException("Pledge not found.");
+        }
+
+        if (pledge.Status != PledgeStatus.Paid)
+        {
+            throw new BadRequestException(
+                "Receipt is only available for paid pledges.");
+        }
+
+        return pdfReceiptService.GenerateReceipt(pledge);
     }
 }

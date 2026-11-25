@@ -14,14 +14,39 @@ public class PledgesController(
     IPledgeService pledgeService,
     ICurrentUser currentUser) : ControllerBase
 {
+    // FR-16: Create pledge
     [HttpPost]
     public async Task<ActionResult<CreatePledgeResponse>> Create(
         CreatePledgeRequest request)
     {
-        var result = await pledgeService.CreatePledgeAsync(
-            currentUser.Id,
-            request);
+        var result = await pledgeService
+            .CreatePledgeAsync(currentUser.Id, request);
 
-        return StatusCode(StatusCodes.Status201Created, result);
+        return StatusCode(
+            StatusCodes.Status201Created,
+            result);
+    }
+
+    // FR-18: Get current backer's pledges
+    [HttpGet("my")]
+    public async Task<ActionResult<List<MyPledgeResponse>>> GetMyPledges()
+    {
+        var result = await pledgeService
+            .GetMyPledgesAsync(currentUser.Id);
+
+        return Ok(result);
+    }
+
+    // FR-18: Download payment receipt as PDF
+    [HttpGet("{pledgeId:int}/receipt")]
+    public async Task<IActionResult> DownloadReceipt(int pledgeId)
+    {
+        var pdf = await pledgeService
+            .GetReceiptAsync(pledgeId, currentUser.Id);
+
+        return File(
+            pdf,
+            "application/pdf",
+            $"receipt-{pledgeId}.pdf");
     }
 }
