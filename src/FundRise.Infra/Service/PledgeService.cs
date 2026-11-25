@@ -79,22 +79,31 @@ public class PledgeService(
                 .CreateOrderAsync(pledge.Amount);
         }
         catch (PayPalOrderCreationException)
-{
-    await pledgeRepository.MarkPledgeFailedAsync(pledge.Id);
-    throw;
-}
-catch (Exception ex) when (
-    ex is HttpRequestException ||
-    ex is OperationCanceledException ||
-    ex is System.Text.Json.JsonException)
-{
-    throw new ExternalServiceException(
-        "Unable to confirm PayPal order creation.");
-}
+        {
+            // Confirmed failure: release the reward reservation.
+            await pledgeRepository.MarkPledgeFailedAsync(pledge.Id);
+            throw;
+        }
+        catch (Exception ex) when (
+            ex is HttpRequestException ||
+            ex is OperationCanceledException ||
+            ex is System.Text.Json.JsonException)
+        {
+            // Ambiguous failure: keep the pledge Pending.
+            throw new ExternalServiceException(
+                "Unable to confirm PayPal order creation.");
+        }
 
+        // Save the Order ID before checking the approval URL.
         await pledgeRepository.UpdateGatewayReferenceAsync(
             pledge.Id,
             payPalOrder.OrderId);
+
+        if (string.IsNullOrWhiteSpace(payPalOrder.ApprovalUrl))
+        {
+            throw new ExternalServiceException(
+                "PayPal order was created, but the approval URL was not returned.");
+        }
 
         return new CreatePledgeResponse(
             pledge.Id,

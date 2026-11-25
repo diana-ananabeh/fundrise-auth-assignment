@@ -61,7 +61,9 @@ public class PayPalService(
     {
         var order = await CreateOrderAsync(10.00m);
 
-        return order.ApprovalUrl;
+        return order.ApprovalUrl
+            ?? throw new ExternalServiceException(
+                "PayPal approval URL was not returned.");
     }
 
     public async Task<PayPalOrderResponse> CreateOrderAsync(decimal amount)
@@ -121,49 +123,92 @@ public class PayPalService(
             "application/json"
         );
 
-        using var response = await httpClient.SendAsync(request);
+        HttpResponseMessage response;
 
-        // Handle confirmed order creation rejection.
-        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest ||
-            response.StatusCode == System.Net.HttpStatusCode.Unauthorized ||
-            response.StatusCode == System.Net.HttpStatusCode.Forbidden ||
-            response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
+        try
+        {
+            response = await httpClient.SendAsync(request);
+        }
+        catch (HttpRequestException ex) when (
+            ex.HttpRequestError == HttpRequestError.NameResolutionError)
         {
             throw new PayPalOrderCreationException(
-                "PayPal rejected the order creation request.");
+                "Unable to resolve the PayPal server.");
+        }
+        catch (HttpRequestException)
+        {
+            throw new ExternalServiceException(
+                "Unable to confirm PayPal order creation.");
+        }
+        catch (OperationCanceledException)
+        {
+            throw new ExternalServiceException(
+                "PayPal order creation timed out.");
         }
 
-        response.EnsureSuccessStatusCode();
-
-        string responseJson =
-            await response.Content.ReadAsStringAsync();
-
-        using var document = JsonDocument.Parse(responseJson);
-
-        string orderId = document.RootElement
-            .GetProperty("id")
-            .GetString()
-            ?? throw new Exception("PayPal Order ID was not returned.");
-
-        string? approveUrl = null;
-
-        foreach (var link in document.RootElement
-            .GetProperty("links").EnumerateArray())
+        using (response)
         {
-            if (link.GetProperty("rel").GetString() == "approve")
+            // Confirmed order creation rejection.
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest ||
+                response.StatusCode == System.Net.HttpStatusCode.Unauthorized ||
+                response.StatusCode == System.Net.HttpStatusCode.Forbidden ||
+                response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
             {
-                approveUrl = link.GetProperty("href").GetString();
-                break;
+                throw new PayPalOrderCreationException(
+                    "PayPal rejected the order creation request.");
             }
-        }
 
-        if (string.IsNullOrWhiteSpace(approveUrl))
-        {
-            throw new Exception(
-                "PayPal approval URL was not returned.");
-        }
+            // Ambiguous failure: the order may already exist.
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new ExternalServiceException(
+                    "Unable to confirm PayPal order creation.");
+            }
 
-        return new PayPalOrderResponse(orderId, approveUrl);
+            string responseJson =
+                await response.Content.ReadAsStringAsync();
+
+            using var document = JsonDocument.Parse(responseJson);
+
+            var root = document.RootElement;
+
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("id", out var idElement) ||
+                idElement.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(idElement.GetString()))
+            {
+                throw new ExternalServiceException(
+                    "PayPal Order ID was not returned.");
+            }
+
+            string orderId = idElement.GetString()!;
+            string? approveUrl = null;
+
+            if (root.TryGetProperty("links", out var links) &&
+                links.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var link in links.EnumerateArray())
+                {
+                    if (link.ValueKind == JsonValueKind.Object &&
+                        link.TryGetProperty("rel", out var rel) &&
+                        rel.ValueKind == JsonValueKind.String &&
+                        rel.GetString() == "approve" &&
+                        link.TryGetProperty("href", out var href) &&
+                        href.ValueKind == JsonValueKind.String)
+                    {
+                        approveUrl = href.GetString();
+
+                        if (!string.IsNullOrWhiteSpace(approveUrl))
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Return the Order ID even if the approval URL is missing.
+            return new PayPalOrderResponse(orderId, approveUrl);
+        }
     }
 
     public async Task<string> GetOrderAsync(string orderId)
