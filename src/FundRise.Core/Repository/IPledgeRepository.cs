@@ -15,4 +15,16 @@ public interface IPledgeRepository
         string gatewayReference);
 
     Task MarkPledgeFailedAsync(int pledgeId);
+
+    Task<Pledge?> GetPledgeByGatewayReferenceAsync(
+        string orderId);
+
+    Task MarkCaptureFailedAsync(int pledgeId);
+
+    Task MarkPledgePaidAsync(
+        int pledgeId,
+        string captureId);
+     Task<T> ExecuteCaptureTransactionAsync<T>(
+       string orderId,
+       Func<Task<T>> operation);
 }

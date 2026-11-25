@@ -13,6 +13,7 @@ public class PayPalService(
     HttpClient httpClient,
     IConfiguration configuration) : IPayPalService
 {
+    // Get PayPal access token
     public async Task<string> GetAccessTokenAsync()
     {
         string clientId = configuration["PayPal:ClientId"]
@@ -57,6 +58,7 @@ public class PayPalService(
             ?? throw new Exception("Access token was not returned.");
     }
 
+    // PayPal Sandbox: Create test order
     public async Task<string> CreateOrderAsync()
     {
         var order = await CreateOrderAsync(10.00m);
@@ -66,11 +68,12 @@ public class PayPalService(
                 "PayPal approval URL was not returned.");
     }
 
-    public async Task<PayPalOrderResponse> CreateOrderAsync(decimal amount)
+    // FR-16: Create PayPal order
+    public async Task<PayPalOrderResponse> CreateOrderAsync(
+        decimal amount)
     {
         string accessToken;
 
-        // No PayPal order has been submitted at this stage.
         try
         {
             accessToken = await GetAccessTokenAsync();
@@ -87,6 +90,7 @@ public class PayPalService(
         var order = new
         {
             intent = "CAPTURE",
+
             purchase_units = new[]
             {
                 new
@@ -94,12 +98,14 @@ public class PayPalService(
                     amount = new
                     {
                         currency_code = "USD",
+
                         value = amount.ToString(
                             "0.00",
                             CultureInfo.InvariantCulture)
                     }
                 }
             },
+
             application_context = new
             {
                 return_url = "https://example.com/return",
@@ -130,7 +136,8 @@ public class PayPalService(
             response = await httpClient.SendAsync(request);
         }
         catch (HttpRequestException ex) when (
-            ex.HttpRequestError == HttpRequestError.NameResolutionError)
+            ex.HttpRequestError ==
+            HttpRequestError.NameResolutionError)
         {
             throw new PayPalOrderCreationException(
                 "Unable to resolve the PayPal server.");
@@ -149,10 +156,14 @@ public class PayPalService(
         using (response)
         {
             // Confirmed order creation rejection.
-            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest ||
-                response.StatusCode == System.Net.HttpStatusCode.Unauthorized ||
-                response.StatusCode == System.Net.HttpStatusCode.Forbidden ||
-                response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
+            if (response.StatusCode ==
+                    System.Net.HttpStatusCode.BadRequest ||
+                response.StatusCode ==
+                    System.Net.HttpStatusCode.Unauthorized ||
+                response.StatusCode ==
+                    System.Net.HttpStatusCode.Forbidden ||
+                response.StatusCode ==
+                    System.Net.HttpStatusCode.UnprocessableEntity)
             {
                 throw new PayPalOrderCreationException(
                     "PayPal rejected the order creation request.");
@@ -168,7 +179,8 @@ public class PayPalService(
             string responseJson =
                 await response.Content.ReadAsStringAsync();
 
-            using var document = JsonDocument.Parse(responseJson);
+            using var document =
+                JsonDocument.Parse(responseJson);
 
             var root = document.RootElement;
 
@@ -182,6 +194,7 @@ public class PayPalService(
             }
 
             string orderId = idElement.GetString()!;
+
             string? approveUrl = null;
 
             if (root.TryGetProperty("links", out var links) &&
@@ -206,11 +219,14 @@ public class PayPalService(
                 }
             }
 
-            // Return the Order ID even if the approval URL is missing.
-            return new PayPalOrderResponse(orderId, approveUrl);
+            // Return Order ID even if approval URL is missing.
+            return new PayPalOrderResponse(
+                orderId,
+                approveUrl);
         }
     }
 
+    // PayPal Sandbox: Get order status
     public async Task<string> GetOrderAsync(string orderId)
     {
         string accessToken = await GetAccessTokenAsync();
@@ -241,6 +257,7 @@ public class PayPalService(
         return status;
     }
 
+    // PayPal Sandbox: Capture test order
     public async Task<string> CaptureOrderAsync(string orderId)
     {
         string accessToken = await GetAccessTokenAsync();
@@ -277,6 +294,281 @@ public class PayPalService(
         return status;
     }
 
+    // FR-17: Capture actual pledge payment
+    public async Task<PayPalCaptureResponse> CapturePaymentAsync(
+        string orderId)
+    {
+        try
+        {
+            string accessToken = await GetAccessTokenAsync();
+
+            string baseUrl = configuration["PayPal:BaseUrl"]
+                ?? "https://api-m.sandbox.paypal.com";
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{Uri.EscapeDataString(orderId)}/capture"
+            );
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    accessToken);
+
+            // Use a stable idempotency key for capture retries.
+            request.Headers.Add(
+                "PayPal-Request-Id",
+                $"capture-{orderId}");
+
+            request.Content = new StringContent(
+                "{}",
+                Encoding.UTF8,
+                "application/json"
+            );
+
+            using var response =
+                await httpClient.SendAsync(request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new ExternalServiceException(
+                    "Unable to confirm PayPal payment capture.");
+            }
+
+            string json =
+                await response.Content.ReadAsStringAsync();
+
+            using var document = JsonDocument.Parse(json);
+
+            var root = document.RootElement;
+
+            string status = root
+                .GetProperty("status")
+                .GetString() ?? "UNKNOWN";
+
+            if (status != "COMPLETED")
+            {
+                return new PayPalCaptureResponse(
+                    status,
+                    null);
+            }
+
+            var purchaseUnits =
+                root.GetProperty("purchase_units");
+
+            if (purchaseUnits.GetArrayLength() != 1)
+            {
+                throw new ExternalServiceException(
+                    "Unexpected PayPal purchase units.");
+            }
+
+            var captures = purchaseUnits[0]
+                .GetProperty("payments")
+                .GetProperty("captures");
+
+            if (captures.GetArrayLength() != 1)
+            {
+                throw new ExternalServiceException(
+                    "Unexpected number of PayPal captures.");
+            }
+
+            var capture = captures[0];
+
+            string captureStatus = capture
+                .GetProperty("status")
+                .GetString() ?? "UNKNOWN";
+
+            string? captureId = capture
+                .GetProperty("id")
+                .GetString();
+
+            if (captureStatus != "COMPLETED")
+            {
+                return new PayPalCaptureResponse(
+                    captureStatus,
+                    captureId);
+            }
+
+            if (string.IsNullOrWhiteSpace(captureId))
+            {
+                throw new ExternalServiceException(
+                    "PayPal Capture ID was not returned.");
+            }
+
+            // FR-17: Extract captured amount and currency.
+            var amountElement = capture.GetProperty("amount");
+
+            string? amountValue = amountElement
+                .GetProperty("value")
+                .GetString();
+
+            string? currency = amountElement
+                .GetProperty("currency_code")
+                .GetString();
+
+            if (!decimal.TryParse(
+                    amountValue,
+                    NumberStyles.Number,
+                    CultureInfo.InvariantCulture,
+                    out decimal amount))
+            {
+                throw new ExternalServiceException(
+                    "Invalid PayPal capture amount.");
+            }
+
+            return new PayPalCaptureResponse(
+                captureStatus,
+                captureId,
+                amount,
+                currency);
+        }
+        catch (Exception ex) when (
+            ex is HttpRequestException ||
+            ex is OperationCanceledException ||
+            ex is JsonException ||
+            ex is KeyNotFoundException ||
+            ex is InvalidOperationException ||
+            ex is IndexOutOfRangeException)
+        {
+            throw new ExternalServiceException(
+                "Unable to confirm PayPal payment capture.");
+        }
+    }
+
+    // FR-17: Retrieve existing capture for payment recovery
+    public async Task<PayPalCaptureResponse> GetCaptureDetailsAsync(
+        string orderId)
+    {
+        try
+        {
+            string accessToken = await GetAccessTokenAsync();
+
+            string baseUrl = configuration["PayPal:BaseUrl"]
+                ?? "https://api-m.sandbox.paypal.com";
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{Uri.EscapeDataString(orderId)}"
+            );
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    accessToken);
+
+            using var response =
+                await httpClient.SendAsync(request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new ExternalServiceException(
+                    "Unable to retrieve PayPal order details.");
+            }
+
+            string json =
+                await response.Content.ReadAsStringAsync();
+
+            using var document = JsonDocument.Parse(json);
+
+            var root = document.RootElement;
+
+            string orderStatus = root
+                .GetProperty("status")
+                .GetString() ?? "UNKNOWN";
+
+            var purchaseUnits =
+                root.GetProperty("purchase_units");
+
+            if (purchaseUnits.GetArrayLength() != 1)
+            {
+                throw new ExternalServiceException(
+                    "Unexpected PayPal purchase units.");
+            }
+
+            var purchaseUnit = purchaseUnits[0];
+
+            if (!purchaseUnit.TryGetProperty(
+                    "payments",
+                    out var payments) ||
+                !payments.TryGetProperty(
+                    "captures",
+                    out var captures) ||
+                captures.GetArrayLength() == 0)
+            {
+                if (orderStatus == "COMPLETED")
+                {
+                    throw new ExternalServiceException(
+                        "PayPal capture details are missing.");
+                }
+
+                return new PayPalCaptureResponse(
+                    orderStatus,
+                    null);
+            }
+
+            if (captures.GetArrayLength() != 1)
+            {
+                throw new ExternalServiceException(
+                    "Unexpected number of PayPal captures.");
+            }
+
+            var capture = captures[0];
+
+            string captureStatus = capture
+                .GetProperty("status")
+                .GetString() ?? "UNKNOWN";
+
+            string? captureId = capture
+                .GetProperty("id")
+                .GetString();
+
+            if (string.IsNullOrWhiteSpace(captureId))
+            {
+                throw new ExternalServiceException(
+                    "PayPal Capture ID was not returned.");
+            }
+
+            // FR-17: Extract recovered amount and currency.
+            var amountElement = capture.GetProperty("amount");
+
+            string? amountValue = amountElement
+                .GetProperty("value")
+                .GetString();
+
+            string? currency = amountElement
+                .GetProperty("currency_code")
+                .GetString();
+
+            if (!decimal.TryParse(
+                    amountValue,
+                    NumberStyles.Number,
+                    CultureInfo.InvariantCulture,
+                    out decimal amount))
+            {
+                throw new ExternalServiceException(
+                    "Invalid PayPal capture amount.");
+            }
+
+            return new PayPalCaptureResponse(
+                captureStatus,
+                captureId,
+                amount,
+                currency);
+        }
+        catch (Exception ex) when (
+            ex is HttpRequestException ||
+            ex is OperationCanceledException ||
+            ex is JsonException ||
+            ex is KeyNotFoundException ||
+            ex is InvalidOperationException ||
+            ex is IndexOutOfRangeException)
+        {
+            throw new ExternalServiceException(
+                "Unable to confirm PayPal capture details.");
+        }
+    }
+
+    // PayPal Sandbox: Get capture ID
     public async Task<string> GetCaptureIdAsync(string orderId)
     {
         string accessToken = await GetAccessTokenAsync();
@@ -311,6 +603,7 @@ public class PayPalService(
         return captureId;
     }
 
+    // PayPal Sandbox: Refund capture
     public async Task<string> RefundCaptureAsync(string captureId)
     {
         string accessToken = await GetAccessTokenAsync();

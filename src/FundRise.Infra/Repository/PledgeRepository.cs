@@ -10,6 +10,7 @@ namespace FundRise.Infra.Repository;
 public class PledgeRepository(AppDbContext context)
     : IPledgeRepository
 {
+    // FR-16: Get campaign
     public async Task<Campaign?> GetCampaignAsync(int campaignId)
     {
         return await context.Campaigns
@@ -17,6 +18,7 @@ public class PledgeRepository(AppDbContext context)
             .FirstOrDefaultAsync(x => x.Id == campaignId);
     }
 
+    // FR-16: Get reward tier
     public async Task<RewardTier?> GetRewardTierAsync(int rewardTierId)
     {
         return await context.RewardTiers
@@ -24,40 +26,42 @@ public class PledgeRepository(AppDbContext context)
             .FirstOrDefaultAsync(x => x.Id == rewardTierId);
     }
 
-   public async Task<Pledge> CreatePendingPledgeAsync(Pledge pledge)
-{
-    await using var transaction =
-        await context.Database.BeginTransactionAsync();
-
-    if (pledge.RewardTierId.HasValue)
+    // FR-16: Create pending pledge
+    public async Task<Pledge> CreatePendingPledgeAsync(Pledge pledge)
     {
-        var updatedRows = await context.RewardTiers
-            .Where(x =>
-                x.Id == pledge.RewardTierId.Value &&
-                x.CampaignId == pledge.CampaignId &&
-                pledge.Amount >= x.MinAmount &&
-                (x.Limit == null || x.ClaimedCount < x.Limit))
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(
-                    x => x.ClaimedCount,
-                    x => x.ClaimedCount + 1));
+        await using var transaction =
+            await context.Database.BeginTransactionAsync();
 
-        if (updatedRows == 0)
+        if (pledge.RewardTierId.HasValue)
         {
-            throw new ConflictException("Reward tier is unavailable.");
+            var updatedRows = await context.RewardTiers
+                .Where(x =>
+                    x.Id == pledge.RewardTierId.Value &&
+                    x.CampaignId == pledge.CampaignId &&
+                    pledge.Amount >= x.MinAmount &&
+                    (x.Limit == null || x.ClaimedCount < x.Limit))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        x => x.ClaimedCount,
+                        x => x.ClaimedCount + 1));
+
+            if (updatedRows == 0)
+            {
+                throw new ConflictException(
+                    "Reward tier is unavailable.");
+            }
         }
+
+        context.Pledges.Add(pledge);
+
+        await context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return pledge;
     }
 
-    context.Pledges.Add(pledge);
-
-    await context.SaveChangesAsync();
-
-    await transaction.CommitAsync();
-
-    return pledge;
-}
-
-
+    // FR-16: Save PayPal order ID
     public async Task UpdateGatewayReferenceAsync(
         int pledgeId,
         string gatewayReference)
@@ -69,43 +73,200 @@ public class PledgeRepository(AppDbContext context)
 
         await context.SaveChangesAsync();
     }
+
+    // FR-16: Handle confirmed order creation failure
     public async Task MarkPledgeFailedAsync(int pledgeId)
-{
-    await using var transaction =
-        await context.Database.BeginTransactionAsync();
-
-    var pledge = await context.Pledges
-        .AsNoTracking()
-        .FirstOrDefaultAsync(x => x.Id == pledgeId);
-
-    if (pledge is null)
-        return;
-
-    var updatedRows = await context.Pledges
-        .Where(x =>
-            x.Id == pledgeId &&
-            x.Status == PledgeStatus.Pending &&
-            x.GatewayReference == null)
-        .ExecuteUpdateAsync(setters => setters
-            .SetProperty(
-                x => x.Status,
-                PledgeStatus.Failed));
-
-    if (updatedRows == 0)
-        return;
-
-    if (pledge.RewardTierId.HasValue)
     {
-        await context.RewardTiers
+        await using var transaction =
+            await context.Database.BeginTransactionAsync();
+
+        var pledge = await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == pledgeId);
+
+        if (pledge is null)
+            return;
+
+        var updatedRows = await context.Pledges
             .Where(x =>
-                x.Id == pledge.RewardTierId.Value &&
-                x.ClaimedCount > 0)
+                x.Id == pledgeId &&
+                x.Status == PledgeStatus.Pending &&
+                x.GatewayReference == null)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(
-                    x => x.ClaimedCount,
-                    x => x.ClaimedCount - 1));
+                    x => x.Status,
+                    PledgeStatus.Failed));
+
+        if (updatedRows == 0)
+            return;
+
+        if (pledge.RewardTierId.HasValue)
+        {
+            await context.RewardTiers
+                .Where(x =>
+                    x.Id == pledge.RewardTierId.Value &&
+                    x.ClaimedCount > 0)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        x => x.ClaimedCount,
+                        x => x.ClaimedCount - 1));
+        }
+
+        await transaction.CommitAsync();
     }
 
-    await transaction.CommitAsync();
-}
+    // FR-17: Find pledge using PayPal order ID
+    public async Task<Pledge?> GetPledgeByGatewayReferenceAsync(
+        string orderId)
+    {
+        return await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                x => x.GatewayReference == orderId);
+    }
+
+    // FR-17: Mark pledge as failed and release reward tier
+    public async Task MarkCaptureFailedAsync(int pledgeId)
+    {
+        if (context.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException(
+                "A capture transaction is required.");
+        }
+
+        var pledge = await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == pledgeId);
+
+        if (pledge is null)
+        {
+            throw new NotFoundException("Pledge not found.");
+        }
+
+        var updatedRows = await context.Pledges
+            .Where(x =>
+                x.Id == pledgeId &&
+                x.Status == PledgeStatus.Pending)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    x => x.Status,
+                    PledgeStatus.Failed));
+
+        if (updatedRows == 0)
+            return;
+
+        if (pledge.RewardTierId.HasValue)
+        {
+            await context.RewardTiers
+                .Where(x =>
+                    x.Id == pledge.RewardTierId.Value &&
+                    x.ClaimedCount > 0)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        x => x.ClaimedCount,
+                        x => x.ClaimedCount - 1));
+        }
+    }
+
+    // FR-17: Mark pledge as paid and update campaign totals
+    public async Task MarkPledgePaidAsync(
+        int pledgeId,
+        string captureId)
+    {
+        if (context.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException(
+                "A capture transaction is required.");
+        }
+
+        var pledge = await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == pledgeId);
+
+        if (pledge is null)
+        {
+            throw new NotFoundException("Pledge not found.");
+        }
+
+        var alreadyBacked = await context.Pledges
+            .AnyAsync(x =>
+                x.CampaignId == pledge.CampaignId &&
+                x.BackerId == pledge.BackerId &&
+                x.Id != pledge.Id &&
+                x.Status == PledgeStatus.Paid);
+
+        var paidAt = DateTime.UtcNow;
+
+        var updatedRows = await context.Pledges
+            .Where(x =>
+                x.Id == pledgeId &&
+                x.Status == PledgeStatus.Pending)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    x => x.Status,
+                    PledgeStatus.Paid)
+                .SetProperty(
+                    x => x.CaptureId,
+                    captureId)
+                .SetProperty(
+                    x => x.PaidAt,
+                    paidAt));
+
+        if (updatedRows == 0)
+            return;
+
+        int backersIncrease = alreadyBacked ? 0 : 1;
+
+        await context.Campaigns
+            .Where(x => x.Id == pledge.CampaignId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    x => x.RaisedAmount,
+                    x => x.RaisedAmount + pledge.Amount)
+                .SetProperty(
+                    x => x.BackersCount,
+                    x => x.BackersCount + backersIncrease));
+    }
+
+    // FR-17: Execute capture inside a single transaction
+    public async Task<T> ExecuteCaptureTransactionAsync<T>(
+        string orderId,
+        Func<Task<T>> operation)
+    {
+        await using var transaction =
+            await context.Database.BeginTransactionAsync();
+
+        var pledge = await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                x => x.GatewayReference == orderId);
+
+        if (pledge is null)
+        {
+            throw new NotFoundException("Pledge not found.");
+        }
+
+        // Lock campaign to prevent concurrent capture operations
+        // and campaign status changes during payment capture.
+        var campaigns = await context.Campaigns
+            .FromSqlInterpolated(
+                $"""
+                SELECT * FROM "Campaigns"
+                WHERE "Id" = {pledge.CampaignId}
+                FOR NO KEY UPDATE
+                """)
+            .AsNoTracking()
+            .ToListAsync();
+
+        if (campaigns.Count == 0)
+        {
+            throw new NotFoundException("Campaign not found.");
+        }
+
+        var result = await operation();
+
+        await transaction.CommitAsync();
+
+        return result;
+    }
 }

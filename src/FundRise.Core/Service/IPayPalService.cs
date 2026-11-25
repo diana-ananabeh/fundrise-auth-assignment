@@ -15,7 +15,10 @@ public interface IPayPalService
 
     Task<string> CaptureOrderAsync(string orderId);
 
+    Task<PayPalCaptureResponse> CapturePaymentAsync(string orderId);
+
     Task<string> GetCaptureIdAsync(string orderId);
 
     Task<string> RefundCaptureAsync(string captureId);
+    Task<PayPalCaptureResponse> GetCaptureDetailsAsync(string orderId);
 }
