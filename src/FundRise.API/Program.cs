@@ -5,8 +5,11 @@ using FundRise.Core.Constants;
 using FundRise.Infra.Data;
 using FundRise.Infra.Data.Seed;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+// FR-18: Configure QuestPDF license
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

@@ -269,4 +269,30 @@ public class PledgeRepository(AppDbContext context)
 
         return result;
     }
+     // FR-18: Get all pledges belonging to the current backer
+public async Task<List<Pledge>> GetMyPledgesAsync(int backerId)
+{
+    return await context.Pledges
+        .AsNoTracking()
+        .Include(x => x.Campaign)
+        .Include(x => x.RewardTier)
+        .Where(x => x.BackerId == backerId)
+        .OrderByDescending(x => x.CreatedAt)
+        .ToListAsync();
+}
+
+// FR-18: Get a specific pledge belonging to the current backer
+public async Task<Pledge?> GetMyPledgeByIdAsync(
+    int pledgeId,
+    int backerId)
+{
+    return await context.Pledges
+        .AsNoTracking()
+        .Include(x => x.Campaign)
+        .Include(x => x.RewardTier)
+        .Include(x => x.Backer)
+        .FirstOrDefaultAsync(x =>
+            x.Id == pledgeId &&
+            x.BackerId == backerId);
+}
 }

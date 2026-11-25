@@ -15,6 +15,8 @@ public static class PaymentsModule
         services.AddScoped<IPledgeRepository, PledgeRepository>();
 
         services.AddScoped<IPledgeService, PledgeService>();
+        // FR-18: Register PDF receipt service
+        services.AddScoped<IPdfReceiptService, PdfReceiptService>();
 
         services.AddHttpClient<IPayPalService, PayPalService>();
 
