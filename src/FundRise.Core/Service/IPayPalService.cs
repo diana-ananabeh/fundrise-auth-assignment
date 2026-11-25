@@ -1,5 +1,5 @@
-
 using System.Threading.Tasks;
+using FundRise.Core.DTOs.Payments;
 
 namespace FundRise.Core.Service;
 
@@ -8,6 +8,8 @@ public interface IPayPalService
     Task<string> GetAccessTokenAsync();
 
     Task<string> CreateOrderAsync();
+
+    Task<PayPalOrderResponse> CreateOrderAsync(decimal amount);
 
     Task<string> GetOrderAsync(string orderId);
 
