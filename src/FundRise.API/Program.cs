@@ -5,11 +5,13 @@ using FundRise.Core.Constants;
 using FundRise.Infra.Data;
 using FundRise.Infra.Data.Seed;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+// FR-18: Configure QuestPDF license
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Services.AddControllers();
-builder.Services.AddHttpClient<FundRise.Core.Service.IPayPalService, FundRise.Infra.PayPal.PayPalService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerWithJwt();
 
@@ -49,9 +51,12 @@ app.RegisterRecurringJobs();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
+
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "FundRise API v1");
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json", "FundRise API v1");
+
         options.RoutePrefix = string.Empty;
     });
 }

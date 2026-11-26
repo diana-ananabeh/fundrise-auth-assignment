@@ -1,0 +1,12 @@
+﻿using FundRise.Core.Entities;
+
+namespace FundRise.Core.Repository;
+
+public interface ICampaignRepository
+{
+    Task<Campaign?> GetByIdAsync(int id);
+
+    Task AddAsync(Campaign campaign);
+
+    Task UpdateAsync(Campaign campaign);
+}

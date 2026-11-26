@@ -1,0 +1,38 @@
+using FundRise.Core.Entities;
+
+namespace FundRise.Core.Repository;
+
+public interface IPledgeRepository
+{
+    Task<Campaign?> GetCampaignAsync(int campaignId);
+
+    Task<RewardTier?> GetRewardTierAsync(int rewardTierId);
+
+    Task<Pledge> CreatePendingPledgeAsync(Pledge pledge);
+
+    Task UpdateGatewayReferenceAsync(
+        int pledgeId,
+        string gatewayReference);
+
+    Task MarkPledgeFailedAsync(int pledgeId);
+
+    Task<Pledge?> GetPledgeByGatewayReferenceAsync(
+        string orderId);
+
+    Task MarkCaptureFailedAsync(int pledgeId);
+
+    Task MarkPledgePaidAsync(
+        int pledgeId,
+        string captureId);
+     Task<T> ExecuteCaptureTransactionAsync<T>(
+       string orderId,
+       Func<Task<T>> operation);
+
+    // FR-18: Get all pledges belonging to the current backer
+    Task<List<Pledge>> GetMyPledgesAsync(int backerId);
+
+    // FR-18: Get a specific pledge belonging to the current backer
+    Task<Pledge?> GetMyPledgeByIdAsync(
+        int pledgeId,
+        int backerId);
+}
