@@ -20,6 +20,7 @@ public static class PlatformModule
 
         // services.AddScoped<IExampleRepository, ExampleRepository>();
         // services.AddScoped<IExampleService, ExampleService>();
+        services.AddBackgroundJobs();
         return services;
     }
 }
