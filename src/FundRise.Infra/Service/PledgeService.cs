@@ -29,6 +29,14 @@ public class PledgeService(
             throw new NotFoundException("Campaign not found.");
         }
 
+        // FR-19: Prevent owners from backing their own campaigns.
+        if (campaign.OwnerId == backerId)
+        {
+            throw new ForbiddenException(
+                "You cannot back your own campaign.");
+        }
+
+        // FR-19: Only live campaigns can receive pledges.
         if (campaign.Status != CampaignStatus.Live)
         {
             throw new BadRequestException(

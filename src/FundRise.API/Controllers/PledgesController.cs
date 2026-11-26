@@ -15,7 +15,14 @@ public class PledgesController(
     ICurrentUser currentUser) : ControllerBase
 {
     // FR-16: Create pledge
+    // FR-19: Document pledge rules and error responses
     [HttpPost]
+    [ProducesResponseType(typeof(CreatePledgeResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CreatePledgeResponse>> Create(
         CreatePledgeRequest request)
     {
