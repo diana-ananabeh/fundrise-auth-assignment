@@ -1,4 +1,6 @@
-﻿using FundRise.Core.DTOs.Campaigns;
+﻿
+using FluentValidation;
+using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
@@ -11,11 +13,16 @@ namespace FundRise.Infra.Service;
 public class CampaignService(
     ICampaignRepository campaignRepository,
     ICategoryRepository categoryRepository,
-    ICurrentUser currentUser) : ICampaignService
+    ICurrentUser currentUser,
+    IValidator<CreateCampaignRequest> createValidator,
+    IValidator<UpdateCampaignRequest> updateValidator) : ICampaignService
 {
     public async Task<CampaignResponse> CreateAsync(
         CreateCampaignRequest request)
     {
+        // Validate request before saving
+        await createValidator.ValidateAndThrowAsync(request);
+
         var category = await categoryRepository.GetByIdAsync(request.CategoryId);
 
         if (category is null)
@@ -55,6 +62,9 @@ public class CampaignService(
         if (campaign.Status != CampaignStatus.Draft)
             throw new BadRequestException(
                 "Only draft campaigns can be edited.");
+
+        // Validate request before updating
+        await updateValidator.ValidateAndThrowAsync(request);
 
         var category = await categoryRepository.GetByIdAsync(request.CategoryId);
 
