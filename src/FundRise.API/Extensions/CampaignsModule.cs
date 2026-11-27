@@ -19,6 +19,10 @@ public static class CampaignsModule
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<ICampaignService, CampaignService>();
 
+        // Reward Tiers (FR-09)
+        services.AddScoped<IRewardTierRepository, RewardTierRepository>();
+        services.AddScoped<IRewardTierService, RewardTierService>();
+
         return services;
     }
 }
