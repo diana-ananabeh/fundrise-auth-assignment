@@ -22,9 +22,9 @@ public static class IdentityModule
 
         services.AddScoped<IAuthService, AuthService>();
 
-        services.AddScoped<
-            IValidator<RegisterRequest>,
-            RegisterRequestValidator>();
+        services.AddScoped<   IValidator<RegisterRequest>,  RegisterRequestValidator>();
+        //login 
+        services.AddScoped<  IValidator<LoginRequest>,  LoginRequestValidator>();
 
         return services;
     }
