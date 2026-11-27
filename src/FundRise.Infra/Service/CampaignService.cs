@@ -4,6 +4,7 @@ using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
+using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
@@ -28,22 +29,14 @@ public class CampaignService(
         if (category is null)
             throw new NotFoundException("Category not found.");
 
-        var campaign = new Campaign
-        {
-            OwnerId = currentUser.Id,
-            CategoryId = request.CategoryId,
-            Title = request.Title.Trim(),
-            Summary = request.Summary.Trim(),
-            Story = request.Story.Trim(),
-            Goal = request.Goal,
-            DurationDays = request.DurationDays,
-            CoverImageUrl = request.CoverImageUrl?.Trim(),
-            Status = CampaignStatus.Draft
-        };
+        var campaign = request.ToEntity();
+
+        campaign.OwnerId = currentUser.Id;
+        campaign.Status = CampaignStatus.Draft;
 
         await campaignRepository.AddAsync(campaign);
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> UpdateAsync(
@@ -81,7 +74,7 @@ public class CampaignService(
 
         await campaignRepository.UpdateAsync(campaign);
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> GetByIdAsync(int id)
@@ -95,21 +88,6 @@ public class CampaignService(
             throw new ForbiddenException(
                 "You are not allowed to view this campaign.");
 
-        return MapToResponse(campaign);
-    }
-
-    private static CampaignResponse MapToResponse(Campaign campaign)
-    {
-        return new CampaignResponse(
-            campaign.Id,
-            campaign.Title,
-            campaign.Summary,
-            campaign.Story,
-            campaign.CategoryId,
-            campaign.Goal,
-            campaign.DurationDays,
-            campaign.CoverImageUrl,
-            campaign.Status,
-            campaign.CreatedAt);
+        return campaign.ToResponse();
     }
 }
