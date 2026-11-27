@@ -20,9 +20,11 @@ public class RegisterRequestValidator
             .MaximumLength(256);
 
         RuleFor(x => x.PhoneNumber)
-            .NotEmpty()
-            .MaximumLength(30)
-            .Matches(@"^\+?[0-9\s\-()]+$");
+        .Cascade(CascadeMode.Stop)
+         .NotEmpty()
+          .WithMessage("Phone number is required.")
+            .Matches(@"\A(?:07[0-9]{8}|\+9627[0-9]{8}|07[0-9]-[0-9]{3}-[0-9]{4})\z")
+             .WithMessage("Invalid phone number format.");
 
         RuleFor(x => x.Password)
             .Cascade(CascadeMode.Stop)
