@@ -1,5 +1,4 @@
-﻿
-using FundRise.Core.Entities;
+﻿using FundRise.Core.Entities;
 using FundRise.Core.Repository;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -21,5 +20,26 @@ public class RewardTierRepository(AppDbContext context)
             .Where(t => t.CampaignId == campaignId)
             .ToListAsync();
     }
-}
 
+    public async Task<RewardTier?> GetByIdAsync(
+        int campaignId,
+        int rewardTierId)
+    {
+        return await context.RewardTiers
+            .FirstOrDefaultAsync(t =>
+                t.Id == rewardTierId &&
+                t.CampaignId == campaignId);
+    }
+
+    public async Task UpdateAsync(RewardTier rewardTier)
+    {
+        context.RewardTiers.Update(rewardTier);
+        await context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(RewardTier rewardTier)
+    {
+        context.RewardTiers.Remove(rewardTier);
+        await context.SaveChangesAsync();
+    }
+}

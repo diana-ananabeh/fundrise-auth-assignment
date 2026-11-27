@@ -24,5 +24,30 @@ public class RewardTiersController(IRewardTierService rewardTierService)
 
         return StatusCode(StatusCodes.Status201Created, rewardTier);
     }
-}
 
+    [HttpPut("{rewardTierId:int}")]
+    public async Task<ActionResult<RewardTierResponse>> Update(
+        int campaignId,
+        int rewardTierId,
+        UpdateRewardTierRequest request)
+    {
+        var rewardTier = await rewardTierService.UpdateAsync(
+            campaignId,
+            rewardTierId,
+            request);
+
+        return Ok(rewardTier);
+    }
+
+    [HttpDelete("{rewardTierId:int}")]
+    public async Task<IActionResult> Delete(
+        int campaignId,
+        int rewardTierId)
+    {
+        await rewardTierService.DeleteAsync(
+            campaignId,
+            rewardTierId);
+
+        return NoContent();
+    }
+}
