@@ -25,7 +25,20 @@ public class AuthController(IAuthService authService)
 
         return StatusCode(StatusCodes.Status201Created, response);
     }
+    //login auth 
+    // Authenticate a user and return a JWT.
+    [AllowAnonymous]
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(LoginResponse), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(401)]
+    public async Task<ActionResult<LoginResponse>> Login(
+        LoginRequest request)
+    {
+        var response = await authService.LoginAsync(request);
 
+        return Ok(response);
+    }
     // Upgrade the current Backer to Campaign Owner.
     [Authorize(Roles = Roles.Backer)]
     [HttpPost("request-owner")]
