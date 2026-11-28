@@ -5,8 +5,11 @@ using FundRise.Core.Constants;
 using FundRise.Infra.Data;
 using FundRise.Infra.Data.Seed;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+// FR-18: Configure QuestPDF license
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -44,7 +47,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 }
-
+app.RegisterRecurringJobs();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -60,8 +63,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseHangfireTokenCookie();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseHangfireDashboardForAdmins();
 app.MapControllers();
 
 app.Run();

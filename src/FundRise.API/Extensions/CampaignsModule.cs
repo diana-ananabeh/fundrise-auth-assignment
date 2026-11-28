@@ -24,6 +24,10 @@ public static class CampaignsModule
         // Campaign Image Storage
         services.AddScoped<IImageService, LocalImageService>();
 
+        // Reward Tiers (FR-09)
+        services.AddScoped<IRewardTierRepository, RewardTierRepository>();
+        services.AddScoped<IRewardTierService, RewardTierService>();
+
         return services;
     }
 }
