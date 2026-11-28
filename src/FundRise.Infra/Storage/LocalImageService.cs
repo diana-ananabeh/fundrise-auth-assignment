@@ -9,7 +9,7 @@ public class LocalImageService : IImageService
     private readonly string _folder = Path.Combine(
         Directory.GetCurrentDirectory(),
         "wwwroot",
-        "images",
+        "uploads",
         "campaigns");
 
     private static readonly string[] Allowed =
@@ -51,7 +51,7 @@ public class LocalImageService : IImageService
         await content.CopyToAsync(file);
 
         // Return image URL
-        return "/images/campaigns/" + name;
+        return "/uploads/campaigns/" + name;
     }
 
     public void DeleteCampaignImage(string? imageUrl)
@@ -70,4 +70,3 @@ public class LocalImageService : IImageService
             File.Delete(filePath);
     }
 }
-
