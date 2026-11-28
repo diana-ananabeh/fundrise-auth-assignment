@@ -1,4 +1,6 @@
-﻿using FundRise.Core.Entities;
+﻿
+using FundRise.Core.Entities;
+using FundRise.Core.Enums;
 using FundRise.Core.Repository;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,13 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
     {
         return await db.Campaigns
             .FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<List<Campaign>> GetPendingReviewAsync()
+    {
+        return await db.Campaigns
+            .Where(c => c.Status == CampaignStatus.PendingReview)
+            .ToListAsync();
     }
 
     public async Task AddAsync(Campaign campaign)
