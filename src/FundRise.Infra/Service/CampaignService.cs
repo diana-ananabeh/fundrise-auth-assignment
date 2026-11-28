@@ -1,7 +1,6 @@
 ﻿
 using FluentValidation;
 using FundRise.Core.DTOs.Campaigns;
-using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
 using FundRise.Core.Mappings;
@@ -89,5 +88,15 @@ public class CampaignService(
                 "You are not allowed to view this campaign.");
 
         return campaign.ToResponse();
+    }
+
+    public async Task<List<CampaignResponse>> GetAllAsync()
+    {
+        var campaigns = await campaignRepository
+            .GetAllByOwnerIdAsync(currentUser.Id);
+
+        return campaigns
+            .Select(campaign => campaign.ToResponse())
+            .ToList();
     }
 }
