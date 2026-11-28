@@ -16,7 +16,8 @@ public class AuthService(
     IPasswordHasher passwordHasher,
     ITokenService tokenService,
     ICurrentUser currentUser,
-    IValidator<RegisterRequest> registerValidator
+    IValidator<RegisterRequest> registerValidator,
+    IValidator<LoginRequest> loginValidator
 ) : IAuthService
 {
     public async Task<RegisterResponse> RegisterAsync(
@@ -50,7 +51,53 @@ public class AuthService(
 
         return user.ToRegisterResponse(role.Name);
     }
+    //login auth  update 
+    public async Task<LoginResponse> LoginAsync(
+    LoginRequest request)
+    {
+        await loginValidator.ValidateAndThrowAsync(request);
 
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        var user = await userRepository.GetByEmailAsync(email);
+
+        if (user == null)
+        {
+            throw new UnauthorizedException(
+                "Invalid email or password.");
+        }
+
+        if (!user.IsActive)
+        {
+            throw new UnauthorizedException(
+                "Invalid email or password.");
+        }
+
+        if (!passwordHasher.Verify(
+            request.Password, user.PasswordHash))
+        {
+            throw new UnauthorizedException(
+                "Invalid email or password.");
+        }
+
+        var role = user.Role?.Name
+            ?? throw new UnauthorizedException(
+                "Invalid email or password.");
+
+        var (token, expiresAt) = tokenService.CreateToken(
+            user.Id,
+            user.Email,
+            role);
+
+        return new LoginResponse(
+            user.Id,
+            user.FullName,
+            user.Email,
+            role,
+            token,
+            expiresAt
+        );
+    }
     public async Task<OwnerUpgradeResponse> RequestOwnerRoleAsync()
     {
         var user = await userRepository
