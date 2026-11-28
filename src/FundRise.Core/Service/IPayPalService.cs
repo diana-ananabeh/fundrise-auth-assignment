@@ -19,6 +19,9 @@ public interface IPayPalService
 
     Task<string> GetCaptureIdAsync(string orderId);
 
+    // FR-21: Refund a captured payment in full
+    Task<PayPalRefundResponse> RefundPaymentAsync(string captureId, int pledgeId);
+
     Task<string> RefundCaptureAsync(string captureId);
     Task<PayPalCaptureResponse> GetCaptureDetailsAsync(string orderId);
 }

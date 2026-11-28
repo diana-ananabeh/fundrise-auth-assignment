@@ -1,9 +1,9 @@
 ﻿
 using FluentValidation;
 using FundRise.Core.DTOs.Campaigns;
-using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
+using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
@@ -29,22 +29,14 @@ public class CampaignService(
         if (category is null)
             throw new NotFoundException("Category not found.");
 
-        var campaign = new Campaign
-        {
-            Title = request.Title,
-            Summary = request.Summary,
-            Story = request.Story,
-            CategoryId = request.CategoryId,
-            Goal = request.Goal,
-            DurationDays = request.DurationDays,
-            CoverImageUrl = request.CoverImageUrl,
-            OwnerId = currentUser.Id,
-            Status = CampaignStatus.Draft
-        };
+        var campaign = request.ToEntity();
+
+        campaign.OwnerId = currentUser.Id;
+        campaign.Status = CampaignStatus.Draft;
 
         await campaignRepository.AddAsync(campaign);
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> UpdateAsync(
@@ -83,7 +75,7 @@ public class CampaignService(
 
         await campaignRepository.UpdateAsync(campaign);
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> GetByIdAsync(int id)
@@ -96,7 +88,7 @@ public class CampaignService(
         if (campaign.OwnerId != currentUser.Id)
             throw new ForbiddenException("You are not allowed to view this campaign.");
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<List<CampaignResponse>> GetPendingReviewAsync()
@@ -104,7 +96,7 @@ public class CampaignService(
         var campaigns = await campaignRepository.GetPendingReviewAsync();
 
         return campaigns
-            .Select(MapToResponse)
+            .Select(campaign => campaign.ToResponse())
             .ToList();
     }
 
@@ -137,7 +129,7 @@ public class CampaignService(
             "New campaign pending review",
             $"Campaign '{campaign.Title}' has been submitted for review.");
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> ApproveAsync(int id)
@@ -163,7 +155,7 @@ public class CampaignService(
             "Campaign approved",
             $"Your campaign '{campaign.Title}' has been approved and is now live.");
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> RejectAsync(
@@ -196,7 +188,7 @@ public class CampaignService(
             "Campaign rejected",
             $"Your campaign '{campaign.Title}' has been rejected. Reason: {request.Reason}");
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<CampaignResponse> ResubmitAsync(int id)
@@ -226,7 +218,7 @@ public class CampaignService(
 
         await campaignRepository.UpdateAsync(campaign);
 
-        return MapToResponse(campaign);
+        return campaign.ToResponse();
     }
 
     public async Task<List<CampaignResponse>> GetAllAsync()
@@ -235,27 +227,7 @@ public class CampaignService(
             .GetAllByOwnerIdAsync(currentUser.Id);
 
         return campaigns
-            .Select(MapToResponse)
+            .Select(campaign => campaign.ToResponse())
             .ToList();
-    }
-
-    private static CampaignResponse MapToResponse(Campaign campaign)
-    {
-        return new CampaignResponse(
-            campaign.Id,
-            campaign.Title,
-            campaign.Summary,
-            campaign.Story,
-            campaign.CategoryId,
-            campaign.Goal,
-            campaign.DurationDays,
-            campaign.CoverImageUrl,
-            campaign.Status,
-            campaign.CreatedAt,
-            campaign.SubmittedAt,
-            campaign.LaunchedAt,
-            campaign.EndDate,
-            campaign.DecisionReason
-        );
     }
 }

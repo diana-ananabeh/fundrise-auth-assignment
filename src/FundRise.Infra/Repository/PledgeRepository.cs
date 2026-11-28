@@ -269,30 +269,70 @@ public class PledgeRepository(AppDbContext context)
 
         return result;
     }
-     // FR-18: Get all pledges belonging to the current backer
-public async Task<List<Pledge>> GetMyPledgesAsync(int backerId)
-{
-    return await context.Pledges
-        .AsNoTracking()
-        .Include(x => x.Campaign)
-        .Include(x => x.RewardTier)
-        .Where(x => x.BackerId == backerId)
-        .OrderByDescending(x => x.CreatedAt)
-        .ToListAsync();
-}
+    // FR-18: Get all pledges belonging to the current backer
+    public async Task<List<Pledge>> GetMyPledgesAsync(int backerId)
+    {
+        return await context.Pledges
+            .AsNoTracking()
+            .Include(x => x.Campaign)
+            .Include(x => x.RewardTier)
+            .Where(x => x.BackerId == backerId)
+            .OrderByDescending(x => x.CreatedAt)
+            .ToListAsync();
+    }
 
-// FR-18: Get a specific pledge belonging to the current backer
-public async Task<Pledge?> GetMyPledgeByIdAsync(
-    int pledgeId,
-    int backerId)
-{
-    return await context.Pledges
-        .AsNoTracking()
-        .Include(x => x.Campaign)
-        .Include(x => x.RewardTier)
-        .Include(x => x.Backer)
-        .FirstOrDefaultAsync(x =>
-            x.Id == pledgeId &&
-            x.BackerId == backerId);
-}
+    // FR-18: Get a specific pledge belonging to the current backer
+    public async Task<Pledge?> GetMyPledgeByIdAsync(
+        int pledgeId,
+        int backerId)
+    {
+        return await context.Pledges
+            .AsNoTracking()
+            .Include(x => x.Campaign)
+            .Include(x => x.RewardTier)
+            .Include(x => x.Backer)
+            .FirstOrDefaultAsync(x =>
+                x.Id == pledgeId &&
+                x.BackerId == backerId);
+    }
+    // FR-21: Get every Paid pledge of a campaign
+    public async Task<List<Pledge>> GetPaidPledgesByCampaignAsync(
+        int campaignId)
+    {
+        return await context.Pledges
+            .AsNoTracking()
+            .Where(x =>
+                x.CampaignId == campaignId &&
+                x.Status == PledgeStatus.Paid)
+            .OrderBy(x => x.Id)
+            .ToListAsync();
+    }
+
+    // FR-21: Paid -> Refunded
+    public async Task<bool> MarkPledgeRefundedAsync(
+        int pledgeId,
+        string refundReference)
+    {
+        var refundedAt = DateTime.UtcNow;
+
+        // The Status check makes this safe: if two runs finish the same pledge,
+        // only the first one changes a row.
+        var updatedRows = await context.Pledges
+            .Where(x =>
+                x.Id == pledgeId &&
+                x.Status == PledgeStatus.Paid)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    x => x.Status,
+                    PledgeStatus.Refunded)
+                .SetProperty(
+                    x => x.RefundReference,
+                    refundReference)
+                .SetProperty(
+                    x => x.RefundedAt,
+                    refundedAt));
+
+        return updatedRows == 1;
+    }
+
 }

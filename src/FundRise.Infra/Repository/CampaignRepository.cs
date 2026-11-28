@@ -1,5 +1,4 @@
-﻿
-using FundRise.Core.Entities;
+﻿using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Repository;
 using FundRise.Infra.Data;

@@ -1,5 +1,4 @@
-﻿
-using FundRise.Core.DTOs.Campaigns;
+﻿using FundRise.Core.DTOs.Campaigns;
 
 namespace FundRise.Core.Service;
 

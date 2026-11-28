@@ -1,4 +1,5 @@
-# [diana ananbeh]
+# Diana Ananbeh
 
-- **GitHub:** [@OmarSalah885](https://github.com)
-- **Intro:** [Intro: Backend enthusiast, team leader, and proud fried potato lover as.]
+- **GitHub:** [@diana-ananabeh](https://github.com/diana-ananabeh)
+- **Intro:** Backend developer
+- **Role:** Backend Developer

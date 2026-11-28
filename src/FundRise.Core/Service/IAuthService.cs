@@ -8,4 +8,7 @@ public interface IAuthService
         RegisterRequest request);
 
     Task<OwnerUpgradeResponse> RequestOwnerRoleAsync();
+
+    Task<LoginResponse> LoginAsync(
+        LoginRequest request);
 }

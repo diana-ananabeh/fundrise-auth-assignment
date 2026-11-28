@@ -1,5 +1,4 @@
 ﻿
-
 using FundRise.Core.Entities;
 
 namespace FundRise.Core.Repository;

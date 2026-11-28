@@ -279,8 +279,15 @@ Policies only check the ROLE. "Is it YOUR campaign?" is checked in the service w
 - Refunds work the same way: call `IRefundQueue.EnqueueCampaignRefundsAsync(campaignId)` after the campaign's new status has been saved.
 - Until the real versions exist, the stubs only write a `[STUB]` line to the log.
 
+**Authentication (FR-02):**
+- Use `POST /api/Auth/login` with email and password to receive a JWT.
+- Copy the returned token and paste it into Swagger Authorize.
+- Invalid credentials and deactivated accounts return 401 Unauthorized.
+- Invalid request data returns 400 Bad Request.
+- Protected endpoints require a valid JWT and the appropriate role.
+- `DevAuthController` was removed in FR-02.
+
 **Temporary dev endpoints (delete them):**
-- `DevAuthController` gives a token for any role: `POST /api/dev/token?role=Admin`. Delete it in the FR-02 pull request (real login).
 - `DevErrorsController` shows every error response. Delete it in DOC-03.
 
 ## 9. Migrations (the most common conflict)
