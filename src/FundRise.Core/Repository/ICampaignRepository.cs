@@ -1,10 +1,13 @@
-﻿using FundRise.Core.Entities;
+﻿
+using FundRise.Core.Entities;
 
 namespace FundRise.Core.Repository;
 
 public interface ICampaignRepository
 {
     Task<Campaign?> GetByIdAsync(int id);
+
+    Task<List<Campaign>> GetPendingReviewAsync();
 
     Task AddAsync(Campaign campaign);
 
