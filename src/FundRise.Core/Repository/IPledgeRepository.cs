@@ -35,4 +35,12 @@ public interface IPledgeRepository
     Task<Pledge?> GetMyPledgeByIdAsync(
         int pledgeId,
         int backerId);
+
+    // FR-21: Get every Paid pledge of a campaign
+    Task<List<Pledge>> GetPaidPledgesByCampaignAsync(int campaignId);
+
+    // FR-21: Paid -> Refunded. Returns false if the pledge was no longer Paid.
+    Task<bool> MarkPledgeRefundedAsync(
+        int pledgeId,
+        string refundReference);
 }

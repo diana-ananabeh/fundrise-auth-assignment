@@ -294,6 +294,8 @@ public class PayPalService(
         return status;
     }
 
+
+
     // FR-17: Capture actual pledge payment
     public async Task<PayPalCaptureResponse> CapturePaymentAsync(
         string orderId)
@@ -432,6 +434,81 @@ public class PayPalService(
         {
             throw new ExternalServiceException(
                 "Unable to confirm PayPal payment capture.");
+        }
+    }
+
+    // FR-21: Refund a captured payment in full
+    public async Task<PayPalRefundResponse> RefundPaymentAsync(
+        string captureId,
+        int pledgeId)
+    {
+        try
+        {
+            string accessToken = await GetAccessTokenAsync();
+
+            string baseUrl = configuration["PayPal:BaseUrl"]
+                ?? "https://api-m.sandbox.paypal.com";
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"{baseUrl.TrimEnd('/')}/v2/payments/captures/{Uri.EscapeDataString(captureId)}/refund"
+            );
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    accessToken);
+
+            // The pledge id is the idempotency key: if Hangfire retries the job,
+            // PayPal sees the same key and never refunds the same pledge twice.
+            request.Headers.Add(
+                "PayPal-Request-Id",
+                $"refund-pledge-{pledgeId}");
+
+            // An empty body refunds the full captured amount.
+            request.Content = new StringContent(
+                "{}",
+                Encoding.UTF8,
+                "application/json"
+            );
+
+            using var response =
+                await httpClient.SendAsync(request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new ExternalServiceException(
+                    "PayPal did not accept the refund request.");
+            }
+
+            string json =
+                await response.Content.ReadAsStringAsync();
+
+            using var document = JsonDocument.Parse(json);
+
+            var root = document.RootElement;
+
+            string status = root
+                .GetProperty("status")
+                .GetString() ?? "UNKNOWN";
+
+            string? refundId = root
+                .GetProperty("id")
+                .GetString();
+
+            return new PayPalRefundResponse(
+                status,
+                refundId);
+        }
+        catch (Exception ex) when (
+            ex is HttpRequestException ||
+            ex is OperationCanceledException ||
+            ex is JsonException ||
+            ex is KeyNotFoundException ||
+            ex is InvalidOperationException)
+        {
+            throw new ExternalServiceException(
+                "Unable to confirm PayPal refund.");
         }
     }
 
