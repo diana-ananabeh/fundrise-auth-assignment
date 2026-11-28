@@ -1,6 +1,7 @@
 using FundRise.Core.Constants;
 using FundRise.Core.Service;
 using FundRise.Infra.Jobs;
+using FundRise.Infra.Service;
 using Hangfire;
 using Hangfire.Dashboard;
 using Hangfire.PostgreSql;
@@ -37,6 +38,11 @@ public static class HangfireExtensions
         services.AddScoped<CloseEndedCampaignsJob>();
         services.AddScoped<EndingSoonJob>();
         services.AddScoped<CleanupPendingPledgesJob>();
+        // FR-21: the refund job and the service it calls
+        services.AddScoped<RefundCampaignPledgesJob>();
+        services.AddScoped<IRefundService, RefundService>();
+        // FR-21: the real queue replaces the FND-05 stub
+        services.AddScoped<IRefundQueue, HangfireRefundQueue>();
 
         services.AddScoped<IJobTrigger, HangfireJobTrigger>();
         return services;
