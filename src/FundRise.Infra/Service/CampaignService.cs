@@ -229,6 +229,16 @@ public class CampaignService(
         return MapToResponse(campaign);
     }
 
+    public async Task<List<CampaignResponse>> GetAllAsync()
+    {
+        var campaigns = await campaignRepository
+            .GetAllByOwnerIdAsync(currentUser.Id);
+
+        return campaigns
+            .Select(MapToResponse)
+            .ToList();
+    }
+
     private static CampaignResponse MapToResponse(Campaign campaign)
     {
         return new CampaignResponse(

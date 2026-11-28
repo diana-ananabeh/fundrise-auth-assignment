@@ -22,6 +22,13 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
             .ToListAsync();
     }
 
+    public async Task<List<Campaign>> GetAllByOwnerIdAsync(int ownerId)
+    {
+        return await db.Campaigns
+            .Where(c => c.OwnerId == ownerId)
+            .ToListAsync();
+    }
+
     public async Task AddAsync(Campaign campaign)
     {
         await db.Campaigns.AddAsync(campaign);

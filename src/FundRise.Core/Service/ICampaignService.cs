@@ -11,6 +11,8 @@ public interface ICampaignService
 
     Task<CampaignResponse> GetByIdAsync(int id);
 
+    Task<List<CampaignResponse>> GetAllAsync();
+
     Task<List<CampaignResponse>> GetPendingReviewAsync();
 
     Task<CampaignResponse> SubmitAsync(int id);
