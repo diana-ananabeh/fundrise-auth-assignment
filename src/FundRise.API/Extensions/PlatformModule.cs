@@ -16,7 +16,7 @@ public static class PlatformModule
         //   IRefundQueue         -> RefundQueue           (Omar, FR-21 / JOB-01)
         services.AddScoped<INotificationService, StubNotificationService>();
         services.AddScoped<IEmailSender, StubEmailSender>();
-        services.AddScoped<IRefundQueue, StubRefundQueue>();
+
 
         // services.AddScoped<IExampleRepository, ExampleRepository>();
         // services.AddScoped<IExampleService, ExampleService>();
