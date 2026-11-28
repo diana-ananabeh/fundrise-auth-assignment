@@ -1,8 +1,10 @@
 
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
+using FundRise.Core.Storage;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
+using FundRise.Infra.Storage;
 
 namespace FundRise.API.Extensions;
 
@@ -18,6 +20,9 @@ public static class CampaignsModule
         // Campaign Management (FR-08)
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<ICampaignService, CampaignService>();
+
+        // Campaign Image Storage
+        services.AddScoped<IImageService, LocalImageService>();
 
         // Reward Tiers (FR-09)
         services.AddScoped<IRewardTierRepository, RewardTierRepository>();

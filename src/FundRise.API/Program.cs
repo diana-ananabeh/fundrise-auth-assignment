@@ -1,3 +1,4 @@
+
 using FluentValidation;
 using FundRise.API.Extensions;
 using FundRise.API.Middleware;
@@ -6,12 +7,20 @@ using FundRise.Infra.Data;
 using FundRise.Infra.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
 // FR-18: Configure QuestPDF license
 QuestPDF.Settings.License = LicenseType.Community;
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter());
+    });
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerWithJwt();
 
@@ -46,7 +55,9 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 }
+
 app.RegisterRecurringJobs();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

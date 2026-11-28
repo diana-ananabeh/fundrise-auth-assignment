@@ -9,4 +9,6 @@ public interface ICampaignService
     Task<CampaignResponse> UpdateAsync(int id, UpdateCampaignRequest request);
 
     Task<CampaignResponse> GetByIdAsync(int id);
+
+    Task<List<CampaignResponse>> GetAllAsync();
 }
