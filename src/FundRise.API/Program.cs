@@ -35,9 +35,8 @@ builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddIdentityModule();
 builder.Services.AddCampaignsModule();
 builder.Services.AddPaymentsModule();
-builder.Services.AddSocialModule();
-builder.Services.AddPlatformModule();
-
+ builder.Services.AddSocialModule();
+ builder.Services.AddPlatformModule();
 var app = builder.Build();
 
 app.UseExceptionHandler();
