@@ -8,4 +8,9 @@ public interface IProfileService
 
     Task<ProfileResponse> UpdateProfileAsync(
         UpdateProfileRequest request);
+
+    Task<ProfileResponse> UploadProfilePhotoAsync(
+        Stream content,
+        string fileName,
+        long length);
 }

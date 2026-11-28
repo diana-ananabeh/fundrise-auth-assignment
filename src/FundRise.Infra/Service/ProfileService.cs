@@ -6,13 +6,15 @@ using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using FundRise.Core.Storage;
 
 namespace FundRise.Infra.Service;
 
 public class ProfileService(
     IUserRepository userRepository,
     ICurrentUser currentUser,
-    IValidator<UpdateProfileRequest> updateValidator
+    IValidator<UpdateProfileRequest> updateValidator,
+    IImageService imageService
 ) : IProfileService
 {
     public async Task<ProfileResponse> GetProfileAsync()
@@ -36,7 +38,29 @@ public class ProfileService(
 
         return user.ToProfileResponse(user.Role!.Name);
     }
+    public async Task<ProfileResponse> UploadProfilePhotoAsync(
+    Stream content,
+    string fileName,
+    long length)
+    {
+        var user = await GetCurrentUserAsync();
 
+        var oldPhotoUrl = user.PhotoUrl;
+
+        var newPhotoUrl = await imageService
+            .SaveProfileImageAsync(
+                content,
+                fileName,
+                length);
+
+        user.PhotoUrl = newPhotoUrl;
+
+        await userRepository.UpdateAsync(user);
+
+        imageService.DeleteProfileImage(oldPhotoUrl);
+
+        return user.ToProfileResponse(user.Role!.Name);
+    }
     private async Task<User> GetCurrentUserAsync()
     {
         var user = await userRepository
