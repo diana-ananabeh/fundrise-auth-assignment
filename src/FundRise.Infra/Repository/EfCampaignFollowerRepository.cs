@@ -21,6 +21,19 @@ public class EfCampaignFollowerRepository(AppDbContext db) : ICampaignFollowerRe
             .FirstOrDefaultAsync(ct);
     }
 
+    public async Task<(int OwnerId, CampaignStatus Status, string Title)?> GetCampaignSummaryAsync(
+        int campaignId,
+        CancellationToken ct = default)
+    {
+        var campaign = await db.Campaigns
+            .AsNoTracking()
+            .Where(c => c.Id == campaignId)
+            .Select(c => new { c.OwnerId, c.Status, c.Title })
+            .FirstOrDefaultAsync(ct);
+
+        return campaign is null ? null : (campaign.OwnerId, campaign.Status, campaign.Title);
+    }
+
     public async Task<bool> ExistsAsync(int campaignId, int userId, CancellationToken ct = default)
     {
         return await db.CampaignFollowers
