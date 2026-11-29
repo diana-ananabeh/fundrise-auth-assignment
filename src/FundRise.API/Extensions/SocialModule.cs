@@ -1,5 +1,6 @@
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
+using FundRise.Infra.Email;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
 
@@ -18,6 +19,8 @@ public static class SocialModule
         services.AddScoped<INotificationRepository, EfNotificationRepository>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationQueryService, NotificationService>();
+        services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.SectionName);
+        services.AddScoped<IEmailSender, MailKitEmailSender>();
 
         return services;
     }
