@@ -47,7 +47,7 @@ public class CampaignsController(
         return Ok(campaign);
     }
 
-    [Authorize(Policy = Policies.OwnerOnly)]
+    [Authorize(Roles = "Admin,CampaignOwner")]
     [HttpGet]
     public async Task<ActionResult<List<CampaignResponse>>> GetAll()
     {
