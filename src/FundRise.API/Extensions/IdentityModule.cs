@@ -5,6 +5,7 @@ using FundRise.Core.Service;
 using FundRise.Core.Validators;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
+using FundRise.Core.DTOs.Profile;
 
 namespace FundRise.API.Extensions;
 
@@ -25,6 +26,10 @@ public static class IdentityModule
         services.AddScoped<   IValidator<RegisterRequest>,  RegisterRequestValidator>();
         //login 
         services.AddScoped<  IValidator<LoginRequest>,  LoginRequestValidator>();
+        // FR-05: Profile management
+        services.AddScoped<IProfileService, ProfileService>();
+
+        services.AddScoped<   IValidator<UpdateProfileRequest>,   UpdateProfileRequestValidator>();
 
         return services;
     }
