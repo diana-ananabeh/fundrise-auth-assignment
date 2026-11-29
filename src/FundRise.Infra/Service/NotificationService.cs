@@ -106,6 +106,12 @@ public class NotificationService(
         string? link,
         CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(_smtpSettings.Host))
+        {
+            logger.LogWarning("SMTP Host is not configured; skipping email notifications.");
+            return;
+        }
+
         // ONE query for all recipients (no query inside a loop)
         var recipients = await notificationRepository.GetRecipientsAsync(userIds, ct);
 
@@ -123,10 +129,10 @@ public class NotificationService(
 
                 await emailSender.SendAsync(email.ToEmail, email.Subject, email.HtmlBody, ct);
             }
-            catch (ExternalServiceException ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // The in-app notification is already saved.
-                // A broken SMTP server must not break the caller.
+                // Any email/template failure must not break the caller.
                 logger.LogWarning(ex,
                     "Email to user {UserId} failed; in-app notification was saved.",
                     recipient.UserId);
