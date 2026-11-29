@@ -1,5 +1,6 @@
-﻿
-using FluentValidation;
+﻿using FluentValidation;
+using FundRise.Core.Constants;
+using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
@@ -7,20 +8,25 @@ using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using FundRise.Core.Workflow;
+using Microsoft.Extensions.Logging;
 
 namespace FundRise.Infra.Service;
 
 public class CampaignService(
     ICampaignRepository campaignRepository,
     ICategoryRepository categoryRepository,
+    IRewardTierRepository rewardTierRepository,
     ICurrentUser currentUser,
+    INotificationService notificationService,
     IValidator<CreateCampaignRequest> createValidator,
-    IValidator<UpdateCampaignRequest> updateValidator) : ICampaignService
+    IValidator<UpdateCampaignRequest> updateValidator,
+    IValidator<RejectCampaignRequest> rejectValidator,
+    ILogger<CampaignService> logger
+) : ICampaignService
 {
-    public async Task<CampaignResponse> CreateAsync(
-        CreateCampaignRequest request)
+    public async Task<CampaignResponse> CreateAsync(CreateCampaignRequest request)
     {
-        // Validate request before saving
         await createValidator.ValidateAndThrowAsync(request);
 
         var category = await categoryRepository.GetByIdAsync(request.CategoryId);
@@ -48,14 +54,11 @@ public class CampaignService(
             throw new NotFoundException("Campaign not found.");
 
         if (campaign.OwnerId != currentUser.Id)
-            throw new ForbiddenException(
-                "You are not allowed to edit this campaign.");
+            throw new ForbiddenException("You are not allowed to update this campaign.");
 
-        if (campaign.Status != CampaignStatus.Draft)
-            throw new BadRequestException(
-                "Only draft campaigns can be edited.");
+        // Draft or Rejected only (the rule lives in CampaignTransitions)
+        CampaignTransitions.EnsureEditable(campaign.Status);
 
-        // Validate request before updating
         await updateValidator.ValidateAndThrowAsync(request);
 
         var category = await categoryRepository.GetByIdAsync(request.CategoryId);
@@ -63,40 +66,181 @@ public class CampaignService(
         if (category is null)
             throw new NotFoundException("Category not found.");
 
-        campaign.Title = request.Title.Trim();
-        campaign.Summary = request.Summary.Trim();
-        campaign.Story = request.Story.Trim();
+        campaign.Title = request.Title;
+        campaign.Summary = request.Summary;
+        campaign.Story = request.Story;
         campaign.CategoryId = request.CategoryId;
         campaign.Goal = request.Goal;
         campaign.DurationDays = request.DurationDays;
-        campaign.CoverImageUrl = request.CoverImageUrl?.Trim();
+        campaign.CoverImageUrl = request.CoverImageUrl;
 
         await campaignRepository.UpdateAsync(campaign);
 
         return campaign.ToResponse();
     }
 
+    // Brief section 2: a campaign that is not public is visible to its owner and to Admins
     public async Task<CampaignResponse> GetByIdAsync(int id)
     {
-        var campaign = await campaignRepository.GetByIdAsync(id);
+        var campaign = await campaignRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
 
-        if (campaign is null)
-            throw new NotFoundException("Campaign not found.");
-
-        if (campaign.OwnerId != currentUser.Id)
-            throw new ForbiddenException(
-                "You are not allowed to view this campaign.");
+        if (!currentUser.IsInRole(Roles.Admin) && campaign.OwnerId != currentUser.Id)
+            throw new ForbiddenException("You are not allowed to view this campaign.");
 
         return campaign.ToResponse();
     }
 
-    public async Task<List<CampaignResponse>> GetAllAsync()
-    {
-        var campaigns = await campaignRepository
-            .GetAllByOwnerIdAsync(currentUser.Id);
+    public async Task<PagedResult<CampaignResponse>> GetMyCampaignsAsync(
+        int page, int pageSize)
+        => await campaignRepository.GetPagedByOwnerIdAsync(currentUser.Id, page, pageSize);
 
-        return campaigns
-            .Select(campaign => campaign.ToResponse())
-            .ToList();
+    // ---------------------------------------------------------------
+    // FR-10: Submit, approve, reject, resubmit (brief section 5.1)
+    // The status changes only here, in the service layer. The client
+    // never sends a status. CampaignTransitions decides if a change
+    // is allowed and throws 400 if it is not.
+    // Notifications are sent AFTER the status is saved, and a
+    // notification problem never turns a saved action into a 500.
+    // ---------------------------------------------------------------
+
+    public async Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(
+        int page, int pageSize)
+        => await campaignRepository.GetPendingReviewAsync(page, pageSize);
+
+    // Draft -> PendingReview (owner)
+    public async Task<CampaignResponse> SubmitAsync(int id)
+    {
+        var campaign = await campaignRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        if (campaign.OwnerId != currentUser.Id)
+            throw new ForbiddenException("You are not allowed to submit this campaign.");
+
+        CampaignTransitions.EnsureCanSubmit(campaign.Status);
+        await EnsureHasRewardTierAsync(id, "submitting");
+
+        campaign.Status = CampaignStatus.PendingReview;
+        campaign.SubmittedAt = DateTime.UtcNow;
+
+        await campaignRepository.UpdateAsync(campaign);
+
+        await TryNotifyAsync(
+            () => notificationService.NotifyAdminsAsync(
+                "New campaign pending review",
+                $"Campaign '{campaign.Title}' has been submitted for review.",
+                $"/admin/campaigns/{campaign.Id}/review"),
+            campaign.Id,
+            "submit");
+
+        return campaign.ToResponse();
+    }
+
+    // PendingReview -> Live (admin)
+    public async Task<CampaignResponse> ApproveAsync(int id)
+    {
+        var campaign = await campaignRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        CampaignTransitions.EnsureCanApprove(campaign.Status);
+
+        var now = DateTime.UtcNow;
+
+        campaign.Status = CampaignStatus.Live;
+        campaign.LaunchedAt = now;
+        campaign.EndDate = now.AddDays(campaign.DurationDays);
+        campaign.DecisionReason = null;
+
+        await campaignRepository.UpdateAsync(campaign);
+
+        await TryNotifyAsync(
+            () => notificationService.NotifyAsync(
+                campaign.OwnerId,
+                "Campaign approved",
+                $"Your campaign '{campaign.Title}' has been approved and is now live.",
+                $"/campaigns/{campaign.Id}"),
+            campaign.Id,
+            "approve");
+
+        return campaign.ToResponse();
+    }
+
+    // PendingReview -> Rejected (admin, reason required)
+    public async Task<CampaignResponse> RejectAsync(
+        int id,
+        RejectCampaignRequest request)
+    {
+        await rejectValidator.ValidateAndThrowAsync(request);
+
+        var campaign = await campaignRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        CampaignTransitions.EnsureCanReject(campaign.Status);
+
+        var reason = request.Reason.Trim();
+
+        campaign.Status = CampaignStatus.Rejected;
+        campaign.DecisionReason = reason;
+
+        await campaignRepository.UpdateAsync(campaign);
+
+        await TryNotifyAsync(
+    () => notificationService.NotifyAsync(
+        campaign.OwnerId,
+        "Campaign rejected",
+        $"Your campaign '{campaign.Title}' has been rejected. Please review the rejection reason.",
+        $"/campaigns/{campaign.Id}"),
+    campaign.Id,
+    "reject");
+
+        return campaign.ToResponse();
+    }
+
+    // Rejected -> PendingReview (owner, after editing the campaign).
+    // The brief gives "None" as the side effect, so admins are NOT notified here.
+    public async Task<CampaignResponse> ResubmitAsync(int id)
+    {
+        var campaign = await campaignRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        if (campaign.OwnerId != currentUser.Id)
+            throw new ForbiddenException("You are not allowed to resubmit this campaign.");
+
+        CampaignTransitions.EnsureCanResubmit(campaign.Status);
+        await EnsureHasRewardTierAsync(id, "resubmitting");
+
+        campaign.Status = CampaignStatus.PendingReview;
+        campaign.SubmittedAt = DateTime.UtcNow;
+        campaign.DecisionReason = null;
+
+        await campaignRepository.UpdateAsync(campaign);
+
+        return campaign.ToResponse();
+    }
+
+    // Brief section 5.1: submit and resubmit both need at least one reward tier
+    private async Task EnsureHasRewardTierAsync(int campaignId, string action)
+    {
+        if (!await rewardTierRepository.AnyByCampaignIdAsync(campaignId))
+            throw new BadRequestException(
+                $"At least one reward tier is required before {action} a campaign.");
+    }
+
+    // The status is already saved when we get here. If the notification fails
+    // we log a warning and carry on, so the client still gets its 200.
+    private async Task TryNotifyAsync(Func<Task> notify, int campaignId, string action)
+    {
+        try
+        {
+            await notify();
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "[CAMPAIGN] {Action} of campaign {CampaignId} was saved but the notification failed.",
+                action,
+                campaignId);
+        }
     }
 }

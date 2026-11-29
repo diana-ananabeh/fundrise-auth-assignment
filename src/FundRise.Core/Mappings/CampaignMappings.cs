@@ -16,16 +16,20 @@ public static class CampaignMappings
         campaign.DurationDays,
         campaign.CoverImageUrl,
         campaign.Status,
-        campaign.CreatedAt);
+        campaign.CreatedAt,
+        campaign.SubmittedAt,
+        campaign.LaunchedAt,
+        campaign.EndDate,
+        campaign.DecisionReason);
 
     public static Campaign ToEntity(this CreateCampaignRequest request) => new()
     {
+        Title = request.Title,
+        Summary = request.Summary,
+        Story = request.Story,
         CategoryId = request.CategoryId,
-        Title = request.Title.Trim(),
-        Summary = request.Summary.Trim(),
-        Story = request.Story.Trim(),
         Goal = request.Goal,
         DurationDays = request.DurationDays,
-        CoverImageUrl = request.CoverImageUrl?.Trim()
+        CoverImageUrl = request.CoverImageUrl
     };
 }

@@ -1,12 +1,11 @@
-﻿
-using FluentValidation;
+﻿using FluentValidation;
 using FundRise.Core.DTOs.RewardTiers;
 using FundRise.Core.Entities;
-using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using FundRise.Core.Workflow;
 
 namespace FundRise.Infra.Service;
 
@@ -31,6 +30,10 @@ public class RewardTierService(
         if (campaign.OwnerId != currentUser.Id)
             throw new ForbiddenException(
                 "You are not allowed to add reward tiers to this campaign.");
+
+        // Draft or Rejected only: an owner can fix tiers before resubmitting,
+        // but nobody can add tiers to a PendingReview or Live campaign.
+        CampaignTransitions.EnsureEditable(campaign.Status);
 
         var existingTiers =
             await rewardTierRepository.GetByCampaignIdAsync(campaignId);
@@ -85,9 +88,7 @@ public class RewardTierService(
             throw new ForbiddenException(
                 "You are not allowed to edit reward tiers in this campaign.");
 
-        if (campaign.Status != CampaignStatus.Draft)
-            throw new BadRequestException(
-                "Reward tiers can only be edited while the campaign is Draft.");
+        CampaignTransitions.EnsureEditable(campaign.Status);
 
         var rewardTier = await rewardTierRepository.GetByIdAsync(
             campaignId,
@@ -121,9 +122,7 @@ public class RewardTierService(
             throw new ForbiddenException(
                 "You are not allowed to delete reward tiers from this campaign.");
 
-        if (campaign.Status != CampaignStatus.Draft)
-            throw new BadRequestException(
-                "Reward tiers can only be deleted while the campaign is Draft.");
+        CampaignTransitions.EnsureEditable(campaign.Status);
 
         var rewardTier = await rewardTierRepository.GetByIdAsync(
             campaignId,

@@ -1,4 +1,5 @@
-﻿using FundRise.Core.Enums;
+﻿
+using FundRise.Core.Enums;
 
 namespace FundRise.Core.DTOs.Campaigns;
 
@@ -12,5 +13,9 @@ public record CampaignResponse(
     int DurationDays,
     string? CoverImageUrl,
     CampaignStatus Status,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    DateTime? SubmittedAt,
+    DateTime? LaunchedAt,
+    DateTime? EndDate,
+    string? DecisionReason
 );
