@@ -185,13 +185,13 @@ public class CampaignService(
         await campaignRepository.UpdateAsync(campaign);
 
         await TryNotifyAsync(
-            () => notificationService.NotifyAsync(
-                campaign.OwnerId,
-                "Campaign rejected",
-                $"Your campaign '{campaign.Title}' has been rejected. Reason: {reason}",
-                $"/campaigns/{campaign.Id}"),
-            campaign.Id,
-            "reject");
+    () => notificationService.NotifyAsync(
+        campaign.OwnerId,
+        "Campaign rejected",
+        $"Your campaign '{campaign.Title}' has been rejected. Please review the rejection reason.",
+        $"/campaigns/{campaign.Id}"),
+    campaign.Id,
+    "reject");
 
         return campaign.ToResponse();
     }
