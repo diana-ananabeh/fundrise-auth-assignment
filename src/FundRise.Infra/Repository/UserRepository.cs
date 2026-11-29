@@ -29,7 +29,26 @@ public class UserRepository(AppDbContext db) : IUserRepository
             .Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.Id == id);
     }
+    public async Task<List<User>> GetAllAsync(string? search = null)
+    {
+        var query = db.Users
+            .AsNoTracking()
+            .Include(u => u.Role)
+            .AsQueryable();
 
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var keyword = search.Trim();
+
+            query = query.Where(u =>
+                EF.Functions.ILike(u.FullName, $"%{keyword}%") ||
+                EF.Functions.ILike(u.Email, $"%{keyword}%"));
+        }
+
+        return await query
+            .OrderBy(u => u.Id)
+            .ToListAsync();
+    }
     public async Task AddAsync(User user)
     {
         db.Users.Add(user);
