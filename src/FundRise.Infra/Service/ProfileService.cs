@@ -55,11 +55,39 @@ public class ProfileService(
 
         user.PhotoUrl = newPhotoUrl;
 
-        await userRepository.UpdateAsync(user);
+        try
+        {
+            await userRepository.UpdateAsync(user);
+        }
+        catch
+        {
+            user.PhotoUrl = oldPhotoUrl;
 
-        imageService.DeleteProfileImage(oldPhotoUrl);
+            // Attempt to remove the unused new photo
+            TryDeletePhoto(newPhotoUrl);
+
+            throw;
+        }
+
+        // Remove the old photo after successful database update
+        TryDeletePhoto(oldPhotoUrl);
 
         return user.ToProfileResponse(user.Role!.Name);
+    }
+    private void TryDeletePhoto(string? photoUrl)
+    {
+        try
+        {
+            imageService.DeleteProfileImage(photoUrl);
+        }
+        catch (IOException)
+        {
+            // File cleanup failed.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // File cleanup permission denied.
+        }
     }
     private async Task<User> GetCurrentUserAsync()
     {

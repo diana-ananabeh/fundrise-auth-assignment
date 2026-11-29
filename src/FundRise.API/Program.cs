@@ -9,8 +9,10 @@ using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
 using System.Text.Json.Serialization;
 
-var builder = WebApplication.CreateBuilder(args);
+Directory.CreateDirectory(
+    Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
+var builder = WebApplication.CreateBuilder(args);
 // FR-18: Configure QuestPDF license
 QuestPDF.Settings.License = LicenseType.Community;
 
