@@ -21,6 +21,13 @@ public class RewardTierRepository(AppDbContext context)
             .ToListAsync();
     }
 
+    public async Task<bool> AnyByCampaignIdAsync(int campaignId)
+    {
+        return await context.RewardTiers
+            .AsNoTracking()
+            .AnyAsync(t => t.CampaignId == campaignId);
+    }
+
     public async Task<RewardTier?> GetByIdAsync(
         int campaignId,
         int rewardTierId)

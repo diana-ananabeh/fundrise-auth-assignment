@@ -1,4 +1,3 @@
-
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
 using FundRise.Core.Storage;
@@ -17,19 +16,16 @@ public static class CampaignsModule
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICategoryService, CategoryService>();
 
-        // Campaign Management (FR-08)
+        // Campaign Management (FR-08, FR-10)
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<ICampaignService, CampaignService>();
 
-        // Campaign Image Storage
+        // Campaign Image Storage (cover upload)
         services.AddScoped<IImageService, LocalImageService>();
 
         // Reward Tiers (FR-09)
         services.AddScoped<IRewardTierRepository, RewardTierRepository>();
         services.AddScoped<IRewardTierService, RewardTierService>();
-
-        // Campaign Image Upload
-        services.AddScoped<IImageService, LocalImageService>();
 
         return services;
     }

@@ -11,10 +11,12 @@ public static class PlatformModule
     public static IServiceCollection AddPlatformModule(this IServiceCollection services)
     {
         // FND-05 stubs. When the real version is ready, change ONLY the class name on the right:
-        //   INotificationService -> NotificationService   (Diana, FR-23 / FR-24)
         //   IEmailSender         -> MailKitEmailSender    (Diana, FR-24)
         //   IRefundQueue         -> RefundQueue           (Omar, FR-21 / JOB-01)
-        services.AddScoped<INotificationService, StubNotificationService>();
+        //
+        // INotificationService is NOT registered here any more: the real NotificationService
+        // is registered in SocialModule. This module runs LAST, so a stub here would replace
+        // the real one and notifications would only be logged, never saved.
         services.AddScoped<IEmailSender, StubEmailSender>();
 
 

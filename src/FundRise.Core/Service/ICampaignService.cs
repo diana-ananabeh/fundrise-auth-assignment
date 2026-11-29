@@ -1,4 +1,5 @@
-﻿using FundRise.Core.DTOs.Campaigns;
+﻿using FundRise.Core.DTOs;
+using FundRise.Core.DTOs.Campaigns;
 
 namespace FundRise.Core.Service;
 
@@ -10,9 +11,9 @@ public interface ICampaignService
 
     Task<CampaignResponse> GetByIdAsync(int id);
 
-    Task<List<CampaignResponse>> GetAllAsync();
+    Task<PagedResult<CampaignResponse>> GetMyCampaignsAsync(int page, int pageSize);
 
-    Task<List<CampaignResponse>> GetPendingReviewAsync();
+    Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(int page, int pageSize);
 
     Task<CampaignResponse> SubmitAsync(int id);
 

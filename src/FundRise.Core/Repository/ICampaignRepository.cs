@@ -1,4 +1,5 @@
-﻿
+﻿using FundRise.Core.DTOs;
+using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
 
 namespace FundRise.Core.Repository;
@@ -7,9 +8,11 @@ public interface ICampaignRepository
 {
     Task<Campaign?> GetByIdAsync(int id);
 
-    Task<List<Campaign>> GetPendingReviewAsync();
+    // Admin review queue: paged, projected straight into the response DTO
+    Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(int page, int pageSize);
 
-    Task<List<Campaign>> GetAllByOwnerIdAsync(int ownerId);
+    // The owner's own campaigns: paged, projected straight into the response DTO
+    Task<PagedResult<CampaignResponse>> GetPagedByOwnerIdAsync(int ownerId, int page, int pageSize);
 
     Task AddAsync(Campaign campaign);
 
