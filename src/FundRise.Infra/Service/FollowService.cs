@@ -7,19 +7,22 @@ using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using Microsoft.Extensions.Logging;
 
 namespace FundRise.Infra.Service;
 
 public class FollowService(
     ICampaignFollowerRepository followerRepository,
-    ICurrentUser currentUser) : IFollowService
+    ICurrentUser currentUser,
+    INotificationService notificationService,
+    ILogger<FollowService> logger) : IFollowService
 {
     public async Task<FollowCampaignResponse> FollowAsync(int campaignId, CancellationToken ct = default)
     {
-        var status = await followerRepository.GetCampaignStatusAsync(campaignId, ct)
+        var campaign = await followerRepository.GetCampaignSummaryAsync(campaignId, ct)
             ?? throw new NotFoundException($"Campaign {campaignId} was not found.");
 
-        if (status is CampaignStatus.Draft or CampaignStatus.PendingReview or CampaignStatus.Rejected)
+        if (campaign.Status is CampaignStatus.Draft or CampaignStatus.PendingReview or CampaignStatus.Rejected)
             throw new BadRequestException("You cannot follow a campaign that is not public yet.");
 
         var userId = currentUser.Id;
@@ -35,6 +38,26 @@ public class FollowService(
         };
 
         await followerRepository.AddAsync(follower, ct);
+
+        if (campaign.OwnerId != userId)
+        {
+            try
+            {
+                await notificationService.NotifyAsync(
+                    campaign.OwnerId,
+                    "New campaign follower",
+                    $"A user started following your campaign \"{campaign.Title}\".",
+                    $"/campaigns/{campaignId}",
+                    ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex,
+                    "Failed to send follow notification for campaign {CampaignId} to owner {OwnerId}.",
+                    campaignId,
+                    campaign.OwnerId);
+            }
+        }
 
         return follower.ToFollowResponse();
     }
