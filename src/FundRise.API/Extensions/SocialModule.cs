@@ -1,5 +1,6 @@
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
+using FundRise.Infra.Email;
 using FundRise.Infra.Jobs;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
@@ -22,6 +23,13 @@ public static class SocialModule
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationQueryService, NotificationService>();
 
+        // Email (FR-24): SmtpSettings from config/user-secrets + MailKit sender
+        services.AddOptions<SmtpSettings>()
+            .Configure<IConfiguration>((settings, config) =>
+                config.GetSection(SmtpSettings.SectionName).Bind(settings));
+        services.AddScoped<IEmailSender, MailKitEmailSender>();
+
+        // Jobs (FR-20)
         services.AddScoped<ICampaignClosingJob, CloseEndedCampaignsJob>();
         services.AddScoped<CloseEndedCampaignsJob>();
 
