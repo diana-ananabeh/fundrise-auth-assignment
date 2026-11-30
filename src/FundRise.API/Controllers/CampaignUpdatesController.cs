@@ -13,6 +13,12 @@ public class CampaignUpdatesController(ICampaignUpdateService updateService) : C
 {
     [HttpPost]
     [Authorize(Policy = Policies.OwnerOnly)]
+    [EndpointSummary("Post a campaign update and notify followers and paid backers")]
+    [ProducesResponseType(typeof(CampaignUpdateDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CampaignUpdateDto>> Create(
         int campaignId,
         CreateCampaignUpdateRequest request,
@@ -24,6 +30,9 @@ public class CampaignUpdatesController(ICampaignUpdateService updateService) : C
 
     [HttpGet]
     [AllowAnonymous]
+    [EndpointSummary("List paginated updates for a public campaign")]
+    [ProducesResponseType(typeof(PagedResult<CampaignUpdateDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResult<CampaignUpdateDto>>> GetAll(
         int campaignId,
         [FromQuery] int page = 1,
