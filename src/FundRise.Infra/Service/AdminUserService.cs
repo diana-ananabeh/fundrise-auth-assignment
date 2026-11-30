@@ -7,6 +7,7 @@ using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using FundRise.Core.DTOs;
 
 namespace FundRise.Infra.Service;
 
@@ -17,17 +18,15 @@ public class AdminUserService(
     IValidator<AssignRoleRequest> roleValidator)
     : IAdminUserService
 {
-    public async Task<List<AdminUserResponse>> GetAllAsync(
-        string? search = null)
+    public async Task<PagedResult<AdminUserResponse>> GetAllAsync(
+    string? search = null,
+    int page = 1,
+    int pageSize = 10)
     {
         await EnsureAdminAsync();
 
-        var users = await userRepository.GetAllAsync(search);
-
-        return users
-            .Select(user => user.ToAdminUserResponse(
-                user.Role!.Name))
-            .ToList();
+        return await userRepository.GetAllAsync(
+            search, page, pageSize);
     }
 
     public async Task<AdminUserResponse> AssignRoleAsync(

@@ -1,11 +1,14 @@
 ﻿using FundRise.Core.DTOs.Users;
+using FundRise.Core.DTOs;
 
 namespace FundRise.Core.Service;
 
 public interface IAdminUserService
 {
-    Task<List<AdminUserResponse>> GetAllAsync(
-        string? search = null);
+    Task<PagedResult<AdminUserResponse>> GetAllAsync(
+    string? search = null,
+    int page = 1,
+    int pageSize = 10);
 
     Task<AdminUserResponse> AssignRoleAsync(
         int id, AssignRoleRequest request);

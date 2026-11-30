@@ -9,6 +9,8 @@ using FundRise.Core.Security;
 using FundRise.Core.Validators;
 using FundRise.Infra.Service;
 using Xunit;
+using FundRise.Core.DTOs;
+using FundRise.Core.Mappings;
 
 namespace FundRise.Tests;
 
@@ -61,9 +63,87 @@ public class AdminUserServiceTests
     {
         var result = await _service.GetAllAsync();
 
-        Assert.Equal(2, result.Count);
+        Assert.Equal(2, result.Items.Count);
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(10, result.PageSize);
+        Assert.Equal(1, result.TotalPages);
     }
+    // Search by email
+    [Theory]
+    [InlineData("TEST BACKER", 2)]
+    [InlineData("test backer", 2)]
+    [InlineData("BACKER@EXAMPLE.COM", 2)]
+    [InlineData("ADMIN@EXAMPLE.COM", 1)]
+    public async Task GetAll_Search_ReturnsMatchingUsers(
+    string search, int expectedId)
+    {
+        var result = await _service.GetAllAsync(
+            search, 1, 10);
 
+        var user = Assert.Single(result.Items);
+
+        Assert.Equal(expectedId, user.Id);
+        Assert.Equal(1, result.TotalCount);
+    }
+    //Verify pagination
+    [Fact]
+    public async Task GetAll_PageTwo_ReturnsCorrectSlice()
+    {
+        var result = await _service.GetAllAsync(
+            null, 2, 1);
+
+        var user = Assert.Single(result.Items);
+
+        Assert.Equal(2, user.Id);
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal(2, result.Page);
+        Assert.Equal(1, result.PageSize);
+        Assert.Equal(2, result.TotalPages);
+    }
+    [Fact]
+    public async Task AssignRole_AnotherAdmin_CanDemote()
+    {
+        var target = _users.Users[1];
+
+        target.RoleId = 1;
+        target.Role = _roles.RolesList[0];
+
+        var result = await _service.AssignRoleAsync(
+            2, new AssignRoleRequest(Roles.Backer));
+
+        Assert.Equal(Roles.Backer, result.Role);
+        Assert.Equal(3, target.RoleId);
+        Assert.True(target.IsActive);
+        Assert.Equal(1, _users.UpdateCount);
+    }
+    //Demote another Admin
+    [Fact]
+    public async Task GetAll_NoMatch_ReturnsEmptyPage()
+    {
+        var result = await _service.GetAllAsync(
+            "NonExistentUser999", 1, 10);
+
+        Assert.Empty(result.Items);
+        Assert.Equal(0, result.TotalCount);
+        Assert.Equal(0, result.TotalPages);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(10, result.PageSize);
+    }
+    //Literal wildcard search
+    [Theory]
+    [InlineData("_")]
+    [InlineData("%")]
+    [InlineData("\\")]
+    public async Task GetAll_WildcardSearch_ReturnsEmptyPage(
+    string search)
+    {
+        var result = await _service.GetAllAsync(
+            search, 1, 10);
+
+        Assert.Empty(result.Items);
+        Assert.Equal(0, result.TotalCount);
+    }
     [Fact]
     public async Task GetAll_UnauthenticatedUser_ThrowsUnauthorized()
     {
@@ -237,20 +317,43 @@ public class AdminUserServiceTests
                 Users.FirstOrDefault(u => u.Id == id));
         }
 
-        public Task<List<User>> GetAllAsync(string? search = null)
+        public Task<PagedResult<AdminUserResponse>> GetAllAsync(
+    string? search,
+    int page,
+    int pageSize)
         {
             var query = Users.AsEnumerable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
+                var keyword = search.Trim();
+
                 query = query.Where(u =>
                     u.FullName.Contains(
-                        search, StringComparison.OrdinalIgnoreCase) ||
+                        keyword, StringComparison.OrdinalIgnoreCase) ||
                     u.Email.Contains(
-                        search, StringComparison.OrdinalIgnoreCase));
+                        keyword, StringComparison.OrdinalIgnoreCase));
             }
 
-            return Task.FromResult(query.ToList());
+            var total = query.Count();
+
+            var offset = (long)(page - 1) * pageSize;
+
+            List<AdminUserResponse> items = [];
+
+            if (offset < total)
+            {
+                items = query
+                    .OrderBy(u => u.Id)
+                    .Skip((int)offset)
+                    .Take(pageSize)
+                    .Select(u => u.ToAdminUserResponse(u.Role!.Name))
+                    .ToList();
+            }
+
+            return Task.FromResult(
+                new PagedResult<AdminUserResponse>(
+                    items, total, page, pageSize));
         }
 
         public Task AddAsync(User user)

@@ -1,4 +1,6 @@
 ﻿using FundRise.Core.Entities;
+using FundRise.Core.DTOs;
+using FundRise.Core.DTOs.Users;
 
 namespace FundRise.Core.Repository;
 
@@ -10,7 +12,10 @@ public interface IUserRepository
 
     Task<User?> GetByIdAsync(int id);
 
-    Task<List<User>> GetAllAsync(string? search = null);
+    Task<PagedResult<AdminUserResponse>> GetAllAsync(
+     string? search,
+     int page,
+     int pageSize);
 
     Task AddAsync(User user);
 
