@@ -39,6 +39,11 @@ public static class CampaignTransitions
         Ensure(current, CampaignStatus.Rejected,
             "Only Rejected campaigns can be resubmitted.");
 
+    // Live -> Cancelled
+    public static void EnsureCanCancel(CampaignStatus current) =>
+        Ensure(current, CampaignStatus.Live,
+            "Only Live campaigns can be cancelled.");
+
     // Edit the campaign or its reward tiers
     public static void EnsureEditable(CampaignStatus current)
     {

@@ -153,4 +153,25 @@ public class CampaignTransitionsTests
 
         Assert.Contains("final status", exception.Message);
     }
+
+
+
+    [Fact]
+    public void EnsureCanCancel_Live_DoesNotThrow()
+    {
+        CampaignTransitions.EnsureCanCancel(CampaignStatus.Live);
+    }
+
+    [Theory]
+    [InlineData(CampaignStatus.Draft)]
+    [InlineData(CampaignStatus.PendingReview)]
+    [InlineData(CampaignStatus.Rejected)]
+    [InlineData(CampaignStatus.Successful)]
+    [InlineData(CampaignStatus.Failed)]
+    [InlineData(CampaignStatus.Cancelled)]
+    public void EnsureCanCancel_ThrowsForInvalidStatuses(CampaignStatus status)
+    {
+        Assert.Throws<BadRequestException>(
+            () => CampaignTransitions.EnsureCanCancel(status));
+    }
 }
