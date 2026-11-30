@@ -20,8 +20,15 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
         builder.Property(c => c.Goal).HasPrecision(18, 2);
         builder.Property(c => c.RaisedAmount).HasPrecision(18, 2);
 
-        // Stored as text ("Live", "Failed") so pgAdmin and the ERD are readable
-        builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(20);
+        // Stored as text ("Live", "Failed") so pgAdmin and the ERD are readable.
+        // IsConcurrencyToken: EF adds "AND Status = <the status we loaded>" to every UPDATE.
+        // If another request changed the status in between, no row matches and EF throws
+        // DbUpdateConcurrencyException (the repository turns it into 409).
+        // It is only a rule inside EF: no new column, no database change.
+        builder.Property(c => c.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsConcurrencyToken();
 
         builder.Property(c => c.CreatedAt).HasDefaultValueSql("now()");
 

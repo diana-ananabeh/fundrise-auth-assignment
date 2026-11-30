@@ -1,5 +1,5 @@
-﻿
-using FundRise.Core.Constants;
+﻿using FundRise.Core.Constants;
+using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Service;
 using FundRise.Core.Storage;
@@ -10,12 +10,19 @@ namespace FundRise.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CampaignsController(
     ICampaignService campaignService,
     IImageService imageService) : ControllerBase
 {
     [Authorize(Policy = Policies.OwnerOnly)]
     [HttpPost]
+    [EndpointSummary("Create a campaign (starts as Draft)")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CampaignResponse>> Create(
         CreateCampaignRequest request)
     {
@@ -29,6 +36,12 @@ public class CampaignsController(
 
     [Authorize(Policy = Policies.OwnerOnly)]
     [HttpPut("{id:int}")]
+    [EndpointSummary("Edit my campaign (Draft or Rejected only)")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CampaignResponse>> Update(
         int id,
         UpdateCampaignRequest request)
@@ -38,8 +51,14 @@ public class CampaignsController(
         return Ok(campaign);
     }
 
-    [Authorize(Policy = Policies.OwnerOnly)]
+    // The owner sees their own campaign. An Admin can see any campaign (to review it).
+    [Authorize(Policy = Policies.OwnerOrAdmin)]
     [HttpGet("{id:int}")]
+    [EndpointSummary("Get one campaign (its owner or an Admin)")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CampaignResponse>> GetById(int id)
     {
         var campaign = await campaignService.GetByIdAsync(id);
@@ -47,19 +66,118 @@ public class CampaignsController(
         return Ok(campaign);
     }
 
-    [Authorize(Roles = "Admin,CampaignOwner")]
-    [HttpGet]
-    public async Task<ActionResult<List<CampaignResponse>>> GetAll()
+    // Moved from GET api/campaigns, which is kept free for the public list (FR-11)
+    [Authorize(Policy = Policies.OwnerOnly)]
+    [HttpGet("mine")]
+    [EndpointSummary("List my campaigns, newest first (paged)")]
+    [ProducesResponseType(typeof(PagedResult<CampaignResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<PagedResult<CampaignResponse>>> GetMine(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
     {
-        var campaigns = await campaignService.GetAllAsync();
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
 
-        return Ok(campaigns);
+        var result = await campaignService.GetMyCampaignsAsync(page, pageSize);
+
+        return Ok(result);
+    }
+
+    // ---------------------------------------------------------------
+    // FR-10: Submit, approve, reject, resubmit
+    // ---------------------------------------------------------------
+
+    [Authorize(Policy = Policies.AdminOnly)]
+    [HttpGet("pending-review")]
+    [EndpointSummary("Admin review queue: PendingReview campaigns, oldest first (paged)")]
+    [ProducesResponseType(typeof(PagedResult<CampaignResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<PagedResult<CampaignResponse>>> GetPendingReview(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var result = await campaignService.GetPendingReviewAsync(page, pageSize);
+
+        return Ok(result);
+    }
+
+    [Authorize(Policy = Policies.OwnerOnly)]
+    [HttpPost("{id:int}/submit")]
+    [EndpointSummary("Submit my Draft campaign for review (needs at least one reward tier)")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CampaignResponse>> Submit(int id)
+    {
+        var campaign = await campaignService.SubmitAsync(id);
+
+        return Ok(campaign);
+    }
+
+    [Authorize(Policy = Policies.AdminOnly)]
+    [HttpPost("{id:int}/approve")]
+    [EndpointSummary("Approve a PendingReview campaign: it becomes Live and its end date is set")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CampaignResponse>> Approve(int id)
+    {
+        var campaign = await campaignService.ApproveAsync(id);
+
+        return Ok(campaign);
+    }
+
+    [Authorize(Policy = Policies.AdminOnly)]
+    [HttpPost("{id:int}/reject")]
+    [EndpointSummary("Reject a PendingReview campaign (a reason is required)")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CampaignResponse>> Reject(
+        int id,
+        RejectCampaignRequest request)
+    {
+        var campaign = await campaignService.RejectAsync(id, request);
+
+        return Ok(campaign);
+    }
+
+    [Authorize(Policy = Policies.OwnerOnly)]
+    [HttpPost("{id:int}/resubmit")]
+    [EndpointSummary("Resubmit my Rejected campaign for review (after editing it)")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CampaignResponse>> Resubmit(int id)
+    {
+        var campaign = await campaignService.ResubmitAsync(id);
+
+        return Ok(campaign);
     }
 
     // Campaign Image Upload
     [Authorize(Policy = Policies.OwnerOnly)]
     [HttpPost("upload-cover")]
     [Consumes("multipart/form-data")]
+    [EndpointSummary("Upload a campaign cover image")]
     public async Task<IActionResult> UploadCover(IFormFile file)
     {
         if (file is null)

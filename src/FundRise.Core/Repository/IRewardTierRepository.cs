@@ -8,6 +8,9 @@ public interface IRewardTierRepository
 
     Task<List<RewardTier>> GetByCampaignIdAsync(int campaignId);
 
+    // Checked in the database with AnyAsync, no need to load the tiers
+    Task<bool> AnyByCampaignIdAsync(int campaignId);
+
     Task<RewardTier?> GetByIdAsync(int campaignId, int rewardTierId);
 
     Task UpdateAsync(RewardTier rewardTier);

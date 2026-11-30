@@ -4,4 +4,5 @@
     <Project Path="src/FundRise.Core/FundRise.Core.csproj" />
     <Project Path="src/FundRise.Infra/FundRise.Infra.csproj" />
   </Folder>
+  <Project Path="FundRise.Tests/FundRise.Tests.csproj" Id="d6944881-c1a3-4185-b351-c2f2578c89f7" />
 </Solution>
