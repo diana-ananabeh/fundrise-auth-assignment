@@ -1,6 +1,7 @@
 ﻿using FundRise.Core.Constants;
 using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
+using FundRise.Core.Enums;
 using FundRise.Core.Service;
 using FundRise.Core.Storage;
 using Microsoft.AspNetCore.Authorization;
@@ -81,6 +82,41 @@ public class CampaignsController(
         pageSize = Math.Clamp(pageSize, 1, 50);
 
         var result = await campaignService.GetMyCampaignsAsync(page, pageSize);
+
+        return Ok(result);
+    }
+
+    // ---------------------------------------------------------------
+    // FR-11: Public campaign list (visitors included, no token needed)
+    // ---------------------------------------------------------------
+
+    [AllowAnonymous]
+    [HttpGet]
+    [EndpointSummary("Public campaign list: search, filters, sorting and paging")]
+    [EndpointDescription(
+        "No login needed. Only Live, Successful and Failed campaigns are returned. " +
+        "search: part of the title. categoryId: one category. " +
+        "status: Live, Successful or Failed (any other status gives 400). " +
+        "endingSoon=true: Live campaigns ending in the next 48 hours. " +
+        "sort: Newest (default), MostFunded or EndingSoon. " +
+        "pageSize is at most 50.")]
+    [ProducesResponseType(typeof(PagedResult<CampaignListItemResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<CampaignListItemResponse>>> GetPublic(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null,
+        [FromQuery] int? categoryId = null,
+        [FromQuery] CampaignStatus? status = null,
+        [FromQuery] bool endingSoon = false,
+        [FromQuery] CampaignSort sort = CampaignSort.Newest)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var request = new CampaignListRequest(search, categoryId, status, endingSoon, sort);
+
+        var result = await campaignService.GetPublicCampaignsAsync(page, pageSize, request);
 
         return Ok(result);
     }
