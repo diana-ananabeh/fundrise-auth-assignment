@@ -20,6 +20,7 @@ public interface ICampaignService
     Task<CampaignResponse> ApproveAsync(int id);
 
     Task<CampaignResponse> RejectAsync(int id, RejectCampaignRequest request);
+    Task<CampaignResponse> CancelAsync(int id, CancelCampaignRequest request);
 
     Task<CampaignResponse> ResubmitAsync(int id);
 }
