@@ -157,6 +157,25 @@ public class CampaignsController(
         return Ok(campaign);
     }
 
+    [Authorize(Policy = Policies.AdminOnly)]
+    [HttpPost("{id:int}/cancel")]
+    [EndpointSummary("Cancel a Live campaign (a reason is required). Its paid pledges are refunded")]
+    [ProducesResponseType(typeof(CampaignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<CampaignResponse>> Cancel(
+    int id,
+    CancelCampaignRequest request)
+    {
+        var campaign = await campaignService.CancelAsync(id, request);
+
+        return Ok(campaign);
+    }
+
     [Authorize(Policy = Policies.OwnerOnly)]
     [HttpPost("{id:int}/resubmit")]
     [EndpointSummary("Resubmit my Rejected campaign for review (after editing it)")]
