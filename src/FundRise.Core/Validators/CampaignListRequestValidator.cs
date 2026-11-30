@@ -9,8 +9,9 @@ public class CampaignListRequestValidator : AbstractValidator<CampaignListReques
 {
     public CampaignListRequestValidator()
     {
+        // Trim first, then check length (Omar review)
         RuleFor(x => x.Search)
-            .MaximumLength(CampaignListRules.MaxSearchLength)
+            .Must(s => string.IsNullOrWhiteSpace(s) || s.Trim().Length <= CampaignListRules.MaxSearchLength)
             .WithMessage($"Search text cannot exceed {CampaignListRules.MaxSearchLength} characters.");
 
         RuleFor(x => x.CategoryId)

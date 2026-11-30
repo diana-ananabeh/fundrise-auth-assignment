@@ -63,10 +63,17 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
                 .OrderByDescending(c => c.RaisedAmount)
                 .ThenByDescending(c => c.Id),
 
-            // Live campaigns first (closest end date first), then the closed ones
+            // Live (not yet past EndDate) first, closest end date first.
+            // Then closed campaigns (Successful / Failed / expired Live) newest first.
+            // Final ThenBy(Id) keeps paging stable.
             CampaignSort.EndingSoon => query
-                .OrderBy(c => c.Status == CampaignStatus.Live ? 0 : 1)
-                .ThenBy(c => c.EndDate)
+                .OrderBy(c => c.Status == CampaignStatus.Live && c.EndDate > now ? 0 : 1)
+                .ThenBy(c => c.Status == CampaignStatus.Live && c.EndDate > now
+                    ? c.EndDate
+                    : DateTime.MaxValue)
+                .ThenByDescending(c => c.Status != CampaignStatus.Live || c.EndDate <= now
+                    ? (c.ClosedAt ?? c.EndDate)
+                    : DateTime.MinValue)
                 .ThenBy(c => c.Id),
 
             _ => query
