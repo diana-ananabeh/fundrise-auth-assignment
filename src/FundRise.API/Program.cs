@@ -29,18 +29,38 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerWithJwt();
 
 // Database Configuration
+var seedDemoData =
+    builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>("SeedDemoData");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection"))
     .UseSeeding((context, _) =>
     {
-        AppDbSeeder.SeedAsync(
-            (AppDbContext)context).GetAwaiter().GetResult();
+        var db = (AppDbContext)context;
+
+        AppDbSeeder.SeedAsync(db)
+            .GetAwaiter().GetResult();
+
+        if (seedDemoData)
+        {
+            DemoDataSeeder.SeedAsync(db)
+                .GetAwaiter().GetResult();
+        }
     })
     .UseAsyncSeeding(async (context, _, cancellationToken) =>
     {
+        var db = (AppDbContext)context;
+
         await AppDbSeeder.SeedAsync(
-            (AppDbContext)context, cancellationToken);
+            db, cancellationToken);
+
+        if (seedDemoData)
+        {
+            await DemoDataSeeder.SeedAsync(
+                db, cancellationToken);
+        }
     }));
 
 // FluentValidation
