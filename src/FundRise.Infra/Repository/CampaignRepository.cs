@@ -1,4 +1,5 @@
-﻿using FundRise.Core.DTOs;
+﻿using FundRise.Core.Constants;
+using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
@@ -15,6 +16,92 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
     {
         return await db.Campaigns
             .FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<PagedResult<CampaignListItemResponse>> GetPublicPagedAsync(
+        int page, int pageSize, CampaignListRequest request)
+    {
+        var now = DateTime.UtcNow;
+
+        // Brief section 2: the public only sees Live, Successful and Failed campaigns
+        var query = db.Campaigns
+            .AsNoTracking()
+            .Where(c => c.Status == CampaignStatus.Live
+                     || c.Status == CampaignStatus.Successful
+                     || c.Status == CampaignStatus.Failed);
+
+        // Search by title, ignoring upper/lower case. Contains (not LIKE) means a
+        // "%" or "_" typed by the user is plain text, not a wildcard.
+        if (!string.IsNullOrEmpty(request.Search))
+        {
+            var term = request.Search.ToLower();
+            query = query.Where(c => c.Title.ToLower().Contains(term));
+        }
+
+        if (request.CategoryId.HasValue)
+            query = query.Where(c => c.CategoryId == request.CategoryId.Value);
+
+        if (request.Status.HasValue)
+            query = query.Where(c => c.Status == request.Status.Value);
+
+        // Ending soon: still Live and ending inside the window
+        if (request.EndingSoon)
+        {
+            var limit = now.AddHours(CampaignListRules.EndingSoonHours);
+            query = query.Where(c => c.Status == CampaignStatus.Live
+                                  && c.EndDate > now
+                                  && c.EndDate <= limit);
+        }
+
+        var total = await query.CountAsync();
+
+        // ALWAYS order before Skip. The last ThenBy(Id) keeps the order stable when two
+        // campaigns have the same value, so a campaign never shows on two pages.
+        IOrderedQueryable<Campaign> ordered = request.Sort switch
+        {
+            CampaignSort.MostFunded => query
+                .OrderByDescending(c => c.RaisedAmount)
+                .ThenByDescending(c => c.Id),
+
+            // Live campaigns first (closest end date first), then the closed ones
+            CampaignSort.EndingSoon => query
+                .OrderBy(c => c.Status == CampaignStatus.Live ? 0 : 1)
+                .ThenBy(c => c.EndDate)
+                .ThenBy(c => c.Id),
+
+            _ => query
+                .OrderByDescending(c => c.LaunchedAt ?? c.CreatedAt)
+                .ThenByDescending(c => c.Id)
+        };
+
+        // (page - 1) * pageSize can overflow an int for a huge page number.
+        // Past int.MaxValue there is nothing to return, so the page is simply empty.
+        var skip = (long)(page - 1) * pageSize;
+
+        List<CampaignListItemResponse> items = [];
+
+        if (skip <= int.MaxValue)
+        {
+            items = await ordered
+                .Skip((int)skip)
+                .Take(pageSize)
+                .Select(c => new CampaignListItemResponse(
+                    c.Id,
+                    c.Title,
+                    c.Summary,
+                    c.CoverImageUrl,
+                    c.CategoryId,
+                    c.Category!.Name,
+                    c.Owner!.FullName,
+                    c.Goal,
+                    c.RaisedAmount,
+                    c.BackersCount,
+                    c.Status,
+                    c.EndDate))
+                .ToListAsync();
+        }
+
+        return new PagedResult<CampaignListItemResponse>(items, total, page, pageSize);
     }
 
     public async Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(
