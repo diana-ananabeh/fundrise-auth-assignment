@@ -7,13 +7,16 @@ using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using Microsoft.Extensions.Logging;
 
 namespace FundRise.Infra.Service;
 
 public class CampaignUpdateService(
     ICampaignUpdateRepository updateRepository,
     ICurrentUser currentUser,
-    IValidator<CreateCampaignUpdateRequest> validator) : ICampaignUpdateService
+    IValidator<CreateCampaignUpdateRequest> validator,
+    INotificationService notificationService,
+    ILogger<CampaignUpdateService> logger) : ICampaignUpdateService
 {
     public async Task<CampaignUpdateDto> CreateAsync(
         int campaignId,
@@ -33,6 +36,32 @@ public class CampaignUpdateService(
 
         var update = request.ToEntity(campaignId);
         await updateRepository.AddAsync(update, ct);
+
+        var recipientIds = await updateRepository.GetFollowerAndPaidBackerIdsAsync(campaignId, ct);
+        var filteredRecipients = recipientIds.Where(id => id != currentUser.Id);
+
+        var preview = update.Text.Length > 120
+            ? $"{update.Text[..120]}..."
+            : update.Text;
+        var notificationMessage = $"{update.Title}: {preview}";
+
+        try
+        {
+            await notificationService.NotifyManyAsync(
+                filteredRecipients,
+                $"New update on {campaign.Title}",
+                notificationMessage,
+                $"/campaigns/{campaignId}/updates",
+                ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "Failed to broadcast campaign update {UpdateId} for campaign {CampaignId}.",
+                update.Id,
+                campaignId);
+        }
 
         return update.ToDto();
     }
