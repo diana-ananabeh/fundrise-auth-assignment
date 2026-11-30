@@ -112,31 +112,39 @@ public class NotificationService(
             return;
         }
 
-        // ONE query for all recipients (no query inside a loop)
-        var recipients = await notificationRepository.GetRecipientsAsync(userIds, ct);
-
-        foreach (var recipient in recipients)
+        try
         {
-            try
-            {
-                var email = EmailTemplateBuilder.Build(
-                    recipient.Email,
-                    recipient.FullName,
-                    title,
-                    message,
-                    link,
-                    _smtpSettings.PublicBaseUrl);
+            // ONE query for all recipients (no query inside a loop)
+            var recipients = await notificationRepository.GetRecipientsAsync(userIds, ct);
 
-                await emailSender.SendAsync(email.ToEmail, email.Subject, email.HtmlBody, ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            foreach (var recipient in recipients)
             {
-                // The in-app notification is already saved.
-                // Any email/template failure must not break the caller.
-                logger.LogWarning(ex,
-                    "Email to user {UserId} failed; in-app notification was saved.",
-                    recipient.UserId);
+                try
+                {
+                    var email = EmailTemplateBuilder.Build(
+                        recipient.Email,
+                        recipient.FullName,
+                        title,
+                        message,
+                        link,
+                        _smtpSettings.PublicBaseUrl);
+
+                    await emailSender.SendAsync(email.ToEmail, email.Subject, email.HtmlBody, ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // The in-app notification is already saved.
+                    // Any email/template failure must not break the caller.
+                    logger.LogWarning(ex,
+                        "Email to user {UserId} failed; in-app notification was saved.",
+                        recipient.UserId);
+                }
             }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex,
+                "Failed to load recipients for email batch; in-app notifications were saved.");
         }
     }
 }

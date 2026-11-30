@@ -26,6 +26,8 @@ ASP.NET Core Web API, EF Core (Code First) + Npgsql, PostgreSQL, JWT, Hangfire (
 - Node.js and Angular CLI (frontend phase)
 - A PayPal Developer sandbox app (Client ID + Secret)
 - A test SMTP inbox (Mailtrap or smtp4dev)
+  > **smtp4dev:** configure it to listen on port **2525** (SMTP) so it matches `appsettings.Development.json`.
+  > Set `Smtp:Port` in your dev config to whatever port smtp4dev is using.
 
 ### 2. Database
 Create an empty PostgreSQL database named `fundrise`. Migrations and seed data are applied automatically on first run.
