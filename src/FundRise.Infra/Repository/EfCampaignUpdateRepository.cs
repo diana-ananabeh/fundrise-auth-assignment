@@ -10,17 +10,17 @@ namespace FundRise.Infra.Repository;
 
 public class EfCampaignUpdateRepository(AppDbContext db) : ICampaignUpdateRepository
 {
-    public async Task<(int OwnerId, CampaignStatus Status)?> GetCampaignSummaryAsync(
+    public async Task<(int OwnerId, CampaignStatus Status, string Title)?> GetCampaignSummaryAsync(
         int campaignId,
         CancellationToken ct = default)
     {
         var campaign = await db.Campaigns
             .AsNoTracking()
             .Where(c => c.Id == campaignId)
-            .Select(c => new { c.OwnerId, c.Status })
+            .Select(c => new { c.OwnerId, c.Status, c.Title })
             .FirstOrDefaultAsync(ct);
 
-        return campaign is null ? null : (campaign.OwnerId, campaign.Status);
+        return campaign is null ? null : (campaign.OwnerId, campaign.Status, campaign.Title);
     }
 
     public async Task AddAsync(CampaignUpdate update, CancellationToken ct = default)
@@ -55,5 +55,24 @@ public class EfCampaignUpdateRepository(AppDbContext db) : ICampaignUpdateReposi
             .ToListAsync(ct);
 
         return new PagedResult<CampaignUpdateDto>(items, totalCount, page, pageSize);
+    }
+
+    public async Task<List<int>> GetFollowerAndPaidBackerIdsAsync(
+        int campaignId,
+        CancellationToken ct = default)
+    {
+        var followerIds = db.CampaignFollowers
+            .AsNoTracking()
+            .Where(f => f.CampaignId == campaignId)
+            .Select(f => f.UserId);
+
+        var paidBackerIds = db.Pledges
+            .AsNoTracking()
+            .Where(p => p.CampaignId == campaignId && p.Status == PledgeStatus.Paid)
+            .Select(p => p.BackerId);
+
+        return await followerIds
+            .Union(paidBackerIds)
+            .ToListAsync(ct);
     }
 }

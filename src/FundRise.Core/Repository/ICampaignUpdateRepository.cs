@@ -7,7 +7,7 @@ namespace FundRise.Core.Repository;
 
 public interface ICampaignUpdateRepository
 {
-    Task<(int OwnerId, CampaignStatus Status)?> GetCampaignSummaryAsync(
+    Task<(int OwnerId, CampaignStatus Status, string Title)?> GetCampaignSummaryAsync(
         int campaignId,
         CancellationToken ct = default);
 
@@ -17,5 +17,9 @@ public interface ICampaignUpdateRepository
         int campaignId,
         int page,
         int pageSize,
+        CancellationToken ct = default);
+
+    Task<List<int>> GetFollowerAndPaidBackerIdsAsync(
+        int campaignId,
         CancellationToken ct = default);
 }

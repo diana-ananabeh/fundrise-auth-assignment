@@ -13,7 +13,8 @@ namespace FundRise.Infra.Service;
 public class CampaignUpdateService(
     ICampaignUpdateRepository updateRepository,
     ICurrentUser currentUser,
-    IValidator<CreateCampaignUpdateRequest> validator) : ICampaignUpdateService
+    IValidator<CreateCampaignUpdateRequest> validator,
+    INotificationService notificationService) : ICampaignUpdateService
 {
     public async Task<CampaignUpdateDto> CreateAsync(
         int campaignId,
@@ -33,6 +34,16 @@ public class CampaignUpdateService(
 
         var update = request.ToEntity(campaignId);
         await updateRepository.AddAsync(update, ct);
+
+        var recipientIds = await updateRepository.GetFollowerAndPaidBackerIdsAsync(campaignId, ct);
+        var filteredRecipients = recipientIds.Where(id => id != currentUser.Id);
+
+        await notificationService.NotifyManyAsync(
+            filteredRecipients,
+            $"New update on {campaign.Title}",
+            update.Title,
+            $"/campaigns/{campaignId}/updates",
+            ct);
 
         return update.ToDto();
     }
