@@ -15,6 +15,8 @@ public static class SocialModule
     {
         services.AddScoped<ICampaignFollowerRepository, EfCampaignFollowerRepository>();
         services.AddScoped<IFollowService, FollowService>();
+        services.AddScoped<ICampaignUpdateRepository, EfCampaignUpdateRepository>();
+        services.AddScoped<ICampaignUpdateService, CampaignUpdateService>();
 
         services.AddScoped<INotificationRepository, EfNotificationRepository>();
         services.AddScoped<INotificationService, NotificationService>();
