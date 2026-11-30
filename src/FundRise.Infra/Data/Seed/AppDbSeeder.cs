@@ -63,7 +63,7 @@ public static class AppDbSeeder
             RoleId = adminRoleId,
             FullName = "FundRise Admin",
             Email = email,
-            PhoneNumber = "0000000000",
+            PhoneNumber =  "0790000000",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(AdminPassword),
             IsActive = true,
             CreatedAt = DateTime.UtcNow
