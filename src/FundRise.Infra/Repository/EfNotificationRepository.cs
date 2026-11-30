@@ -1,4 +1,5 @@
 ﻿using FundRise.Core.Constants;
+using FundRise.Core.DTOs.Social;
 using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Notifications;
 using FundRise.Core.Entities;
@@ -28,6 +29,17 @@ public class EfNotificationRepository(AppDbContext db) : INotificationRepository
             .AsNoTracking()
             .Where(u => u.IsActive && u.Role != null && u.Role.Name == Roles.Admin)
             .Select(u => u.Id)
+            .ToListAsync(ct);
+    }
+
+    public async Task<List<NotificationRecipientDto>> GetRecipientsAsync(
+        List<int> userIds,
+        CancellationToken ct = default)
+    {
+        return await db.Users
+            .AsNoTracking()
+            .Where(u => u.IsActive && userIds.Contains(u.Id))
+            .Select(u => new NotificationRecipientDto(u.Id, u.FullName, u.Email))
             .ToListAsync(ct);
     }
 
