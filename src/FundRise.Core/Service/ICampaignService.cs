@@ -11,6 +11,10 @@ public interface ICampaignService
 
     Task<CampaignResponse> GetByIdAsync(int id);
 
+    // FR-11: the public list. Anyone can call it, so no current user is needed.
+    Task<PagedResult<CampaignListItemResponse>> GetPublicCampaignsAsync(
+        int page, int pageSize, CampaignListRequest request);
+
     Task<PagedResult<CampaignResponse>> GetMyCampaignsAsync(int page, int pageSize);
 
     Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(int page, int pageSize);
