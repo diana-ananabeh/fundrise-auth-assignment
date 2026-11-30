@@ -10,15 +10,17 @@ public class CloseEndedCampaignsJob(
     AppDbContext db,
     INotificationService notificationService,
     IRefundQueue refundQueue,
-    ILogger<CloseEndedCampaignsJob> logger)
+    ILogger<CloseEndedCampaignsJob> logger) : ICampaignClosingJob
 {
-    public async Task RunAsync()
+    public Task RunAsync() => CloseEndedCampaignsAsync();
+
+    public async Task CloseEndedCampaignsAsync(CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
 
         var endedCampaigns = await db.Campaigns
             .Where(c => c.Status == CampaignStatus.Live && c.EndDate <= now)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         if (endedCampaigns.Count == 0)
         {
@@ -31,6 +33,8 @@ public class CloseEndedCampaignsJob(
 
         foreach (var campaign in endedCampaigns)
         {
+            campaign.ClosedAt = now;
+
             if (campaign.RaisedAmount >= campaign.Goal)
             {
                 campaign.Status = CampaignStatus.Successful;
@@ -43,40 +47,27 @@ public class CloseEndedCampaignsJob(
             }
         }
 
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
 
         foreach (var (id, ownerId, title) in failedCampaigns)
         {
-            await refundQueue.EnqueueCampaignRefundsAsync(id);
-
-            try
-            {
-                await notificationService.NotifyAsync(
-                    ownerId,
-                    "Campaign ended without reaching goal",
-                    $"Your campaign \"{title}\" has ended and been marked as Failed. Paid pledges are queued for refund.",
-                    $"/campaigns/{id}");
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed to notify owner {OwnerId} for failed campaign {CampaignId}.", ownerId, id);
-            }
+            await refundQueue.EnqueueCampaignRefundsAsync(id, ct);
+            await NotifyCampaignClosedAsync(
+                id,
+                ownerId,
+                "Campaign ended without reaching goal",
+                $"Campaign \"{title}\" has ended and been marked as Failed. Paid pledges are queued for refund.",
+                ct);
         }
 
         foreach (var (id, ownerId, title) in successfulCampaigns)
         {
-            try
-            {
-                await notificationService.NotifyAsync(
-                    ownerId,
-                    "Campaign succeeded!",
-                    $"Congratulations! Your campaign \"{title}\" reached its goal and is now Successful.",
-                    $"/campaigns/{id}");
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed to notify owner {OwnerId} for successful campaign {CampaignId}.", ownerId, id);
-            }
+            await NotifyCampaignClosedAsync(
+                id,
+                ownerId,
+                "Campaign succeeded!",
+                $"Campaign \"{title}\" has ended and reached its goal! It is now Successful.",
+                ct);
         }
 
         logger.LogInformation(
@@ -84,5 +75,44 @@ public class CloseEndedCampaignsJob(
             successfulCampaigns.Count,
             failedCampaigns.Count,
             now);
+    }
+
+    private async Task NotifyCampaignClosedAsync(
+        int campaignId,
+        int ownerId,
+        string title,
+        string message,
+        CancellationToken ct)
+    {
+        try
+        {
+            var followerIds = await db.CampaignFollowers
+                .AsNoTracking()
+                .Where(f => f.CampaignId == campaignId)
+                .Select(f => f.UserId)
+                .ToListAsync(ct);
+
+            var paidBackerIds = await db.Pledges
+                .AsNoTracking()
+                .Where(p => p.CampaignId == campaignId && p.Status == PledgeStatus.Paid)
+                .Select(p => p.BackerId)
+                .ToListAsync(ct);
+
+            var recipientIds = followerIds
+                .Concat(paidBackerIds)
+                .Append(ownerId)
+                .Distinct();
+
+            await notificationService.NotifyManyAsync(
+                recipientIds,
+                title,
+                message,
+                $"/campaigns/{campaignId}",
+                ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to send closing notifications for campaign {CampaignId}.", campaignId);
+        }
     }
 }
