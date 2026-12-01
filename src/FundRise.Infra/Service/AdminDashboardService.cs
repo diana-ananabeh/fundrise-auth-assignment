@@ -11,6 +11,21 @@ public class AdminDashboardService(
     public async Task<AdminDashboardKpiResponse> GetKpisAsync(
         CancellationToken cancellationToken = default)
     {
-        return await repository.GetKpisAsync(cancellationToken);
+        var data = await repository.GetKpisAsync(cancellationToken);
+
+        var totalClosed =
+            data.SuccessfulCampaigns + data.FailedCampaigns;
+
+        var successRate = totalClosed == 0
+            ? 0m
+            : Math.Round(
+                (decimal)data.SuccessfulCampaigns /
+                totalClosed * 100m, 2);
+
+        return new AdminDashboardKpiResponse(
+            data.LiveCampaigns,
+            data.RaisedThisMonth,
+            successRate,
+            data.BackersThisMonth);
     }
 }

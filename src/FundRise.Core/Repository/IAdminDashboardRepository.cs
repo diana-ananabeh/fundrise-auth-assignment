@@ -4,6 +4,6 @@ namespace FundRise.Core.Repository;
 
 public interface IAdminDashboardRepository
 {
-    Task<AdminDashboardKpiResponse> GetKpisAsync(
+    Task<AdminDashboardKpiData> GetKpisAsync(
         CancellationToken cancellationToken = default);
 }

@@ -9,7 +9,7 @@ namespace FundRise.Infra.Repository;
 public class AdminDashboardRepository(
     AppDbContext db) : IAdminDashboardRepository
 {
-    public async Task<AdminDashboardKpiResponse> GetKpisAsync(
+    public async Task<AdminDashboardKpiData> GetKpisAsync(
         CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
@@ -23,12 +23,14 @@ public class AdminDashboardRepository(
 
         // KPI 1: Live campaigns
         var liveCampaigns = await db.Campaigns
+            .AsNoTracking()
             .CountAsync(
                 c => c.Status == CampaignStatus.Live,
                 cancellationToken);
 
         // Paid pledges this month
         var paidPledges = db.Pledges
+            .AsNoTracking()
             .Where(p =>
                 p.Status == PledgeStatus.Paid &&
                 p.PaidAt >= monthStart &&
@@ -42,6 +44,7 @@ public class AdminDashboardRepository(
 
         // Campaigns closed in the last 90 days
         var closedCampaigns = db.Campaigns
+            .AsNoTracking()
             .Where(c =>
                 c.ClosedAt >= last90Days &&
                 c.ClosedAt <= now);
@@ -56,28 +59,17 @@ public class AdminDashboardRepository(
                 c => c.Status == CampaignStatus.Failed,
                 cancellationToken);
 
-        var totalClosed =
-            successfulCampaigns + failedCampaigns;
-
-        // KPI 3: Success rate
-        var successRate = totalClosed == 0
-            ? 0m
-            : Math.Round(
-                (decimal)successfulCampaigns /
-                totalClosed * 100m, 2);
-
         // KPI 4: Distinct backers this month
         var backersThisMonth = await paidPledges
             .Select(p => p.BackerId)
             .Distinct()
             .CountAsync(cancellationToken);
 
-        return new AdminDashboardKpiResponse
-        {
-            LiveCampaigns = liveCampaigns,
-            RaisedThisMonth = raisedThisMonth,
-            SuccessRate = successRate,
-            BackersThisMonth = backersThisMonth
-        };
+        return new AdminDashboardKpiData(
+            liveCampaigns,
+            raisedThisMonth,
+            successfulCampaigns,
+            failedCampaigns,
+            backersThisMonth);
     }
 }
