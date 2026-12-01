@@ -43,10 +43,7 @@ public class CampaignClosingService(
 
         await repository.SaveChangesAsync(ct);
 
-        var allClosedIds = endedCampaigns.Select(c => c.Id);
-        var recipientsByCampaign = await repository.GetRecipientIdsByCampaignAsync(allClosedIds, ct);
-
-        foreach (var (id, ownerId, title) in failedCampaigns)
+        foreach (var (id, _, _) in failedCampaigns)
         {
             try
             {
@@ -56,7 +53,22 @@ public class CampaignClosingService(
             {
                 logger.LogError(ex, "Failed to enqueue refunds for failed campaign {CampaignId}.", id);
             }
+        }
 
+        Dictionary<int, List<int>> recipientsByCampaign;
+        try
+        {
+            var allClosedIds = endedCampaigns.Select(c => c.Id);
+            recipientsByCampaign = await repository.GetRecipientIdsByCampaignAsync(allClosedIds, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to load recipients for closed campaign notifications.");
+            recipientsByCampaign = [];
+        }
+
+        foreach (var (id, ownerId, title) in failedCampaigns)
+        {
             await NotifyAsync(
                 id,
                 ownerId,
