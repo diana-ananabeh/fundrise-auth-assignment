@@ -1,6 +1,7 @@
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
 using Microsoft.Extensions.Logging;
+using FundRise.Core.Constants;
 
 namespace FundRise.Infra.Service;
 
@@ -12,12 +13,14 @@ public class EndingSoonService(
     public async Task NotifyFollowersOfEndingCampaignsAsync(CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
-        var cutoff = now.AddHours(48);
+        var from = now.AddHours(CampaignListRules.EndingSoonNotifyFromHours);
+        var to = now.AddHours(CampaignListRules.EndingSoonHours);
 
-        var campaigns = await repository.GetLiveCampaignsEndingWithinAsync(now, cutoff, ct);
+        var campaigns = await repository.GetLiveCampaignsEndingWithinAsync(from, to, ct);
         if (campaigns.Count == 0)
         {
-            logger.LogInformation("[JOB] EndingSoon: no live campaigns ending within 48h at {Time}.", now);
+            logger.LogInformation(
+                "[JOB] EndingSoon: no live campaigns ending between {From} and {To}.", from, to);
             return;
         }
 
