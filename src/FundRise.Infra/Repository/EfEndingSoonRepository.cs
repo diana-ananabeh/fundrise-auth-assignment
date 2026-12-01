@@ -1,3 +1,4 @@
+using FundRise.Core.DTOs.Social;
 using FundRise.Core.Enums;
 using FundRise.Core.Repository;
 using FundRise.Infra.Data;
@@ -7,18 +8,17 @@ namespace FundRise.Infra.Repository;
 
 public class EfEndingSoonRepository(AppDbContext db) : IEndingSoonRepository
 {
-    public async Task<List<(int Id, string Title, DateTime EndDate)>> GetLiveCampaignsEndingWithinAsync(
+    public async Task<List<EndingSoonCampaignDto>> GetLiveCampaignsEndingWithinAsync(
         DateTime fromUtc,
         DateTime toUtc,
         CancellationToken ct = default)
     {
-        var campaigns = await db.Campaigns
+        return await db.Campaigns
             .AsNoTracking()
             .Where(c => c.Status == CampaignStatus.Live && c.EndDate > fromUtc && c.EndDate <= toUtc)
-            .Select(c => new { c.Id, c.Title, c.EndDate })
+            .OrderBy(c => c.EndDate)
+            .Select(c => new EndingSoonCampaignDto(c.Id, c.Title, c.EndDate!.Value))
             .ToListAsync(ct);
-
-        return campaigns.Select(c => (c.Id, c.Title, c.EndDate!.Value)).ToList();
     }
 
     public async Task<Dictionary<int, List<int>>> GetFollowerIdsByCampaignAsync(

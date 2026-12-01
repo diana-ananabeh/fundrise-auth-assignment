@@ -9,7 +9,7 @@ public class EndingSoonService(
     INotificationService notificationService,
     ILogger<EndingSoonService> logger) : IEndingSoonService
 {
-    public async Task ExecuteAsync(CancellationToken ct = default)
+    public async Task NotifyFollowersOfEndingCampaignsAsync(CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
         var cutoff = now.AddHours(48);

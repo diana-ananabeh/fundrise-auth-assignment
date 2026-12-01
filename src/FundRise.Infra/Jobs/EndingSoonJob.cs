@@ -4,5 +4,5 @@ namespace FundRise.Infra.Jobs;
 
 public class EndingSoonJob(IEndingSoonService endingSoonService)
 {
-    public Task RunAsync() => endingSoonService.ExecuteAsync();
+    public Task RunAsync() => endingSoonService.NotifyFollowersOfEndingCampaignsAsync();
 }
