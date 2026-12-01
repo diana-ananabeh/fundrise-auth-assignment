@@ -21,8 +21,16 @@ public static class SocialModule
         services.AddScoped<INotificationRepository, EfNotificationRepository>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationQueryService, NotificationService>();
-        services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.SectionName);
+
+        // Email (FR-24): SmtpSettings from config/user-secrets + MailKit sender
+        services.AddOptions<SmtpSettings>()
+            .Configure<IConfiguration>((settings, config) =>
+                config.GetSection(SmtpSettings.SectionName).Bind(settings));
         services.AddScoped<IEmailSender, MailKitEmailSender>();
+
+        // FR-20: Campaign closing service & repository (CloseEndedCampaignsJob is registered in HangfireExtensions)
+        services.AddScoped<ICampaignClosingRepository, EfCampaignClosingRepository>();
+        services.AddScoped<ICampaignClosingService, CampaignClosingService>();
 
         return services;
     }
