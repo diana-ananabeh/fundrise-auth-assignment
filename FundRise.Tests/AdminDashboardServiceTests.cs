@@ -7,6 +7,14 @@ namespace FundRise.Tests;
 
 public class AdminDashboardServiceTests
 {
+    private sealed class FixedTimeProvider : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow()
+            => new DateTimeOffset(2026, 2, 15, 12, 0, 0, TimeSpan.Zero);
+    }
+
+    private static readonly TimeProvider Clock = new FixedTimeProvider();
+
     private sealed class FakeRepository(
         AdminDashboardKpiData data,
         List<MonthlyRaisedData>? monthlyData = null,
@@ -59,7 +67,7 @@ public class AdminDashboardServiceTests
             4, 500m, successful, failed, 3);
 
         var service = new AdminDashboardService(
-            new FakeRepository(data));
+            new FakeRepository(data), Clock);
 
         var result = await service.GetKpisAsync();
 
@@ -73,7 +81,7 @@ public class AdminDashboardServiceTests
             4, 500m, 3, 1, 2);
 
         var service = new AdminDashboardService(
-            new FakeRepository(data));
+            new FakeRepository(data), Clock);
 
         var result = await service.GetKpisAsync();
 
@@ -86,7 +94,7 @@ public class AdminDashboardServiceTests
     [Fact]
     public async Task GetMonthlyRaisedAsync_ReturnsSixMonthsInOrder()
     {
-        var now = DateTime.UtcNow;
+        var now = Clock.GetUtcNow().UtcDateTime;
         var currentMonth = new DateTime(
             now.Year, now.Month, 1,
             0, 0, 0, DateTimeKind.Utc);
@@ -94,7 +102,7 @@ public class AdminDashboardServiceTests
         var repository = new FakeRepository(
             new AdminDashboardKpiData(0, 0m, 0, 0, 0));
 
-        var service = new AdminDashboardService(repository);
+        var service = new AdminDashboardService(repository, Clock);
 
         var result = await service.GetMonthlyRaisedAsync();
 
@@ -118,7 +126,7 @@ public class AdminDashboardServiceTests
     [Fact]
     public async Task GetMonthlyRaisedAsync_FillsMissingMonthsWithZero()
     {
-        var now = DateTime.UtcNow;
+        var now = Clock.GetUtcNow().UtcDateTime;
         var currentMonth = new DateTime(now.Year, now.Month, 1);
         var firstMonth = currentMonth.AddMonths(-5);
 
@@ -131,7 +139,7 @@ public class AdminDashboardServiceTests
         var service = new AdminDashboardService(
             new FakeRepository(
                 new AdminDashboardKpiData(0, 0m, 0, 0, 0),
-                monthlyData: monthlyData));
+                monthlyData: monthlyData), Clock);
 
         var result = await service.GetMonthlyRaisedAsync();
 
@@ -148,8 +156,8 @@ public class AdminDashboardServiceTests
     [InlineData(1000, 0, 0)]
     [InlineData(1000, 1000, 100)]
     [InlineData(1000, 1500, 150)]
-    [InlineData(3, 1, 33.33)]
-    [InlineData(3, 2, 66.67)]
+    [InlineData(3, 1, 33.3)]
+    [InlineData(3, 2, 66.7)]
     [InlineData(0, 500, 0)]
     [InlineData(-100, 500, 0)]
     public async Task GetCampaignFundingAsync_CalculatesPercentFunded(
@@ -157,7 +165,7 @@ public class AdminDashboardServiceTests
         double raisedAmount,
         double expected)
     {
-        var endDate = DateTime.UtcNow.AddDays(10);
+        var endDate = Clock.GetUtcNow().UtcDateTime.AddDays(10);
 
         var campaigns = new List<CampaignFundingData>
         {
@@ -170,7 +178,7 @@ public class AdminDashboardServiceTests
         var service = new AdminDashboardService(
             new FakeRepository(
                 new AdminDashboardKpiData(0, 0m, 0, 0, 0),
-                campaignData: campaigns));
+                campaignData: campaigns), Clock);
 
         var result = await service.GetCampaignFundingAsync();
 
@@ -189,7 +197,7 @@ public class AdminDashboardServiceTests
     {
         var service = new AdminDashboardService(
             new FakeRepository(
-                new AdminDashboardKpiData(0, 0m, 0, 0, 0)));
+                new AdminDashboardKpiData(0, 0m, 0, 0, 0)), Clock);
 
         var result = await service.GetCampaignFundingAsync();
 

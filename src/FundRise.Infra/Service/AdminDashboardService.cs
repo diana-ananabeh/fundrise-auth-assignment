@@ -5,7 +5,8 @@ using FundRise.Core.Service;
 namespace FundRise.Infra.Service;
 
 public class AdminDashboardService(
-    IAdminDashboardRepository repository)
+    IAdminDashboardRepository repository,
+    TimeProvider timeProvider)
     : IAdminDashboardService
 {
     public async Task<AdminDashboardKpiResponse> GetKpisAsync(
@@ -32,7 +33,7 @@ public class AdminDashboardService(
     public async Task<List<MonthlyRaisedResponse>> GetMonthlyRaisedAsync(
         CancellationToken cancellationToken = default)
     {
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var currentMonth = new DateTime(
             now.Year, now.Month, 1,
@@ -80,7 +81,7 @@ public class AdminDashboardService(
             c.RaisedAmount,
             c.Goal <= 0
                 ? 0m
-                : Math.Round(c.RaisedAmount / c.Goal * 100m, 2),
+                : Math.Round(c.RaisedAmount / c.Goal * 100m, 1),
             c.EndDate))
             .ToList();
     }

@@ -7,12 +7,15 @@ using Microsoft.EntityFrameworkCore;
 namespace FundRise.Infra.Repository;
 
 public class AdminDashboardRepository(
-    AppDbContext db) : IAdminDashboardRepository
+    AppDbContext db,
+    TimeProvider timeProvider) : IAdminDashboardRepository
 {
+    private const int CampaignFundingLimit = 10;
+
     public async Task<AdminDashboardKpiData> GetKpisAsync(
         CancellationToken cancellationToken = default)
     {
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var monthStart = new DateTime(
             now.Year, now.Month, 1,
@@ -102,14 +105,17 @@ public class AdminDashboardRepository(
     public async Task<List<CampaignFundingData>> GetCampaignFundingAsync(
         CancellationToken cancellationToken = default)
     {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
         return await db.Campaigns
             .AsNoTracking()
             .Where(c =>
                 c.Status == CampaignStatus.Live &&
-                c.EndDate.HasValue)
+                c.EndDate.HasValue &&
+                c.EndDate.Value > now)
             .OrderBy(c => c.EndDate)
             .ThenBy(c => c.Id)
-            .Take(10)
+            .Take(CampaignFundingLimit)
             .Select(c => new CampaignFundingData(
                 c.Id,
                 c.Title,

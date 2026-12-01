@@ -17,6 +17,7 @@ public static class PlatformModule
 
         // FR-25: Admin Dashboard KPIs
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
         return services;

@@ -59,9 +59,9 @@ public class AdminDashboardController(
     [EndpointSummary("Get live campaigns funding percentages (Admin)")]
     [EndpointDescription(
         "Returns up to 10 Live campaigns with the earliest end dates. " +
-        "Campaigns without an end date are excluded. " +
+        "Expired campaigns and campaigns without an end date are excluded. End dates are compared using UTC. " +
         "PercentFunded is calculated as RaisedAmount / Goal * 100, " +
-        "rounded to two decimal places. " +
+        "rounded to one decimal place. " +
         "Returns zero when Goal is zero or negative. " +
         "PercentFunded may exceed 100.")]
     [ProducesResponseType(typeof(List<CampaignFundingResponse>), 200)]
