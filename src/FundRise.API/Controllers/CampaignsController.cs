@@ -122,6 +122,33 @@ public class CampaignsController(
     }
 
     // ---------------------------------------------------------------
+    // FR-12: Campaign details (the campaign page)
+    // ---------------------------------------------------------------
+
+    // AllowAnonymous lets a visitor open a public campaign. If a token is sent, the API still
+    // reads it, so the owner and Admins can open their non-public campaigns here too.
+    [AllowAnonymous]
+    [HttpGet("{id:int}/details")]
+    [EndpointSummary("Campaign page: story, progress, reward tiers and updates")]
+    [EndpointDescription(
+        "No login needed for Live, Successful and Failed campaigns. " +
+        "Draft, PendingReview, Rejected and Cancelled campaigns are visible only to their owner " +
+        "and to Admins: a visitor gets 401, another logged-in user gets 403. " +
+        "Returns the story, amount raised, percent of goal, backers count, days left " +
+        "(only a Live campaign has days left), the reward tiers with the places left " +
+        "(placesLeft is null when a tier has no limit) and the latest 10 updates, newest first.")]
+    [ProducesResponseType(typeof(CampaignDetailsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CampaignDetailsResponse>> GetDetails(int id)
+    {
+        var campaign = await campaignService.GetDetailsAsync(id);
+
+        return Ok(campaign);
+    }
+
+    // ---------------------------------------------------------------
     // FR-10: Submit, approve, reject, resubmit
     // ---------------------------------------------------------------
 

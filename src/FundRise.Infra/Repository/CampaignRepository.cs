@@ -1,6 +1,7 @@
 ﻿using FundRise.Core.Constants;
 using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
+using FundRise.Core.DTOs.CampaignUpdates;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
@@ -16,6 +17,94 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
     {
         return await db.Campaigns
             .FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<(int OwnerId, CampaignStatus Status)?> GetOwnerAndStatusAsync(int id)
+    {
+        var campaign = await db.Campaigns
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new { c.OwnerId, c.Status })
+            .FirstOrDefaultAsync();
+
+        return campaign is null ? null : (campaign.OwnerId, campaign.Status);
+    }
+
+    // FR-12: three small queries (campaign, tiers, updates), none of them inside a loop.
+    // Every query is read-only, so AsNoTracking and Select straight into what we return.
+    public async Task<CampaignDetailsResponse?> GetDetailsAsync(int id, int maxUpdates)
+    {
+        var campaign = await db.Campaigns
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new
+            {
+                c.Id,
+                c.Title,
+                c.Summary,
+                c.Story,
+                c.CoverImageUrl,
+                c.CategoryId,
+                CategoryName = c.Category!.Name,
+                OwnerName = c.Owner!.FullName,
+                c.Goal,
+                c.RaisedAmount,
+                c.BackersCount,
+                c.Status,
+                c.EndDate
+            })
+            .FirstOrDefaultAsync();
+
+        if (campaign is null)
+            return null;
+
+        // Cheapest tier first. ThenBy(Id) keeps the order stable.
+        var tiers = await db.RewardTiers
+            .AsNoTracking()
+            .Where(t => t.CampaignId == id)
+            .OrderBy(t => t.MinAmount)
+            .ThenBy(t => t.Id)
+            .Select(t => new CampaignDetailsTierResponse(
+                t.Id,
+                t.Title,
+                t.Description,
+                t.MinAmount,
+                t.Limit,
+                t.ClaimedCount))
+            .ToListAsync();
+
+        // Newest update first, only the latest few
+        var updates = await db.CampaignUpdates
+            .AsNoTracking()
+            .Where(u => u.CampaignId == id)
+            .OrderByDescending(u => u.CreatedAt)
+            .ThenByDescending(u => u.Id)
+            .Take(maxUpdates)
+            .Select(u => new CampaignUpdateDto(
+                u.Id,
+                u.CampaignId,
+                u.Title,
+                u.Text,
+                u.ImageUrl,
+                u.CreatedAt))
+            .ToListAsync();
+
+        return new CampaignDetailsResponse(
+            campaign.Id,
+            campaign.Title,
+            campaign.Summary,
+            campaign.Story,
+            campaign.CoverImageUrl,
+            campaign.CategoryId,
+            campaign.CategoryName,
+            campaign.OwnerName,
+            campaign.Goal,
+            campaign.RaisedAmount,
+            campaign.BackersCount,
+            campaign.Status,
+            campaign.EndDate,
+            tiers,
+            updates);
     }
 
     public async Task<PagedResult<CampaignListItemResponse>> GetPublicPagedAsync(
