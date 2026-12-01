@@ -23,6 +23,8 @@ public class CampaignService(
     IValidator<UpdateCampaignRequest> updateValidator,
     IValidator<RejectCampaignRequest> rejectValidator,
     IValidator<CampaignListRequest> listValidator,
+    IValidator<CancelCampaignRequest> cancelValidator,
+    IRefundQueue refundQueue,
     ILogger<CampaignService> logger
 ) : ICampaignService
 {
@@ -215,6 +217,63 @@ public class CampaignService(
 
     // Rejected -> PendingReview (owner, after editing the campaign).
     // The brief gives "None" as the side effect, so admins are NOT notified here.
+
+    // FR-22: Live -> Cancelled (admin, reason required).
+    // Order matters: save the status first, then notify, then queue the refunds.
+    // The refund job checks that the campaign is Cancelled, so it must never run before the save.
+    public async Task<CampaignResponse> CancelAsync(
+        int id,
+        CancelCampaignRequest request)
+    {
+        await cancelValidator.ValidateAndThrowAsync(request);
+
+        var campaign = await campaignRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        CampaignTransitions.EnsureCanCancel(campaign.Status);
+
+        var reason = request.Reason.Trim();
+
+        campaign.Status = CampaignStatus.Cancelled;
+        campaign.DecisionReason = reason;
+        campaign.ClosedAt = DateTime.UtcNow;
+
+        await campaignRepository.UpdateAsync(campaign);
+
+        await TryNotifyAsync(
+            () => notificationService.NotifyAsync(
+                campaign.OwnerId,
+                "Campaign cancelled",
+                $"Your campaign '{campaign.Title}' was cancelled by an admin. Reason: {reason} Paid pledges will be refunded.",
+                $"/campaigns/{campaign.Id}"),
+            campaign.Id,
+            "cancel");
+
+        // Called AFTER the status is saved, so the refund job always sees a Cancelled campaign.
+        // If queueing fails the campaign is already Cancelled (a final status), so cancelling
+        // again is not possible. We log it with the campaign id and tell the admin clearly,
+        // instead of returning a plain 500 or pretending everything worked.
+        try
+        {
+            await refundQueue.EnqueueCampaignRefundsAsync(campaign.Id);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "[CANCEL] Campaign {CampaignId} was saved as Cancelled but its refunds could NOT be queued. Re-queue them with POST /api/dev/refunds/{CampaignId}.",
+                campaign.Id,
+                campaign.Id);
+
+            throw new ExternalServiceException(
+                $"Campaign {campaign.Id} was cancelled, but its refunds could not be queued. " +
+                "The campaign stays Cancelled. Queue the refunds again with POST /api/dev/refunds/" +
+                $"{campaign.Id}.");
+        }
+
+        return campaign.ToResponse();
+    }
+
     public async Task<CampaignResponse> ResubmitAsync(int id)
     {
         var campaign = await campaignRepository.GetByIdAsync(id)
@@ -260,4 +319,6 @@ public class CampaignService(
                 campaignId);
         }
     }
+
+
 }
