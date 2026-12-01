@@ -17,7 +17,7 @@ namespace FundRise.Tests;
 public class CampaignServiceCancelTests
 {
     private sealed class FakeCampaignRepository(Campaign? campaign, List<string> log)
-        : ICampaignRepository
+    : ICampaignRepository
     {
         public Task<Campaign?> GetByIdAsync(int id) => Task.FromResult(campaign);
 
@@ -37,8 +37,8 @@ public class CampaignServiceCancelTests
             => throw new NotSupportedException();
 
         public Task<PagedResult<CampaignListItemResponse>> GetPublicPagedAsync(
-        int page, int pageSize, CampaignListRequest request)
-        => throw new NotSupportedException();
+            int page, int pageSize, CampaignListRequest request)
+            => throw new NotSupportedException();
 
         public Task<PagedResult<CampaignResponse>> GetPagedByOwnerIdAsync(
             int ownerId, int page, int pageSize)
@@ -46,6 +46,7 @@ public class CampaignServiceCancelTests
 
         public Task AddAsync(Campaign entity) => throw new NotSupportedException();
     }
+
 
     private sealed class FakeNotificationService(List<string> log) : INotificationService
     {

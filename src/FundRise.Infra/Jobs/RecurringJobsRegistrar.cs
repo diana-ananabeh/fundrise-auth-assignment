@@ -16,9 +16,9 @@ public static class RecurringJobsRegistrar
         manager.AddOrUpdate<CloseEndedCampaignsJob>(
             JobIds.CloseEndedCampaigns, job => job.RunAsync(), Cron.Hourly(), utc);
 
-        // Every morning: 04:00 UTC = 07:00 in Jordan
+        // Every morning: 05:00 UTC = 08:00 in Jordan
         manager.AddOrUpdate<EndingSoonJob>(
-            JobIds.EndingSoon, job => job.RunAsync(), Cron.Daily(4), utc);
+            JobIds.EndingSoon, job => job.RunAsync(), Cron.Daily(5), utc);
 
         // Every night: 21:00 UTC = 00:00 in Jordan
         manager.AddOrUpdate<CleanupPendingPledgesJob>(
