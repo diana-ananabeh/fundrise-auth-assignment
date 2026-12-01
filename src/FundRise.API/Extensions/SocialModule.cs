@@ -32,6 +32,10 @@ public static class SocialModule
         services.AddScoped<ICampaignClosingRepository, EfCampaignClosingRepository>();
         services.AddScoped<ICampaignClosingService, CampaignClosingService>();
 
+        // JOB-02: Ending-soon service & repository (EndingSoonJob is registered in HangfireExtensions)
+        services.AddScoped<IEndingSoonRepository, EfEndingSoonRepository>();
+        services.AddScoped<IEndingSoonService, EndingSoonService>();
+
         return services;
     }
 }
