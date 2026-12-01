@@ -11,6 +11,10 @@ public interface ICampaignService
 
     Task<CampaignResponse> GetByIdAsync(int id);
 
+    // FR-12: the campaign page. Anyone can open a Live, Successful or Failed campaign;
+    // any other campaign is visible only to its owner and to Admins.
+    Task<CampaignDetailsResponse> GetDetailsAsync(int id);
+
     // FR-11: the public list. Anyone can call it, so no current user is needed.
     Task<PagedResult<CampaignListItemResponse>> GetPublicCampaignsAsync(
         int page, int pageSize, CampaignListRequest request);
