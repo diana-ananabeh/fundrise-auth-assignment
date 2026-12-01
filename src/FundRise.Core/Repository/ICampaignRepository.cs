@@ -11,6 +11,11 @@ public interface ICampaignRepository
     // Admin review queue: paged, projected straight into the response DTO
     Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(int page, int pageSize);
 
+    // FR-11 public list: only Live, Successful and Failed campaigns, filtered, sorted and paged,
+    // projected straight into the card DTO
+    Task<PagedResult<CampaignListItemResponse>> GetPublicPagedAsync(
+        int page, int pageSize, CampaignListRequest request);
+
     // The owner's own campaigns: paged, projected straight into the response DTO
     Task<PagedResult<CampaignResponse>> GetPagedByOwnerIdAsync(int ownerId, int page, int pageSize);
 

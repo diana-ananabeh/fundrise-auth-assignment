@@ -22,6 +22,7 @@ public class CampaignService(
     IValidator<CreateCampaignRequest> createValidator,
     IValidator<UpdateCampaignRequest> updateValidator,
     IValidator<RejectCampaignRequest> rejectValidator,
+    IValidator<CampaignListRequest> listValidator,
     IValidator<CancelCampaignRequest> cancelValidator,
     IRefundQueue refundQueue,
     ILogger<CampaignService> logger
@@ -91,6 +92,22 @@ public class CampaignService(
             throw new ForbiddenException("You are not allowed to view this campaign.");
 
         return campaign.ToResponse();
+    }
+
+    // FR-11: the public list. Open to everyone, so it does not use currentUser.
+    // The repository only ever returns Live, Successful and Failed campaigns.
+    public async Task<PagedResult<CampaignListItemResponse>> GetPublicCampaignsAsync(
+        int page, int pageSize, CampaignListRequest request)
+    {
+        await listValidator.ValidateAndThrowAsync(request);
+
+        // Spaces around the search text are ignored, and a blank search means no search
+        var search = string.IsNullOrWhiteSpace(request.Search)
+            ? null
+            : request.Search.Trim();
+
+        return await campaignRepository.GetPublicPagedAsync(
+            page, pageSize, request with { Search = search });
     }
 
     public async Task<PagedResult<CampaignResponse>> GetMyCampaignsAsync(

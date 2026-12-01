@@ -6,6 +6,7 @@ using FundRise.Core.Validators;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
 using FundRise.Core.DTOs.Profile;
+using FundRise.Core.DTOs.Users;
 
 namespace FundRise.API.Extensions;
 
@@ -30,6 +31,10 @@ public static class IdentityModule
         services.AddScoped<IProfileService, ProfileService>();
 
         services.AddScoped<   IValidator<UpdateProfileRequest>,   UpdateProfileRequestValidator>();
+        // FR-06: Admin user management
+        services.AddScoped<IAdminUserService, AdminUserService>();
+
+        services.AddScoped<  IValidator<AssignRoleRequest>,  AssignRoleRequestValidator>();
 
         return services;
     }
