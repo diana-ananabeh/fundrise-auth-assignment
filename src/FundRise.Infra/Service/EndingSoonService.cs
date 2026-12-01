@@ -1,7 +1,7 @@
+using FundRise.Core.Constants;
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
 using Microsoft.Extensions.Logging;
-using FundRise.Core.Constants;
 
 namespace FundRise.Infra.Service;
 
@@ -24,25 +24,20 @@ public class EndingSoonService(
             return;
         }
 
-        Dictionary<int, List<int>> followersByCampaign;
-        try
-        {
-            followersByCampaign = await repository.GetFollowerIdsByCampaignAsync(
-                campaigns.Select(c => c.Id), ct);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[JOB] EndingSoon: failed to load followers batch.");
-            followersByCampaign = [];
-        }
+        // No try/catch here: if the database fails, the exception must reach Hangfire
+        // so the job is shown as Failed instead of a fake "Succeeded".
+        var followersByCampaign = await repository.GetFollowerIdsByCampaignAsync(
+            campaigns.Select(c => c.Id), ct);
+
+        var failedCampaignIds = new List<int>();
 
         foreach (var (id, title, endDate) in campaigns)
         {
+            if (!followersByCampaign.TryGetValue(id, out var followerIds) || followerIds.Count == 0)
+                continue;
+
             try
             {
-                if (!followersByCampaign.TryGetValue(id, out var followerIds) || followerIds.Count == 0)
-                    continue;
-
                 var hoursLeft = Math.Max(1, (int)Math.Ceiling((endDate - now).TotalHours));
                 await notificationService.NotifyManyAsync(
                     followerIds,
@@ -51,12 +46,21 @@ public class EndingSoonService(
                     $"/campaigns/{id}",
                     ct);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                // One bad campaign must not stop the others.
                 logger.LogError(ex, "[JOB] EndingSoon: failed to notify followers for campaign {CampaignId}.", id);
+                failedCampaignIds.Add(id);
             }
         }
 
-        logger.LogInformation("[JOB] EndingSoon: processed {Count} campaigns at {Time}.", campaigns.Count, now);
+        logger.LogInformation(
+            "[JOB] EndingSoon: processed {Count} campaigns, {Failed} failed, at {Time}.",
+            campaigns.Count, failedCampaignIds.Count, now);
+
+        // Tell Hangfire the run was not fully successful.
+        if (failedCampaignIds.Count > 0)
+            throw new InvalidOperationException(
+                $"EndingSoon failed for campaign ids: {string.Join(", ", failedCampaignIds)}.");
     }
 }
