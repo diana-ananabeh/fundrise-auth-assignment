@@ -72,4 +72,50 @@ public class AdminDashboardRepository(
             failedCampaigns,
             backersThisMonth);
     }
+
+    public async Task<List<MonthlyRaisedData>> GetMonthlyRaisedAsync(
+        DateTime startDate,
+        DateTime endDate,
+        CancellationToken cancellationToken = default)
+    {
+        return await db.Pledges
+            .AsNoTracking()
+            .Where(p =>
+                p.Status == PledgeStatus.Paid &&
+                p.PaidAt.HasValue &&
+                p.PaidAt.Value >= startDate &&
+                p.PaidAt.Value < endDate)
+            .GroupBy(p => new
+            {
+                Year = p.PaidAt!.Value.Year,
+                Month = p.PaidAt!.Value.Month
+            })
+            .OrderBy(g => g.Key.Year)
+            .ThenBy(g => g.Key.Month)
+            .Select(g => new MonthlyRaisedData(
+                g.Key.Year,
+                g.Key.Month,
+                g.Sum(p => p.Amount)))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<CampaignFundingData>> GetCampaignFundingAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await db.Campaigns
+            .AsNoTracking()
+            .Where(c =>
+                c.Status == CampaignStatus.Live &&
+                c.EndDate.HasValue)
+            .OrderBy(c => c.EndDate)
+            .ThenBy(c => c.Id)
+            .Take(10)
+            .Select(c => new CampaignFundingData(
+                c.Id,
+                c.Title,
+                c.Goal,
+                c.RaisedAmount,
+                c.EndDate!.Value))
+            .ToListAsync(cancellationToken);
+    }
 }

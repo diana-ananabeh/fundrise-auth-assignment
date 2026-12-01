@@ -35,4 +35,44 @@ public class AdminDashboardController(
 
         return Ok(response);
     }
+
+    [HttpGet("raised-per-month")]
+    [EndpointSummary("Get monthly raised amounts (Admin)")]
+    [EndpointDescription(
+        "Returns total paid pledge amounts for the last six calendar months, " +
+        "including the current month. Months are ordered chronologically " +
+        "and months without paid pledges return zero. " +
+        "Month format is yyyy-MM. All calculations use UTC.")]
+    [ProducesResponseType(typeof(List<MonthlyRaisedResponse>), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
+    public async Task<ActionResult<List<MonthlyRaisedResponse>>> GetMonthlyRaised(
+        CancellationToken cancellationToken)
+    {
+        var response = await adminDashboardService
+            .GetMonthlyRaisedAsync(cancellationToken);
+
+        return Ok(response);
+    }
+
+    [HttpGet("campaigns-funding")]
+    [EndpointSummary("Get live campaigns funding percentages (Admin)")]
+    [EndpointDescription(
+        "Returns up to 10 Live campaigns with the earliest end dates. " +
+        "Campaigns without an end date are excluded. " +
+        "PercentFunded is calculated as RaisedAmount / Goal * 100, " +
+        "rounded to two decimal places. " +
+        "Returns zero when Goal is zero or negative. " +
+        "PercentFunded may exceed 100.")]
+    [ProducesResponseType(typeof(List<CampaignFundingResponse>), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
+    public async Task<ActionResult<List<CampaignFundingResponse>>> GetCampaignFunding(
+        CancellationToken cancellationToken)
+    {
+        var response = await adminDashboardService
+            .GetCampaignFundingAsync(cancellationToken);
+
+        return Ok(response);
+    }
 }
