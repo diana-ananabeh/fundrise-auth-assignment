@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
@@ -20,6 +20,12 @@ public class CampaignServiceCancelTests
         : ICampaignRepository
     {
         public Task<Campaign?> GetByIdAsync(int id) => Task.FromResult(campaign);
+
+        public Task<(int OwnerId, CampaignStatus Status)?> GetOwnerAndStatusAsync(int id)
+            => throw new NotSupportedException();
+
+        public Task<CampaignDetailsResponse?> GetDetailsAsync(int id, int maxUpdates)
+            => throw new NotSupportedException();
 
         public Task UpdateAsync(Campaign entity)
         {
