@@ -26,6 +26,10 @@ public class CampaignService(
     ILogger<CampaignService> logger
 ) : ICampaignService
 {
+    // FR-12: the campaign page shows the latest updates only.
+    // The full list is paged: GET api/campaigns/{campaignId}/updates (FR-14).
+    private const int MaxUpdatesOnCampaignPage = 10;
+
     public async Task<CampaignResponse> CreateAsync(CreateCampaignRequest request)
     {
         await createValidator.ValidateAndThrowAsync(request);
@@ -90,6 +94,28 @@ public class CampaignService(
             throw new ForbiddenException("You are not allowed to view this campaign.");
 
         return campaign.ToResponse();
+    }
+
+    // FR-12: the campaign page. Open to everyone for Live, Successful and Failed campaigns.
+    // Draft, PendingReview, Rejected and Cancelled campaigns are visible only to their
+    // owner and to Admins (brief section 2).
+    public async Task<CampaignDetailsResponse> GetDetailsAsync(int id)
+    {
+        var info = await campaignRepository.GetOwnerAndStatusAsync(id)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        if (!IsPublic(info.Status))
+        {
+            // A visitor has no token: 401. A logged-in user who is not the owner or an Admin: 403.
+            if (!currentUser.IsAuthenticated)
+                throw new UnauthorizedException("You must be logged in to view this campaign.");
+
+            if (!currentUser.IsInRole(Roles.Admin) && info.OwnerId != currentUser.Id)
+                throw new ForbiddenException("You are not allowed to view this campaign.");
+        }
+
+        return await campaignRepository.GetDetailsAsync(id, MaxUpdatesOnCampaignPage)
+            ?? throw new NotFoundException($"Campaign with id {id} was not found.");
     }
 
     // FR-11: the public list. Open to everyone, so it does not use currentUser.
@@ -234,6 +260,10 @@ public class CampaignService(
 
         return campaign.ToResponse();
     }
+
+    // Brief section 2: the public sees Live, Successful and Failed campaigns only
+    private static bool IsPublic(CampaignStatus status) =>
+        status is CampaignStatus.Live or CampaignStatus.Successful or CampaignStatus.Failed;
 
     // Brief section 5.1: submit and resubmit both need at least one reward tier
     private async Task EnsureHasRewardTierAsync(int campaignId, string action)
