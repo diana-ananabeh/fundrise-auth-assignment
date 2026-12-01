@@ -249,11 +249,31 @@ public class CampaignService(
             campaign.Id,
             "cancel");
 
-        // Called AFTER the status is saved, so the refund job always sees a Cancelled campaign
-        await refundQueue.EnqueueCampaignRefundsAsync(campaign.Id);
+        // Called AFTER the status is saved, so the refund job always sees a Cancelled campaign.
+        // If queueing fails the campaign is already Cancelled (a final status), so cancelling
+        // again is not possible. We log it with the campaign id and tell the admin clearly,
+        // instead of returning a plain 500 or pretending everything worked.
+        try
+        {
+            await refundQueue.EnqueueCampaignRefundsAsync(campaign.Id);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "[CANCEL] Campaign {CampaignId} was saved as Cancelled but its refunds could NOT be queued. Re-queue them with POST /api/dev/refunds/{CampaignId}.",
+                campaign.Id,
+                campaign.Id);
+
+            throw new ExternalServiceException(
+                $"Campaign {campaign.Id} was cancelled, but its refunds could not be queued. " +
+                "The campaign stays Cancelled. Queue the refunds again with POST /api/dev/refunds/" +
+                $"{campaign.Id}.");
+        }
 
         return campaign.ToResponse();
     }
+
     public async Task<CampaignResponse> ResubmitAsync(int id)
     {
         var campaign = await campaignRepository.GetByIdAsync(id)

@@ -75,7 +75,15 @@ public class CampaignServiceCancelTests
         }
     }
 
-    private static (CampaignService Service, List<string> Log) Build(Campaign? campaign)
+    private sealed class ThrowingRefundQueue : IRefundQueue
+    {
+        public Task EnqueueCampaignRefundsAsync(
+            int campaignId, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("Hangfire storage is down.");
+    }
+
+    private static (CampaignService Service, List<string> Log) Build(
+        Campaign? campaign, IRefundQueue? refundQueue = null)
     {
         var log = new List<string>();
 
@@ -90,7 +98,7 @@ public class CampaignServiceCancelTests
             null!,                                  // rejectValidator
             null!,                                  // listValidator (FR-11)
             new CancelCampaignRequestValidator(),
-            new FakeRefundQueue(log),
+            refundQueue ?? new FakeRefundQueue(log),
             NullLogger<CampaignService>.Instance);
 
         return (service, log);
@@ -178,5 +186,21 @@ public class CampaignServiceCancelTests
             () => service.CancelAsync(99, new CancelCampaignRequest("Fraud report")));
 
         Assert.Empty(log);
+    }
+
+    [Fact]
+    public async Task Cancel_WhenQueueingRefundsFails_KeepsCancelled_AndThrowsClearExternalError()
+    {
+        var campaign = LiveCampaign(id: 7);
+        var (service, log) = Build(campaign, new ThrowingRefundQueue());
+
+        var exception = await Assert.ThrowsAsync<ExternalServiceException>(
+            () => service.CancelAsync(campaign.Id, new CancelCampaignRequest("Fraud report")));
+
+        // The status was already saved and stays Cancelled; the admin is told what to do next
+        Assert.Equal(CampaignStatus.Cancelled, campaign.Status);
+        Assert.Equal(new[] { "saved", "notified" }, log);
+        Assert.Contains("7", exception.Message);
+        Assert.Contains("refunds could not be queued", exception.Message);
     }
 }
