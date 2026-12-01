@@ -73,6 +73,7 @@ namespace FundRise.Infra.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -285,6 +286,8 @@ namespace FundRise.Infra.Migrations
                     b.HasIndex("CampaignId", "Status");
 
                     b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("Status", "PaidAt");
 
                     b.ToTable("Pledges");
                 });

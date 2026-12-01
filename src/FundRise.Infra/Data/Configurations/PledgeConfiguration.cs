@@ -27,6 +27,9 @@ public class PledgeConfiguration : IEntityTypeConfiguration<Pledge>
         builder.HasIndex(p => new { p.CampaignId, p.Status });
         builder.HasIndex(p => new { p.Status, p.CreatedAt });
 
+        // Supports dashboard queries for paid pledges by payment date.
+        builder.HasIndex(p => new { p.Status, p.PaidAt });
+
         // Money records are never deleted automatically, so no cascade here
         builder.HasOne(p => p.Campaign)
             .WithMany(c => c.Pledges)
