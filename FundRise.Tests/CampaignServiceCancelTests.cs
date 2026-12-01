@@ -30,6 +30,10 @@ public class CampaignServiceCancelTests
         public Task<PagedResult<CampaignResponse>> GetPendingReviewAsync(int page, int pageSize)
             => throw new NotSupportedException();
 
+        public Task<PagedResult<CampaignListItemResponse>> GetPublicPagedAsync(
+        int page, int pageSize, CampaignListRequest request)
+        => throw new NotSupportedException();
+
         public Task<PagedResult<CampaignResponse>> GetPagedByOwnerIdAsync(
             int ownerId, int page, int pageSize)
             => throw new NotSupportedException();
@@ -84,12 +88,14 @@ public class CampaignServiceCancelTests
             null!,                                  // createValidator
             null!,                                  // updateValidator
             null!,                                  // rejectValidator
+            null!,                                  // listValidator (FR-11)
             new CancelCampaignRequestValidator(),
             new FakeRefundQueue(log),
             NullLogger<CampaignService>.Instance);
 
         return (service, log);
     }
+
 
     private static Campaign LiveCampaign(int id = 7) => new()
     {
