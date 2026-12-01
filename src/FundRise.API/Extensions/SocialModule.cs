@@ -1,7 +1,6 @@
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
 using FundRise.Infra.Email;
-using FundRise.Infra.Jobs;
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
 
@@ -29,9 +28,9 @@ public static class SocialModule
                 config.GetSection(SmtpSettings.SectionName).Bind(settings));
         services.AddScoped<IEmailSender, MailKitEmailSender>();
 
-        // Jobs (FR-20)
-        services.AddScoped<ICampaignClosingJob, CloseEndedCampaignsJob>();
-        services.AddScoped<CloseEndedCampaignsJob>();
+        // FR-20: Campaign closing service & repository (CloseEndedCampaignsJob is registered in HangfireExtensions)
+        services.AddScoped<ICampaignClosingRepository, EfCampaignClosingRepository>();
+        services.AddScoped<ICampaignClosingService, CampaignClosingService>();
 
         return services;
     }

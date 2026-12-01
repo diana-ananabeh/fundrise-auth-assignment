@@ -1,6 +1,6 @@
 namespace FundRise.Core.Service;
 
-public interface ICampaignClosingJob
+public interface ICampaignClosingService
 {
     Task CloseEndedCampaignsAsync(CancellationToken ct = default);
 }
