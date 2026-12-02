@@ -19,6 +19,18 @@ public static class PlatformModule
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
         services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+    
+
+        // FR-28: Campaign financial report exports
+        services.AddScoped<IFinancialReportRepository, FinancialReportRepository>();
+
+        services.AddScoped<IFinancialReportDataService, FinancialReportDataService>();
+
+        services.AddScoped<IFinancialReportService, FinancialReportService>();
+
+        services.AddScoped<ExcelReportGenerator>();
+
+        services.AddScoped<PdfReportGenerator>();
 
         return services;
     }
