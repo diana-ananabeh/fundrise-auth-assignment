@@ -32,8 +32,9 @@ public class PdfReportGenerator
                 page.Size(PageSizes.A4.Landscape());
                 page.Margin(30);
 
-                page.DefaultTextStyle(x =>
-                    x.FontSize(10));
+                page.DefaultTextStyle(x => x
+    .FontFamily("Lato", "Noto Sans Arabic")
+    .FontSize(10));
 
                 // Report header
                 page.Header().Column(header =>

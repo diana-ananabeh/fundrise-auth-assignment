@@ -200,4 +200,64 @@ public class FinancialReportGeneratorTests
 
         Assert.Equal("%PDF-", header);
     }
+    [Fact]
+    public void ExcelGenerator_FormulaLikeTitle_IsStoredAsText()
+    {
+        var campaigns = SampleCampaigns();
+
+        campaigns[0] = campaigns[0] with
+        {
+            CampaignTitle = "=1+1"
+        };
+
+        var content = _excelGenerator.Generate(
+            campaigns, StartDate, EndDate);
+
+        using var stream = new MemoryStream(content);
+        using var workbook = new XLWorkbook(stream);
+
+        var cell = workbook.Worksheet(1).Cell("B9");
+
+        Assert.False(cell.HasFormula);
+        Assert.Equal(XLDataType.Text, cell.DataType);
+        Assert.Equal("=1+1", cell.GetString());
+    }
+    [Fact]
+    public void PdfGenerator_LongCampaignTitle_GeneratesPdf()
+    {
+        var campaigns = SampleCampaigns();
+
+        campaigns[0] = campaigns[0] with
+        {
+            CampaignTitle = new string('A', 200)
+        };
+
+        var content = _pdfGenerator.Generate(
+            campaigns, StartDate, EndDate);
+
+        Assert.True(content.Length > 5);
+
+        Assert.Equal("%PDF-",
+            Encoding.ASCII.GetString(content, 0, 5));
+    }
+    [Fact]
+    public void PdfGenerator_ArabicCampaignTitle_GeneratesPdf()
+    {
+        var campaigns = SampleCampaigns();
+
+        campaigns[0] = campaigns[0] with
+        {
+            CampaignTitle = "حملة دعم تعليم الأطفال في الأردن"
+        };
+
+        var content = _pdfGenerator.Generate(
+            campaigns, StartDate, EndDate);
+
+        Assert.True(content.Length > 5);
+
+        Assert.Equal("%PDF-",
+            Encoding.ASCII.GetString(content, 0, 5));
+
+        
+    }
 }
