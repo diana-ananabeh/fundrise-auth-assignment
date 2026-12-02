@@ -4,7 +4,7 @@ namespace FundRise.Core.Service;
 
 public interface IFinancialReportDataService
 {
-    Task<List<CampaignFinancialReportDto>> GetReportDataAsync(
+    Task<FinancialReportData> GetReportDataAsync(
         FinancialReportRequest request,
         CancellationToken cancellationToken = default);
 }

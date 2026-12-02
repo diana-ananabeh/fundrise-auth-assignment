@@ -13,24 +13,19 @@ public class FinancialReportService(
         FinancialReportRequest request,
         CancellationToken cancellationToken = default)
     {
-        var campaigns = await dataService.GetReportDataAsync(
+        var reportData = await dataService.GetReportDataAsync(
             request,
             cancellationToken);
 
-        var startDate = request.StartDate!.Value;
-        var endDate = request.EndDate!.Value;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
         var content = excelGenerator.Generate(
-            campaigns,
-            startDate,
-            endDate);
+            reportData.Campaigns,
+            reportData.StartDate,
+            reportData.EndDate);
 
         var fileName =
             $"FundRise-Financial-Report-" +
-            $"{startDate:yyyy-MM-dd}-" +
-            $"{endDate:yyyy-MM-dd}.xlsx";
+            $"{reportData.StartDate:yyyy-MM-dd}-" +
+            $"{reportData.EndDate:yyyy-MM-dd}.xlsx";
 
         return new FinancialReportFile(
             content,
@@ -42,24 +37,19 @@ public class FinancialReportService(
         FinancialReportRequest request,
         CancellationToken cancellationToken = default)
     {
-        var campaigns = await dataService.GetReportDataAsync(
+        var reportData = await dataService.GetReportDataAsync(
             request,
             cancellationToken);
 
-        var startDate = request.StartDate!.Value;
-        var endDate = request.EndDate!.Value;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
         var content = pdfGenerator.Generate(
-            campaigns,
-            startDate,
-            endDate);
+            reportData.Campaigns,
+            reportData.StartDate,
+            reportData.EndDate);
 
         var fileName =
             $"FundRise-Financial-Report-" +
-            $"{startDate:yyyy-MM-dd}-" +
-            $"{endDate:yyyy-MM-dd}.pdf";
+            $"{reportData.StartDate:yyyy-MM-dd}-" +
+            $"{reportData.EndDate:yyyy-MM-dd}.pdf";
 
         return new FinancialReportFile(
             content,

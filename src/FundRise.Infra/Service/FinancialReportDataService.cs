@@ -14,7 +14,7 @@ public class FinancialReportDataService(
     IValidator<FinancialReportRequest> validator)
     : IFinancialReportDataService
 {
-    public async Task<List<CampaignFinancialReportDto>> GetReportDataAsync(
+    public async Task<FinancialReportData> GetReportDataAsync(
         FinancialReportRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -47,19 +47,29 @@ public class FinancialReportDataService(
             request,
             cancellationToken);
 
+        // Extract the validated calendar dates.
+        var validatedStartDate = request.StartDate!.Value;
+        var validatedEndDate = request.EndDate!.Value;
+
         // Convert calendar dates into UTC boundaries.
-        var startDate = request.StartDate!.Value
+        var startDate = validatedStartDate
             .ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-        var endDateExclusive = request.EndDate!.Value
+        var endDateExclusive = validatedEndDate
             .AddDays(1)
             .ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-        // Retrieve only the authorized campaigns.
-        return await repository.GetReportAsync(
+        // Retrieve the financial report data.
+        var campaigns = await repository.GetReportAsync(
             startDate,
             endDateExclusive,
             ownerId,
             cancellationToken);
+
+        // Return the validated dates together with the campaigns.
+        return new FinancialReportData(
+            validatedStartDate,
+            validatedEndDate,
+            campaigns);
     }
 }

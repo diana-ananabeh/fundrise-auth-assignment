@@ -139,14 +139,19 @@ public class FinancialReportDataServiceTests
     [Fact]
     public async Task GetReportDataAsync_NoCampaigns_ReturnsEmptyList()
     {
-        var result = await _service.GetReportDataAsync(
-            ValidRequest());
+        var request = ValidRequest();
 
-        Assert.Empty(result);
+        var result = await _service.GetReportDataAsync(request);
+
+        Assert.Empty(result.Campaigns);
+
+        Assert.Equal(request.StartDate!.Value, result.StartDate);
+        Assert.Equal(request.EndDate!.Value, result.EndDate);
+
         Assert.Equal(1, _repository.CallCount);
     }
 
-    [Fact]
+        [Fact]
     public async Task GetReportDataAsync_ReturnsCampaignFinancialData()
     {
         var campaign = new CampaignFinancialReportDto(
@@ -164,7 +169,7 @@ public class FinancialReportDataServiceTests
         var result = await _service.GetReportDataAsync(
             ValidRequest());
 
-        var item = Assert.Single(result);
+        var item = Assert.Single(result.Campaigns);
 
         Assert.Equal(7, item.CampaignId);
         Assert.Equal("Test Campaign", item.CampaignTitle);
