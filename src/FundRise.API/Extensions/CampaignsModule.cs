@@ -27,6 +27,10 @@ public static class CampaignsModule
         services.AddScoped<IRewardTierRepository, RewardTierRepository>();
         services.AddScoped<IRewardTierService, RewardTierService>();
 
+        // Owner Dashboard (FR-27)
+        services.AddScoped<IOwnerDashboardRepository, OwnerDashboardRepository>();
+        services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
+
         return services;
     }
 }
