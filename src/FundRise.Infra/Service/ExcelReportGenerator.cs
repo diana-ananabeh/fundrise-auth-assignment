@@ -41,8 +41,8 @@ public class ExcelReportGenerator
         worksheet.Range("A3:I3").Merge();
 
         worksheet.Cell("A3").Value =
-            "Currency: USD | Lifetime totals as of export time";
-
+    "Currency: USD | Lifetime totals as of export time. " +
+    "Failed and cancelled campaigns may still have pending refunds.";
         // Summary section
         worksheet.Cell("A5").Value = "Total Campaigns";
         worksheet.Cell("B5").Value = campaigns.Count;
@@ -55,7 +55,7 @@ public class ExcelReportGenerator
         worksheet.Cell("F5").Value =
             campaigns.Sum(c => c.RefundedAmount);
 
-        worksheet.Cell("G5").Value = "Net Retained";
+        worksheet.Cell("G5").Value = "Net after refunds";
         worksheet.Cell("H5").Value =
             campaigns.Sum(c => c.NetAmount);
 
@@ -90,7 +90,7 @@ public class ExcelReportGenerator
             "Gross Raised (USD)",
             "Pledge Count",
             "Refunded (USD)",
-            "Net Retained (USD)",
+            "Net after refunds (USD)",
             "Final Status",
             "Closed Date (UTC)"
         ];

@@ -98,7 +98,7 @@ public class PdfReportGenerator
                             row.RelativeItem().Element(c =>
                                 SummaryCard(
                                     c,
-                                    "Net Retained",
+                                    "Net after refunds",
                                     FormatMoney(totalNet)));
 
                             row.RelativeItem().Element(c =>
@@ -141,7 +141,7 @@ public class PdfReportGenerator
                                     "Gross Raised",
                                     "Pledges",
                                     "Refunded",
-                                    "Net Retained",
+                                    "Net after refunds",
                                     "Final Status",
                                     "Closed Date"
                                 ];
@@ -217,12 +217,13 @@ public class PdfReportGenerator
                             }
                         });
 
+
                         // Financial calculation notes
                         column.Item()
                             .Text(
-                                "Gross raised includes paid and refunded " +
-                                "pledges. Net retained equals gross raised " +
-                                "minus completed refunds.")
+                                "Gross raised includes paid and refunded pledges. " +
+                                "Net after refunds equals gross raised minus completed refunds. " +
+                                "Failed and cancelled campaigns may still have pending refunds.")
                             .FontSize(9)
                             .FontColor(Colors.Grey.Darken1);
                     });
