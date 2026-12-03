@@ -346,5 +346,82 @@ public class PledgeRepository(AppDbContext context)
             .OrderBy(x => x.Id)
             .ToListAsync();
     }
+    // JOB-03: Expire a pending pledge and release its reward tier.
+    public async Task<bool> ExpirePendingPledgeAsync(
+        int pledgeId,
+        DateTime cutoff,
+        Func<Pledge, Task<bool>> canExpire)
+    {
+        await using var transaction =
+            await context.Database.BeginTransactionAsync();
 
+        var pledge = await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == pledgeId);
+
+        if (pledge is null)
+            return false;
+
+        // Use the same campaign lock as payment capture.
+        var campaigns = await context.Campaigns
+            .FromSqlInterpolated(
+                $"""
+            SELECT * FROM "Campaigns"
+            WHERE "Id" = {pledge.CampaignId}
+            FOR NO KEY UPDATE
+            """)
+            .AsNoTracking()
+            .ToListAsync();
+
+        if (campaigns.Count == 0)
+            return false;
+
+        // Reload the pledge after acquiring the lock.
+        pledge = await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == pledgeId);
+
+        if (pledge is null ||
+            pledge.Status != PledgeStatus.Pending ||
+            pledge.CreatedAt > cutoff)
+        {
+            return false;
+        }
+
+        // Verify that the payment can safely expire.
+        if (!await canExpire(pledge))
+            return false;
+
+        // Change the pledge status only if it is still eligible.
+        var updatedRows = await context.Pledges
+            .Where(x =>
+                x.Id == pledgeId &&
+                x.Status == PledgeStatus.Pending &&
+                x.CreatedAt <= cutoff &&
+                x.GatewayReference == pledge.GatewayReference)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    x => x.Status,
+                    PledgeStatus.Failed));
+
+        if (updatedRows == 0)
+            return false;
+
+        // Release the reserved reward tier place.
+        if (pledge.RewardTierId.HasValue)
+        {
+            await context.RewardTiers
+                .Where(x =>
+                    x.Id == pledge.RewardTierId.Value &&
+                    x.ClaimedCount > 0)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        x => x.ClaimedCount,
+                        x => x.ClaimedCount - 1));
+        }
+
+        await transaction.CommitAsync();
+
+        return true;
+    }
 }

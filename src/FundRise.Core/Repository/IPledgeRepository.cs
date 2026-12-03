@@ -46,4 +46,9 @@ public interface IPledgeRepository
     // JOB-03: Find expired pending pledges.
     Task<List<Pledge>> GetExpiredPendingPledgesAsync(
         DateTime cutoff);
+    // JOB-03: Expire a pending pledge and release its tier.
+    Task<bool> ExpirePendingPledgeAsync(
+        int pledgeId,
+        DateTime cutoff,
+        Func<Pledge, Task<bool>> canExpire);
 }
