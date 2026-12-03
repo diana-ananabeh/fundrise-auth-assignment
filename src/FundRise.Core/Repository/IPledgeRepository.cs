@@ -43,4 +43,7 @@ public interface IPledgeRepository
     Task<bool> MarkPledgeRefundedAsync(
         int pledgeId,
         string refundReference);
+    // JOB-03: Find expired pending pledges.
+    Task<List<Pledge>> GetExpiredPendingPledgesAsync(
+        DateTime cutoff);
 }

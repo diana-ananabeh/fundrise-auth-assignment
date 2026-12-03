@@ -334,5 +334,17 @@ public class PledgeRepository(AppDbContext context)
 
         return updatedRows == 1;
     }
+    // JOB-03: Find pending pledges that have expired.
+    public async Task<List<Pledge>> GetExpiredPendingPledgesAsync(
+        DateTime cutoff)
+    {
+        return await context.Pledges
+            .AsNoTracking()
+            .Where(x =>
+                x.Status == PledgeStatus.Pending &&
+                x.CreatedAt <= cutoff)
+            .OrderBy(x => x.Id)
+            .ToListAsync();
+    }
 
 }
