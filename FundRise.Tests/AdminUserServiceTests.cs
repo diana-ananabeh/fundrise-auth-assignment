@@ -1,4 +1,4 @@
-﻿
+
 using FluentValidation;
 using FundRise.Core.Constants;
 using FundRise.Core.DTOs.Users;
@@ -6,6 +6,7 @@ using FundRise.Core.Entities;
 using FundRise.Core.Exceptions;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
+using FundRise.Core.Service;
 using FundRise.Core.Validators;
 using FundRise.Infra.Service;
 using Xunit;
@@ -19,6 +20,7 @@ public class AdminUserServiceTests
     private readonly FakeUserRepository _users;
     private readonly FakeRoleRepository _roles;
     private readonly FakeCurrentUser _currentUser;
+    private readonly FakeAuditLogger _auditLogger = new();
     private readonly AdminUserService _service;
 
     public AdminUserServiceTests()
@@ -55,7 +57,9 @@ public class AdminUserServiceTests
             _users,
             _roles,
             _currentUser,
-            new AssignRoleRequestValidator());
+            new AssignRoleRequestValidator(),
+            _auditLogger,
+            new FakeAuditTransaction());
     }
 
     [Fact]
@@ -382,6 +386,108 @@ public class AdminUserServiceTests
         {
             return Task.FromResult(
                 RolesList.FirstOrDefault(r => r.Name == name));
+        }
+    }
+
+    [Fact]
+    public async Task AssignRole_ChangedRole_CreatesAuditLog()
+    {
+        await _service.AssignRoleAsync(
+            2, new AssignRoleRequest(Roles.CampaignOwner));
+
+        var log = Assert.Single(_auditLogger.Logs);
+
+        Assert.Equal(1, log.UserId);
+        Assert.Equal("UserRoleChanged", log.Action);
+        Assert.Equal("User", log.EntityType);
+        Assert.Equal(2, log.EntityId);
+        Assert.Equal(
+            "Role changed from Backer to CampaignOwner",
+            log.Details);
+    }
+
+    [Fact]
+    public async Task Deactivate_ActiveUser_CreatesAuditLog()
+    {
+        await _service.DeactivateAsync(2);
+
+        var log = Assert.Single(_auditLogger.Logs);
+
+        Assert.Equal(1, log.UserId);
+        Assert.Equal("UserDeactivated", log.Action);
+        Assert.Equal("User", log.EntityType);
+        Assert.Equal(2, log.EntityId);
+        Assert.Equal("User account deactivated", log.Details);
+    }
+
+    [Fact]
+    public async Task AssignRole_SameRole_DoesNotCreateAuditLog()
+    {
+        await _service.AssignRoleAsync(
+            2, new AssignRoleRequest(Roles.Backer));
+
+        Assert.Empty(_auditLogger.Logs);
+    }
+
+    [Fact]
+    public async Task Deactivate_InactiveUser_DoesNotCreateAuditLog()
+    {
+        _users.Users[1].IsActive = false;
+
+        await _service.DeactivateAsync(2);
+
+        Assert.Empty(_auditLogger.Logs);
+    }
+
+    [Fact]
+    public async Task AssignRole_ForbiddenOperation_DoesNotCreateAuditLog()
+    {
+        await Assert.ThrowsAsync<ForbiddenException>(
+            () => _service.AssignRoleAsync(
+                1, new AssignRoleRequest(Roles.Backer)));
+
+        Assert.Empty(_auditLogger.Logs);
+    }
+
+    [Fact]
+    public async Task Deactivate_ForbiddenOperation_DoesNotCreateAuditLog()
+    {
+        await Assert.ThrowsAsync<ForbiddenException>(
+            () => _service.DeactivateAsync(1));
+
+        Assert.Empty(_auditLogger.Logs);
+    }
+
+    [Fact]
+    public async Task GetAll_DoesNotCreateAuditLog()
+    {
+        await _service.GetAllAsync();
+
+        Assert.Empty(_auditLogger.Logs);
+    }
+
+    private class FakeAuditLogger : IAuditLogger
+    {
+        public List<AuditLog> Logs { get; } = [];
+
+        public Task LogAsync(
+            int? userId,
+            string action,
+            string entityType,
+            int? entityId = null,
+            string? details = null,
+            CancellationToken cancellationToken = default)
+        {
+            Logs.Add(new AuditLog
+            {
+                UserId = userId,
+                Action = action,
+                EntityType = entityType,
+                EntityId = entityId,
+                Details = details
+            });
+
+            return Task.CompletedTask;
         }
     }
 

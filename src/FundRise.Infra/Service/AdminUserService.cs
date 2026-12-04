@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FundRise.Core.Constants;
 using FundRise.Core.DTOs.Users;
 using FundRise.Core.Entities;
@@ -15,7 +15,9 @@ public class AdminUserService(
     IUserRepository userRepository,
     IRoleRepository roleRepository,
     ICurrentUser currentUser,
-    IValidator<AssignRoleRequest> roleValidator)
+    IValidator<AssignRoleRequest> roleValidator,
+    IAuditLogger auditLogger,
+    IAuditTransaction auditTransaction)
     : IAdminUserService
 {
     public async Task<PagedResult<AdminUserResponse>> GetAllAsync(
@@ -58,6 +60,8 @@ public class AdminUserService(
             return user.ToAdminUserResponse(role.Name);
         }
 
+        var oldRole = user.Role?.Name;
+
         user.RoleId = role.Id;
 
         if (role.Name == Roles.CampaignOwner)
@@ -65,7 +69,17 @@ public class AdminUserService(
             user.OwnerRoleGrantedAt = DateTime.UtcNow;
         }
 
-        await userRepository.UpdateAsync(user);
+        await auditTransaction.ExecuteAsync(async () =>
+        {
+            await userRepository.UpdateAsync(user);
+
+            await auditLogger.LogAsync(
+                userId: currentUser.Id,
+                action: "UserRoleChanged",
+                entityType: "User",
+                entityId: user.Id,
+                details: $"Role changed from {oldRole} to {role.Name}");
+        });
 
         return user.ToAdminUserResponse(role.Name);
     }
@@ -86,7 +100,17 @@ public class AdminUserService(
         {
             user.IsActive = false;
 
-            await userRepository.UpdateAsync(user);
+            await auditTransaction.ExecuteAsync(async () =>
+            {
+                await userRepository.UpdateAsync(user);
+
+                await auditLogger.LogAsync(
+                    userId: currentUser.Id,
+                    action: "UserDeactivated",
+                    entityType: "User",
+                    entityId: user.Id,
+                    details: "User account deactivated");
+            });
         }
 
         return user.ToAdminUserResponse(user.Role!.Name);
