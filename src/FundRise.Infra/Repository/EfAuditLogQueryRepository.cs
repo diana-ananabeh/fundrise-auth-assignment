@@ -24,10 +24,16 @@ public class EfAuditLogQueryRepository(AppDbContext db) : IAuditLogQueryReposito
         }
 
         if (filter.From.HasValue)
-            query = query.Where(a => a.CreatedAt >= filter.From.Value);
+        {
+            var fromUtc = ToUtc(filter.From.Value);
+            query = query.Where(a => a.CreatedAt >= fromUtc);
+        }
 
         if (filter.To.HasValue)
-            query = query.Where(a => a.CreatedAt <= filter.To.Value);
+        {
+            var toUtc = ToUtc(filter.To.Value);
+            query = query.Where(a => a.CreatedAt <= toUtc);
+        }
 
         var totalCount = await query.CountAsync(ct);
 
@@ -49,4 +55,11 @@ public class EfAuditLogQueryRepository(AppDbContext db) : IAuditLogQueryReposito
 
         return new PagedResult<AuditLogDto>(items, totalCount, filter.Page, filter.PageSize);
     }
+
+    private static DateTime ToUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 }
