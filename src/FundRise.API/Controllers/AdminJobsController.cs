@@ -14,7 +14,10 @@ public class AdminJobsController(IJobTrigger jobTrigger) : ControllerBase
     /// Run a recurring job now (for the demo). Valid ids: close-ended-campaigns, ending-soon, cleanup-pending-pledges.
     /// </summary>
     [HttpPost("{jobId}/trigger")]
+    [EndpointSummary("Trigger a recurring background job (Admin)")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Trigger(string jobId, CancellationToken cancellationToken)
     {
