@@ -34,6 +34,7 @@ public static class PlatformModule
 
         // BONUS-01: Audit logging service
         services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<IAuditTransaction, AuditTransaction>();
 
         return services;
     }
