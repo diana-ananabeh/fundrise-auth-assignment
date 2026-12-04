@@ -32,6 +32,9 @@ public static class PlatformModule
 
         services.AddScoped<PdfReportGenerator>();
 
+        // BONUS-01: Audit logging service
+        services.AddScoped<IAuditLogger, AuditLogger>();
+
         return services;
     }
 }
