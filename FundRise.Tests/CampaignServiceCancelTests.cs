@@ -5,6 +5,8 @@ using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
 using FundRise.Core.Repository;
+using FundRise.Core.Constants;
+using FundRise.Core.Security;
 using FundRise.Core.Service;
 using FundRise.Core.Validators;
 using FundRise.Infra.Service;
@@ -89,6 +91,22 @@ public class CampaignServiceCancelTests
             => throw new InvalidOperationException("Hangfire storage is down.");
     }
 
+    private sealed class FakeCurrentUser : ICurrentUser
+    {
+        public int Id => 1;
+        public string Email => "admin@example.com";
+        public string Role => Roles.Admin;
+        public bool IsAuthenticated => true;
+        public bool IsInRole(string role) => Role == role;
+    }
+
+    private sealed class NoOpAuditLogger : IAuditLogger
+    {
+        public Task LogAsync(int? userId, string action, string entityType, int? entityId = null,
+            string? details = null, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+    }
+
     private static (CampaignService Service, List<string> Log) Build(
         Campaign? campaign, IRefundQueue? refundQueue = null)
     {
@@ -98,7 +116,7 @@ public class CampaignServiceCancelTests
             new FakeCampaignRepository(campaign, log),
             null!,                                  // categoryRepository (not used by cancel)
             null!,                                  // rewardTierRepository
-            null!,                                  // currentUser
+            new FakeCurrentUser(),                  // currentUser (the admin who cancels)
             new FakeNotificationService(log),
             null!,                                  // createValidator
             null!,                                  // updateValidator
@@ -106,6 +124,8 @@ public class CampaignServiceCancelTests
             null!,                                  // listValidator (FR-11)
             new CancelCampaignRequestValidator(),
             refundQueue ?? new FakeRefundQueue(log),
+            new NoOpAuditLogger(),                  // BONUS-03 (audit is tested in CampaignAuditTests)
+            new FakeAuditTransaction(),
             NullLogger<CampaignService>.Instance);
 
         return (service, log);
