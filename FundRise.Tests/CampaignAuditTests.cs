@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿
+using FluentValidation;
 using FundRise.Core.Constants;
 using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
@@ -37,14 +38,14 @@ public class CampaignAuditTests
     {
         return new CampaignService(
             new CampaignRepository(db),
-            null!,                                      // categoryRepository (not used here)
-            null!,                                      // rewardTierRepository (not used here)
+            null!,
+            null!,
             new FakeCurrentUser(),
             new FakeNotificationService(),
-            null!,                                      // createValidator
-            null!,                                      // updateValidator
+            null!,
+            null!,
             new RejectCampaignRequestValidator(),
-            null!,                                      // listValidator
+            null!,
             new CancelCampaignRequestValidator(),
             new FakeRefundQueue(),
             new AuditLogger(db),
@@ -164,7 +165,6 @@ public class CampaignAuditTests
         Assert.Equal("Campaign", log.EntityType);
         Assert.Equal(CampaignId, log.EntityId);
         Assert.Contains("Library roof", log.Details);
-        // The trimmed reason is the one saved on the campaign and in the audit log
         Assert.Contains("Reason: Story is too short", log.Details);
     }
 
@@ -313,8 +313,10 @@ public class CampaignAuditTests
 
         db.ChangeTracker.Clear();
 
+        var campaign = await db.Campaigns.SingleAsync();
         var log = await db.AuditLogs.SingleAsync();
 
+        Assert.Equal(CampaignStatus.Cancelled, campaign.Status);
         Assert.Equal("CampaignCancelled", log.Action);
         Assert.Equal(CampaignId, log.EntityId);
     }
