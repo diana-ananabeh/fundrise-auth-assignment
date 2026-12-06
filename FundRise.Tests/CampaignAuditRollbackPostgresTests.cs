@@ -31,7 +31,11 @@ public class CampaignAuditRollbackPostgresTests
     {
         await using var database = await PostgresTestDatabase.CreateAsync();
 
-        await SeedAsync(database);
+        await SeedAsync(
+            database,
+            action == "cancel"
+                ? CampaignStatus.Live
+                : CampaignStatus.PendingReview);
 
         var notifications = new RecordingNotificationService();
         var refunds = new RecordingRefundQueue();
@@ -95,7 +99,8 @@ public class CampaignAuditRollbackPostgresTests
     public async Task Approve_WithValidAdmin_PersistsCampaignAndAuditLog()
     {
         await using var database = await PostgresTestDatabase.CreateAsync();
-        await SeedAsync(database);
+
+        await SeedAsync(database, CampaignStatus.PendingReview);
 
         await using (var db = database.CreateContext())
         {
@@ -128,7 +133,8 @@ public class CampaignAuditRollbackPostgresTests
     public async Task Cancel_WithValidAdmin_PersistsCampaignAndAuditLogAndQueuesRefunds()
     {
         await using var database = await PostgresTestDatabase.CreateAsync();
-        await SeedAsync(database);
+
+        await SeedAsync(database, CampaignStatus.Live);
 
         var refunds = new RecordingRefundQueue();
 
@@ -185,7 +191,9 @@ public class CampaignAuditRollbackPostgresTests
             NullLogger<CampaignService>.Instance);
     }
 
-    private static async Task SeedAsync(PostgresTestDatabase database)
+    private static async Task SeedAsync(
+        PostgresTestDatabase database,
+        CampaignStatus status)
     {
         await using var db = database.CreateContext();
 
@@ -235,20 +243,11 @@ public class CampaignAuditRollbackPostgresTests
             Story = "Our library needs a new roof.",
             Goal = 1000m,
             DurationDays = 30,
-            Status = CampaignStatus.PendingReview,
+            Status = status,
             CreatedAt = DateTime.UtcNow
         });
 
         await db.SaveChangesAsync();
-
-        var campaign = await db.Campaigns.SingleAsync(c => c.Id == CampaignId);
-        campaign.Status = CampaignStatus.Live;
-        await db.SaveChangesAsync();
-
-        db.ChangeTracker.Clear();
-
-        // The rollback theory needs a PendingReview campaign for approve/reject
-        // and a Live campaign for cancel. The test changes it before each action.
     }
 
     private sealed class TestCurrentUser(int id) : ICurrentUser
@@ -311,4 +310,3 @@ public class CampaignAuditRollbackPostgresTests
         }
     }
 }
-
