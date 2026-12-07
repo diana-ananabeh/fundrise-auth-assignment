@@ -25,6 +25,8 @@ public class CampaignService(
     IValidator<CampaignListRequest> listValidator,
     IValidator<CancelCampaignRequest> cancelValidator,
     IRefundQueue refundQueue,
+    IAuditLogger auditLogger,
+    IAuditTransaction auditTransaction,
     ILogger<CampaignService> logger
 ) : ICampaignService
 {
@@ -196,7 +198,20 @@ public class CampaignService(
         campaign.EndDate = now.AddDays(campaign.DurationDays);
         campaign.DecisionReason = null;
 
-        await campaignRepository.UpdateAsync(campaign);
+        // BONUS-03: the status change and its audit record are saved in one
+        // transaction, so a campaign is never approved without an audit record.
+        await auditTransaction.ExecuteAsync(async () =>
+        {
+            await campaignRepository.UpdateAsync(campaign);
+
+            await auditLogger.LogAsync(
+                userId: currentUser.Id,
+                action: "CampaignApproved",
+                entityType: "Campaign",
+                entityId: campaign.Id,
+                details: $"Campaign '{campaign.Title}' approved. " +
+                         $"It is now Live and ends on {campaign.EndDate:yyyy-MM-dd HH:mm} UTC.");
+        });
 
         await TryNotifyAsync(
             () => notificationService.NotifyAsync(
@@ -227,7 +242,18 @@ public class CampaignService(
         campaign.Status = CampaignStatus.Rejected;
         campaign.DecisionReason = reason;
 
-        await campaignRepository.UpdateAsync(campaign);
+        // BONUS-03: status change and audit record in one transaction.
+        await auditTransaction.ExecuteAsync(async () =>
+        {
+            await campaignRepository.UpdateAsync(campaign);
+
+            await auditLogger.LogAsync(
+                userId: currentUser.Id,
+                action: "CampaignRejected",
+                entityType: "Campaign",
+                entityId: campaign.Id,
+                details: $"Campaign '{campaign.Title}' rejected. Reason: {reason}");
+        });
 
         await TryNotifyAsync(
     () => notificationService.NotifyAsync(
@@ -264,7 +290,20 @@ public class CampaignService(
         campaign.DecisionReason = reason;
         campaign.ClosedAt = DateTime.UtcNow;
 
-        await campaignRepository.UpdateAsync(campaign);
+        // BONUS-03: status change and audit record in one transaction.
+        // The notification and the refund queue stay AFTER it, so the refund job
+        // only ever runs once the Cancelled status (and its audit record) is committed.
+        await auditTransaction.ExecuteAsync(async () =>
+        {
+            await campaignRepository.UpdateAsync(campaign);
+
+            await auditLogger.LogAsync(
+                userId: currentUser.Id,
+                action: "CampaignCancelled",
+                entityType: "Campaign",
+                entityId: campaign.Id,
+                details: $"Campaign '{campaign.Title}' cancelled. Reason: {reason}");
+        });
 
         await TryNotifyAsync(
             () => notificationService.NotifyAsync(
