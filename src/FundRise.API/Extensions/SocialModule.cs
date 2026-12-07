@@ -36,6 +36,10 @@ public static class SocialModule
         services.AddScoped<IEndingSoonRepository, EfEndingSoonRepository>();
         services.AddScoped<IEndingSoonService, EndingSoonService>();
 
+        // BONUS-05: Admin audit log query
+        services.AddScoped<IAuditLogQueryRepository, EfAuditLogQueryRepository>();
+        services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
+
         return services;
     }
 }
