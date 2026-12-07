@@ -25,7 +25,14 @@ public class AuditLogFilterValidator : AbstractValidator<AuditLogFilterDto>
             .When(x => !string.IsNullOrWhiteSpace(x.Action));
 
         RuleFor(x => x)
-            .Must(x => !x.From.HasValue || !x.To.HasValue || x.From.Value <= x.To.Value)
+            .Must(x => !x.From.HasValue || !x.To.HasValue || ToUtc(x.From.Value) <= ToUtc(x.To.Value))
             .WithMessage("'From' date must be earlier than or equal to 'To' date.");
     }
+
+    private static DateTime ToUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 }
