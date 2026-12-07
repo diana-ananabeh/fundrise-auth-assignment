@@ -37,10 +37,14 @@ public class EfAuditLogQueryRepository(AppDbContext db) : IAuditLogQueryReposito
 
         var totalCount = await query.CountAsync(ct);
 
+        var skipLong = (long)(filter.Page - 1) * filter.PageSize;
+        if (skipLong > int.MaxValue)
+            return new PagedResult<AuditLogDto>([], totalCount, filter.Page, filter.PageSize);
+
         var items = await query
             .OrderByDescending(a => a.CreatedAt)
             .ThenByDescending(a => a.Id)
-            .Skip((filter.Page - 1) * filter.PageSize)
+            .Skip((int)skipLong)
             .Take(filter.PageSize)
             .Select(a => new AuditLogDto(
                 a.Id,

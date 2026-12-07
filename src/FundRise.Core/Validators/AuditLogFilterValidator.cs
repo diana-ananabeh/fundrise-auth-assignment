@@ -7,6 +7,11 @@ public class AuditLogFilterValidator : AbstractValidator<AuditLogFilterDto>
 {
     public AuditLogFilterValidator()
     {
+        RuleFor(x => x.UserId)
+            .GreaterThan(0)
+            .When(x => x.UserId.HasValue)
+            .WithMessage("UserId must be greater than 0.");
+
         RuleFor(x => x.Page)
             .GreaterThanOrEqualTo(1)
             .WithMessage("Page must be at least 1.");

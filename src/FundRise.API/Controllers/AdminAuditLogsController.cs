@@ -32,8 +32,8 @@ public class AdminAuditLogsController(IAuditLogQueryService auditLogQueryService
             action,
             from,
             to,
-            Math.Max(1, page),
-            Math.Clamp(pageSize, 1, 50));
+            page,
+            pageSize);
 
         var result = await auditLogQueryService.GetAuditLogsAsync(filter, ct);
         return Ok(result);
