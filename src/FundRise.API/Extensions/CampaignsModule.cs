@@ -1,4 +1,4 @@
-using FundRise.Core.Repository;
+﻿using FundRise.Core.Repository;
 using FundRise.Core.Service;
 using FundRise.Core.Storage;
 using FundRise.Infra.Repository;
@@ -38,8 +38,6 @@ public static class CampaignsModule
         // Campaign Comments (BONUS-06)
         services.AddScoped<ICommentRepository, EfCommentRepository>();
         services.AddScoped<ICommentService, CommentService>();
-
-        return services;
 
         return services;
     }
