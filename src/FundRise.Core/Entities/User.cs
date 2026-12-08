@@ -26,4 +26,5 @@ public class User
     public List<Pledge> Pledges { get; set; } = [];
     public List<Notification> Notifications { get; set; } = [];
     public List<CampaignFollower> Following { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
 }
