@@ -31,6 +31,16 @@ public static class CampaignsModule
         services.AddScoped<IOwnerDashboardRepository, OwnerDashboardRepository>();
         services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
 
+        // Owner Dashboard (FR-27)
+        services.AddScoped<IOwnerDashboardRepository, OwnerDashboardRepository>();
+        services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
+
+        // Campaign Comments (BONUS-06)
+        services.AddScoped<ICommentRepository, EfCommentRepository>();
+        services.AddScoped<ICommentService, CommentService>();
+
+        return services;
+
         return services;
     }
 }
