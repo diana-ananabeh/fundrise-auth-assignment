@@ -110,6 +110,10 @@ public class CommentRepositoryTests
         };
     }
 
+    // =========================================
+    // Comment creation tests
+    // =========================================
+
     [Fact]
     public async Task AddAsync_SavesComment()
     {
@@ -142,6 +146,10 @@ public class CommentRepositoryTests
         Assert.Null(saved.ParentId);
     }
 
+    // =========================================
+    // Comment lookup tests
+    // =========================================
+
     [Fact]
     public async Task GetByIdAsync_ExistingComment_ReturnsComment()
     {
@@ -167,6 +175,10 @@ public class CommentRepositoryTests
 
         Assert.Null(result);
     }
+
+    // =========================================
+    // Comment visibility tests
+    // =========================================
 
     [Fact]
     public async Task GetByCampaignIdAsync_ExcludesHiddenComments()
@@ -202,6 +214,10 @@ public class CommentRepositoryTests
         Assert.DoesNotContain(
             result.Items, c => c.Id == 4);
     }
+
+    // =========================================
+    // Pagination tests
+    // =========================================
 
     [Fact]
     public async Task GetByCampaignIdAsync_ReturnsPaginationMetadata()
@@ -258,6 +274,10 @@ public class CommentRepositoryTests
         Assert.Equal(0, result.TotalPages);
     }
 
+    // =========================================
+    // DTO projection tests
+    // =========================================
+
     [Fact]
     public async Task GetByCampaignIdAsync_ReturnsAuthorInformation()
     {
@@ -291,11 +311,15 @@ public class CommentRepositoryTests
             .GetByCampaignIdAsync(1, 1, 10);
 
         var reply = Assert.Single(
-     result.Items, c => c.Id == 5);
+            result.Items, c => c.Id == 5);
 
         Assert.Equal(1, reply.ParentId);
         Assert.Equal("Reply to first comment", reply.Text);
     }
+
+    // =========================================
+    // Sorting tests
+    // =========================================
 
     [Fact]
     public async Task GetByCampaignIdAsync_ReturnsNewestCommentsFirst()
@@ -311,6 +335,7 @@ public class CommentRepositoryTests
             new[] { 5, 2, 1 },
             result.Items.Select(c => c.Id).ToArray());
     }
+
     [Fact]
     public async Task GetByCampaignIdAsync_SameCreatedAt_OrdersByIdDescending()
     {
@@ -339,6 +364,11 @@ public class CommentRepositoryTests
             new[] { 7, 6, 5, 2, 1 },
             result.Items.Select(c => c.Id).ToArray());
     }
+
+    // =========================================
+    // Pagination overflow protection
+    // =========================================
+
     [Fact]
     public async Task GetByCampaignIdAsync_VeryLargePage_ReturnsEmptyPage()
     {
@@ -354,5 +384,174 @@ public class CommentRepositoryTests
         Assert.Equal(int.MaxValue, result.Page);
         Assert.Equal(50, result.PageSize);
         Assert.Equal(1, result.TotalPages);
+    }
+
+    // =========================================
+    // BONUS-08: Hidden parent and reply visibility
+    // =========================================
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_HiddenParent_ExcludesItsVisibleReply()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var parent = await db.Comments
+            .SingleAsync(c => c.Id == 1);
+
+        parent.IsHidden = true;
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        Assert.DoesNotContain(
+            result.Items, c => c.Id == 1);
+
+        Assert.DoesNotContain(
+            result.Items, c => c.Id == 5);
+
+        var visibleComment = Assert.Single(result.Items);
+
+        Assert.Equal(2, visibleComment.Id);
+        Assert.Equal(1, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_HiddenReply_DoesNotHideParent()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var reply = await db.Comments
+            .SingleAsync(c => c.Id == 5);
+
+        reply.IsHidden = true;
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        Assert.DoesNotContain(
+            result.Items, c => c.Id == 5);
+
+        Assert.Contains(
+            result.Items, c => c.Id == 1);
+
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal(2, result.Items.Count);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_HiddenParentsAndReplies_AreExcludedFromPagination()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        db.Comments.AddRange(
+            CreateComment(
+                6,
+                1,
+                "Visible reply to hidden parent",
+                BaseDate.AddMinutes(10),
+                parentId: 3),
+
+            CreateComment(
+                7,
+                1,
+                "Hidden reply to visible parent",
+                BaseDate.AddMinutes(11),
+                isHidden: true,
+                parentId: 2)
+        );
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var firstPage = await repository
+            .GetByCampaignIdAsync(1, 1, 2);
+
+        var secondPage = await repository
+            .GetByCampaignIdAsync(1, 2, 2);
+
+        Assert.Equal(3, firstPage.TotalCount);
+        Assert.Equal(3, secondPage.TotalCount);
+        Assert.Equal(2, firstPage.TotalPages);
+        Assert.Equal(2, secondPage.TotalPages);
+
+        Assert.Equal(2, firstPage.Items.Count);
+
+        var remainingComment = Assert.Single(
+            secondPage.Items);
+
+        Assert.Equal(1, remainingComment.Id);
+
+        var returnedIds = firstPage.Items
+            .Concat(secondPage.Items)
+            .Select(c => c.Id)
+            .ToArray();
+
+        Assert.Equal(
+            new[] { 5, 2, 1 },
+            returnedIds);
+
+        Assert.DoesNotContain(3, returnedIds);
+        Assert.DoesNotContain(6, returnedIds);
+        Assert.DoesNotContain(7, returnedIds);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_HiddenParentAndReply_RemainInDatabase()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var parent = await db.Comments
+            .SingleAsync(c => c.Id == 1);
+
+        parent.IsHidden = true;
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        Assert.DoesNotContain(
+            result.Items, c => c.Id == 1);
+
+        Assert.DoesNotContain(
+            result.Items, c => c.Id == 5);
+
+        var storedParent = await repository
+            .GetByIdAsync(1);
+
+        var storedReply = await repository
+            .GetByIdAsync(5);
+
+        Assert.NotNull(storedParent);
+        Assert.NotNull(storedReply);
+
+        Assert.True(storedParent.IsHidden);
+        Assert.False(storedReply.IsHidden);
+        Assert.Equal(1, storedReply.ParentId);
+
+        Assert.Equal(
+            "Reply to first comment",
+            storedReply.Text);
+
+        Assert.Equal(5, await db.Comments.CountAsync());
     }
 }

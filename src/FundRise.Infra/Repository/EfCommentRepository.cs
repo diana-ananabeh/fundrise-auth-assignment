@@ -37,11 +37,17 @@ public class EfCommentRepository(AppDbContext db)
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 50);
 
+        // BONUS-08 compatibility:
+        // Exclude hidden comments and replies whose
+        // original parent comment is hidden.
         var query = db.Comments
             .AsNoTracking()
             .Where(c =>
                 c.CampaignId == campaignId &&
-                !c.IsHidden);
+                !c.IsHidden &&
+                (c.ParentId == null ||
+                    (c.Parent != null &&
+                     !c.Parent.IsHidden)));
 
         var totalCount = await query.CountAsync(ct);
 
