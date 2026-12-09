@@ -10,7 +10,8 @@ namespace FundRise.API.Extensions;
 // Owner: Campaigns (FR-07 to FR-12, FR-27)
 public static class CampaignsModule
 {
-    public static IServiceCollection AddCampaignsModule(this IServiceCollection services)
+    public static IServiceCollection AddCampaignsModule(
+        this IServiceCollection services)
     {
         // Category Management (FR-07)
         services.AddScoped<ICategoryRepository, CategoryRepository>();
@@ -26,10 +27,6 @@ public static class CampaignsModule
         // Reward Tiers (FR-09)
         services.AddScoped<IRewardTierRepository, RewardTierRepository>();
         services.AddScoped<IRewardTierService, RewardTierService>();
-
-        // Owner Dashboard (FR-27)
-        services.AddScoped<IOwnerDashboardRepository, OwnerDashboardRepository>();
-        services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
 
         // Owner Dashboard (FR-27)
         services.AddScoped<IOwnerDashboardRepository, OwnerDashboardRepository>();
