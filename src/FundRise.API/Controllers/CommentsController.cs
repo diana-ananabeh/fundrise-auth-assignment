@@ -13,7 +13,7 @@ public class CommentsController(ICommentService commentService)
 {
     [HttpPost]
     [Authorize]
-    [EndpointSummary("Post a comment or reply on a campaign")]
+    [EndpointSummary("Post a top-level comment on a campaign")]
     [ProducesResponseType(
         typeof(CommentResponse),
         StatusCodes.Status201Created)]
@@ -53,13 +53,10 @@ public class CommentsController(ICommentService commentService)
         [FromQuery] int pageSize = 10,
         CancellationToken ct = default)
     {
-        var safePage = Math.Max(1, page);
-        var safePageSize = Math.Clamp(pageSize, 1, 50);
-
         var result = await commentService.GetByCampaignIdAsync(
             campaignId,
-            safePage,
-            safePageSize,
+            page,
+            pageSize,
             ct);
 
         return Ok(result);

@@ -34,12 +34,6 @@ public class EfCommentRepository(AppDbContext db)
             int pageSize,
             CancellationToken ct = default)
     {
-        page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 1, 50);
-
-        // BONUS-08 compatibility:
-        // Exclude hidden comments and replies whose
-        // original parent comment is hidden.
         var query = db.Comments
             .AsNoTracking()
             .Where(c =>

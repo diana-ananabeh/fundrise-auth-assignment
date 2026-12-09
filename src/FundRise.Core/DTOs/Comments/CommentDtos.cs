@@ -15,3 +15,8 @@ public record CommentResponse(
     string Text,
     DateTime CreatedAt
 );
+
+public record CommentPaginationRequest(
+    int Page = 1,
+    int PageSize = 10
+);

@@ -29,7 +29,8 @@ public class CommentServiceTests
             _campaigns,
             _users,
             _currentUser,
-            new CreateCommentValidator());
+            new CreateCommentValidator(),
+            new CommentPaginationValidator());
     }
 
     // ==========================================
@@ -353,6 +354,100 @@ public class CommentServiceTests
     }
 
     // ==========================================
+    // Pagination validation tests (BONUS-05 alignment)
+    // ==========================================
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task GetByCampaignIdAsync_InvalidPage_ThrowsValidationException(
+        int page)
+    {
+        var exception =
+            await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+                () => _service.GetByCampaignIdAsync(
+                    1,
+                    page,
+                    10));
+
+        Assert.Contains(
+            exception.Errors,
+            error => error.PropertyName == "Page");
+
+        Assert.Equal(0, _campaigns.LookupCallCount);
+        Assert.Equal(0, _comments.ListCallCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(51)]
+    [InlineData(500)]
+    public async Task GetByCampaignIdAsync_InvalidPageSize_ThrowsValidationException(
+        int pageSize)
+    {
+        var exception =
+            await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+                () => _service.GetByCampaignIdAsync(
+                    1,
+                    1,
+                    pageSize));
+
+        Assert.Contains(
+            exception.Errors,
+            error => error.PropertyName == "PageSize");
+
+        Assert.Equal(0, _campaigns.LookupCallCount);
+        Assert.Equal(0, _comments.ListCallCount);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_BothPaginationParametersInvalid_ThrowsValidationException()
+    {
+        var exception =
+            await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+                () => _service.GetByCampaignIdAsync(
+                    1,
+                    0,
+                    51));
+
+        Assert.Contains(
+            exception.Errors,
+            error => error.PropertyName == "Page");
+
+        Assert.Contains(
+            exception.Errors,
+            error => error.PropertyName == "PageSize");
+
+        Assert.Equal(0, _campaigns.LookupCallCount);
+        Assert.Equal(0, _comments.ListCallCount);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(1, 50)]
+    [InlineData(int.MaxValue, 50)]
+    public async Task GetByCampaignIdAsync_ValidPaginationBoundaries_PassesValuesToRepository(
+        int page,
+        int pageSize)
+    {
+        var result = await _service.GetByCampaignIdAsync(
+            1,
+            page,
+            pageSize);
+
+        Assert.Equal(1, _campaigns.LookupCallCount);
+        Assert.Equal(1, _comments.ListCallCount);
+
+        Assert.Equal(1, _comments.LastCampaignId);
+        Assert.Equal(page, _comments.LastPage);
+        Assert.Equal(pageSize, _comments.LastPageSize);
+
+        Assert.Equal(page, result.Page);
+        Assert.Equal(pageSize, result.PageSize);
+    }
+
+    // ==========================================
     // Fake Comment Repository
     // ==========================================
 
@@ -430,9 +525,13 @@ public class CommentServiceTests
         public CampaignStatus Status { get; set; } =
             CampaignStatus.Live;
 
+        public int LookupCallCount { get; private set; }
+
         public Task<(int OwnerId, CampaignStatus Status)?>
             GetOwnerAndStatusAsync(int id)
         {
+            LookupCallCount++;
+
             (int OwnerId, CampaignStatus Status)? result =
                 id == 1
                     ? (OwnerId, Status)

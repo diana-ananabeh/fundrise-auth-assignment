@@ -16,7 +16,8 @@ public class CommentService(
     ICampaignRepository campaignRepository,
     IUserRepository userRepository,
     ICurrentUser currentUser,
-    IValidator<CreateCommentRequest> validator)
+    IValidator<CreateCommentRequest> validator,
+    IValidator<CommentPaginationRequest> paginationValidator)
     : ICommentService
 {
     public async Task<CommentResponse> CreateAsync(
@@ -82,6 +83,13 @@ public class CommentService(
             int pageSize,
             CancellationToken ct = default)
     {
+        var paginationRequest =
+            new CommentPaginationRequest(page, pageSize);
+
+        await paginationValidator.ValidateAndThrowAsync(
+            paginationRequest,
+            ct);
+
         var campaign = await campaignRepository
             .GetOwnerAndStatusAsync(campaignId)
             ?? throw new NotFoundException(
