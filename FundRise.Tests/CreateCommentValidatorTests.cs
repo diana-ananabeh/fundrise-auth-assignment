@@ -19,17 +19,6 @@ public class CreateCommentValidatorTests
         result.ShouldNotHaveAnyValidationErrors();
     }
 
-    [Fact]
-    public void ValidReply_PassesValidation()
-    {
-        var request = new CreateCommentRequest(
-            "I completely agree!", 1);
-
-        var result = _validator.TestValidate(request);
-
-        result.ShouldNotHaveAnyValidationErrors();
-    }
-
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -66,11 +55,17 @@ public class CreateCommentValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Text);
     }
 
+    // BONUS-06: Only top-level comments can be created.
+    // Owner replies will be handled separately in BONUS-07.
+
     [Theory]
+    [InlineData(1)]
+    [InlineData(10)]
+    [InlineData(999)]
     [InlineData(0)]
     [InlineData(-1)]
     [InlineData(-100)]
-    public void InvalidParentId_FailsValidation(int parentId)
+    public void NonNullParentId_FailsValidation(int parentId)
     {
         var request = new CreateCommentRequest(
             "Great campaign!", parentId);

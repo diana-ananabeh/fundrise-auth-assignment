@@ -52,25 +52,11 @@ public class CommentService(
                 "Your account is not available.");
         }
 
-        if (request.ParentId.HasValue)
-        {
-            var parent = await commentRepository
-                .GetByIdAsync(request.ParentId.Value, ct);
-
-            if (parent is null ||
-                parent.CampaignId != campaignId ||
-                parent.IsHidden)
-            {
-                throw new NotFoundException(
-                    "Parent comment was not found.");
-            }
-        }
-
         var comment = new Comment
         {
             CampaignId = campaignId,
             UserId = currentUser.Id,
-            ParentId = request.ParentId,
+            ParentId = null,
             Text = request.Text.Trim(),
             IsHidden = false,
             CreatedAt = DateTime.UtcNow

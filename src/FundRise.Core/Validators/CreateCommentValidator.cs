@@ -17,8 +17,8 @@ public class CreateCommentValidator
                 "Comment text must not exceed 1000 characters.");
 
         RuleFor(x => x.ParentId)
-            .GreaterThan(0)
-            .When(x => x.ParentId.HasValue)
-            .WithMessage("Parent comment ID must be positive.");
+            .Null()
+            .WithMessage(
+                "Replies must be created through the dedicated reply endpoint.");
     }
 }

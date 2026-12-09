@@ -82,6 +82,7 @@ public class CommentServiceTests
             new CreateCommentRequest("Great campaign!"));
 
         var after = DateTime.UtcNow;
+
         Assert.Equal(DateTimeKind.Utc, result.CreatedAt.Kind);
         Assert.InRange(result.CreatedAt, before, after);
 
@@ -209,11 +210,29 @@ public class CommentServiceTests
     }
 
     // ==========================================
-    // Reply tests
+    // Reply restriction tests (BONUS-06)
     // ==========================================
 
+    [Theory]
+    [InlineData(10)]
+    [InlineData(999)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task CreateAsync_WithParentId_ThrowsValidationException(
+        int parentId)
+    {
+        var request = new CreateCommentRequest(
+            "Reply attempt",
+            parentId);
+
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.CreateAsync(1, request));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
     [Fact]
-    public async Task CreateAsync_ValidParent_CreatesReply()
+    public async Task CreateAsync_WithExistingParent_RejectsReply()
     {
         _comments.ExistingComments.Add(new Comment
         {
@@ -226,65 +245,11 @@ public class CommentServiceTests
         });
 
         var request = new CreateCommentRequest(
-            "I agree!", 10);
+            "I agree!",
+            10);
 
-        var result = await _service.CreateAsync(1, request);
-
-        Assert.Equal(10, result.ParentId);
-        Assert.Equal("I agree!", result.Text);
-
-        var saved = Assert.Single(_comments.AddedComments);
-
-        Assert.Equal(10, saved.ParentId);
-    }
-
-    [Fact]
-    public async Task CreateAsync_MissingParent_ThrowsNotFound()
-    {
-        await Assert.ThrowsAsync<NotFoundException>(
-            () => _service.CreateAsync(
-                1,
-                new CreateCommentRequest("Reply", 999)));
-
-        Assert.Empty(_comments.AddedComments);
-    }
-
-    [Fact]
-    public async Task CreateAsync_ParentFromOtherCampaign_ThrowsNotFound()
-    {
-        _comments.ExistingComments.Add(new Comment
-        {
-            Id = 10,
-            CampaignId = 2,
-            UserId = 6,
-            Text = "Other campaign comment",
-            IsHidden = false
-        });
-
-        await Assert.ThrowsAsync<NotFoundException>(
-            () => _service.CreateAsync(
-                1,
-                new CreateCommentRequest("Reply", 10)));
-
-        Assert.Empty(_comments.AddedComments);
-    }
-
-    [Fact]
-    public async Task CreateAsync_HiddenParent_ThrowsNotFound()
-    {
-        _comments.ExistingComments.Add(new Comment
-        {
-            Id = 10,
-            CampaignId = 1,
-            UserId = 6,
-            Text = "Hidden comment",
-            IsHidden = true
-        });
-
-        await Assert.ThrowsAsync<NotFoundException>(
-            () => _service.CreateAsync(
-                1,
-                new CreateCommentRequest("Reply", 10)));
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.CreateAsync(1, request));
 
         Assert.Empty(_comments.AddedComments);
     }
