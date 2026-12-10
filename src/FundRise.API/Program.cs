@@ -1,4 +1,3 @@
-
 using FluentValidation;
 using FundRise.API.Extensions;
 using FundRise.API.Middleware;
@@ -27,6 +26,24 @@ builder.Services.AddControllers()
 // Swagger + JWT
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerWithJwt();
+
+// CORS — named policy for Angular (INT-01)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        var origins = builder.Configuration
+            .GetSection("Cors:AllowedOrigins")
+            .Get<string[]>()
+            ?? ["http://localhost:4200"];
+
+        policy
+            .WithOrigins(origins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Content-Disposition");
+    });
+});
 
 // Database Configuration
 var seedDemoData =
@@ -113,7 +130,13 @@ if (app.Environment.IsDevelopment())
 }
 
 // Middleware Pipeline
-app.UseHttpsRedirection();
+// INT-01: CORS must run before HTTPS redirection so OPTIONS preflight is not redirected
+app.UseCors("Frontend");
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseStaticFiles();
 
@@ -128,5 +151,4 @@ app.UseHangfireDashboardForAdmins();
 // Map Controllers
 app.MapControllers();
 
-// Run Application
 app.Run();
