@@ -227,6 +227,47 @@ namespace FundRise.Infra.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("FundRise.Core.Entities.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsHidden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("CampaignId", "IsHidden", "CreatedAt", "Id");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("FundRise.Core.Entities.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -508,6 +549,32 @@ namespace FundRise.Infra.Migrations
                     b.Navigation("Campaign");
                 });
 
+            modelBuilder.Entity("FundRise.Core.Entities.Comment", b =>
+                {
+                    b.HasOne("FundRise.Core.Entities.Campaign", "Campaign")
+                        .WithMany("Comments")
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FundRise.Core.Entities.Comment", "Parent")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("FundRise.Core.Entities.User", "User")
+                        .WithMany("Comments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
+
+                    b.Navigation("Parent");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FundRise.Core.Entities.Notification", b =>
                 {
                     b.HasOne("FundRise.Core.Entities.User", "User")
@@ -569,6 +636,8 @@ namespace FundRise.Infra.Migrations
 
             modelBuilder.Entity("FundRise.Core.Entities.Campaign", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Followers");
 
                     b.Navigation("Pledges");
@@ -583,6 +652,11 @@ namespace FundRise.Infra.Migrations
                     b.Navigation("Campaigns");
                 });
 
+            modelBuilder.Entity("FundRise.Core.Entities.Comment", b =>
+                {
+                    b.Navigation("Replies");
+                });
+
             modelBuilder.Entity("FundRise.Core.Entities.RewardTier", b =>
                 {
                     b.Navigation("Pledges");
@@ -595,6 +669,8 @@ namespace FundRise.Infra.Migrations
 
             modelBuilder.Entity("FundRise.Core.Entities.User", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Following");
 
                     b.Navigation("Notifications");

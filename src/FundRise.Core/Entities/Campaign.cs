@@ -40,4 +40,5 @@ public class Campaign
     public List<Pledge> Pledges { get; set; } = [];
     public List<CampaignUpdate> Updates { get; set; } = [];
     public List<CampaignFollower> Followers { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
 }
