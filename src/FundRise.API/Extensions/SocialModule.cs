@@ -40,6 +40,10 @@ public static class SocialModule
         services.AddScoped<IAuditLogQueryRepository, EfAuditLogQueryRepository>();
         services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
 
+        // BONUS-08: Comment moderation
+        services.AddScoped<ICommentModerationRepository, EfCommentModerationRepository>();
+        services.AddScoped<ICommentModerationService, CommentModerationService>();
+
         return services;
     }
 }
