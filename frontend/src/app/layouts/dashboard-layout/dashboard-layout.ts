@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-dashboard-layout',
-  styleUrl: './dashboard-layout.css',
+  imports: [RouterOutlet],
   templateUrl: './dashboard-layout.html',
+  styleUrl: './dashboard-layout.css',
 })
-export class DashboardLayout {}
+export class DashboardLayout { }
