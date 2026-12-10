@@ -4,6 +4,7 @@ using FundRise.Core.Enums;
 namespace FundRise.Core.DTOs.Campaigns;
 
 // The campaign page (FR-12): the campaign, its reward tiers and its latest updates
+// INT-04: OwnerId + IsFollowing for the Angular campaign page (FE-22/23/25)
 public record CampaignDetailsResponse(
     int Id,
     string Title,
@@ -13,13 +14,15 @@ public record CampaignDetailsResponse(
     int CategoryId,
     string CategoryName,
     string OwnerName,
+    int OwnerId,
     decimal Goal,
     decimal RaisedAmount,
     int BackersCount,
     CampaignStatus Status,
     DateTime? EndDate,
     IReadOnlyList<CampaignDetailsTierResponse> RewardTiers,
-    IReadOnlyList<CampaignUpdateDto> Updates
+    IReadOnlyList<CampaignUpdateDto> Updates,
+    bool IsFollowing = false
 )
 {
     // Progress bar value. It can be above 100 when a campaign passes its goal.

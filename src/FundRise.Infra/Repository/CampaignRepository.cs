@@ -32,6 +32,7 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
 
     // FR-12: three small queries (campaign, tiers, updates), none of them inside a loop.
     // Every query is read-only, so AsNoTracking and Select straight into what we return.
+    // INT-04: OwnerId is selected here; IsFollowing is filled in CampaignService (needs current user).
     public async Task<CampaignDetailsResponse?> GetDetailsAsync(int id, int maxUpdates)
     {
         var campaign = await db.Campaigns
@@ -47,6 +48,7 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
                 c.CategoryId,
                 CategoryName = c.Category!.Name,
                 OwnerName = c.Owner!.FullName,
+                c.OwnerId,
                 c.Goal,
                 c.RaisedAmount,
                 c.BackersCount,
@@ -98,13 +100,15 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
             campaign.CategoryId,
             campaign.CategoryName,
             campaign.OwnerName,
+            campaign.OwnerId,
             campaign.Goal,
             campaign.RaisedAmount,
             campaign.BackersCount,
             campaign.Status,
             campaign.EndDate,
             tiers,
-            updates);
+            updates,
+            IsFollowing: false);
     }
 
     public async Task<PagedResult<CampaignListItemResponse>> GetPublicPagedAsync(
