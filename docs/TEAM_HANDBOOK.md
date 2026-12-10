@@ -252,7 +252,7 @@ These keep our code consistent and match the brief.
 **Team habits:**
 - DTOs for requests and responses. Don't return entities directly.
 - Every endpoint appears in Swagger with a short summary.
-- Services call `INotificationService` and `IRefundQueue`. Real versions replace the FND-05 stubs later. Feature code never calls `IEmailSender` (see "Notifications and emails" in section 8b).
+- Services call `INotificationService` and `IRefundQueue`. Real INotificationService / IRefundQueue implementations are registered in SocialModule / HangfireExtensions.
 
 ## 8b. Registering services, roles and temporary dev endpoints
 
@@ -277,7 +277,6 @@ Policies only check the ROLE. "Is it YOUR campaign?" is checked in the service w
 - Call it after the main change has been saved, so nobody is notified about something that failed to save.
 - Do not change the method signatures without telling the team.
 - Refunds work the same way: call `IRefundQueue.EnqueueCampaignRefundsAsync(campaignId)` after the campaign's new status has been saved.
-- Until the real versions exist, the stubs only write a `[STUB]` line to the log.
 
 **Authentication (FR-02):**
 - Use `POST /api/Auth/login` with email and password to receive a JWT.
@@ -287,8 +286,9 @@ Policies only check the ROLE. "Is it YOUR campaign?" is checked in the service w
 - Protected endpoints require a valid JWT and the appropriate role.
 - `DevAuthController` was removed in FR-02.
 
-**Temporary dev endpoints (delete them):**
-- `DevErrorsController` shows every error response. Delete it in DOC-03.
+**Temporary dev endpoints:**
+- Removed in INT-03: `DevErrorsController` (`/api/dev/errors`), `DevRefundController` (`/api/dev/refunds`), and `PayPalTestController` (`/api/paypal-test`). 
+Do not reintroduce development-only controllers without `[Authorize]` and an environment check.
 
 ## 9. Migrations (the most common conflict)
 
