@@ -1,0 +1,158 @@
+name: Task
+description: One piece of work = one issue = one branch = one pull request. Create it yourself.
+title: "FR-XX [FE] Short title"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Before you start
+        - **Title**: start with the requirement ID from the brief (`FR-16`) or the task ID (`FE-05`, `INT-01`, `BONUS-04`, `DOC-02`), then `[FE]`, `[BE]` or `[DOCS]`, then a short title.
+          Example: `FR-16 [FE] Back a campaign panel`
+        - **One issue = one branch = one pull request.** If the work needs two PRs, create two issues.
+        - A draft for most tasks is in `docs/frontend/03a-…`, `03b-…`, `03c-…`. Copy it, then rewrite it in your own words. You must be able to explain every line.
+        - After you create the issue: **assign yourself**, add the **labels** (type + priority), and put the card in **To do**.
+        - The fields *Requirement*, *Acceptance criteria* and *How to test* are reused in your pull request, so write them well.
+
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID
+      description: The ID from the brief or from the task list. This is the same value you will write in the PR "Requirement" field.
+      placeholder: "FR-16"
+    validations:
+      required: true
+
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      description: The unique ID from the task list (several tasks can share one FR). Use "none" if you do not have one.
+      placeholder: "FE-25"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Also add the matching label after creating the issue.
+      options:
+        - Frontend (Angular)
+        - Backend (.NET)
+        - Documentation
+        - Bonus
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - "P1 - needed for the demo journey"
+        - "P2 - required page, after the demo journey"
+        - "P3 - required, built last"
+        - "Bonus - only if its go/no-go gate passed"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Complexity
+      description: Low = one idea, Medium = a few moving parts, High = new concept or many parts. This is not a time estimate.
+      options:
+        - Low
+        - Medium
+        - High
+    validations:
+      required: true
+
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: What is this for, and which user (visitor, backer, owner, admin) benefits? 2 to 3 sentences.
+    validations:
+      required: true
+
+  - type: textarea
+    id: functionality
+    attributes:
+      label: Expected functionality
+      description: What the user can do when this is finished. Include loading, empty and error behaviour.
+    validations:
+      required: true
+
+  - type: textarea
+    id: endpoints
+    attributes:
+      label: Backend endpoints / services used
+      description: List each endpoint (method + route) and who may call it. Write "none" if there is no backend call.
+      placeholder: "POST /api/pledges (Backer, CampaignOwner)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Files and components involved
+      description: Which folders and files you will create or edit. If you must touch a file that belongs to someone else, name the owner here.
+      placeholder: "frontend/src/app/features/pledges/..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Depends on
+      description: Issue numbers this task needs merged first (for example "#12 FE-05"). Write "none" if there are none. Also name any new npm package you need.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A checklist the reviewer can tick. Each item must be testable.
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+
+  - type: textarea
+    id: how_to_test
+    attributes:
+      label: How to test
+      description: Steps a teammate can follow, including which demo login to use. Copy this into the PR "How to test" section.
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+
+  - type: textarea
+    id: learning
+    attributes:
+      label: What I need to learn for this
+      description: Angular or .NET concepts this task needs that you have not used yet, and where you will learn them. Write "nothing new" if there is none.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: Ready to start?
+      description: Do not move the card to "In progress" until all four are true.
+      options:
+        - label: The acceptance criteria are written and each one can be tested.
+          required: true
+        - label: The dependencies are listed (or "none").
+          required: true
+        - label: I know which files I will edit, and the owners of any shared file have been told.
+          required: true
+        - label: My branch name is decided (`feature/fr-XX-short-name`, `feature/fe-XX-short-name`, `fix/<issue-number>-short-name`, `docs/…` or `chore/…`).
+          required: true

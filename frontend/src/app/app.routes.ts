@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { PublicLayout } from './layouts/public-layout/public-layout';
 import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
-import { NotFound } from './core/guards/not-found/not-found';
+import { NotFound } from './shared/not-found/not-found';
 
 export const routes: Routes = [
   {
@@ -74,7 +74,7 @@ export const routes: Routes = [
       },
       {
         path: 'admin/campaigns/:id/review',
-        redirectTo: 'admin/review',
+        redirectTo: ({ params }) => `/admin/review?campaignId=${params['id']}`,
         pathMatch: 'full',
       },
       {
