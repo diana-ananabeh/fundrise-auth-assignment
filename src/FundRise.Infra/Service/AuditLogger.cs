@@ -1,6 +1,7 @@
 ﻿using FundRise.Core.Entities;
 using FundRise.Core.Service;
 using FundRise.Infra.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace FundRise.Infra.Service;
 
@@ -26,6 +27,16 @@ public class AuditLogger(AppDbContext dbContext) : IAuditLogger
 
         dbContext.AuditLogs.Add(auditLog);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // Otherwise a later save on this DbContext (for example the next pledge
+            // in the refund job) would write this failed record too.
+            dbContext.Entry(auditLog).State = EntityState.Detached;
+            throw;
+        }
     }
 }

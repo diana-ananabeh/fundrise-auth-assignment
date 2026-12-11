@@ -12,6 +12,8 @@ public class RefundService(
     IPledgeRepository pledgeRepository,
     IPayPalService payPalService,
     INotificationService notificationService,
+    IAuditLogger auditLogger,
+    IAuditTransaction auditTransaction,
     ILogger<RefundService> logger) : IRefundService
 {
     // FR-21: Refund every Paid pledge of a Failed or Cancelled campaign
@@ -82,7 +84,7 @@ public class RefundService(
         }
     }
 
-    // FR-21: Refund one pledge: PayPal first, then our database, then the notification
+    // FR-21: Refund one pledge: PayPal first, then our database (with the audit record), then the notification
     private async Task RefundPledgeAsync(
         Pledge pledge,
         Campaign campaign)
@@ -107,9 +109,35 @@ public class RefundService(
                 $"PayPal refund for pledge {pledge.Id} is not completed.");
         }
 
-        var updated = await pledgeRepository.MarkPledgeRefundedAsync(
-            pledge.Id,
-            refund.RefundId);
+        var updated = false;
+
+        // BONUS-04: the Refunded status and its audit record are saved in one
+        // transaction. If either fails, the pledge stays Paid and the job retries
+        // it with the same idempotency key.
+        await auditTransaction.ExecuteAsync(async () =>
+        {
+            updated = await pledgeRepository.MarkPledgeRefundedAsync(
+                pledge.Id,
+                refund.RefundId);
+
+            if (!updated)
+            {
+                return;
+            }
+
+            var refundAmount = pledge.Amount.ToString(
+                "0.00",
+                CultureInfo.InvariantCulture);
+
+            // userId is null: the background job refunds, not a logged-in user.
+            await auditLogger.LogAsync(
+                userId: null,
+                action: "PledgeRefunded",
+                entityType: "Pledge",
+                entityId: pledge.Id,
+                details: $"Pledge {pledge.Id} refunded. Campaign ID: {campaign.Id}. " +
+                         $"Amount: {refundAmount} USD. Refund reference: {refund.RefundId}.");
+        });
 
         // Another run of the job already finished this pledge.
         if (!updated)

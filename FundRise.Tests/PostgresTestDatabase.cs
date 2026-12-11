@@ -1,6 +1,7 @@
 ﻿
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 using Xunit;
 
@@ -64,10 +65,11 @@ internal sealed class PostgresTestDatabase : IAsyncDisposable
         }
     }
 
-    public AppDbContext CreateContext()
+    public AppDbContext CreateContext(params IInterceptor[] interceptors)
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(_connectionString)
+            .AddInterceptors(interceptors)
             .Options;
 
         return new AppDbContext(options);
