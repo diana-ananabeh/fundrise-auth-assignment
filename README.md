@@ -16,7 +16,9 @@ Built for the Dalil Academy "Software Beyond Borders" final project.
 
 ## Tech stack
 
-ASP.NET Core Web API, EF Core (Code First) + Npgsql, PostgreSQL, JWT, Hangfire (PostgreSQL storage), PayPal REST API (sandbox), QuestPDF, ClosedXML, MailKit, Swagger. Frontend: Angular (added in the next phase).
+ASP.NET Core Web API, EF Core (Code First) + Npgsql, PostgreSQL, JWT, Hangfire (PostgreSQL storage), PayPal REST API (sandbox), QuestPDF, ClosedXML, MailKit, Swagger.
+Angular 22.3.0 and Node.js 26.13.1 (Angular 22 supports Node.js ^20.19.0 || ^22.12.0 || >=24.0.0).
+
 
 ## Setup
 
@@ -52,8 +54,19 @@ dotnet run
 Swagger: `https://localhost:<port>/swagger` (use the **Authorize** button with the JWT from `/api/auth/login`).
 Hangfire dashboard (Admin only): `/hangfire`
 
-### 5. Frontend
-_Coming in the Angular phase._
+## Frontend (`frontend/`)
+
+- **Angular:** 22.3.0
+- **Node.js:** 26.13.1
+- **Architecture:** Standalone components, zoneless change detection, plain CSS + Bootstrap 5 (`bootstrap@5`)
+
+### Run Locally
+```bash
+cd frontend
+npm install
+ng serve
+```
+Opens at `http://localhost:4200` (expects the backend API running on the `http` profile at `http://localhost:5288`).
 
 ## Demo logins
 
@@ -77,3 +90,5 @@ _At least 5, stored in `docs/screenshots/`._
 
 ## How we work
 Every task is an issue titled with its ID (`FR-16 Back a campaign`). One branch per issue, a pull request with one approval, no direct pushes to `main`.
+
+
