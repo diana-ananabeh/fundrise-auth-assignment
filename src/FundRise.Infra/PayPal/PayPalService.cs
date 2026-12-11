@@ -108,8 +108,12 @@ public class PayPalService(
 
             application_context = new
             {
-                return_url = "https://example.com/return",
-                cancel_url = "https://example.com/cancel"
+                return_url = PayPalCallbackUrls.ResolveReturnUrl(
+                    configuration["PayPal:ReturnUrl"],
+                    configuration["Frontend:BaseUrl"]),
+                cancel_url = PayPalCallbackUrls.ResolveCancelUrl(
+                    configuration["PayPal:CancelUrl"],
+                    configuration["Frontend:BaseUrl"])
             }
         };
 
