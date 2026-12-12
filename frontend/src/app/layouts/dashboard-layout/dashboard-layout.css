@@ -1,0 +1,440 @@
+/* =====================================================================
+   DASHBOARD LAYOUT — Concept 5.0.1 (Colorlib, MIT)
+   Concept ships SCSS compiled by Vite (no .css in the zip) and its
+   Bootstrap + Font Awesome are compiled INTO main.css. Here we keep only
+   the layout shell (sidebar, header, footer, cards, badges, buttons) as
+   plain CSS, every selector prefixed with .concept-dashboard.
+   Bootstrap itself comes from the global bootstrap.min.css; the Concept
+   palette is applied through scoped CSS variables below.
+   ===================================================================== */
+
+/* ---------- 1. Tokens + Bootstrap variable overrides (scoped) ---------- */
+.concept-dashboard {
+  --cd-primary: #5969ff;
+  --cd-sidebar-width: 260px;
+  --cd-sidebar-bg: #0e0c28;
+  --cd-sidebar-color: #8287a0;
+  --cd-header-height: 60px;
+
+  --bs-primary: #5969ff;
+  --bs-primary-rgb: 89, 105, 255;
+  --bs-link-color: #5969ff;
+  --bs-link-color-rgb: 89, 105, 255;
+  --bs-link-hover-color: #3c4fff;
+  --bs-link-hover-color-rgb: 60, 79, 255;
+  --bs-body-bg: #efeff6;
+  --bs-body-color: #3d405c;
+  --bs-body-font-size: 0.875rem;
+  --bs-secondary-color: #71748d;
+
+  /* Replaces Concept's global `body {}` rule */
+  position: relative;
+  min-height: 100vh;
+  background-color: #efeff6;
+  color: #3d405c;
+  font-family: "Circular Std", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Bootstrap's .btn-primary hard-codes blue, so re-skin it inside the host */
+.concept-dashboard .btn-primary {
+  --bs-btn-bg: #5969ff;
+  --bs-btn-border-color: #5969ff;
+  --bs-btn-hover-bg: #3c4fff;
+  --bs-btn-hover-border-color: #3c4fff;
+  --bs-btn-active-bg: #3c4fff;
+  --bs-btn-active-border-color: #3c4fff;
+  --bs-btn-disabled-bg: #5969ff;
+  --bs-btn-disabled-border-color: #5969ff;
+}
+.concept-dashboard .btn-outline-primary {
+  --bs-btn-color: #5969ff;
+  --bs-btn-border-color: #5969ff;
+  --bs-btn-hover-bg: #5969ff;
+  --bs-btn-hover-border-color: #5969ff;
+  --bs-btn-active-bg: #3c4fff;
+  --bs-btn-active-border-color: #3c4fff;
+  --bs-btn-disabled-color: #5969ff;
+  --bs-btn-disabled-border-color: #5969ff;
+}
+.concept-dashboard .bg-primary {
+  background-color: #5969ff !important;
+}
+.concept-dashboard .text-primary {
+  color: #5969ff !important;
+}
+
+/* ---------- 2. Content shell ---------- */
+.concept-dashboard .dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin-left: var(--cd-sidebar-width);
+  padding-top: var(--cd-header-height);
+  background-color: #efeff6;
+}
+.concept-dashboard .dashboard-content {
+  flex: 1 0 auto;
+  padding: 30px 30px 60px;
+}
+.concept-dashboard .page-header {
+  margin-bottom: 30px;
+}
+.concept-dashboard .pageheader-title {
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #3d405c;
+}
+.concept-dashboard .pageheader-text {
+  margin-bottom: 15px;
+  font-size: 14px;
+  color: #71748d;
+}
+.concept-dashboard .page-breadcrumb .breadcrumb {
+  margin-bottom: 0;
+  padding: 0;
+  background-color: transparent;
+}
+.concept-dashboard .page-breadcrumb .breadcrumb-item a {
+  color: #5969ff;
+  text-decoration: none;
+}
+.concept-dashboard .page-breadcrumb .breadcrumb-item a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 991.98px) {
+  .concept-dashboard .dashboard-wrapper {
+    margin-left: 0;
+  }
+}
+@media (max-width: 767.98px) {
+  .concept-dashboard .dashboard-content {
+    padding: 20px 15px 60px;
+  }
+}
+
+/* ---------- 3. Header ---------- */
+.concept-dashboard .dashboard-header .navbar {
+  min-height: var(--cd-header-height);
+  padding: 0 30px;
+  background-color: #fff;
+  box-shadow: 0 0 28px 0 rgba(82, 63, 105, 0.08);
+}
+.concept-dashboard .dashboard-header .navbar-brand {
+  margin-right: 30px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #5969ff;
+}
+.concept-dashboard .dashboard-header .navbar-brand:hover,
+.concept-dashboard .dashboard-header .navbar-brand:focus {
+  color: #3c4fff;
+}
+.concept-dashboard .dashboard-header .sidebar-toggler {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  font-size: 1.5rem;
+  color: #434343;
+}
+.concept-dashboard .dashboard-header .sidebar-toggler:hover {
+  background-color: #e9ecef;
+}
+.concept-dashboard .dashboard-header .sidebar-toggler:focus {
+  box-shadow: none;
+}
+.concept-dashboard .navbar-right-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.concept-dashboard .navbar-right-top .nav-item {
+  position: relative;
+}
+.concept-dashboard .top-search-bar {
+  position: relative;
+  min-width: 350px;
+}
+.concept-dashboard .top-search-bar .search-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: #adb5bd;
+  pointer-events: none;
+}
+.concept-dashboard .top-search-bar .form-control {
+  height: 40px;
+  padding: 8px 20px 8px 45px;
+  border: 1px solid #e9ecef;
+  border-radius: 50px;
+  background-color: #f8f9fa;
+  font-size: 0.875rem;
+}
+.concept-dashboard .top-search-bar .form-control:focus {
+  background-color: #fff;
+  border-color: #5969ff;
+  box-shadow: 0 0 0 0.2rem rgba(89, 105, 255, 0.15);
+}
+.concept-dashboard .nav-icons {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+  font-size: 1.125rem;
+  color: #495057;
+  transition: all 0.3s ease;
+}
+.concept-dashboard .nav-icons:hover {
+  background-color: #e9ecef;
+  color: #5969ff;
+}
+.concept-dashboard .nav-icons::after {
+  display: none;
+}
+.concept-dashboard .indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: #dc3545;
+  animation: concept-pulse 2s infinite;
+}
+/* @keyframes are GLOBAL in CSS and cannot be scoped by a selector,
+   so the name is prefixed instead (Concept's original was just "pulse"). */
+@keyframes concept-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+  }
+}
+.concept-dashboard .nav-user-dropdown {
+  min-width: 240px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+.concept-dashboard .nav-user-dropdown .dropdown-item i {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+}
+@media (max-width: 991.98px) {
+  .concept-dashboard .top-search-bar {
+    min-width: 250px;
+  }
+}
+@media (max-width: 767.98px) {
+  .concept-dashboard .dashboard-header .navbar {
+    padding: 0 15px;
+  }
+}
+@media (max-width: 575.98px) {
+  .concept-dashboard .navbar-right-top {
+    gap: 8px;
+  }
+  .concept-dashboard .nav-icons {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- 4. Sidebar ---------- */
+.concept-dashboard .nav-left-sidebar {
+  position: fixed;
+  top: var(--cd-header-height);
+  bottom: 0;
+  left: 0;
+  z-index: 1040;
+  width: var(--cd-sidebar-width);
+  background-color: var(--cd-sidebar-bg);
+  box-shadow: 0 0 28px 0 rgba(82, 63, 105, 0.08);
+  transition: left 0.3s ease;
+}
+.concept-dashboard .nav-left-sidebar .menu-list {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+.concept-dashboard .nav-left-sidebar .navbar {
+  padding: 0;
+}
+.concept-dashboard .nav-left-sidebar .nav-divider {
+  padding: 20px 30px 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  list-style: none;
+}
+.concept-dashboard .nav-left-sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 12px 30px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  font-size: 0.875rem;
+  text-align: left;
+  color: var(--cd-sidebar-color);
+  transition: all 0.2s ease;
+}
+.concept-dashboard .nav-left-sidebar .nav-link > i:first-child {
+  width: 20px;
+  margin-right: 10px;
+  font-size: 1rem;
+}
+.concept-dashboard .nav-left-sidebar .nav-link .chevron {
+  margin-left: auto;
+  font-size: 0.75rem;
+  transition: transform 0.3s ease;
+}
+.concept-dashboard .nav-left-sidebar .nav-link .chevron.open {
+  transform: rotate(180deg);
+}
+.concept-dashboard .nav-left-sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.concept-dashboard .nav-left-sidebar .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-left-color: #5969ff;
+  color: #fff;
+}
+.concept-dashboard .nav-left-sidebar .nav .nav-link {
+  padding-left: 60px;
+  font-size: 0.8125rem;
+}
+.concept-dashboard .nav-left-sidebar .nav .nav-link.active {
+  background-color: transparent;
+  color: #5969ff;
+}
+.concept-dashboard .sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1039;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 992px) {
+  .concept-dashboard .sidebar-overlay {
+    display: none;
+  }
+}
+@media (max-width: 991.98px) {
+  .concept-dashboard .nav-left-sidebar {
+    left: calc(var(--cd-sidebar-width) * -1);
+  }
+  .concept-dashboard .nav-left-sidebar.active {
+    left: 0;
+  }
+}
+
+/* ---------- 5. Cards, metrics, badges ---------- */
+.concept-dashboard .card {
+  margin-bottom: 30px;
+  background: #fff;
+  border: 1px solid #e6e6f2;
+  border-radius: 4px;
+  box-shadow: 0 0 4px 0 rgba(82, 63, 105, 0.05);
+}
+.concept-dashboard .card-header {
+  padding: 20px 30px;
+  background-color: #fff;
+  border-bottom: 1px solid #e6e6f2;
+  font-size: 16px;
+  font-weight: 700;
+  color: #3d405c;
+}
+.concept-dashboard .card-body {
+  padding: 30px;
+}
+.concept-dashboard .card-footer {
+  padding: 20px 30px;
+  background-color: #fff;
+  border-top: 1px solid #e6e6f2;
+}
+.concept-dashboard .metric-value h1 {
+  margin-bottom: 0;
+  font-size: 36px;
+  font-weight: 700;
+  color: #3d405c;
+}
+.concept-dashboard .metric-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.concept-dashboard .text-muted {
+  color: #71748d !important;
+}
+.concept-dashboard .badge {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.concept-dashboard .icon-circle-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+.concept-dashboard .icon-circle-small.bg-success-light {
+  background-color: rgba(40, 167, 69, 0.1);
+  color: #28a745;
+}
+
+/* ---------- 6. Footer (flow layout instead of Concept's position:absolute) ---------- */
+.concept-dashboard .footer {
+  padding: 20px 0;
+  background-color: #fff;
+  border-top: 1px solid #e9ecef;
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+.concept-dashboard .footer a {
+  color: #5969ff;
+  text-decoration: none;
+}
+.concept-dashboard .footer a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 7. Reduced motion (scoped) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .concept-dashboard *,
+  .concept-dashboard *::before,
+  .concept-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
