@@ -188,6 +188,7 @@ public class CampaignAuditRollbackPostgresTests
             refunds,
             new AuditLogger(db),
             new AuditTransaction(db),
+            null!,                                  // followerRepository (INT-04)
             NullLogger<CampaignService>.Instance);
     }
 

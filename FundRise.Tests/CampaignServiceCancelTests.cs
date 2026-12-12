@@ -124,8 +124,9 @@ public class CampaignServiceCancelTests
             null!,                                  // listValidator (FR-11)
             new CancelCampaignRequestValidator(),
             refundQueue ?? new FakeRefundQueue(log),
-            new NoOpAuditLogger(),                  // BONUS-03 (audit is tested in CampaignAuditTests)
+            new NoOpAuditLogger(),
             new FakeAuditTransaction(),
+            null!,                                  // followerRepository (INT-04; not used by cancel)
             NullLogger<CampaignService>.Instance);
 
         return (service, log);

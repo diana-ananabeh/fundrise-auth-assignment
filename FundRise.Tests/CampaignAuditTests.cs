@@ -50,6 +50,7 @@ public class CampaignAuditTests
             new FakeRefundQueue(),
             new AuditLogger(db),
             new FakeAuditTransaction(),
+            null!,                                  // followerRepository (INT-04)
             NullLogger<CampaignService>.Instance);
     }
 
@@ -306,6 +307,7 @@ public class CampaignAuditTests
             new ThrowingRefundQueue(),
             new AuditLogger(db),
             new FakeAuditTransaction(),
+            null!,                                  // followerRepository (INT-04)
             NullLogger<CampaignService>.Instance);
 
         await Assert.ThrowsAsync<ExternalServiceException>(

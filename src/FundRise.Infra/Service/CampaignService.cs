@@ -27,6 +27,7 @@ public class CampaignService(
     IRefundQueue refundQueue,
     IAuditLogger auditLogger,
     IAuditTransaction auditTransaction,
+    ICampaignFollowerRepository followerRepository,
     ILogger<CampaignService> logger
 ) : ICampaignService
 {
@@ -118,8 +119,19 @@ public class CampaignService(
                 throw new ForbiddenException("You are not allowed to view this campaign.");
         }
 
-        return await campaignRepository.GetDetailsAsync(id, MaxUpdatesOnCampaignPage)
+        var details = await campaignRepository.GetDetailsAsync(id, MaxUpdatesOnCampaignPage)
             ?? throw new NotFoundException($"Campaign with id {id} was not found.");
+
+        // INT-04: IsFollowing only for roles that can follow (Backer / CampaignOwner).
+        // Visitors and Admin always get false (matches Policies.CanBack on FollowsController).
+        var isFollowing = false;
+        if (currentUser.IsAuthenticated
+            && (currentUser.IsInRole(Roles.Backer) || currentUser.IsInRole(Roles.CampaignOwner)))
+        {
+            isFollowing = await followerRepository.ExistsAsync(id, currentUser.Id);
+        }
+
+        return details with { IsFollowing = isFollowing };
     }
 
     // FR-11: the public list. Open to everyone, so it does not use currentUser.

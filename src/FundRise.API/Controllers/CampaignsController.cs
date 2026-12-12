@@ -136,7 +136,9 @@ public class CampaignsController(
         "and to Admins: a visitor gets 401, another logged-in user gets 403. " +
         "Returns the story, amount raised, percent of goal, backers count, days left " +
         "(only a Live campaign has days left), the reward tiers with the places left " +
-        "(placesLeft is null when a tier has no limit) and the latest 10 updates, newest first.")]
+        "(placesLeft is null when a tier has no limit), the latest 10 updates (newest first), " +
+        "OwnerId, and IsFollowing (true only when the authenticated Backer or CampaignOwner " +
+        "currently follows the campaign; false for visitors and Admins).")]
     [ProducesResponseType(typeof(CampaignDetailsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
