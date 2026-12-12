@@ -1,0 +1,373 @@
+/* =====================================================================
+   PUBLIC LAYOUT — Hopewell (ThemeWagon / K29Solutions, MIT)
+   Every selector is prefixed with .hw-public. Nothing here targets
+   html, body, *, h1-h6, a or img on its own, so it cannot leak into
+   the Concept dashboard (or anything else).
+   Class names are kept identical to Hopewell's style.css so more
+   sections can be ported later by prefixing them the same way.
+   ===================================================================== */
+
+/* ---------- 1. Tokens + Bootstrap variable overrides (scoped) ---------- */
+.hw-public {
+  --clr-primary: #16a34a;
+  --clr-primary-dark: #0f7a37;
+  --clr-primary-light: #dcfce7;
+  --clr-secondary: #f59e0b;
+  --clr-bg: #f8fafc;
+  --clr-surface: #ffffff;
+  --clr-text: #0f172a;
+  --clr-text-muted: #5b6b7c;
+  --radius: 20px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+  --font-display: "Poppins", sans-serif;
+  --font-body: "Nunito Sans", sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Bootstrap 5.3 reads these; redefining them on the host re-themes
+     Bootstrap utilities ONLY inside .hw-public. */
+  --bs-primary: #16a34a;
+  --bs-primary-rgb: 22, 163, 74;
+  --bs-link-color: #16a34a;
+  --bs-link-color-rgb: 22, 163, 74;
+  --bs-link-hover-color: #0f7a37;
+  --bs-link-hover-color-rgb: 15, 122, 55;
+  --bs-body-color: #0f172a;
+  --bs-body-font-family: "Nunito Sans", sans-serif;
+
+  /* Replaces Hopewell's global `body {}` rule */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--clr-text);
+  background: var(--clr-bg);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* Replaces Hopewell's global `h1..h5`, `a`, `img` rules */
+.hw-public h1,
+.hw-public h2,
+.hw-public h3,
+.hw-public h4,
+.hw-public h5,
+.hw-public .font-display,
+.hw-public .eyebrow {
+  font-family: var(--font-display);
+}
+.hw-public a {
+  text-decoration: none;
+}
+.hw-public img {
+  max-width: 100%;
+}
+.hw-public ::selection {
+  background: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
+}
+.hw-public .hw-main {
+  flex: 1 0 auto;
+  padding-top: 96px; /* room for the fixed navbar */
+}
+
+/* Bootstrap's .btn-primary hard-codes blue, so re-skin it inside the host */
+.hw-public .btn-primary {
+  --bs-btn-bg: #16a34a;
+  --bs-btn-border-color: #16a34a;
+  --bs-btn-hover-bg: #0f7a37;
+  --bs-btn-hover-border-color: #0f7a37;
+  --bs-btn-active-bg: #0f7a37;
+  --bs-btn-active-border-color: #0f7a37;
+  --bs-btn-disabled-bg: #16a34a;
+  --bs-btn-disabled-border-color: #16a34a;
+}
+.hw-public .btn-outline-primary {
+  --bs-btn-color: #16a34a;
+  --bs-btn-border-color: #16a34a;
+  --bs-btn-hover-bg: #16a34a;
+  --bs-btn-hover-border-color: #16a34a;
+  --bs-btn-active-bg: #0f7a37;
+  --bs-btn-active-border-color: #0f7a37;
+  --bs-btn-disabled-color: #16a34a;
+  --bs-btn-disabled-border-color: #16a34a;
+}
+.hw-public .text-primary-hw {
+  color: var(--clr-primary-dark) !important;
+}
+
+/* ---------- 2. Eyebrow + section helpers ---------- */
+.hw-public .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clr-primary-dark);
+  background: var(--clr-primary-light);
+  padding: 7px 18px;
+  border-radius: var(--radius-pill);
+}
+.hw-public .section-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.hw-public .section-sub {
+  color: var(--clr-text-muted);
+  font-size: 1.05rem;
+}
+
+/* ---------- 3. Navbar ---------- */
+.hw-public .navbar-hw {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  padding: 12px 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 24px -8px rgba(15, 23, 42, 0.08);
+}
+.hw-public .hw-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--clr-text);
+}
+.hw-public .hw-logo:hover {
+  color: var(--clr-text);
+}
+.hw-public .hw-logo .dot {
+  color: var(--clr-primary);
+}
+.hw-public .hw-logo-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: #fff;
+  font-size: 1.1rem;
+  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+  box-shadow: 0 6px 14px -4px rgba(22, 163, 74, 0.55);
+}
+.hw-public .nav-hw .nav-link {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--clr-text);
+  padding: 8px 16px !important;
+}
+.hw-public .nav-hw .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--clr-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease);
+}
+.hw-public .nav-hw .nav-link:hover::after,
+.hw-public .nav-hw .nav-link.active::after {
+  transform: scaleX(1);
+}
+/* ADDED (Hopewell had no mobile panel style): readable open menu on small screens */
+@media (max-width: 991.98px) {
+  .hw-public .navbar-hw .navbar-collapse {
+    background: #fff;
+    border-radius: 16px;
+    margin-top: 12px;
+    padding: 12px 16px 16px;
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+/* ---------- 4. Buttons ---------- */
+.hw-public .btn-hw-primary,
+.hw-public .btn-hw-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 12px 26px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.hw-public .btn-hw-primary {
+  color: #fff;
+  border: none;
+  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+  box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.5);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.hw-public .btn-hw-primary:hover {
+  color: #fff;
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px -8px rgba(22, 163, 74, 0.6);
+}
+.hw-public .btn-hw-outline {
+  color: var(--clr-text);
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  transition: all 0.3s var(--ease);
+}
+.hw-public .btn-hw-outline:hover {
+  color: var(--clr-primary-dark);
+  border-color: var(--clr-primary);
+  transform: translateY(-4px);
+}
+
+/* ---------- 5. Campaign (cause) card ---------- */
+.hw-public .cause-card {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  height: 100%;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+.hw-public .cause-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 26px 50px -16px rgba(15, 23, 42, 0.2);
+}
+.hw-public .cause-img {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+}
+.hw-public .cause-img-placeholder {
+  /* Test stand-in for Hopewell's remote <img> so the sample needs no assets */
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #bbf7d0, #16a34a 60%, #0f7a37);
+}
+.hw-public .cause-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+}
+.hw-public .cause-body {
+  padding: 24px;
+}
+.hw-public .cause-progress-track {
+  height: 9px;
+  margin: 14px 0 10px;
+  background: #eef2f6;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.hw-public .cause-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--clr-secondary), var(--clr-primary));
+  transition: width 1.4s var(--ease);
+}
+.hw-public .cause-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+.hw-public .cause-meta .raised {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--clr-primary-dark);
+}
+.hw-public .cause-meta .goal {
+  color: var(--clr-text-muted);
+}
+.hw-public .cause-donate {
+  margin-top: 16px;
+  width: 100%;
+  font-size: 0.9rem;
+  color: var(--clr-text);
+  background: transparent;
+  border: 1.5px solid var(--clr-primary);
+  padding: 10px;
+  border-radius: var(--radius-pill);
+  transition: all 0.3s var(--ease);
+}
+.hw-public .cause-donate:hover {
+  background: var(--clr-primary);
+  color: #fff;
+}
+
+/* ---------- 6. Footer ---------- */
+.hw-public .footer-hw {
+  position: relative;
+  overflow: hidden;
+  margin-top: 80px;
+  padding: 48px 0 28px;
+  background: #0b1220;
+  color: #cbd5e1;
+}
+.hw-public .footer-hw h6 {
+  position: relative;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.hw-public .footer-hw h6::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--clr-primary), var(--clr-secondary));
+}
+.hw-public .footer-hw p,
+.hw-public .footer-hw a {
+  color: #94a3b8;
+}
+.hw-public .footer-hw a:hover {
+  color: var(--clr-primary);
+}
+.hw-public .footer-divider {
+  margin-top: 36px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hw-public .footer-bottom {
+  padding-top: 24px;
+  font-size: 0.86rem;
+  color: #64748b;
+}
+.hw-public .footer-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+
+/* ---------- 7. Reduced motion (scoped; Hopewell's original had a "NaNs" bug) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hw-public *,
+  .hw-public *::before,
+  .hw-public *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
