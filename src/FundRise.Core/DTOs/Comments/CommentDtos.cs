@@ -5,6 +5,10 @@ public record CreateCommentRequest(
     int? ParentId = null
 );
 
+public record CreateReplyRequest(
+    string Text
+);
+
 public record CommentResponse(
     int Id,
     int CampaignId,
@@ -14,7 +18,11 @@ public record CommentResponse(
     int? ParentId,
     string Text,
     DateTime CreatedAt
-);
+)
+{
+    public IReadOnlyList<CommentResponse> Replies { get; init; }
+        = Array.Empty<CommentResponse>();
+}
 
 public record CommentPaginationRequest(
     int Page = 1,

@@ -30,11 +30,12 @@ public class CommentServiceTests
             _users,
             _currentUser,
             new CreateCommentValidator(),
-            new CommentPaginationValidator());
+            new CommentPaginationValidator(),
+            new CreateReplyValidator());
     }
 
     // ==========================================
-    // Comment creation tests
+    // Comment creation tests (BONUS-06)
     // ==========================================
 
     [Fact]
@@ -256,6 +257,396 @@ public class CommentServiceTests
     }
 
     // ==========================================
+    // Owner reply test preparation (BONUS-07)
+    // ==========================================
+
+    private Comment PrepareOwnerReply()
+    {
+        _currentUser.IsAuthenticated = true;
+        _currentUser.Id = _campaigns.OwnerId;
+        _currentUser.Role = Roles.CampaignOwner;
+        _currentUser.Email = "owner@example.com";
+
+        _users.TestUser = new User
+        {
+            Id = _campaigns.OwnerId,
+            FullName = "Test Campaign Owner",
+            Email = "owner@example.com",
+            PhoneNumber = "0790000000",
+            PhotoUrl = "/images/owner.png",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        var parent = new Comment
+        {
+            Id = 100,
+            CampaignId = 1,
+            UserId = 5,
+            ParentId = null,
+            Text = "Original comment",
+            IsHidden = false,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _comments.ExistingComments.Add(parent);
+
+        return parent;
+    }
+
+    // ==========================================
+    // Successful owner reply tests (BONUS-07)
+    // ==========================================
+
+    [Fact]
+    public async Task ReplyAsync_ValidOwnerReply_CreatesReply()
+    {
+        var parent = PrepareOwnerReply();
+
+        var request = new CreateReplyRequest(
+            "Thank you for your support!");
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            request);
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.True(result.Id > 0);
+        Assert.Equal(saved.Id, result.Id);
+        Assert.Equal(parent.Id, result.ParentId);
+        Assert.Equal(parent.CampaignId, result.CampaignId);
+        Assert.Equal(_currentUser.Id, result.UserId);
+        Assert.Equal("Test Campaign Owner", result.UserName);
+        Assert.Equal("/images/owner.png", result.UserPhotoUrl);
+        Assert.Equal("Thank you for your support!", result.Text);
+        Assert.False(saved.IsHidden);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_SetsCorrectParentId()
+    {
+        var parent = PrepareOwnerReply();
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.Equal(parent.Id, result.ParentId);
+        Assert.Equal(parent.Id, saved.ParentId);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_UsesParentCampaignId()
+    {
+        var parent = PrepareOwnerReply();
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.Equal(parent.CampaignId, result.CampaignId);
+        Assert.Equal(parent.CampaignId, saved.CampaignId);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_UsesAuthenticatedOwnerId()
+    {
+        var parent = PrepareOwnerReply();
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.Equal(_currentUser.Id, result.UserId);
+        Assert.Equal(_currentUser.Id, saved.UserId);
+        Assert.NotEqual(parent.UserId, saved.UserId);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_TextWithSpaces_TrimsText()
+    {
+        var parent = PrepareOwnerReply();
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("   Thank you!   "));
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.Equal("Thank you!", result.Text);
+        Assert.Equal("Thank you!", saved.Text);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_UsesUtcTimestamp()
+    {
+        var parent = PrepareOwnerReply();
+
+        var before = DateTime.UtcNow;
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        var after = DateTime.UtcNow;
+
+        Assert.Equal(DateTimeKind.Utc, result.CreatedAt.Kind);
+        Assert.InRange(result.CreatedAt, before, after);
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.Equal(result.CreatedAt, saved.CreatedAt);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_NewReply_IsNotHidden()
+    {
+        var parent = PrepareOwnerReply();
+
+        await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        var saved = Assert.Single(_comments.AddedComments);
+
+        Assert.False(saved.IsHidden);
+    }
+
+    [Theory]
+    [InlineData(CampaignStatus.Live)]
+    [InlineData(CampaignStatus.Successful)]
+    [InlineData(CampaignStatus.Failed)]
+    public async Task ReplyAsync_PublicCampaign_AllowsReply(
+        CampaignStatus status)
+    {
+        var parent = PrepareOwnerReply();
+
+        _campaigns.Status = status;
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        Assert.NotNull(result);
+        Assert.Single(_comments.AddedComments);
+    }
+
+    // ==========================================
+    // Owner reply authentication and authorization
+    // ==========================================
+
+    [Fact]
+    public async Task ReplyAsync_UnauthenticatedUser_ThrowsUnauthorized()
+    {
+        var parent = PrepareOwnerReply();
+
+        _currentUser.IsAuthenticated = false;
+
+        await Assert.ThrowsAsync<UnauthorizedException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Theory]
+    [InlineData(Roles.Backer)]
+    [InlineData(Roles.Admin)]
+    public async Task ReplyAsync_NonOwnerRole_ThrowsForbidden(
+        string role)
+    {
+        var parent = PrepareOwnerReply();
+
+        _currentUser.Role = role;
+
+        await Assert.ThrowsAsync<ForbiddenException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_DifferentCampaignOwner_ThrowsForbidden()
+    {
+        var parent = PrepareOwnerReply();
+
+        _campaigns.OwnerId = 999;
+
+        await Assert.ThrowsAsync<ForbiddenException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_InactiveOwner_ThrowsUnauthorized()
+    {
+        var parent = PrepareOwnerReply();
+
+        _users.TestUser!.IsActive = false;
+
+        await Assert.ThrowsAsync<UnauthorizedException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_MissingOwner_ThrowsUnauthorized()
+    {
+        var parent = PrepareOwnerReply();
+
+        _users.TestUser = null;
+
+        await Assert.ThrowsAsync<UnauthorizedException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    // ==========================================
+    // Parent comment and campaign validation
+    // ==========================================
+
+    [Fact]
+    public async Task ReplyAsync_MissingParent_ThrowsNotFound()
+    {
+        PrepareOwnerReply();
+
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => _service.ReplyAsync(
+                999,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_HiddenParent_ThrowsNotFound()
+    {
+        var parent = PrepareOwnerReply();
+
+        parent.IsHidden = true;
+
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_MissingCampaign_ThrowsNotFound()
+    {
+        var parent = PrepareOwnerReply();
+
+        parent.CampaignId = 999;
+
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Theory]
+    [InlineData(CampaignStatus.Draft)]
+    [InlineData(CampaignStatus.PendingReview)]
+    [InlineData(CampaignStatus.Rejected)]
+    [InlineData(CampaignStatus.Cancelled)]
+    public async Task ReplyAsync_PrivateCampaign_ThrowsForbidden(
+        CampaignStatus status)
+    {
+        var parent = PrepareOwnerReply();
+
+        _campaigns.Status = status;
+
+        await Assert.ThrowsAsync<ForbiddenException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Thank you!")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_ReplyToAnotherReply_ThrowsValidationException()
+    {
+        var parent = PrepareOwnerReply();
+
+        var existingReply = new Comment
+        {
+            Id = 101,
+            CampaignId = parent.CampaignId,
+            UserId = _currentUser.Id,
+            ParentId = parent.Id,
+            Text = "Existing owner reply",
+            IsHidden = false,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _comments.ExistingComments.Add(existingReply);
+
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.ReplyAsync(
+                existingReply.Id,
+                new CreateReplyRequest("Nested reply")));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    // ==========================================
+    // Owner reply text validation
+    // ==========================================
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task ReplyAsync_InvalidText_ThrowsValidationException(
+        string? text)
+    {
+        var parent = PrepareOwnerReply();
+
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest(text!)));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+    [Fact]
+    public async Task ReplyAsync_TextExceedsMaximumLength_ThrowsValidationException()
+    {
+        var parent = PrepareOwnerReply();
+
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest(new string('a', 1001))));
+
+        Assert.Empty(_comments.AddedComments);
+    }
+
+    // ==========================================
     // Comment retrieval and authorization tests
     // ==========================================
 
@@ -354,7 +745,7 @@ public class CommentServiceTests
     }
 
     // ==========================================
-    // Pagination validation tests (BONUS-05 alignment)
+    // Pagination validation tests
     // ==========================================
 
     [Theory]
@@ -628,7 +1019,8 @@ public class CommentServiceTests
 
         public int Id { get; set; } = 5;
 
-        public string Email { get; set; } =
+        public string Email { get; set;
+        } =
             "backer@example.com";
 
         public string Role { get; set; } = Roles.Backer;

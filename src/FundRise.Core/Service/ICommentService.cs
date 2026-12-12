@@ -10,6 +10,11 @@ public interface ICommentService
         CreateCommentRequest request,
         CancellationToken ct = default);
 
+    Task<CommentResponse> ReplyAsync(
+        int parentCommentId,
+        CreateReplyRequest request,
+        CancellationToken ct = default);
+
     Task<PagedResult<CommentResponse>> GetByCampaignIdAsync(
         int campaignId,
         int page,
