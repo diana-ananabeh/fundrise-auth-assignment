@@ -34,7 +34,7 @@ export interface MyPledgeResponse {
   campaignTitle: string;
   amount: number;
   rewardTitle: string | null;
-  status: PledgeStatus | string;
+  status: PledgeStatus;
   createdAt: string; // ISO DateTime
   paidAt: string | null;
   canDownloadReceipt: boolean;

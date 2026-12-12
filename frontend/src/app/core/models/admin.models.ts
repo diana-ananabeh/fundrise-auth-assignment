@@ -15,7 +15,7 @@ export interface AdminUserResponse {
 
 /** FundRise.Core.DTOs.Users.AssignRoleRequest */
 export interface AssignRoleRequest {
-  role: Role | string;
+  role: Role;
 }
 
 /**
