@@ -8,8 +8,10 @@ using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
+using FundRise.Core.Service;
 using FundRise.Core.Validators;
 using FundRise.Infra.Service;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FundRise.Tests;
 
@@ -19,6 +21,7 @@ public class CommentServiceTests
     private readonly FakeCampaignRepository _campaigns = new();
     private readonly FakeUserRepository _users = new();
     private readonly FakeCurrentUser _currentUser = new();
+    private readonly FakeNotificationService _notifications = new();
 
     private readonly CommentService _service;
 
@@ -31,7 +34,9 @@ public class CommentServiceTests
             _currentUser,
             new CreateCommentValidator(),
             new CommentPaginationValidator(),
-            new CreateReplyValidator());
+            new CreateReplyValidator(),
+            _notifications,
+            NullLogger<CommentService>.Instance);
     }
 
     // ==========================================
@@ -614,6 +619,153 @@ public class CommentServiceTests
     }
 
     // ==========================================
+    // Notification tests (BONUS-09)
+    // ==========================================
+
+    [Fact]
+    public async Task CreateAsync_NotifiesCampaignOwner()
+    {
+        // current user: backer 5, campaign owner: 10 (fakes' defaults)
+        await _service.CreateAsync(
+            1,
+            new CreateCommentRequest("Great campaign!"));
+
+        var sent = Assert.Single(_notifications.Sent);
+
+        Assert.Equal(_campaigns.OwnerId, sent.UserId);
+        Assert.Equal(NotificationLinks.Campaign(1), sent.Link);
+        Assert.Contains("Great campaign!", sent.Message);
+    }
+
+    [Fact]
+    public async Task CreateAsync_OwnerCommentsOnOwnCampaign_DoesNotNotify()
+    {
+        _currentUser.Id = _campaigns.OwnerId;
+        _currentUser.Role = Roles.CampaignOwner;
+        _users.TestUser = new User
+        {
+            Id = _campaigns.OwnerId,
+            FullName = "Test Campaign Owner",
+            Email = "owner@example.com",
+            PhoneNumber = "0790000000",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _service.CreateAsync(
+            1,
+            new CreateCommentRequest("A note from the owner"));
+
+        Assert.Empty(_notifications.Sent);
+    }
+
+    [Fact]
+    public async Task CreateAsync_InvalidRequest_DoesNotNotify()
+    {
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.CreateAsync(
+                1,
+                new CreateCommentRequest("   ")));
+
+        Assert.Empty(_notifications.Sent);
+    }
+
+    [Fact]
+    public async Task CreateAsync_NotificationFails_StillReturnsComment()
+    {
+        _notifications.ShouldThrow = true;
+
+        var result = await _service.CreateAsync(
+            1,
+            new CreateCommentRequest("Great campaign!"));
+
+        Assert.True(result.Id > 0);
+        Assert.Single(_comments.AddedComments);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_NotifiesOriginalCommentAuthor()
+    {
+        var parent = PrepareOwnerReply(); // parent.UserId == 5 (backer)
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you for your support!"));
+
+        var sent = Assert.Single(_notifications.Sent);
+
+        Assert.Equal(parent.UserId, sent.UserId);
+        Assert.NotEqual(_currentUser.Id, sent.UserId);
+        Assert.Equal(NotificationLinks.Campaign(result.CampaignId), sent.Link);
+        Assert.Contains("Thank you for your support!", sent.Message);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_OwnerRepliesToOwnComment_DoesNotNotify()
+    {
+        var parent = PrepareOwnerReply();
+        parent.UserId = _currentUser.Id;
+
+        await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Following up"));
+
+        Assert.Empty(_notifications.Sent);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_DifferentCampaignOwner_DoesNotNotify()
+    {
+        var parent = PrepareOwnerReply();
+        _campaigns.OwnerId = 999;
+
+        await Assert.ThrowsAsync<ForbiddenException>(
+            () => _service.ReplyAsync(
+                parent.Id,
+                new CreateReplyRequest("Not my campaign")));
+
+        Assert.Empty(_notifications.Sent);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_ReplyToAnotherReply_DoesNotNotify()
+    {
+        var parent = PrepareOwnerReply();
+
+        _comments.ExistingComments.Add(new Comment
+        {
+            Id = 101,
+            CampaignId = parent.CampaignId,
+            UserId = _currentUser.Id,
+            ParentId = parent.Id,
+            Text = "Existing owner reply",
+            IsHidden = false,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(
+            () => _service.ReplyAsync(
+                101,
+                new CreateReplyRequest("Nested reply")));
+
+        Assert.Empty(_notifications.Sent);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_NotificationFails_StillReturnsReply()
+    {
+        var parent = PrepareOwnerReply();
+        _notifications.ShouldThrow = true;
+
+        var result = await _service.ReplyAsync(
+            parent.Id,
+            new CreateReplyRequest("Thank you!"));
+
+        Assert.True(result.Id > 0);
+        Assert.Single(_comments.AddedComments);
+    }
+
+    // ==========================================
     // Owner reply text validation
     // ==========================================
 
@@ -1006,6 +1158,48 @@ public class CommentServiceTests
             => throw new NotImplementedException();
 
         public Task UpdateAsync(User user)
+            => throw new NotImplementedException();
+    }
+
+    // ==========================================
+    // Fake Notification Service
+    // ==========================================
+
+    private sealed class FakeNotificationService : INotificationService
+    {
+        public List<(int UserId, string Title, string Message, string? Link)> Sent { get; } = [];
+
+        public bool ShouldThrow { get; set; }
+
+        public Task NotifyAsync(
+            int userId,
+            string title,
+            string message,
+            string? link = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (ShouldThrow)
+            {
+                throw new InvalidOperationException("Notification failed.");
+            }
+
+            Sent.Add((userId, title, message, link));
+            return Task.CompletedTask;
+        }
+
+        public Task NotifyManyAsync(
+            IEnumerable<int> userIds,
+            string title,
+            string message,
+            string? link = null,
+            CancellationToken cancellationToken = default)
+            => throw new NotImplementedException();
+
+        public Task NotifyAdminsAsync(
+            string title,
+            string message,
+            string? link = null,
+            CancellationToken cancellationToken = default)
             => throw new NotImplementedException();
     }
 
