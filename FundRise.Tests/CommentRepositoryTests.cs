@@ -8,6 +8,7 @@ namespace FundRise.Tests;
 
 public class CommentRepositoryTests
 {
+    public static readonly string FUNDRISE_TEST_POSTGRES = "Host=localhost;Username=postgres;Password=...;";
     private static readonly DateTime BaseDate =
         new(2026, 6, 1, 12, 0, 0, DateTimeKind.Utc);
 

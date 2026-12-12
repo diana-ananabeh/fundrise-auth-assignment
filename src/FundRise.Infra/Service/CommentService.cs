@@ -8,6 +8,7 @@ using FundRise.Core.Exceptions;
 using FundRise.Core.Repository;
 using FundRise.Core.Security;
 using FundRise.Core.Service;
+using Microsoft.Extensions.Logging;
 
 namespace FundRise.Infra.Service;
 
@@ -18,7 +19,9 @@ public class CommentService(
     ICurrentUser currentUser,
     IValidator<CreateCommentRequest> validator,
     IValidator<CommentPaginationRequest> paginationValidator,
-    IValidator<CreateReplyRequest> replyValidator)
+    IValidator<CreateReplyRequest> replyValidator,
+    INotificationService notificationService,
+    ILogger<CommentService> logger)
     : ICommentService
 {
     public async Task<CommentResponse> CreateAsync(
@@ -65,6 +68,19 @@ public class CommentService(
         };
 
         await commentRepository.AddAsync(comment, ct);
+
+        // BONUS-09: tell the campaign owner about the new comment.
+        // The owner's own comments do not notify themselves.
+        if (campaign.OwnerId != currentUser.Id)
+        {
+            await TryNotifyAsync(
+                campaign.OwnerId,
+                "New comment on your campaign",
+                $"{user.FullName} commented: {Preview(comment.Text)}",
+                comment.CampaignId,
+                comment.Id,
+                ct);
+        }
 
         return new CommentResponse(
             comment.Id,
@@ -149,6 +165,19 @@ public class CommentService(
 
         await commentRepository.AddAsync(reply, ct);
 
+        // BONUS-09: tell the original comment author about the owner's reply.
+        // parent.UserId is the author of the comment being replied to.
+        if (parent.UserId != currentUser.Id)
+        {
+            await TryNotifyAsync(
+                parent.UserId,
+                "The campaign owner replied to your comment",
+                $"{user.FullName} replied: {Preview(reply.Text)}",
+                reply.CampaignId,
+                reply.Id,
+                ct);
+        }
+
         return new CommentResponse(
             reply.Id,
             reply.CampaignId,
@@ -200,6 +229,40 @@ public class CommentService(
             page,
             pageSize,
             ct);
+    }
+
+    // The comment is already saved, so a notification or email failure
+    // must not turn a successful 201 into an error (same rule as campaign updates).
+    private async Task TryNotifyAsync(
+        int recipientId,
+        string title,
+        string message,
+        int campaignId,
+        int commentId,
+        CancellationToken ct)
+    {
+        try
+        {
+            await notificationService.NotifyAsync(
+                recipientId,
+                title,
+                message,
+                NotificationLinks.Campaign(campaignId),
+                ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                ex,
+                "Failed to notify user {UserId} about comment {CommentId}.",
+                recipientId,
+                commentId);
+        }
+    }
+
+    private static string Preview(string text)
+    {
+        return text.Length > 120 ? $"{text[..120]}..." : text;
     }
 
     private static bool IsPublic(CampaignStatus status)
