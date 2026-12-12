@@ -5,6 +5,10 @@ public record CreateCommentRequest(
     int? ParentId = null
 );
 
+public record CreateReplyRequest(
+    string Text
+);
+
 public record CommentResponse(
     int Id,
     int CampaignId,
