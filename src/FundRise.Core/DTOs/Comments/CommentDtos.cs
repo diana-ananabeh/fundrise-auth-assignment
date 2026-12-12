@@ -18,7 +18,11 @@ public record CommentResponse(
     int? ParentId,
     string Text,
     DateTime CreatedAt
-);
+)
+{
+    public IReadOnlyList<CommentResponse> Replies { get; init; }
+        = Array.Empty<CommentResponse>();
+}
 
 public record CommentPaginationRequest(
     int Page = 1,

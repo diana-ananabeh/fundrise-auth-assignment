@@ -190,7 +190,7 @@ public class CommentRepositoryTests
         var result = await repository
             .GetByCampaignIdAsync(1, 1, 10);
 
-        Assert.Equal(3, result.TotalCount);
+        Assert.Equal(2, result.TotalCount);
 
         Assert.DoesNotContain(
             result.Items, c => c.Id == 3);
@@ -206,7 +206,7 @@ public class CommentRepositoryTests
         var result = await repository
             .GetByCampaignIdAsync(1, 1, 10);
 
-        Assert.Equal(3, result.TotalCount);
+        Assert.Equal(2, result.TotalCount);
 
         Assert.All(result.Items,
             c => Assert.Equal(1, c.CampaignId));
@@ -230,10 +230,10 @@ public class CommentRepositoryTests
             .GetByCampaignIdAsync(1, 1, 2);
 
         Assert.Equal(2, result.Items.Count);
-        Assert.Equal(3, result.TotalCount);
+        Assert.Equal(2, result.TotalCount);
         Assert.Equal(1, result.Page);
         Assert.Equal(2, result.PageSize);
-        Assert.Equal(2, result.TotalPages);
+        Assert.Equal(1, result.TotalPages);
     }
 
     [Fact]
@@ -244,16 +244,20 @@ public class CommentRepositoryTests
         var repository = new EfCommentRepository(db);
 
         var firstPage = await repository
-            .GetByCampaignIdAsync(1, 1, 2);
+            .GetByCampaignIdAsync(1, 1, 1);
 
         var secondPage = await repository
-            .GetByCampaignIdAsync(1, 2, 2);
+            .GetByCampaignIdAsync(1, 2, 1);
 
         var item = Assert.Single(secondPage.Items);
 
-        Assert.Equal(3, secondPage.TotalCount);
+        Assert.Equal(2, secondPage.TotalCount);
         Assert.Equal(2, secondPage.Page);
         Assert.Equal(2, secondPage.TotalPages);
+
+        Assert.Equal(1, item.Id);
+        Assert.Equal(5, Assert.Single(item.Replies).Id);
+        Assert.Equal(2, Assert.Single(firstPage.Items).Id);
 
         Assert.DoesNotContain(
             firstPage.Items, c => c.Id == item.Id);
@@ -290,7 +294,10 @@ public class CommentRepositoryTests
 
         Assert.NotEmpty(result.Items);
 
-        Assert.All(result.Items, comment =>
+        var allComments = result.Items.Concat(
+            result.Items.SelectMany(c => c.Replies));
+
+        Assert.All(allComments, comment =>
         {
             Assert.Equal(1, comment.UserId);
             Assert.Equal("Test Backer", comment.UserName);
@@ -310,11 +317,15 @@ public class CommentRepositoryTests
         var result = await repository
             .GetByCampaignIdAsync(1, 1, 10);
 
-        var reply = Assert.Single(
-            result.Items, c => c.Id == 5);
+        var parent = Assert.Single(
+            result.Items, c => c.Id == 1);
 
+        var reply = Assert.Single(parent.Replies);
+
+        Assert.Equal(5, reply.Id);
         Assert.Equal(1, reply.ParentId);
         Assert.Equal("Reply to first comment", reply.Text);
+        Assert.Empty(reply.Replies);
     }
 
     // =========================================
@@ -332,7 +343,7 @@ public class CommentRepositoryTests
             .GetByCampaignIdAsync(1, 1, 10);
 
         Assert.Equal(
-            new[] { 5, 2, 1 },
+            new[] { 2, 1 },
             result.Items.Select(c => c.Id).ToArray());
     }
 
@@ -361,7 +372,7 @@ public class CommentRepositoryTests
             .GetByCampaignIdAsync(1, 1, 10);
 
         Assert.Equal(
-            new[] { 7, 6, 5, 2, 1 },
+            new[] { 7, 6, 2, 1 },
             result.Items.Select(c => c.Id).ToArray());
     }
 
@@ -380,7 +391,7 @@ public class CommentRepositoryTests
             .GetByCampaignIdAsync(1, int.MaxValue, 50);
 
         Assert.Empty(result.Items);
-        Assert.Equal(3, result.TotalCount);
+        Assert.Equal(2, result.TotalCount);
         Assert.Equal(int.MaxValue, result.Page);
         Assert.Equal(50, result.PageSize);
         Assert.Equal(1, result.TotalPages);
@@ -413,7 +424,8 @@ public class CommentRepositoryTests
             result.Items, c => c.Id == 1);
 
         Assert.DoesNotContain(
-            result.Items, c => c.Id == 5);
+            result.Items.SelectMany(c => c.Replies),
+            c => c.Id == 5);
 
         var visibleComment = Assert.Single(result.Items);
 
@@ -441,10 +453,13 @@ public class CommentRepositoryTests
             .GetByCampaignIdAsync(1, 1, 10);
 
         Assert.DoesNotContain(
-            result.Items, c => c.Id == 5);
+            result.Items.SelectMany(c => c.Replies),
+            c => c.Id == 5);
 
-        Assert.Contains(
+        var visibleParent = Assert.Single(
             result.Items, c => c.Id == 1);
+
+        Assert.Empty(visibleParent.Replies);
 
         Assert.Equal(2, result.TotalCount);
         Assert.Equal(2, result.Items.Count);
@@ -484,17 +499,20 @@ public class CommentRepositoryTests
         var secondPage = await repository
             .GetByCampaignIdAsync(1, 2, 2);
 
-        Assert.Equal(3, firstPage.TotalCount);
-        Assert.Equal(3, secondPage.TotalCount);
-        Assert.Equal(2, firstPage.TotalPages);
-        Assert.Equal(2, secondPage.TotalPages);
+        Assert.Equal(2, firstPage.TotalCount);
+        Assert.Equal(2, secondPage.TotalCount);
+
+        Assert.Equal(1, firstPage.TotalPages);
+        Assert.Equal(1, secondPage.TotalPages);
 
         Assert.Equal(2, firstPage.Items.Count);
+        Assert.Empty(secondPage.Items);
 
-        var remainingComment = Assert.Single(
-            secondPage.Items);
+        var parent = Assert.Single(
+            firstPage.Items, c => c.Id == 1);
 
-        Assert.Equal(1, remainingComment.Id);
+        Assert.Equal(
+            5, Assert.Single(parent.Replies).Id);
 
         var returnedIds = firstPage.Items
             .Concat(secondPage.Items)
@@ -502,12 +520,19 @@ public class CommentRepositoryTests
             .ToArray();
 
         Assert.Equal(
-            new[] { 5, 2, 1 },
+            new[] { 2, 1 },
             returnedIds);
 
         Assert.DoesNotContain(3, returnedIds);
         Assert.DoesNotContain(6, returnedIds);
         Assert.DoesNotContain(7, returnedIds);
+
+        var replyIds = firstPage.Items
+            .SelectMany(c => c.Replies)
+            .Select(c => c.Id)
+            .ToArray();
+
+        Assert.Equal(new[] { 5 }, replyIds);
     }
 
     [Fact]
@@ -533,7 +558,8 @@ public class CommentRepositoryTests
             result.Items, c => c.Id == 1);
 
         Assert.DoesNotContain(
-            result.Items, c => c.Id == 5);
+            result.Items.SelectMany(c => c.Replies),
+            c => c.Id == 5);
 
         var storedParent = await repository
             .GetByIdAsync(1);
@@ -553,5 +579,176 @@ public class CommentRepositoryTests
             storedReply.Text);
 
         Assert.Equal(5, await db.Comments.CountAsync());
+    }
+
+    // =========================================
+    // BONUS-07: Nested reply retrieval
+    // =========================================
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_CommentWithoutReplies_ReturnsEmptyCollection()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        var parent = Assert.Single(
+            result.Items, c => c.Id == 2);
+
+        Assert.Empty(parent.Replies);
+
+        Assert.All(
+            result.Items,
+            c => Assert.Null(c.ParentId));
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_MultipleReplies_OrdersByDateThenIdAscending()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        db.Comments.AddRange(
+            CreateComment(
+                6,
+                1,
+                "Earlier reply",
+                BaseDate.AddMinutes(2),
+                parentId: 1),
+
+            CreateComment(
+                7,
+                1,
+                "Same time reply",
+                BaseDate.AddMinutes(4),
+                parentId: 1)
+        );
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        var parent = Assert.Single(
+            result.Items, c => c.Id == 1);
+
+        Assert.Equal(
+            new[] { 6, 5, 7 },
+            parent.Replies
+                .Select(r => r.Id)
+                .ToArray());
+
+        Assert.Equal(2, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_ReplyFromAnotherCampaign_IsExcluded()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        db.Comments.Add(
+            CreateComment(
+                6,
+                2,
+                "Cross-campaign reply",
+                BaseDate.AddMinutes(5),
+                parentId: 1));
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        var parent = Assert.Single(
+            result.Items, c => c.Id == 1);
+
+        Assert.Equal(
+            5, Assert.Single(parent.Replies).Id);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_ReplyToReply_IsNotReturned()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        db.Comments.Add(
+            CreateComment(
+                6,
+                1,
+                "Nested reply",
+                BaseDate.AddMinutes(5),
+                parentId: 5));
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var result = await repository
+            .GetByCampaignIdAsync(1, 1, 10);
+
+        var parent = Assert.Single(
+            result.Items, c => c.Id == 1);
+
+        var reply = Assert.Single(parent.Replies);
+
+        Assert.Equal(5, reply.Id);
+        Assert.Empty(reply.Replies);
+
+        Assert.DoesNotContain(
+            result.Items, c => c.Id == 6);
+    }
+
+    [Fact]
+    public async Task GetByCampaignIdAsync_PageSizeOne_KeepsAllRepliesWithParent()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        db.Comments.Add(
+            CreateComment(
+                6,
+                1,
+                "Another reply",
+                BaseDate.AddMinutes(5),
+                parentId: 1));
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        var repository = new EfCommentRepository(db);
+
+        var firstPage = await repository
+            .GetByCampaignIdAsync(1, 1, 1);
+
+        var secondPage = await repository
+            .GetByCampaignIdAsync(1, 2, 1);
+
+        Assert.Equal(2, firstPage.TotalCount);
+        Assert.Equal(2, secondPage.TotalCount);
+
+        Assert.Empty(
+            Assert.Single(firstPage.Items).Replies);
+
+        var parent = Assert.Single(secondPage.Items);
+
+        Assert.Equal(1, parent.Id);
+
+        Assert.Equal(
+            new[] { 5, 6 },
+            parent.Replies
+                .Select(r => r.Id)
+                .ToArray());
     }
 }

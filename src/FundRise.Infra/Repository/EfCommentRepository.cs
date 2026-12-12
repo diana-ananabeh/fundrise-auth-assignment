@@ -34,17 +34,17 @@ public class EfCommentRepository(AppDbContext db)
             int pageSize,
             CancellationToken ct = default)
     {
+        // Retrieve visible top-level comments only.
         var query = db.Comments
             .AsNoTracking()
             .Where(c =>
                 c.CampaignId == campaignId &&
                 !c.IsHidden &&
-                (c.ParentId == null ||
-                    (c.Parent != null &&
-                     !c.Parent.IsHidden)));
+                c.ParentId == null);
 
         var totalCount = await query.CountAsync(ct);
 
+        // Protect against pagination overflow.
         long offset = (long)(page - 1) * pageSize;
 
         if (offset >= totalCount)
@@ -56,7 +56,8 @@ public class EfCommentRepository(AppDbContext db)
                 pageSize);
         }
 
-        var items = await query
+        // Apply pagination to original comments only.
+        var comments = await query
             .OrderByDescending(c => c.CreatedAt)
             .ThenByDescending(c => c.Id)
             .Skip((int)offset)
@@ -71,6 +72,46 @@ public class EfCommentRepository(AppDbContext db)
                 c.Text,
                 c.CreatedAt))
             .ToListAsync(ct);
+
+        var parentIds = comments
+            .Select(c => c.Id)
+            .ToArray();
+
+        // Retrieve visible replies belonging to this page.
+        var replies = await db.Comments
+            .AsNoTracking()
+            .Where(c =>
+                c.CampaignId == campaignId &&
+                !c.IsHidden &&
+                c.ParentId.HasValue &&
+                parentIds.Contains(c.ParentId.Value) &&
+                c.Parent != null &&
+                !c.Parent.IsHidden)
+            .OrderBy(c => c.CreatedAt)
+            .ThenBy(c => c.Id)
+            .Select(c => new CommentResponse(
+                c.Id,
+                c.CampaignId,
+                c.UserId,
+                c.User!.FullName,
+                c.User!.PhotoUrl,
+                c.ParentId,
+                c.Text,
+                c.CreatedAt))
+            .ToListAsync(ct);
+
+        // Group replies by their original comment ID.
+        var repliesByParent = replies
+            .ToLookup(r => r.ParentId!.Value);
+
+        // Attach replies to their original comments.
+        var items = comments
+            .Select(comment => comment with
+            {
+                Replies = repliesByParent[comment.Id]
+                    .ToArray()
+            })
+            .ToList();
 
         return new PagedResult<CommentResponse>(
             items,
