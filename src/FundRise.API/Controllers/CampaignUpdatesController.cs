@@ -30,8 +30,10 @@ public class CampaignUpdatesController(ICampaignUpdateService updateService) : C
 
     [HttpGet]
     [AllowAnonymous]
-    [EndpointSummary("List paginated updates for a public campaign")]
+    [EndpointSummary("List paginated updates (non-public campaigns: owner and Admin only)")]
     [ProducesResponseType(typeof(PagedResult<CampaignUpdateDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResult<CampaignUpdateDto>>> GetAll(
         int campaignId,
