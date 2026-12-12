@@ -43,7 +43,7 @@ public class EndingSoonService(
                     followerIds,
                     $"Ending soon: {title}",
                     $"Campaign \"{title}\" ends in about {hoursLeft} hours. Don't miss your chance to support it!",
-                    $"/campaigns/{id}",
+                    NotificationLinks.Campaign(id),
                     ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

@@ -1,3 +1,4 @@
+using FundRise.Core.Constants;
 using FundRise.Core.Enums;
 using FundRise.Core.Repository;
 using FundRise.Core.Service;
@@ -118,7 +119,7 @@ public class CampaignClosingService(
                 recipientIds,
                 title,
                 message,
-                $"/campaigns/{campaignId}",
+                NotificationLinks.Campaign(campaignId),
                 ct);
         }
         catch (Exception ex)

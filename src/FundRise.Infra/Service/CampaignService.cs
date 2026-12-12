@@ -109,7 +109,7 @@ public class CampaignService(
         var info = await campaignRepository.GetOwnerAndStatusAsync(id)
             ?? throw new NotFoundException($"Campaign with id {id} was not found.");
 
-        if (!IsPublic(info.Status))
+        if (!CampaignVisibility.IsPublic(info.Status))
         {
             // A visitor has no token: 401. A logged-in user who is not the owner or an Admin: 403.
             if (!currentUser.IsAuthenticated)
@@ -188,7 +188,7 @@ public class CampaignService(
             () => notificationService.NotifyAdminsAsync(
                 "New campaign pending review",
                 $"Campaign '{campaign.Title}' has been submitted for review.",
-                $"/admin/campaigns/{campaign.Id}/review"),
+                NotificationLinks.AdminCampaignReview(campaign.Id)),
             campaign.Id,
             "submit");
 
@@ -230,7 +230,7 @@ public class CampaignService(
                 campaign.OwnerId,
                 "Campaign approved",
                 $"Your campaign '{campaign.Title}' has been approved and is now live.",
-                $"/campaigns/{campaign.Id}"),
+                NotificationLinks.Campaign(campaign.Id)),
             campaign.Id,
             "approve");
 
@@ -272,7 +272,7 @@ public class CampaignService(
         campaign.OwnerId,
         "Campaign rejected",
         $"Your campaign '{campaign.Title}' has been rejected. Please review the rejection reason.",
-        $"/campaigns/{campaign.Id}"),
+        NotificationLinks.Campaign(campaign.Id)),
     campaign.Id,
     "reject");
 
@@ -322,7 +322,7 @@ public class CampaignService(
                 campaign.OwnerId,
                 "Campaign cancelled",
                 $"Your campaign '{campaign.Title}' was cancelled by an admin. Reason: {reason} Paid pledges will be refunded.",
-                $"/campaigns/{campaign.Id}"),
+                NotificationLinks.Campaign(campaign.Id)),
             campaign.Id,
             "cancel");
 
@@ -370,10 +370,6 @@ public class CampaignService(
 
         return campaign.ToResponse();
     }
-
-    // Brief section 2: the public sees Live, Successful and Failed campaigns only
-    private static bool IsPublic(CampaignStatus status) =>
-        status is CampaignStatus.Live or CampaignStatus.Successful or CampaignStatus.Failed;
 
     // Brief section 5.1: submit and resubmit both need at least one reward tier
     private async Task EnsureHasRewardTierAsync(int campaignId, string action)
