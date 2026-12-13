@@ -39,21 +39,37 @@ export class CampaignCardComponent {
     resolveApiAssetUrl(this.campaign().coverImageUrl)
   );
 
-  /** True when there is no usable cover image. */
-  protected readonly hasPlaceholder = computed(() => !this.coverUrl());
-
-  /** Days-left label. */
+  /** Days-left label based on campaign status. */
   protected readonly daysLeftLabel = computed(() => {
-    const days = this.campaign().daysLeft;
+    const c = this.campaign();
+    const days = c.daysLeft;
+    const status = c.status;
+
+    if (status === 'Draft' || status === 'PendingReview') {
+      return 'Not started';
+    }
+
+    if (
+      status === 'Successful' ||
+      status === 'Failed' ||
+      status === 'Rejected' ||
+      status === 'Cancelled'
+    ) {
+      return 'Ended';
+    }
+
     if (days == null) {
       return 'Ended';
     }
+
     if (days <= 0) {
       return 'Ending today';
     }
+
     if (days === 1) {
       return '1 day left';
     }
+
     return `${days} days left`;
   });
 }

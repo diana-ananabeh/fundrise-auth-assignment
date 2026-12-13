@@ -37,13 +37,13 @@
       {{ campaign().summary }}
     </p>
 
-    <!-- Raised / Goal -->
+    <!-- Raised / Goal – keep two decimal places -->
     <div class="d-flex justify-content-between small mb-1">
       <span class="fw-semibold">
-        {{ campaign().raisedAmount | currency:'USD':'symbol':'1.0-0' }} raised
+        {{ campaign().raisedAmount | currency:'USD':'symbol':'1.2-2' }} raised
       </span>
       <span class="text-muted">
-        of {{ campaign().goal | currency:'USD':'symbol':'1.0-0' }}
+        of {{ campaign().goal | currency:'USD':'symbol':'1.2-2' }}
       </span>
     </div>
 
