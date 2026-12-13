@@ -1,44 +1,5 @@
 <div class="hw-public">
-  <!-- NAVBAR -->
-  <nav class="navbar navbar-expand-lg navbar-hw" aria-label="Main navigation">
-    <div class="container">
-      <a class="hw-logo" routerLink="/campaigns" (click)="closeMenu()">
-        <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
-        <span>Fund<span class="dot">rise</span></span>
-      </a>
-
-      <button
-        class="navbar-toggler border-0"
-        type="button"
-        aria-controls="hwNavMenu"
-        aria-label="Toggle navigation"
-        [attr.aria-expanded]="menuOpen()"
-        (click)="toggleMenu()"
-      >
-        <i class="bi fs-2" [class.bi-list]="!menuOpen()" [class.bi-x-lg]="menuOpen()"></i>
-      </button>
-
-      <div class="collapse navbar-collapse" id="hwNavMenu" [class.show]="menuOpen()">
-        <ul class="navbar-nav nav-hw mx-auto mt-3 mt-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/campaigns" routerLinkActive="active" (click)="closeMenu()">Campaigns</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#how" (click)="closeMenu()">How it works</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#about" (click)="closeMenu()">About</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/dashboard" (click)="closeMenu()">Admin dashboard</a>
-          </li>
-        </ul>
-        <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">
-          Donate Now <i class="bi bi-arrow-right"></i>
-        </a>
-      </div>
-    </div>
-  </nav>
+  <app-public-header></app-public-header>
 
   <!-- MAIN -->
   <main class="hw-main">
@@ -106,34 +67,5 @@
     </div>
   </main>
 
-  <!-- FOOTER (credit line required by the template licence) -->
-  <footer class="footer-hw">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-md-6">
-          <h6>Fundrise</h6>
-          <p class="mb-0">Transparent crowdfunding for causes that matter.</p>
-        </div>
-        <div class="col-md-6">
-          <h6>Links</h6>
-          <div class="footer-bottom-links">
-            <a routerLink="/campaigns">Campaigns</a>
-            <a routerLink="/admin/dashboard">Admin dashboard</a>
-          </div>
-        </div>
-      </div>
-      <div class="footer-divider"></div>
-      <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
-        <div>
-          Template: Hopewell &copy; 2026
-          <a href="https://www.templatemonster.com/authors/k29solutions/" target="_blank" rel="noopener noreferrer">K29Solutions</a>
-          (MIT)
-        </div>
-        <div>
-          Distributed by
-          <a href="https://www.themewagon.com" target="_blank" rel="noopener noreferrer">ThemeWagon</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <app-public-footer></app-public-footer>
 </div>
