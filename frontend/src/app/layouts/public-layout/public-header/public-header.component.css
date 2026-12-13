@@ -1,0 +1,32 @@
+.bell-slot {
+  width: 28px;
+  height: 28px;
+}
+
+.navbar-hw .hw-logo {
+  color: #222222 !important;
+  transition: color 0.2s ease;
+}
+
+.navbar-hw .hw-logo:hover {
+  color: #16a34a !important;
+}
+
+.navbar-hw .nav-link {
+  color: #222222 !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+
+.navbar-hw .nav-link:hover {
+  color: #16a34a !important;
+}
+
+.navbar-hw .auth-nav-link {
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.navbar-hw .auth-nav-link:hover {
+  border-bottom: 2px solid #16a34a;
+}
