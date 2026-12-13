@@ -1,0 +1,59 @@
+
+import { CurrencyPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { resolveApiAssetUrl } from '../../../core/models/api-helpers';
+import type { CampaignListItemResponse } from '../../../core/models/campaign.models';
+import { ProgressBarComponent } from '../progress-bar/progress-bar';
+import { StatusBadgeComponent } from '../status-badge/status-badge';
+
+/**
+ * Reusable campaign card used on the public list, followed campaigns,
+ * owner pages and the admin review queue (FE-09).
+ *
+ * Displays cover (or placeholder), title, category, owner, raised vs goal,
+ * progress bar (capped at 100% visually), days left and status badge.
+ * The whole card links to /campaigns/:id.
+ *
+ * Uses only core Bootstrap classes – no Hopewell/Concept template classes.
+ */
+@Component({
+  selector: 'app-campaign-card',
+  standalone: true,
+  imports: [
+    RouterLink,
+    CurrencyPipe,
+    ProgressBarComponent,
+    StatusBadgeComponent,
+  ],
+  templateUrl: './campaign-card.html',
+  styleUrl: './campaign-card.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CampaignCardComponent {
+  /** Campaign list item from the API. */
+  readonly campaign = input.required<CampaignListItemResponse>();
+
+  /** Resolved absolute URL for the cover image, or null. */
+  protected readonly coverUrl = computed(() =>
+    resolveApiAssetUrl(this.campaign().coverImageUrl)
+  );
+
+  /** True when there is no usable cover image. */
+  protected readonly hasPlaceholder = computed(() => !this.coverUrl());
+
+  /** Days-left label. */
+  protected readonly daysLeftLabel = computed(() => {
+    const days = this.campaign().daysLeft;
+    if (days == null) {
+      return 'Ended';
+    }
+    if (days <= 0) {
+      return 'Ending today';
+    }
+    if (days === 1) {
+      return '1 day left';
+    }
+    return `${days} days left`;
+  });
+}
