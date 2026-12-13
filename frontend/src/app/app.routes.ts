@@ -28,6 +28,7 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
+        title: 'Profile | FundRise',
         loadChildren: () =>
           import('./features/profile/profile.routes').then(
             (m) => m.PROFILE_ROUTES
