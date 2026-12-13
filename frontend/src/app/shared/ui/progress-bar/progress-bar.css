@@ -1,0 +1,10 @@
+
+/* Progress bar uses only Bootstrap progress classes.
+   Height is a small adjustment for visual balance; no template-specific classes. */
+:host {
+  display: block;
+}
+
+.progress {
+  height: 0.5rem;
+}
