@@ -1,34 +1,45 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
-export type FakeRole = 'visitor' | 'backer' | 'owner' | 'admin';
+export type Role = 'Admin' | 'CampaignOwner' | 'Backer';
+
+export interface LoginSession {
+  id: number;
+  fullName: string;
+  email: string;
+  role: Role;
+  token: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  role: FakeRole = 'visitor';
-  isAuthenticated = false;
-  userName = '';
+  readonly session = signal<LoginSession | null>(null);
+  readonly role = computed<Role | null>(() => this.session()?.role ?? null);
+  readonly isLoggedIn = computed(() => this.session() !== null);
+  readonly userName = computed(() => this.session()?.fullName ?? '');
 
-  getRole(): FakeRole {
-    return this.role;
+  getRole(): Role | null {
+    return this.role();
   }
 
-  isLoggedIn(): boolean {
-    return this.isAuthenticated && this.role !== 'visitor';
-  }
+  loginAs(role: Role | 'Visitor'): void {
+    if (role === 'Visitor') {
+      this.logout();
+      return;
+    }
 
-  loginAs(role: FakeRole): void {
-    this.role = role;
-    this.isAuthenticated = role !== 'visitor';
-    this.userName =
-      role === 'backer' ? 'Backer User' :
-      role === 'owner' ? 'Campaign Owner' :
-      role === 'admin' ? 'Admin User' :
-      '';
+    this.session.set({
+      id: 1,
+      fullName:
+        role === 'Backer' ? 'Backer User' :
+        role === 'CampaignOwner' ? 'Campaign Owner' :
+        'Admin User',
+      email: `${role.toLowerCase()}@fundrise.local`,
+      role,
+      token: 'fake-jwt-token'
+    });
   }
 
   logout(): void {
-    this.role = 'visitor';
-    this.isAuthenticated = false;
-    this.userName = '';
+    this.session.set(null);
   }
 }

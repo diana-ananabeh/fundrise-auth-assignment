@@ -28,19 +28,19 @@
           <a class="nav-link" href="#about" (click)="closeMenu()">About</a>
         </li>
 
-        <!-- Backer & Owner see Back/Follow links; Admin NEVER sees them -->
-        <li class="nav-item" *ngIf="auth.isLoggedIn() && (auth.getRole() === 'backer' || auth.getRole() === 'owner')">
+        <!-- Backer & CampaignOwner see Back/Follow links; Admin NEVER sees them -->
+        <li class="nav-item" *ngIf="auth.isLoggedIn() && (auth.role() === 'Backer' || auth.role() === 'CampaignOwner')">
           <a class="nav-link" routerLink="/my-pledges" routerLinkActive="active" (click)="closeMenu()">My pledges</a>
         </li>
-        <li class="nav-item" *ngIf="auth.isLoggedIn() && (auth.getRole() === 'backer' || auth.getRole() === 'owner')">
+        <li class="nav-item" *ngIf="auth.isLoggedIn() && (auth.role() === 'Backer' || auth.role() === 'CampaignOwner')">
           <a class="nav-link" routerLink="/followed" routerLinkActive="active" (click)="closeMenu()">Followed</a>
         </li>
 
-        <!-- Owner & Admin Dashboard -->
-        <li class="nav-item" *ngIf="auth.isLoggedIn() && auth.getRole() === 'owner'">
+        <!-- CampaignOwner & Admin Dashboard -->
+        <li class="nav-item" *ngIf="auth.isLoggedIn() && auth.role() === 'CampaignOwner'">
           <a class="nav-link" routerLink="/owner/dashboard" (click)="closeMenu()">Dashboard</a>
         </li>
-        <li class="nav-item" *ngIf="auth.isLoggedIn() && auth.getRole() === 'admin'">
+        <li class="nav-item" *ngIf="auth.isLoggedIn() && auth.role() === 'Admin'">
           <a class="nav-link" routerLink="/admin/dashboard" (click)="closeMenu()">Admin dashboard</a>
         </li>
       </ul>
@@ -51,15 +51,15 @@
       <div class="bell-slot" *ngIf="auth.isLoggedIn()" aria-label="Notification bell placeholder"></div>
 
       <ng-container *ngIf="!auth.isLoggedIn()">
-        <a class="nav-link auth-nav-link" routerLink="/auth/login" (click)="closeMenu()">Login</a>
-        <a class="nav-link auth-nav-link" routerLink="/auth/register" (click)="closeMenu()">Register</a>
+        <a class="nav-link auth-nav-link" routerLink="/login" (click)="closeMenu()">Login</a>
+        <a class="nav-link auth-nav-link" routerLink="/register" (click)="closeMenu()">Register</a>
         <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">
           Donate Now <i class="bi bi-arrow-right"></i>
         </a>
       </ng-container>
 
       <ng-container *ngIf="auth.isLoggedIn()">
-        <a class="nav-link" routerLink="/profile" (click)="closeMenu()">{{ auth.userName || 'Profile' }}</a>
+        <a class="nav-link" routerLink="/profile" (click)="closeMenu()">{{ auth.userName() || 'Profile' }}</a>
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="logout()">Logout</button>
       </ng-container>
     </div>
