@@ -6,5 +6,10 @@ import { Routes } from '@angular/router';
  * DELETE this when the real admin routes land.
  */
 export const ADMIN_ROUTES: Routes = [
-  { path: 'dashboard', pathMatch: 'full', children: [] }, // TEMP FE-02
+  {
+    path: 'dashboard',
+    pathMatch: 'full',
+    title: 'Admin Dashboard | FundRise',
+    children: []
+  }
 ];
