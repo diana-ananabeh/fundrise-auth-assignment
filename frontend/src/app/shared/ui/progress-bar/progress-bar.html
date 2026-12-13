@@ -1,0 +1,13 @@
+
+<div class="d-flex align-items-center gap-2">
+  <div class="progress flex-grow-1"
+       role="progressbar"
+       [attr.aria-valuenow]="displayPercent()"
+       aria-valuemin="0"
+       [attr.aria-valuemax]="displayPercent() > 100 ? displayPercent() : 100"
+       [attr.aria-label]="'Funding progress: ' + displayPercent() + '%'">
+    <div class="progress-bar"
+         [style.width.%]="barWidth()"></div>
+  </div>
+  <span class="small text-nowrap fw-semibold">{{ displayPercent() }}%</span>
+</div>

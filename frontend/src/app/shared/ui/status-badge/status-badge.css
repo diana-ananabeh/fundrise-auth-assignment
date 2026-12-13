@@ -1,0 +1,6 @@
+
+/* Status badge uses only Bootstrap utility classes.
+   No template-specific styles. */
+:host {
+  display: inline-block;
+}

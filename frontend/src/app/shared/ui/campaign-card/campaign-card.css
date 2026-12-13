@@ -1,0 +1,31 @@
+
+/* Campaign card – core Bootstrap card + a few layout helpers.
+   No Hopewell (cause-*) or Concept template classes. */
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.campaign-card-link {
+  transition: box-shadow 0.15s ease-in-out, transform 0.15s ease-in-out;
+}
+
+  .campaign-card-link:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+    transform: translateY(-2px);
+  }
+
+.campaign-cover {
+  height: 160px;
+  background-color: var(--bs-gray-200);
+}
+
+  .campaign-cover img {
+    object-fit: cover;
+  }
+
+/* Ensure the status badge does not shrink the title */
+.card-title {
+  min-width: 0;
+}
