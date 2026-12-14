@@ -13,7 +13,7 @@
           <i class="bi bi-list"></i>
         </button>
 
-        <a class="navbar-brand" routerLink="/admin/dashboard">Concept</a>
+        <a class="navbar-brand" [routerLink]="dashboardLink()">Concept</a>
 
         <div class="mx-auto d-none d-md-block">
           <div class="top-search-bar">
@@ -47,8 +47,8 @@
               [class.show]="userMenuOpen()"
             >
               <div class="px-3 py-2">
-                <h6 class="mb-0">Admin User</h6>
-                <small class="text-muted">admin&#64;fundrise.test</small>
+                <h6 class="mb-0">{{ auth.userName() }}</h6>
+                <small class="text-muted">{{ auth.role() }}</small>
               </div>
               <div class="dropdown-divider"></div>
               <a class="dropdown-item" routerLink="/campaigns" (click)="userMenuOpen.set(false)">
@@ -84,7 +84,7 @@
             <div id="submenu-dashboard" class="collapse" [class.show]="dashboardMenuOpen()">
               <ul class="nav flex-column">
                 <li class="nav-item">
-                  <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeSidebar()">Overview</a>
+                  <a class="nav-link" [routerLink]="dashboardLink()" routerLinkActive="active" (click)="closeSidebar()">Overview</a>
                 </li>
                 <li class="nav-item">
                   <a class="nav-link" href="#" (click)="closeSidebar()">Finance</a>
@@ -120,7 +120,7 @@
           <div class="page-breadcrumb">
             <nav aria-label="breadcrumb">
               <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a routerLink="/admin/dashboard">Dashboard</a></li>
+                <li class="breadcrumb-item"><a [routerLink]="dashboardLink()">Dashboard</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Template test</li>
               </ol>
             </nav>
