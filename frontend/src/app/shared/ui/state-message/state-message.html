@@ -1,0 +1,27 @@
+<section
+  class="state-message text-center py-4 px-3"
+  [class.state-message--error]="variant() === 'error'"
+  [attr.role]="variant() === 'error' ? 'alert' : 'status'"
+  [attr.aria-busy]="variant() === 'loading' ? 'true' : null"
+  aria-live="polite"
+>
+  <div class="state-message__icon mb-3" aria-hidden="true">
+    @if (variant() === 'loading') {
+      <span class="spinner-border" role="presentation"></span>
+    } @else {
+      <i class="bi {{ iconClass() }}"></i>
+    }
+  </div>
+
+  <h3 class="h5 mb-2">{{ title() || defaultTitle() }}</h3>
+  <p class="text-muted mb-0">
+    {{ message() || defaultMessage() }}
+  </p>
+
+  @if (variant() === 'error' && showRetry()) {
+    <button type="button" class="btn btn-outline-primary btn-sm mt-3" (click)="retry.emit()">
+      <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+      {{ retryText() }}
+    </button>
+  }
+</section>

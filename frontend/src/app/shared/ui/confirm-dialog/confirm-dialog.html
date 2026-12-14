@@ -1,0 +1,62 @@
+<dialog
+  #dialogElement
+  class="fundrise-confirm-dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="dialogId() + '-title'"
+  [attr.aria-describedby]="dialogId() + '-description'"
+  (cancel)="onEscape($event)"
+>
+  <div class="fundrise-confirm-dialog__content">
+    <div class="d-flex align-items-start gap-3">
+      <span class="fundrise-confirm-dialog__icon" aria-hidden="true">
+        <i class="bi bi-exclamation-triangle"></i>
+      </span>
+      <div class="flex-grow-1">
+        <h2 class="h5 mb-2" [id]="dialogId() + '-title'">{{ title() }}</h2>
+        <p class="text-muted mb-3" [id]="dialogId() + '-description'">
+          {{ message() }}
+        </p>
+      </div>
+    </div>
+
+    @if (requireReason()) {
+      <div class="mb-3">
+        <label class="form-label fw-semibold" [for]="dialogId() + '-reason'">
+          {{ reasonLabel() }} <span class="text-danger" aria-hidden="true">*</span>
+          <span class="visually-hidden">(required)</span>
+        </label>
+        <textarea
+          #reasonField
+          class="form-control"
+          rows="3"
+          [id]="dialogId() + '-reason'"
+          [value]="reason()"
+          [placeholder]="reasonPlaceholder()"
+          [attr.aria-required]="true"
+          [attr.aria-invalid]="!canConfirm()"
+          (input)="onReasonChange(reasonField.value)"
+        ></textarea>
+        @if (!canConfirm()) {
+          <small class="text-danger d-block mt-1" aria-live="polite">
+            A reason is required before you can continue.
+          </small>
+        }
+      </div>
+    }
+
+    <div class="d-flex justify-content-end flex-wrap gap-2">
+      <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
+        {{ cancelText() }}
+      </button>
+      <button
+        #confirmButton
+        type="button"
+        class="btn btn-danger"
+        [disabled]="!canConfirm()"
+        (click)="onConfirm()"
+      >
+        {{ confirmText() }}
+      </button>
+    </div>
+  </div>
+</dialog>
