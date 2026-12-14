@@ -10,6 +10,12 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'campaigns' },
       {
+        path: 'fe10-demo',
+        loadComponent: () =>
+          import('./features/dev/fe10-demo/fe10-demo').then((m) => m.Fe10DemoPage),
+        title: 'FE-10 Shared UI Demo | FundRise',
+      },
+      {
         path: 'campaigns/:id/updates',
         redirectTo: 'campaigns/:id',
         pathMatch: 'full',
@@ -61,6 +67,12 @@ export const routes: Routes = [
     path: '',
     component: DashboardLayout,
     children: [
+      {
+        path: 'admin/fe10-demo',
+        loadComponent: () =>
+          import('./features/dev/fe10-demo/fe10-demo').then((m) => m.Fe10DemoPage),
+        title: 'FE-10 Shared UI Demo | FundRise Dashboard',
+      },
       {
         path: 'owner',
         loadChildren: () =>
