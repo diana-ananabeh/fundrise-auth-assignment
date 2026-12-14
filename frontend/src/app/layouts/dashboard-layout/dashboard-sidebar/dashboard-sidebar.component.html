@@ -1,0 +1,64 @@
+<div
+  id="dashboard-sidebar"
+  class="nav-left-sidebar sidebar-dark"
+  [class.active]="sidebarOpen()"
+>
+  <div class="menu-list">
+    <nav
+      class="navbar navbar-expand navbar-light"
+      aria-label="Sidebar"
+    >
+      <ul class="navbar-nav flex-column w-100">
+        <li class="nav-divider">Menu</li>
+
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link"
+            aria-controls="submenu-dashboard"
+            [attr.aria-expanded]="dashboardMenuOpen()"
+            (click)="toggleDashboardMenu()"
+          >
+            <i class="bi bi-graph-up"></i>
+            Dashboard
+
+            <i
+              class="bi bi-chevron-down chevron"
+              [class.open]="dashboardMenuOpen()"
+            ></i>
+          </button>
+
+          <div
+            id="submenu-dashboard"
+            class="collapse"
+            [class.show]="dashboardMenuOpen()"
+          >
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  routerLink="/admin/dashboard"
+                  routerLinkActive="active"
+                  (click)="closeSidebar()"
+                >
+                  Overview
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/campaigns"
+            (click)="closeSidebar()"
+          >
+            <i class="bi bi-box-arrow-up-right"></i>
+            Public site
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

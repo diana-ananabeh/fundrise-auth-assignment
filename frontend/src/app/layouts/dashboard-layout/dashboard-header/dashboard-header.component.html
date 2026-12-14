@@ -1,0 +1,58 @@
+<div class="dashboard-header">
+  <nav
+    class="navbar navbar-expand fixed-top"
+    aria-label="Main navigation"
+  >
+    <div class="container-fluid">
+      <button
+        class="navbar-toggler sidebar-toggler me-3 d-lg-none"
+        type="button"
+        aria-label="Toggle sidebar"
+        aria-controls="dashboard-sidebar"
+        [attr.aria-expanded]="sidebarOpen()"
+        (click)="toggleSidebar()"
+      >
+        <i class="bi bi-list"></i>
+      </button>
+
+      <a class="navbar-brand" routerLink="/admin/dashboard">
+        FundRise
+      </a>
+
+      <ul class="navbar-nav ms-auto navbar-right-top">
+        <li class="nav-item dropdown nav-user">
+          <button
+            type="button"
+            class="nav-link nav-icons"
+            aria-label="User menu"
+            [attr.aria-expanded]="userMenuOpen()"
+            (click)="toggleUserMenu()"
+          >
+            <i class="bi bi-person"></i>
+          </button>
+
+          <div
+            class="dropdown-menu dropdown-menu-end nav-user-dropdown"
+            data-bs-popper="static"
+            [class.show]="userMenuOpen()"
+          >
+            <div class="px-3 py-2">
+              <h6 class="mb-0">Dashboard User</h6>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <a
+              class="dropdown-item"
+              routerLink="/campaigns"
+              (click)="closeUserMenu()"
+            >
+              <i class="bi bi-box-arrow-up-right me-2"></i>
+              Public site
+            </a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</div>
