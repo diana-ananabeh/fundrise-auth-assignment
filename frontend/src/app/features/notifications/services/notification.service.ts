@@ -2,8 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { NotificationResponse, UnreadCountResponse } from '../../../core/models/notification.models';
 import { PagedResult } from '../../../core/models/paged-result';
-import { NotificationItem, UnreadCountResponse } from './notification.model';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -16,13 +16,13 @@ export class NotificationService {
     page = 1,
     pageSize = 10,
     unreadOnly = false
-  ): Observable<PagedResult<NotificationItem>> {
+  ): Observable<PagedResult<NotificationResponse>> {
     const params = new HttpParams()
       .set('page', page)
       .set('pageSize', pageSize)
       .set('unreadOnly', unreadOnly);
 
-    return this.http.get<PagedResult<NotificationItem>>(this.baseUrl, { params });
+    return this.http.get<PagedResult<NotificationResponse>>(this.baseUrl, { params });
   }
 
   getUnreadCount(): Observable<UnreadCountResponse> {

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { NotificationResponse } from '../../../../core/models/notification.models';
 import { ToastService } from '../../../../core/toast/toast.service';
-import { NotificationItem } from '../../services/notification.model';
 import { NotificationService } from '../../services/notification.service';
 
 @Component({
@@ -17,15 +17,20 @@ export class NotificationsComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
-  protected readonly items = signal<NotificationItem[]>([]);
+  protected readonly items = signal<NotificationResponse[]>([]);
   protected readonly loading = signal<boolean>(true);
+  protected readonly error = signal<string | null>(null);
   protected readonly unreadOnly = signal<boolean>(false);
   protected readonly page = signal<number>(1);
   protected readonly pageSize = 10;
   protected readonly totalPages = signal<number>(1);
-  protected readonly totalCount = signal<number>(0);
+  private readonly markingIds = new Set<number>();
 
   ngOnInit(): void {
+    this.loadNotifications();
+  }
+
+  protected retry(): void {
     this.loadNotifications();
   }
 
@@ -40,6 +45,9 @@ export class NotificationsComponent implements OnInit {
       next: () => {
         this.toast.showSuccess('All notifications marked as read.');
         this.loadNotifications();
+      },
+      error: () => {
+        this.toast.showError('Failed to mark all notifications as read.');
       }
     });
   }
@@ -58,19 +66,28 @@ export class NotificationsComponent implements OnInit {
     }
   }
 
-  protected onNotificationClick(item: NotificationItem): void {
-    if (!item.isRead) {
-      this.notificationService.markAsRead(item.id).subscribe({
-        next: () => {
-          this.items.update((list) =>
-            list.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
-          );
-          this.navigateSafely(item.link);
-        }
-      });
-    } else {
+  protected onNotificationClick(item: NotificationResponse): void {
+    if (item.isRead) {
       this.navigateSafely(item.link);
+      return;
     }
+
+    if (this.markingIds.has(item.id)) return;
+    this.markingIds.add(item.id);
+
+    this.notificationService.markAsRead(item.id).subscribe({
+      next: () => {
+        this.markingIds.delete(item.id);
+        this.items.update((list) =>
+          list.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
+        );
+        this.navigateSafely(item.link);
+      },
+      error: () => {
+        this.markingIds.delete(item.id);
+        this.toast.showError('Failed to mark notification as read.');
+      }
+    });
   }
 
   protected formatTimeAgo(dateStr: string): string {
@@ -85,16 +102,17 @@ export class NotificationsComponent implements OnInit {
 
   private loadNotifications(): void {
     this.loading.set(true);
+    this.error.set(null);
     this.notificationService
       .getNotifications(this.page(), this.pageSize, this.unreadOnly())
       .subscribe({
         next: (res) => {
           this.items.set(res.items ?? []);
-          this.totalCount.set(res.totalCount ?? 0);
           this.totalPages.set(Math.max(1, res.totalPages ?? 1));
           this.loading.set(false);
         },
         error: () => {
+          this.error.set('Failed to load notifications. Please try again.');
           this.loading.set(false);
         }
       });
@@ -116,6 +134,12 @@ export class NotificationsComponent implements OnInit {
       !link.startsWith('/')
     ) {
       console.warn('[Notifications] Rejected unsafe or external link:', link);
+      return;
+    }
+
+    const campaignMatch = /^\/campaigns\/(\d+)\/?$/.exec(link);
+    if (campaignMatch) {
+      this.router.navigate(['/campaigns', campaignMatch[1]]);
       return;
     }
 
