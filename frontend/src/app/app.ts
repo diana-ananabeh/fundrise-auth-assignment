@@ -5,11 +5,12 @@ import {
   RouterOutlet
 } from '@angular/router';
 
-import { AuthService } from './core/services/auth.service';
+import { AuthService } from './core/auth/auth.service';
 import { authGuard } from './core/guards/auth.guard';
+import { ToastContainerComponent } from './core/toast/toast-container.component';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ToastContainerComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -24,7 +25,12 @@ export class App {
         return;
       }
 
-      const currentRoute = this.router.routerState.snapshot.root;
+      if (this.router.currentNavigation()) {
+        return;
+      }
+
+      const currentRoute =
+        this.router.routerState.snapshot.root;
 
       if (this.isProtectedRoute(currentRoute)) {
         void this.router.navigate(['/login'], {

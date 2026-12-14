@@ -4,29 +4,40 @@
 }
 
 .navbar-hw .hw-logo {
-  color: #222222 !important;
   transition: color 0.2s ease;
 }
 
 .navbar-hw .hw-logo:hover {
-  color: #16a34a !important;
+  color: var(--clr-primary);
 }
 
-.navbar-hw .nav-link {
-  color: #222222 !important;
-  text-decoration: none !important;
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link {
+  position: relative;
+  color: var(--clr-text);
   transition: color 0.2s ease;
 }
 
-.navbar-hw .nav-link:hover {
-  color: #16a34a !important;
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 2px;
+  width: auto;
+  background: var(--clr-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease !important;
 }
 
-.navbar-hw .auth-nav-link {
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link:hover,
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link:focus-visible {
+  color: var(--clr-primary);
 }
 
-.navbar-hw .auth-nav-link:hover {
-  border-bottom: 2px solid #16a34a;
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link:hover::after,
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link:focus-visible::after,
+:host-context(.hw-public) .navbar-hw .nav-hw .nav-link.active::after {
+  transform: scaleX(1);
 }

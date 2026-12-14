@@ -57,10 +57,8 @@ export interface CampaignUpdateResponse {
 
 /**
  * FundRise.Core.DTOs.Campaigns.CampaignDetailsResponse
- *
- * NOTE: Current C# DTO does not yet expose ownerId or isFollowing.
- * They are included here per FE-08 requirements so the frontend is ready
- * when the backend projects them. Treat as optional until the API adds them.
+ * ownerId and isFollowing are always returned (INT-04). isFollowing is false
+ * for visitors and Admins; percentFunded and daysLeft are computed on the server.
  */
 export interface CampaignDetailsResponse {
   id: number;
@@ -71,10 +69,7 @@ export interface CampaignDetailsResponse {
   categoryId: number;
   categoryName: string;
   ownerName: string;
-  /** Not yet on CampaignDetailsResponse in main — optional until BE ships it. */
-  ownerId?: number;
-  /** Not yet on CampaignDetailsResponse in main — optional until BE ships it. */
-  isFollowing?: boolean;
+  ownerId: number;
   goal: number;
   raisedAmount: number;
   backersCount: number;
@@ -82,6 +77,7 @@ export interface CampaignDetailsResponse {
   endDate: string | null; // ISO DateTime
   rewardTiers: CampaignDetailsTierResponse[];
   updates: CampaignUpdateResponse[];
+  isFollowing: boolean;
   percentFunded: number;
   daysLeft: number | null;
 }

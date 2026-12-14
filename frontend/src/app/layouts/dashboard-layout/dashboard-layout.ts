@@ -14,7 +14,7 @@ import {
   RouterOutlet
 } from '@angular/router';
 
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-dashboard-layout',

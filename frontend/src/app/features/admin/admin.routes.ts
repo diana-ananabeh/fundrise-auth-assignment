@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
 
 /**
- * TEMPORARY (FE-02): lets /admin/dashboard resolve so DashboardLayout renders.
- * Keep it FIRST (and outside any guarded parent) while testing.
- * DELETE this when the real admin routes land.
+ * Temporary admin dashboard route until the real admin pages are implemented.
+ * The entire admin route tree is protected in app.routes.ts
+ * by authGuard and roleGuard('Admin').
  */
 export const ADMIN_ROUTES: Routes = [
   {

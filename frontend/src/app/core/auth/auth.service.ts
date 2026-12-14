@@ -1,13 +1,12 @@
 import {
   Injectable,
-  computed,
   inject,
   signal,
   DestroyRef
 } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
@@ -30,35 +29,79 @@ export class AuthService {
 
   private readonly sessionState = signal<LoginResponse | null>(null);
 
+  /**
+   * Wall-clock snapshot. It is refreshed by checkExpiry(), the expiry timer and
+   * every saved session, so templates and effects that read isLoggedIn() re-run
+   * when the clock is re-checked (focus, tab restore, timer, storage sync).
+   */
+  private readonly now = signal(Date.now());
+
+  private readonly expiredSubject = new Subject<void>();
+
   readonly session = this.sessionState.asReadonly();
 
-  readonly isLoggedIn = computed(() => {
+  /**
+   * Emits once each time an ACTIVE session is found expired (timer, focus,
+   * page restore or any checkExpiry() call). It does not emit for a manual
+   * logout, for an expired session found in storage at startup, or when another
+   * tab ends the session.
+   *
+   * FE-06 / FE-07 usage:
+   *   auth.sessionExpired.pipe(takeUntilDestroyed()).subscribe(() =>
+   *     router.navigate(['/login'], { queryParams: { returnUrl: router.url } }));
+   */
+  readonly sessionExpired: Observable<void> = this.expiredSubject.asObservable();
+
+  /**
+   * isLoggedIn(), role(), token() and userName() are plain methods on purpose,
+   * not computed(): a computed() caches its value and Date.now() is not a
+   * dependency, so it would keep returning true after expiresAt passed (laptop
+   * sleep, throttled timers) until something else changed the session.
+   * Reading Date.now() on every call keeps guards and interceptors correct;
+   * reading this.now() keeps signal consumers (templates, effects) reactive.
+   */
+  isLoggedIn(): boolean {
     const session = this.session();
 
-    return session !== null &&
-      Date.parse(session.expiresAt) > Date.now();
-  });
+    if (session === null) {
+      return false;
+    }
 
-  readonly role = computed<Role | null>(() =>
-    this.isLoggedIn() ? this.session()?.role ?? null : null
-  );
+    const current = Math.max(this.now(), Date.now());
 
-  readonly token = computed<string | null>(() =>
-    this.isLoggedIn() ? this.session()?.token ?? null : null
-  );
+    return Date.parse(session.expiresAt) > current;
+  }
 
-  readonly userName = computed(() =>
-    this.isLoggedIn() ? this.session()?.fullName ?? '' : ''
-  );
+  role(): Role | null {
+    return this.isLoggedIn() ? this.session()?.role ?? null : null;
+  }
+
+  token(): string | null {
+    return this.isLoggedIn() ? this.session()?.token ?? null : null;
+  }
+
+  userName(): string {
+    return this.isLoggedIn() ? this.session()?.fullName ?? '' : '';
+  }
 
   constructor() {
     this.restoreSession();
 
     this.destroyRef.onDestroy(() => {
       this.clearExpiryTimer();
+      this.expiredSubject.complete();
     });
 
     if (typeof window !== 'undefined') {
+      // Another tab logged in, logged out or upgraded the role: follow it.
+      // Browsers only fire this event in the OTHER tabs, so re-reading the
+      // storage here can never loop.
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === null || event.key === this.storageKey) {
+          this.restoreSession();
+        }
+      };
+
       const onFocus = () => this.checkExpiry();
       const onPageShow = () => this.checkExpiry();
 
@@ -68,6 +111,7 @@ export class AuthService {
         }
       };
 
+      window.addEventListener('storage', onStorage);
       window.addEventListener('focus', onFocus);
       window.addEventListener('pageshow', onPageShow);
 
@@ -77,6 +121,7 @@ export class AuthService {
       );
 
       this.destroyRef.onDestroy(() => {
+        window.removeEventListener('storage', onStorage);
         window.removeEventListener('focus', onFocus);
         window.removeEventListener('pageshow', onPageShow);
 
@@ -106,9 +151,14 @@ export class AuthService {
       );
   }
 
+  /**
+   * Saves a full login response, or merges an owner-upgrade response into the
+   * current session. Returns true when the session was saved, false when the
+   * response was ignored (the reason is logged without any token).
+   */
   saveSession(
     response: LoginResponse | OwnerUpgradeResponse
-  ): void {
+  ): boolean {
     this.checkExpiry();
 
     const current = this.session();
@@ -125,8 +175,21 @@ export class AuthService {
         expiresAt: response.expiresAt
       };
     } else {
-      if (!current || current.id !== response.id) {
-        return;
+      // Owner upgrade: only id, role, token and expiresAt are replaced;
+      // fullName and email always stay as they are in the current session.
+      if (!current) {
+        console.warn(
+          '[AuthService] Ignored owner upgrade: there is no active session.'
+        );
+        return false;
+      }
+
+      if (current.id !== response.id) {
+        console.warn(
+          `[AuthService] Ignored owner upgrade: response id ${response.id} ` +
+          `does not match the current session id ${current.id}.`
+        );
+        return false;
       }
 
       updated = {
@@ -141,28 +204,16 @@ export class AuthService {
 
     if (!this.isValidSession(updated)) {
       this.logout();
-      return;
+      return false;
     }
 
-    this.sessionState.set(updated);
+    this.applySession(updated, true);
 
-    try {
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(
-          this.storageKey,
-          JSON.stringify(updated)
-        );
-      }
-    } catch {
-      // Keep the session in memory if storage is unavailable.
-    }
-
-    this.scheduleExpiry();
+    return true;
   }
 
   logout(): void {
-    this.clearExpiryTimer();
-    this.sessionState.set(null);
+    this.clearLocalSession();
 
     try {
       if (typeof window !== 'undefined') {
@@ -174,6 +225,8 @@ export class AuthService {
   }
 
   checkExpiry(): void {
+    this.now.set(Date.now());
+
     const session = this.session();
 
     if (
@@ -181,9 +234,44 @@ export class AuthService {
       Date.parse(session.expiresAt) <= Date.now()
     ) {
       this.logout();
+      this.expiredSubject.next();
     }
   }
 
+  /** Sets the in-memory session; writes storage only when `persist` is true. */
+  private applySession(
+    session: LoginResponse,
+    persist: boolean
+  ): void {
+    this.sessionState.set(session);
+    this.now.set(Date.now());
+
+    if (persist) {
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(
+            this.storageKey,
+            JSON.stringify(session)
+          );
+        }
+      } catch {
+        // Keep the session in memory if storage is unavailable.
+      }
+    }
+
+    this.scheduleExpiry();
+  }
+
+  /** Clears the in-memory session and the timer, but leaves storage alone. */
+  private clearLocalSession(): void {
+    this.clearExpiryTimer();
+    this.sessionState.set(null);
+  }
+
+  /**
+   * Makes this tab match what is in storage. Used at startup and when another
+   * tab changes the stored session (storage event).
+   */
   private restoreSession(): void {
     try {
       if (typeof window === 'undefined') {
@@ -195,6 +283,8 @@ export class AuthService {
       );
 
       if (!stored) {
+        // Nothing stored: either a fresh start or another tab logged out.
+        this.clearLocalSession();
         return;
       }
 
@@ -205,10 +295,30 @@ export class AuthService {
         return;
       }
 
-      this.saveSession(parsed);
+      const current = this.session();
+
+      if (current && this.isSameSession(current, parsed)) {
+        return;
+      }
+
+      this.applySession(parsed, false);
     } catch {
       this.logout();
     }
+  }
+
+  private isSameSession(
+    a: LoginResponse,
+    b: LoginResponse
+  ): boolean {
+    return (
+      a.id === b.id &&
+      a.fullName === b.fullName &&
+      a.email === b.email &&
+      a.role === b.role &&
+      a.token === b.token &&
+      a.expiresAt === b.expiresAt
+    );
   }
 
   private isValidSession(
@@ -264,6 +374,8 @@ export class AuthService {
     }
 
     this.expiryTimer = setTimeout(() => {
+      this.expiryTimer = null;
+      this.now.set(Date.now());
       this.checkExpiry();
 
       if (this.session()) {

@@ -15,7 +15,7 @@ import {
 } from 'vitest';
 
 import { authGuard } from './auth.guard';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../auth/auth.service';
 
 describe('authGuard', () => {
   let router: Router;

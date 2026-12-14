@@ -22,7 +22,7 @@ import {
 
 import { finalize } from 'rxjs';
 
-import { AuthService } from '../../../../core/services/auth.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 import type { ProblemDetails } from '../../../../core/models/problem-details';
 
 @Component({
@@ -112,15 +112,9 @@ export class Login {
         const returnUrl = this.route.snapshot.queryParamMap
           .get('returnUrl');
 
-        const destination =
-          this.getSafeReturnUrl(returnUrl) ??
-          (
-            this.auth.role() === 'Admin'
-              ? '/admin/dashboard'
-              : '/campaigns'
-          );
-
-        void this.router.navigateByUrl(destination);
+        void this.router.navigateByUrl(
+          this.getDestination(returnUrl)
+        );
       },
 
       error: (error: HttpErrorResponse) => {
@@ -129,6 +123,32 @@ export class Login {
         );
       }
     });
+  }
+
+  /**
+   * Admin always lands on /admin/dashboard, except when the safe returnUrl
+   * points into the admin area (/admin/... or /reports/...), so a 401 on an
+   * admin page still brings the Admin back to that page. Every other role
+   * goes to the safe returnUrl or /campaigns.
+   */
+  private getDestination(returnUrl: string | null): string {
+    const safeReturnUrl = this.getSafeReturnUrl(returnUrl);
+
+    if (this.auth.role() === 'Admin') {
+      return safeReturnUrl && this.isAdminArea(safeReturnUrl)
+        ? safeReturnUrl
+        : '/admin/dashboard';
+    }
+
+    return safeReturnUrl ?? '/campaigns';
+  }
+
+  private isAdminArea(safeReturnUrl: string): boolean {
+    const firstSegment = this.router
+      .parseUrl(safeReturnUrl)
+      .root.children['primary']?.segments[0]?.path.toLowerCase();
+
+    return firstSegment === 'admin' || firstSegment === 'reports';
   }
 
   private getSafeReturnUrl(

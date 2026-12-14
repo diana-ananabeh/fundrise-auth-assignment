@@ -16,7 +16,8 @@ import {
 } from 'vitest';
 
 import { roleGuard } from './role.guard';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../auth/auth.service';
+import { ToastService } from '../toast/toast.service';
 import type { Role } from '../models/role';
 
 describe('roleGuard', () => {
@@ -28,6 +29,10 @@ describe('roleGuard', () => {
     getRole: vi.fn(),
   };
 
+  const toastMock = {
+    showError: vi.fn(),
+  };
+
   beforeEach(() => {
     vi.resetAllMocks();
 
@@ -37,6 +42,10 @@ describe('roleGuard', () => {
         {
           provide: AuthService,
           useValue: authMock,
+        },
+        {
+          provide: ToastService,
+          useValue: toastMock,
         },
       ],
     });
@@ -188,5 +197,33 @@ describe('roleGuard', () => {
     );
 
     expect(authMock.getRole).not.toHaveBeenCalled();
+  });
+
+  it('should show an error toast when access is denied', () => {
+    authMock.isLoggedIn.mockReturnValue(true);
+    authMock.getRole.mockReturnValue('Backer');
+
+    executeGuard(['Admin']);
+
+    expect(toastMock.showError).toHaveBeenCalledExactlyOnceWith(
+      'You do not have permission to access this page.'
+    );
+  });
+
+  it('should not show an error toast when access is allowed', () => {
+    authMock.isLoggedIn.mockReturnValue(true);
+    authMock.getRole.mockReturnValue('Admin');
+
+    expect(executeGuard(['Admin'])).toBe(true);
+
+    expect(toastMock.showError).not.toHaveBeenCalled();
+  });
+
+  it('should not show a permission error toast for guests', () => {
+    authMock.isLoggedIn.mockReturnValue(false);
+
+    executeGuard(['Admin']);
+
+    expect(toastMock.showError).not.toHaveBeenCalled();
   });
 });

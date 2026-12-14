@@ -84,6 +84,8 @@ export const routes: Routes = [
       },
       {
         path: 'reports',
+        canActivate: [authGuard, roleGuard('CampaignOwner', 'Admin')],
+        canActivateChild: [authGuard, roleGuard('CampaignOwner', 'Admin')],
         loadChildren: () =>
           import('./features/reports/reports.routes').then(
             (m) => m.REPORTS_ROUTES

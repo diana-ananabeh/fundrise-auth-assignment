@@ -25,7 +25,7 @@ import {
 
 import { Login } from './login';
 
-import { AuthService } from '../../../../core/services/auth.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 
 import type { LoginResponse } from '../../../../core/models/auth.models';
 import type { Role } from '../../../../core/models/role';
@@ -229,6 +229,64 @@ describe('Login', () => {
 
     expect(router.navigateByUrl)
       .toHaveBeenCalledWith('/admin/dashboard');
+  });
+
+  it('should keep an Admin on the dashboard when returnUrl is a non-admin page', () => {
+    authMock.role.mockReturnValue('Admin');
+    returnUrl = '/campaigns/15';
+
+    fillValidForm();
+    component.onSubmit();
+
+    expect(router.navigateByUrl)
+      .toHaveBeenCalledWith('/admin/dashboard');
+  });
+
+  it.each([
+    '/admin/users',
+    '/admin/campaigns/12/review',
+    '/admin/dashboard?tab=kpis',
+    '/reports',
+    '/reports/financial?from=2026-01-01'
+  ])('should send an Admin back to the admin-area returnUrl: %s', adminUrl => {
+    authMock.role.mockReturnValue('Admin');
+    returnUrl = adminUrl;
+
+    fillValidForm();
+    component.onSubmit();
+
+    expect(router.navigateByUrl)
+      .toHaveBeenCalledWith(adminUrl);
+  });
+
+  it.each([
+    '/administrator',
+    '/reportsx',
+    '/profile',
+    '//example.com/admin',
+    'https://example.com/admin',
+    '/login?returnUrl=/admin/users'
+  ])('should not let a non-admin or unsafe returnUrl divert an Admin: %s', otherUrl => {
+    authMock.role.mockReturnValue('Admin');
+    returnUrl = otherUrl;
+
+    fillValidForm();
+    component.onSubmit();
+
+    expect(router.navigateByUrl)
+      .toHaveBeenCalledWith('/admin/dashboard');
+  });
+
+  it('should not apply the admin-area rule to a Backer', () => {
+    authMock.role.mockReturnValue('Backer');
+    returnUrl = '/admin/users';
+
+    fillValidForm();
+    component.onSubmit();
+
+    // Not diverted anywhere special: the route guard (FE-07) decides later.
+    expect(router.navigateByUrl)
+      .toHaveBeenCalledWith('/admin/users');
   });
 
   it('should respect a safe internal return URL', () => {
