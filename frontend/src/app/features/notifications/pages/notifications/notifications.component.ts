@@ -145,7 +145,7 @@ export class NotificationsComponent implements OnInit {
 
     const updatesMatch = /^\/campaigns\/(\d+)\/updates\/?$/.exec(link);
     if (updatesMatch) {
-      this.router.navigate(['/campaigns', updatesMatch[1]], { fragment: 'updates' });
+      this.router.navigate(['/campaigns', updatesMatch[1]]);
       return;
     }
 

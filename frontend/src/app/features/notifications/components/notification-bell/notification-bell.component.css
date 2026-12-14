@@ -11,12 +11,25 @@
   font-size: 1.2rem;
   border-radius: 50%;
   cursor: pointer;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.hw-bell-btn:hover {
-  background-color: rgba(0, 0, 0, 0.06);
-  opacity: 0.85;
+:host-context(.hw-public) .hw-bell-btn {
+  color: #222222;
+}
+
+:host-context(.hw-public) .hw-bell-btn:hover {
+  color: #16a34a;
+  background-color: rgba(22, 163, 74, 0.08);
+}
+
+:host-context(.concept-dashboard) .hw-bell-btn {
+  color: #64748b;
+}
+
+:host-context(.concept-dashboard) .hw-bell-btn:hover {
+  color: #0f172a;
+  background-color: rgba(15, 23, 42, 0.06);
 }
 
 .hw-bell-badge {
