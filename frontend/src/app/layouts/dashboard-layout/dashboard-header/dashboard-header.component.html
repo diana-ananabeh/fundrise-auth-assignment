@@ -15,7 +15,7 @@
         <i class="bi bi-list"></i>
       </button>
 
-      <a class="navbar-brand" routerLink="/admin/dashboard">
+      <a class="navbar-brand" [routerLink]="dashboardLink()">
         FundRise
       </a>
 
@@ -37,7 +37,19 @@
             [class.show]="userMenuOpen()"
           >
             <div class="px-3 py-2">
-              <h6 class="mb-0">Dashboard User</h6>
+              <h6 class="mb-1">{{ userName() }}</h6>
+
+              @if (userEmail()) {
+                <small class="text-muted d-block text-break">
+                  {{ userEmail() }}
+                </small>
+              }
+
+              @if (userRole(); as role) {
+                <span class="badge bg-primary mt-2">
+                  {{ role === 'CampaignOwner' ? 'Campaign Owner' : role }}
+                </span>
+              }
             </div>
 
             <div class="dropdown-divider"></div>
@@ -50,6 +62,15 @@
               <i class="bi bi-box-arrow-up-right me-2"></i>
               Public site
             </a>
+
+            <button
+              type="button"
+              class="dropdown-item text-danger"
+              (click)="logout()"
+            >
+              <i class="bi bi-box-arrow-right me-2"></i>
+              Logout
+            </button>
           </div>
         </li>
       </ul>

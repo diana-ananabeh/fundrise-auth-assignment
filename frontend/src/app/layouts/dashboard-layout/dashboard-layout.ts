@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  inject,
   HostListener,
   ViewEncapsulation,
   signal,
@@ -10,6 +12,8 @@ import {
   RouterLink,
   RouterOutlet,
 } from '@angular/router';
+
+import { AuthService } from '../../core/auth/auth.service';
 
 import { DashboardHeaderComponent } from './dashboard-header/dashboard-header.component';
 import { DashboardSidebarComponent } from './dashboard-sidebar/dashboard-sidebar.component';
@@ -31,7 +35,22 @@ import { DashboardFooterComponent } from './dashboard-footer/dashboard-footer.co
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardLayout {
+  private readonly auth = inject(AuthService);
+
   protected readonly sidebarOpen = signal(false);
+
+  protected readonly dashboardTitle = computed(() => {
+    switch (this.auth.role()) {
+      case 'Admin':
+        return 'Admin Dashboard';
+
+      case 'CampaignOwner':
+        return 'Campaign Owner Dashboard';
+
+      default:
+        return 'FundRise Dashboard';
+    }
+  });
 
   protected toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
