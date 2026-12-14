@@ -16,11 +16,6 @@ export const routes: Routes = [
         redirectTo: 'campaigns',
       },
       {
-        path: 'campaigns/:id/updates',
-        redirectTo: 'campaigns/:id',
-        pathMatch: 'full',
-      },
-      {
         path: 'campaigns',
         loadChildren: () =>
           import('./features/campaigns/campaigns.routes').then(
@@ -90,12 +85,6 @@ export const routes: Routes = [
           import('./features/reports/reports.routes').then(
             (m) => m.REPORTS_ROUTES
           ),
-      },
-      {
-        path: 'admin/campaigns/:id/review',
-        redirectTo: ({ params }) =>
-          `/admin/review?campaignId=${params['id']}`,
-        pathMatch: 'full',
       },
       {
         path: 'admin',
