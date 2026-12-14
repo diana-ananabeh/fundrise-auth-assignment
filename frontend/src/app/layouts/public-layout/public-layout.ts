@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
@@ -18,6 +18,7 @@ import { filter, map } from 'rxjs';
 
 import { PublicHeaderComponent } from './public-header/public-header.component';
 import { PublicFooterComponent } from './public-footer/public-footer.component';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-public-layout',
@@ -35,6 +36,7 @@ import { PublicFooterComponent } from './public-footer/public-footer.component';
 })
 export class PublicLayout {
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

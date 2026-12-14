@@ -23,10 +23,12 @@
             Use the link below to jump to the dashboard template.
           </p>
 
-          <a routerLink="/admin/dashboard" class="btn-hw-outline mt-2">
-            <i class="bi bi-speedometer2"></i>
-            Open /admin/dashboard
-          </a>
+          @if (auth.isLoggedIn() && auth.role() === 'Admin') {
+            <a routerLink="/admin/dashboard" class="btn-hw-outline mt-2">
+               <i class="bi bi-speedometer2"></i>
+                Open /admin/dashboard
+            </a>
+}
         </div>
 
         <div class="row g-4 justify-content-center">
@@ -71,9 +73,11 @@
                   </span>
                 </div>
 
-                <button type="button" class="cause-donate">
-                  Donate to this cause
-                </button>
+                @if (auth.role() !== 'Admin') {
+                   <button type="button" class="cause-donate">
+                     Donate to this cause
+                   </button>
+              }
               </div>
             </div>
           </div>
