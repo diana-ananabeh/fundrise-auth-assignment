@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
@@ -8,6 +8,13 @@ import { parseBlobProblemDetails, parseProblemDetails } from '../errors';
 import { ToastService } from '../toast/toast.service';
 
 let isRedirecting401 = false;
+
+function shouldSkip401Redirect(req: HttpRequest<unknown>): boolean {
+  const url = req.url;
+  if (url.endsWith('/auth/login') || url.endsWith('/auth/register')) return true;
+  if (req.method === 'GET' && /\/campaigns\/\d+\/details\/?$/.test(url)) return true;
+  return false;
+}
 
 function isApiRequest(url: string): boolean {
   try {
@@ -47,9 +54,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         );
       }
 
-      const isLoginCall = req.url.endsWith('/auth/login');
-
-      if (err.status === 401 && !isLoginCall) {
+      if (err.status === 401 && !shouldSkip401Redirect(req)) {
         auth.logout();
         if (!isRedirecting401 && !router.url.startsWith('/login')) {
           isRedirecting401 = true;
