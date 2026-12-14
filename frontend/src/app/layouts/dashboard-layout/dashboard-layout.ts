@@ -4,8 +4,17 @@ import {
   HostListener,
   ViewEncapsulation,
   signal,
+  inject,
+  computed,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+import {
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
+
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -17,10 +26,34 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardLayout {
+  protected readonly auth = inject(AuthService);
+
+  protected readonly isAdmin = computed(
+    () => this.auth.isLoggedIn() && this.auth.role() === 'Admin'
+  );
+
+  protected readonly isOwner = computed(
+    () => this.auth.isLoggedIn() && this.auth.role() === 'CampaignOwner'
+  );
+
+  protected readonly dashboardLink = computed(() => {
+    if (this.isAdmin()) {
+      return '/admin/dashboard';
+    }
+
+    if (this.isOwner()) {
+      return '/owner/dashboard';
+    }
+
+    return '/campaigns';
+  });
+
   /** Off-canvas sidebar on screens < 992px (replaces Concept's sidebar.js) */
   protected readonly sidebarOpen = signal(false);
+
   /** "Dashboard" sub-menu (replaces data-bs-toggle="collapse") */
   protected readonly dashboardMenuOpen = signal(true);
+
   /** Header user dropdown (replaces data-bs-toggle="dropdown") */
   protected readonly userMenuOpen = signal(false);
 
