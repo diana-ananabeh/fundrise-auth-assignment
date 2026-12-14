@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+.state-message {
+  border: 1px dashed var(--bs-border-color, #dee2e6);
+  border-radius: 0.75rem;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.state-message__icon {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 2rem;
+}
+
+.state-message--error .state-message__icon {
+  color: var(--bs-danger, #dc3545);
+}
