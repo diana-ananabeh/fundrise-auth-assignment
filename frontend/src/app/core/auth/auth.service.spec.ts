@@ -292,7 +292,11 @@ describe('AuthService', () => {
 
     service.saveSession(original);
 
-    service.saveSession({
+    const warn = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
+
+    const saved = service.saveSession({
       id: 999,
       role: 'CampaignOwner',
       ownerRoleGrantedAt: new Date().toISOString(),
@@ -302,8 +306,49 @@ describe('AuthService', () => {
       ).toISOString()
     });
 
+    expect(saved).toBe(false);
     expect(service.session()).toEqual(original);
     expect(service.role()).toBe('Backer');
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    const message = String(warn.mock.calls[0][0]);
+    expect(message).toContain('999');
+    expect(message).toContain(String(original.id));
+    expect(message).not.toContain('another-user-token');
+    expect(message).not.toContain(original.token);
+
+    warn.mockRestore();
+  });
+
+  it('should warn and ignore an owner upgrade when nobody is logged in', () => {
+    const service = TestBed.inject(AuthService);
+
+    const warn = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
+
+    const saved = service.saveSession({
+      id: 1,
+      role: 'CampaignOwner',
+      ownerRoleGrantedAt: new Date().toISOString(),
+      token: 'orphan-token',
+      expiresAt: new Date(
+        Date.now() + 120000
+      ).toISOString()
+    });
+
+    expect(saved).toBe(false);
+    expect(service.session()).toBeNull();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    warn.mockRestore();
+  });
+
+  it('should return true when a session is saved', () => {
+    const service = TestBed.inject(AuthService);
+
+    expect(service.saveSession(createSession())).toBe(true);
   });
 
   it('should cancel the previous expiry timer after renewal', () => {
@@ -383,5 +428,215 @@ describe('AuthService', () => {
 
     expect(stored.password).toBeUndefined();
     expect(stored.extraField).toBeUndefined();
+  });
+
+  // ---- M1: expiry is never served from a stale cache ----
+
+  it('should report logged out after expiresAt even if no timer or focus event ran', () => {
+    const service = TestBed.inject(AuthService);
+
+    service.saveSession(createSession());
+
+    expect(service.isLoggedIn()).toBe(true);
+
+    // Laptop sleep / throttled timer: the clock jumps, no callback runs.
+    vi.setSystemTime(Date.now() + 120000);
+
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.role()).toBeNull();
+    expect(service.token()).toBeNull();
+    expect(service.userName()).toBe('');
+  });
+
+  it('should emit sessionExpired once when the timer expires an active session', () => {
+    const service = TestBed.inject(AuthService);
+    const expired = vi.fn();
+
+    service.sessionExpired.subscribe(expired);
+
+    service.saveSession(
+      createSession({
+        expiresAt: new Date(Date.now() + 5000).toISOString()
+      })
+    );
+
+    vi.advanceTimersByTime(5000);
+
+    expect(expired).toHaveBeenCalledTimes(1);
+    expect(service.session()).toBeNull();
+
+    vi.advanceTimersByTime(60000);
+
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
+  it('should emit sessionExpired when expiry is detected on focus', () => {
+    const service = TestBed.inject(AuthService);
+    const expired = vi.fn();
+
+    service.sessionExpired.subscribe(expired);
+    service.saveSession(createSession());
+
+    vi.setSystemTime(Date.now() + 120000);
+    window.dispatchEvent(new Event('focus'));
+
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not emit sessionExpired on a manual logout', () => {
+    const service = TestBed.inject(AuthService);
+    const expired = vi.fn();
+
+    service.sessionExpired.subscribe(expired);
+    service.saveSession(createSession());
+    service.logout();
+
+    vi.advanceTimersByTime(120000);
+
+    expect(expired).not.toHaveBeenCalled();
+  });
+
+  it('should not emit sessionExpired for an expired session found in storage at startup', () => {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(
+        createSession({
+          expiresAt: new Date(Date.now() - 1000).toISOString()
+        })
+      )
+    );
+
+    const service = TestBed.inject(AuthService);
+    const expired = vi.fn();
+
+    service.sessionExpired.subscribe(expired);
+
+    expect(service.session()).toBeNull();
+    expect(expired).not.toHaveBeenCalled();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  // ---- Cross-tab sync (storage event) ----
+
+  it('should log out this tab when another tab logs out', () => {
+    const service = TestBed.inject(AuthService);
+    const expired = vi.fn();
+
+    service.sessionExpired.subscribe(expired);
+    service.saveSession(createSession());
+
+    // Another tab removed the stored session.
+    localStorage.removeItem(storageKey);
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: storageKey, newValue: null })
+    );
+
+    expect(service.session()).toBeNull();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(expired).not.toHaveBeenCalled();
+  });
+
+  it('should log out this tab when another tab clears all storage', () => {
+    const service = TestBed.inject(AuthService);
+
+    service.saveSession(createSession());
+
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+
+    expect(service.session()).toBeNull();
+  });
+
+  it('should adopt a session written by another tab without writing storage back', () => {
+    const service = TestBed.inject(AuthService);
+
+    expect(service.session()).toBeNull();
+
+    const other = createSession({
+      id: 7,
+      role: 'CampaignOwner',
+      token: 'other-tab-token'
+    });
+
+    localStorage.setItem(storageKey, JSON.stringify(other));
+
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: storageKey,
+        newValue: JSON.stringify(other)
+      })
+    );
+
+    expect(service.session()).toEqual(other);
+    expect(service.role()).toBe('CampaignOwner');
+    expect(setItem).not.toHaveBeenCalled();
+
+    setItem.mockRestore();
+  });
+
+  it('should pick up an owner upgrade done in another tab', () => {
+    const service = TestBed.inject(AuthService);
+    const original = createSession();
+
+    service.saveSession(original);
+
+    const upgraded = {
+      ...original,
+      role: 'CampaignOwner' as const,
+      token: 'upgraded-token'
+    };
+
+    localStorage.setItem(storageKey, JSON.stringify(upgraded));
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: storageKey })
+    );
+
+    expect(service.role()).toBe('CampaignOwner');
+    expect(service.token()).toBe('upgraded-token');
+  });
+
+  it('should ignore storage events for other keys', () => {
+    const service = TestBed.inject(AuthService);
+
+    service.saveSession(createSession());
+
+    localStorage.removeItem(storageKey);
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'something_else' })
+    );
+
+    expect(service.isLoggedIn()).toBe(true);
+  });
+
+  it('should log out when another tab stores corrupt data', () => {
+    const service = TestBed.inject(AuthService);
+
+    service.saveSession(createSession());
+
+    localStorage.setItem(storageKey, '{not json');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: storageKey })
+    );
+
+    expect(service.session()).toBeNull();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  it('should stop listening to storage events after the service is destroyed', () => {
+    const service = TestBed.inject(AuthService);
+
+    service.saveSession(createSession());
+
+    TestBed.resetTestingModule();
+
+    localStorage.removeItem(storageKey);
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: storageKey })
+    );
+
+    // The destroyed service no longer reacts.
+    expect(service.session()).not.toBeNull();
   });
 });

@@ -21,12 +21,6 @@
         <li class="nav-item">
           <a class="nav-link" routerLink="/campaigns" routerLinkActive="active" (click)="closeMenu()">Campaigns</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#how" (click)="closeMenu()">How it works</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#about" (click)="closeMenu()">About</a>
-        </li>
 
         <!-- Backer & CampaignOwner see Back/Follow links; Admin NEVER sees them -->
         @if (auth.isLoggedIn() && (auth.role() === 'Backer' || auth.role() === 'CampaignOwner')) {
@@ -52,19 +46,33 @@
       </ul>
     </div>
 
-    <div class="d-flex align-items-center gap-2 ms-auto">
+    <!-- Right-hand actions live in a .navbar-nav.nav-hw list so they get the same
+         Bootstrap nav-link variables, padding and underline animation as the left links. -->
+    <ul class="navbar-nav nav-hw flex-row align-items-center ms-auto">
       @if (auth.isLoggedIn()) {
         <!-- Reserved bell slot for FE-24 -->
-        <div class="bell-slot" aria-label="Notification bell placeholder"></div>
-        <a class="nav-link" routerLink="/profile" (click)="closeMenu()">{{ auth.userName() || 'Profile' }}</a>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="logout()">Logout</button>
+        <li class="nav-item">
+          <div class="bell-slot" aria-label="Notification bell placeholder"></div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">{{ auth.userName() || 'Profile' }}</a>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" (click)="logout()">Logout</button>
+        </li>
       } @else {
-        <a class="nav-link auth-nav-link" routerLink="/login" (click)="closeMenu()">Login</a>
-        <a class="nav-link auth-nav-link" routerLink="/register" (click)="closeMenu()">Register</a>
-        <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">
-          Donate Now <i class="bi bi-arrow-right"></i>
-        </a>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Login</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/register" routerLinkActive="active" (click)="closeMenu()">Register</a>
+        </li>
+        <li class="nav-item ms-2">
+          <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">
+            Donate Now <i class="bi bi-arrow-right"></i>
+          </a>
+        </li>
       }
-    </div>
+    </ul>
   </div>
 </nav>
