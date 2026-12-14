@@ -15,10 +15,11 @@ import {
 } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { NotificationBellComponent } from '../../features/notifications/components/notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
   // None: styles are global on purpose; isolation comes from the .concept-dashboard prefix
