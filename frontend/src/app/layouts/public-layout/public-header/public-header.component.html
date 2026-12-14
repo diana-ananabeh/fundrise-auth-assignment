@@ -50,9 +50,10 @@
          Bootstrap nav-link variables, padding and underline animation as the left links. -->
     <ul class="navbar-nav nav-hw flex-row align-items-center ms-auto">
       @if (auth.isLoggedIn()) {
-        <!-- Reserved bell slot for FE-24 -->
-        <li class="nav-item">
-          <div class="bell-slot" aria-label="Notification bell placeholder"></div>
+        <li class="nav-item d-flex align-items-center">
+          <div class="bell-slot" aria-label="Notification bell">
+            <app-notification-bell />
+          </div>
         </li>
         <li class="nav-item">
           <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">{{ auth.userName() || 'Profile' }}</a>

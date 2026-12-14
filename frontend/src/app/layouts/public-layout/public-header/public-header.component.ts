@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { NotificationBellComponent } from '../../../features/notifications/components/notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-public-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, NotificationBellComponent],
   templateUrl: './public-header.component.html',
   styleUrl: './public-header.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

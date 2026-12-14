@@ -24,10 +24,7 @@
 
         <ul class="navbar-nav ms-auto navbar-right-top">
           <li class="nav-item">
-            <button type="button" class="nav-link nav-icons" aria-label="Notifications">
-              <i class="bi bi-bell"></i>
-              <span class="indicator"></span>
-            </button>
+            <app-notification-bell />
           </li>
           <li class="nav-item dropdown nav-user">
             <button
@@ -40,10 +37,8 @@
             >
               <i class="bi bi-person"></i>
             </button>
-            <!-- data-bs-popper="static" lets Bootstrap's CSS position the menu without Popper/JS -->
             <div
               class="dropdown-menu dropdown-menu-end nav-user-dropdown"
-              data-bs-popper="static"
               [class.show]="userMenuOpen()"
             >
               <div class="px-3 py-2">

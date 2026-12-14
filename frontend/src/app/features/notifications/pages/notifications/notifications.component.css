@@ -1,0 +1,128 @@
+.hw-page-banner {
+  background: #1a1a2e;
+  color: #ffffff;
+  padding: 36px 0;
+}
+
+.hw-banner-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.hw-breadcrumb a {
+  color: #16a34a;
+  text-decoration: none;
+}
+
+.hw-breadcrumb .breadcrumb-item.active {
+  color: #cbd5e1;
+}
+
+.hw-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hw-state-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.hw-empty-icon {
+  font-size: 2.5rem;
+  color: #94a3b8;
+}
+
+.hw-notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hw-notif-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hw-notif-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.hw-notif-unread {
+  background: #ffffff;
+  border-left: 4px solid #f97316;
+}
+
+.hw-notif-read {
+  background: #f8fafc;
+  border-left: 4px solid transparent;
+}
+
+.hw-notif-icon {
+  font-size: 1.25rem;
+  color: #16a34a;
+  padding-top: 2px;
+}
+
+.hw-notif-body {
+  flex: 1;
+}
+
+.hw-notif-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.hw-notif-title {
+  font-size: 0.98rem;
+  color: #1e293b;
+}
+
+.hw-notif-unread .hw-notif-title {
+  font-weight: 700;
+}
+
+.hw-unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #f97316;
+  margin-right: 6px;
+}
+
+.hw-notif-time {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.hw-notif-msg {
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.hw-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.hw-page-info {
+  font-size: 0.9rem;
+  color: #475569;
+}
