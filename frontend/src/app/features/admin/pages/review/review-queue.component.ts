@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subject, catchError, of, switchMap } from 'rxjs';
 import { parseProblemDetails } from '../../../../core/errors';
 import { CampaignResponse } from '../../../../core/models/campaign.models';
 import { ToastService } from '../../../../core/toast/toast.service';
@@ -13,7 +14,7 @@ import { CampaignReviewService } from '../../services/campaign-review.service';
   standalone: true,
   imports: [RouterLink, DatePipe, DecimalPipe, FormsModule],
   templateUrl: './review-queue.component.html',
-  styleUrl: './review-queue.component.scss',
+  styleUrl: './review-queue.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReviewQueueComponent implements OnInit {
@@ -21,6 +22,7 @@ export class ReviewQueueComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly loadTrigger$ = new Subject<void>();
 
   protected readonly items = signal<CampaignResponse[]>([]);
   protected readonly loading = signal<boolean>(true);
@@ -36,6 +38,31 @@ export class ReviewQueueComponent implements OnInit {
   protected readonly rejectReason = signal<string>('');
   protected readonly rejectError = signal<string | null>(null);
 
+  constructor() {
+    this.loadTrigger$
+      .pipe(
+        switchMap(() => {
+          this.loading.set(true);
+          this.error.set(null);
+          return this.reviewService.getPendingReview(this.page(), this.pageSize).pipe(
+            catchError((err) => {
+              this.error.set(parseProblemDetails(err).detail || 'Failed to load pending campaigns.');
+              this.loading.set(false);
+              return of(null);
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((res) => {
+        if (res) {
+          this.items.set(res.items ?? []);
+          this.totalPages.set(Math.max(1, res.totalPages ?? 1));
+          this.loading.set(false);
+        }
+      });
+  }
+
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam && /^\d+$/.test(idParam)) {
@@ -45,23 +72,7 @@ export class ReviewQueueComponent implements OnInit {
   }
 
   protected loadPending(): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.reviewService
-      .getPendingReview(this.page(), this.pageSize)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.items.set(res.items ?? []);
-          this.totalPages.set(Math.max(1, res.totalPages ?? 1));
-          this.loading.set(false);
-        },
-        error: (err) => {
-          this.error.set(parseProblemDetails(err).detail || 'Failed to load pending campaigns.');
-          this.loading.set(false);
-        }
-      });
+    this.loadTrigger$.next();
   }
 
   protected prevPage(): void {
