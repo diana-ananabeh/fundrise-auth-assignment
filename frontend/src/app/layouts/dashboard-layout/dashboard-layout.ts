@@ -1,3 +1,4 @@
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,10 +9,7 @@ import {
   signal,
 } from '@angular/core';
 
-import {
-  RouterLink,
-  RouterOutlet,
-} from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 
@@ -51,24 +49,33 @@ export class DashboardLayout {
         return 'FundRise Dashboard';
     }
   });
-protected readonly dashboardLink = computed(() => {
-  switch (this.auth.role()) {
-    case 'Admin':
-      return '/admin/dashboard';
 
-    case 'CampaignOwner':
-      return '/owner/dashboard';
+  protected readonly dashboardLink = computed(() => {
+    switch (this.auth.role()) {
+      case 'Admin':
+        return '/admin/dashboard';
 
-    default:
-      return '/campaigns';
-  }
-});
+      case 'CampaignOwner':
+        return '/owner/dashboard';
+
+      default:
+        return '/campaigns';
+    }
+  });
+
   protected toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
   }
 
   protected closeSidebar(): void {
     this.sidebarOpen.set(false);
+  }
+
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    if (window.innerWidth >= 992) {
+      this.closeSidebar();
+    }
   }
 
   @HostListener('document:keydown.escape')

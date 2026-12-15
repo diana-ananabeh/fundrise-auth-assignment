@@ -1,6 +1,9 @@
+
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import type { LoginResponse } from '../../../core/models/auth.models';
@@ -27,6 +30,8 @@ describe('DashboardHeaderComponent', () => {
     isLoggedIn: () => session() !== null,
     userName: () => session()?.fullName ?? '',
     role: () => session()?.role ?? null,
+    token: () => session()?.token ?? null,
+    logout: () => session.set(null),
   };
 
   beforeEach(async () => {
@@ -36,6 +41,8 @@ describe('DashboardHeaderComponent', () => {
       imports: [DashboardHeaderComponent],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         {
           provide: AuthService,
           useValue: authMock,
@@ -48,6 +55,8 @@ describe('DashboardHeaderComponent', () => {
 
     await fixture.whenStable();
   });
+
+  // Existing tests
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -76,7 +85,9 @@ describe('DashboardHeaderComponent', () => {
 
     await fixture.whenStable();
 
-    const badge = fixture.nativeElement.querySelector('.badge');
+    const badge = fixture.nativeElement.querySelector(
+      '#dashboard-user-menu .badge'
+    );
 
     expect(badge.textContent).toContain('Admin');
   });
@@ -114,5 +125,94 @@ describe('DashboardHeaderComponent', () => {
 
     expect(fixture.nativeElement.textContent)
       .toContain('Dashboard User');
+  });
+
+  // Dropdown interaction and accessibility tests
+
+  it('should close the user menu when clicking outside', async () => {
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector(
+        '[aria-label="User menu"]'
+      );
+
+    const menu: HTMLElement =
+      fixture.nativeElement.querySelector(
+        '#dashboard-user-menu'
+      );
+
+    button.click();
+
+    await fixture.whenStable();
+
+    expect(menu.classList.contains('show')).toBe(true);
+
+    expect(button.getAttribute('aria-expanded'))
+      .toBe('true');
+
+    document.body.click();
+
+    await fixture.whenStable();
+
+    expect(menu.classList.contains('show')).toBe(false);
+
+    expect(button.getAttribute('aria-expanded'))
+      .toBe('false');
+  });
+
+  it('should keep the user menu open when clicking inside it', async () => {
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector(
+        '[aria-label="User menu"]'
+      );
+
+    const menu: HTMLElement =
+      fixture.nativeElement.querySelector(
+        '#dashboard-user-menu'
+      );
+
+    button.click();
+
+    await fixture.whenStable();
+
+    menu.querySelector('h6')!.click();
+
+    await fixture.whenStable();
+
+    expect(menu.classList.contains('show')).toBe(true);
+
+    expect(button.getAttribute('aria-expanded'))
+      .toBe('true');
+  });
+
+  it('should close the user menu when Escape is pressed', async () => {
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector(
+        '[aria-label="User menu"]'
+      );
+
+    const menu: HTMLElement =
+      fixture.nativeElement.querySelector(
+        '#dashboard-user-menu'
+      );
+
+    button.click();
+
+    await fixture.whenStable();
+
+    expect(menu.classList.contains('show')).toBe(true);
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+      })
+    );
+
+    await fixture.whenStable();
+
+    expect(menu.classList.contains('show')).toBe(false);
+
+    expect(button.getAttribute('aria-expanded'))
+      .toBe('false');
   });
 });

@@ -1,3 +1,4 @@
+
 <div
   id="dashboard-sidebar"
   class="nav-left-sidebar sidebar-dark"
@@ -9,7 +10,6 @@
       aria-label="Sidebar"
     >
       <ul class="navbar-nav flex-column w-100">
-
         <li class="nav-divider">
           @if (isAdmin()) {
             Admin Menu
@@ -29,11 +29,12 @@
               [attr.aria-expanded]="dashboardMenuOpen()"
               (click)="toggleDashboardMenu()"
             >
-              <i class="bi bi-graph-up"></i>
+              <i class="bi bi-graph-up" aria-hidden="true"></i>
               Dashboard
 
               <i
                 class="bi bi-chevron-down chevron"
+                aria-hidden="true"
                 [class.open]="dashboardMenuOpen()"
               ></i>
             </button>
@@ -49,6 +50,7 @@
                     class="nav-link"
                     [routerLink]="dashboardLink()"
                     routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
                     (click)="closeSidebar()"
                   >
                     Overview
@@ -61,33 +63,47 @@
 
         @if (isAdmin()) {
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-people"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i class="bi bi-people" aria-hidden="true"></i>
               Manage Users
             </span>
           </li>
 
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-clipboard-check"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i
+                class="bi bi-clipboard-check"
+                aria-hidden="true"
+              ></i>
               Campaign Review
             </span>
           </li>
 
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-tags"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i class="bi bi-tags" aria-hidden="true"></i>
               Categories
             </span>
           </li>
 
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-journal-text"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i
+                class="bi bi-journal-text"
+                aria-hidden="true"
+              ></i>
               Audit Log
             </span>
           </li>
@@ -95,17 +111,24 @@
 
         @if (isOwner()) {
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-folder"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i class="bi bi-folder" aria-hidden="true"></i>
               My Campaigns
             </span>
           </li>
 
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-plus-circle"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i
+                class="bi bi-plus-circle"
+                aria-hidden="true"
+              ></i>
               Create Campaign
             </span>
           </li>
@@ -113,9 +136,11 @@
 
         @if (isAdmin() || isOwner()) {
           <li class="nav-item">
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-              <i class="bi bi-bar-chart"></i>
+            <span
+              class="nav-link disabled"
+              aria-disabled="true"
+            >
+              <i class="bi bi-bar-chart" aria-hidden="true"></i>
               Reports
             </span>
           </li>
@@ -127,11 +152,13 @@
             routerLink="/campaigns"
             (click)="closeSidebar()"
           >
-            <i class="bi bi-box-arrow-up-right"></i>
+            <i
+              class="bi bi-box-arrow-up-right"
+              aria-hidden="true"
+            ></i>
             Public site
           </a>
         </li>
-
       </ul>
     </nav>
   </div>
