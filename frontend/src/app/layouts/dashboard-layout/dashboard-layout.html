@@ -1,179 +1,66 @@
+
 <div class="concept-dashboard">
   <!-- HEADER -->
-  <div class="dashboard-header">
-    <nav class="navbar navbar-expand fixed-top" aria-label="Main navigation">
-      <div class="container-fluid">
-        <button
-          class="navbar-toggler sidebar-toggler me-3 d-lg-none"
-          type="button"
-          aria-label="Toggle sidebar"
-          [attr.aria-expanded]="sidebarOpen()"
-          (click)="toggleSidebar()"
-        >
-          <i class="bi bi-list"></i>
-        </button>
-
-        <a class="navbar-brand" [routerLink]="dashboardLink()">Concept</a>
-
-        <div class="mx-auto d-none d-md-block">
-          <div class="top-search-bar">
-            <i class="bi bi-search search-icon"></i>
-            <input class="form-control" type="search" placeholder="Search anything..." aria-label="Search" />
-          </div>
-        </div>
-
-        <ul class="navbar-nav ms-auto navbar-right-top">
-          <li class="nav-item">
-            <app-notification-bell />
-          </li>
-          <li class="nav-item dropdown nav-user">
-            <button
-              type="button"
-              class="nav-link nav-icons"
-              aria-label="User menu"
-              aria-haspopup="true"
-              [attr.aria-expanded]="userMenuOpen()"
-              (click)="toggleUserMenu()"
-            >
-              <i class="bi bi-person"></i>
-            </button>
-            <div
-              class="dropdown-menu dropdown-menu-end nav-user-dropdown"
-              [class.show]="userMenuOpen()"
-            >
-              <div class="px-3 py-2">
-                <h6 class="mb-0">{{ auth.userName() }}</h6>
-                <small class="text-muted">{{ auth.role() }}</small>
-              </div>
-              <div class="dropdown-divider"></div>
-              <a class="dropdown-item" routerLink="/campaigns" (click)="userMenuOpen.set(false)">
-                <i class="bi bi-box-arrow-up-right me-2"></i>Public site
-              </a>
-              <a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </nav>
-  </div>
+  <app-dashboard-header
+    [sidebarOpen]="sidebarOpen()"
+    (sidebarToggle)="toggleSidebar()"
+  />
 
   <!-- SIDEBAR -->
-  <div class="nav-left-sidebar sidebar-dark" [class.active]="sidebarOpen()">
-    <div class="menu-list">
-      <nav class="navbar navbar-expand navbar-light" aria-label="Sidebar">
-        <ul class="navbar-nav flex-column w-100">
-          <li class="nav-divider">Menu</li>
+  <app-dashboard-sidebar
+    [sidebarOpen]="sidebarOpen()"
+    (sidebarClose)="closeSidebar()"
+  />
 
-          <li class="nav-item">
-            <button
-              type="button"
-              class="nav-link"
-              aria-controls="submenu-dashboard"
-              [attr.aria-expanded]="dashboardMenuOpen()"
-              (click)="toggleDashboardMenu()"
-            >
-              <i class="bi bi-graph-up"></i>Dashboard
-              <span class="badge bg-primary ms-auto me-2">2</span>
-              <i class="bi bi-chevron-down chevron" [class.open]="dashboardMenuOpen()"></i>
-            </button>
-            <div id="submenu-dashboard" class="collapse" [class.show]="dashboardMenuOpen()">
-              <ul class="nav flex-column">
-                <li class="nav-item">
-                  <a class="nav-link" [routerLink]="dashboardLink()" routerLinkActive="active" (click)="closeSidebar()">Overview</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="#" (click)="closeSidebar()">Finance</a>
-                </li>
-              </ul>
-            </div>
-          </li>
-
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/campaigns" (click)="closeSidebar()">
-              <i class="bi bi-box-arrow-up-right"></i>Public site
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </div>
-
+  <!-- MOBILE SIDEBAR OVERLAY -->
   @if (sidebarOpen()) {
-    <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+    <div
+      class="sidebar-overlay"
+      aria-hidden="true"
+      (click)="closeSidebar()"
+    ></div>
   }
 
   <!-- CONTENT -->
   <div class="dashboard-wrapper">
-    <div class="dashboard-content">
+    <main class="dashboard-content">
       <div class="container-fluid">
+        <!-- Temporary dashboard preview -->
         <div class="page-header">
-          <h2 class="pageheader-title">FE-02 · Dashboard template test</h2>
+          <h2 class="pageheader-title">
+            {{ dashboardTitle() }}
+          </h2>
+
           <p class="pageheader-text">
-            Indigo primary colour and the dark sidebar mean <code>.concept-dashboard</code> is working.
-            Resize below 992px to use the sidebar toggle.
+            Welcome to the FundRise management dashboard.
           </p>
+
           <div class="page-breadcrumb">
-            <nav aria-label="breadcrumb">
+            <nav aria-label="Breadcrumb">
               <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a [routerLink]="dashboardLink()">Dashboard</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Template test</li>
+                <li class="breadcrumb-item">
+                  <a [routerLink]="dashboardLink()">
+                    Dashboard
+                  </a>
+                </li>
+
+                <li
+                  class="breadcrumb-item active"
+                  aria-current="page"
+                >
+                  Overview
+                </li>
               </ol>
             </nav>
           </div>
         </div>
 
-        <div class="row">
-          <div class="col-xl-3 col-lg-6 col-md-6 col-12">
-            <!-- SAMPLE KPI CARD -->
-            <div class="card">
-              <div class="card-body">
-                <h5 class="text-muted">Total Raised</h5>
-                <div class="metric-value d-inline-block">
-                  <h1 class="mb-1">$12,480</h1>
-                </div>
-                <div class="metric-label d-inline-block float-end text-success">
-                  <span class="icon-circle-small bg-success-light"><i class="bi bi-arrow-up"></i></span>
-                  <span class="ms-1">+12.4%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-5 col-lg-6 col-12">
-            <div class="card">
-              <div class="card-header">Bootstrap check</div>
-              <div class="card-body">
-                <button type="button" class="btn btn-primary me-2">btn-primary</button>
-                <span class="badge bg-primary me-2">bg-primary</span>
-                <a href="#" class="me-2">plain link</a>
-                <span class="text-primary fw-semibold">text-primary</span>
-                <hr />
-                <a routerLink="/campaigns" class="btn btn-outline-primary btn-sm">
-                  <i class="bi bi-arrow-left me-1"></i>Back to /campaigns
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Child routes (empty for the test) render here -->
+        <!-- Feature pages -->
         <router-outlet />
       </div>
-    </div>
+    </main>
 
-    <!-- FOOTER (credit line required by the template licence) -->
-    <div class="footer">
-      <div class="container-fluid px-4">
-        <div class="row">
-          <div class="col-md-8">
-            Template: Concept &copy; 2026 Dashboard by
-            <a href="https://colorlib.com/wp/" target="_blank" rel="noopener noreferrer">Colorlib</a> (MIT).
-          </div>
-          <div class="col-md-4 text-md-end">
-            <a routerLink="/campaigns">Back to public site</a>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- FOOTER -->
+    <app-dashboard-footer />
   </div>
 </div>

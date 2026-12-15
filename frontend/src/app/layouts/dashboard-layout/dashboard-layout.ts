@@ -1,62 +1,67 @@
+
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  inject,
   HostListener,
   ViewEncapsulation,
   signal,
-  inject,
-  computed,
 } from '@angular/core';
 
-import {
-  RouterLink,
-  RouterLinkActive,
-  RouterOutlet
-} from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
-import { NotificationBellComponent } from '../../features/notifications/components/notification-bell/notification-bell.component';
+
+import { DashboardHeaderComponent } from './dashboard-header/dashboard-header.component';
+import { DashboardSidebarComponent } from './dashboard-sidebar/dashboard-sidebar.component';
+import { DashboardFooterComponent } from './dashboard-footer/dashboard-footer.component';
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent],
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    DashboardHeaderComponent,
+    DashboardSidebarComponent,
+    DashboardFooterComponent,
+  ],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
-  // None: styles are global on purpose; isolation comes from the .concept-dashboard prefix
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardLayout {
-  protected readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
 
-  protected readonly isAdmin = computed(
-    () => this.auth.isLoggedIn() && this.auth.role() === 'Admin'
-  );
-
-  protected readonly isOwner = computed(
-    () => this.auth.isLoggedIn() && this.auth.role() === 'CampaignOwner'
-  );
-
-  protected readonly dashboardLink = computed(() => {
-    if (this.isAdmin()) {
-      return '/admin/dashboard';
-    }
-
-    if (this.isOwner()) {
-      return '/owner/dashboard';
-    }
-
-    return '/campaigns';
-  });
-
-  /** Off-canvas sidebar on screens < 992px (replaces Concept's sidebar.js) */
   protected readonly sidebarOpen = signal(false);
 
-  /** "Dashboard" sub-menu (replaces data-bs-toggle="collapse") */
-  protected readonly dashboardMenuOpen = signal(true);
+  protected readonly dashboardTitle = computed(() => {
+    switch (this.auth.role()) {
+      case 'Admin':
+        return 'Admin Dashboard';
 
-  /** Header user dropdown (replaces data-bs-toggle="dropdown") */
-  protected readonly userMenuOpen = signal(false);
+      case 'CampaignOwner':
+        return 'Campaign Owner Dashboard';
+
+      default:
+        return 'FundRise Dashboard';
+    }
+  });
+
+  protected readonly dashboardLink = computed(() => {
+    switch (this.auth.role()) {
+      case 'Admin':
+        return '/admin/dashboard';
+
+      case 'CampaignOwner':
+        return '/owner/dashboard';
+
+      default:
+        return '/campaigns';
+    }
+  });
 
   protected toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
@@ -66,17 +71,15 @@ export class DashboardLayout {
     this.sidebarOpen.set(false);
   }
 
-  protected toggleDashboardMenu(): void {
-    this.dashboardMenuOpen.update((open) => !open);
-  }
-
-  protected toggleUserMenu(): void {
-    this.userMenuOpen.update((open) => !open);
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    if (window.innerWidth >= 992) {
+      this.closeSidebar();
+    }
   }
 
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
-    this.sidebarOpen.set(false);
-    this.userMenuOpen.set(false);
+    this.closeSidebar();
   }
 }
