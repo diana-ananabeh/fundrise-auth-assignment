@@ -1,13 +1,9 @@
-import {
-  HttpClient,
-  HttpContext,
-  HttpResponse,
-} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { MyPledgeResponse } from '../../../core/models/pledge.models';
-import { SKIP_ERROR_TOAST } from '../../../core/interceptors/auth.interceptor';
+import { SKIP_ERROR_TOAST } from '../../../core/http/context-tokens';
 
 @Injectable({
   providedIn: 'root',

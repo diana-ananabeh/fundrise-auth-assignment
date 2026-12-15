@@ -371,6 +371,7 @@ describe('MyPledges', () => {
       expect(component.downloadingId()).toBeNull();
     });
   });
+
   it.each([
     ['Pending', 'bg-warning text-dark'],
     ['Paid', 'bg-success'],
@@ -504,5 +505,31 @@ describe('MyPledges', () => {
     expect(fixture.nativeElement.querySelector('.alert-danger').textContent).toContain(
       'Access denied.',
     );
+  });
+
+  it('should display a friendly network error message', async () => {
+    service.downloadReceipt.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 0,
+            statusText: 'Unknown Error',
+            error: new ProgressEvent('error'),
+          }),
+      ),
+    );
+
+    fixture.detectChanges();
+
+    component.downloadReceipt(paidPledge);
+
+    await vi.waitFor(() => {
+      expect(component.downloadError()).toBe('Unable to connect to the server.');
+      expect(component.downloadingId()).toBeNull();
+    });
+  });
+
+  it('should use a fallback badge for unknown API statuses', () => {
+    expect(component.badgeClass('Cancelled' as MyPledgeResponse['status'])).toBe('bg-secondary');
   });
 });

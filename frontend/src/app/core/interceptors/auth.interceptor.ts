@@ -1,9 +1,4 @@
-import {
-  HttpContextToken,
-  HttpErrorResponse,
-  HttpInterceptorFn,
-  HttpRequest,
-} from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
@@ -12,7 +7,7 @@ import { AuthService } from '../auth/auth.service';
 import { parseBlobProblemDetails, parseProblemDetails } from '../errors';
 import { ToastService } from '../toast/toast.service';
 
-export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
+import { SKIP_ERROR_TOAST } from '../http/context-tokens';
 
 let isRedirecting401 = false;
 
@@ -37,10 +32,7 @@ function isApiRequest(url: string): boolean {
 
     return (
       target.origin === apiBase.origin &&
-      (
-        target.pathname === apiBase.pathname ||
-        target.pathname.startsWith(`${apiBase.pathname}/`)
-      )
+      (target.pathname === apiBase.pathname || target.pathname.startsWith(`${apiBase.pathname}/`))
     );
   } catch {
     return url.startsWith(environment.apiUrl);
@@ -63,19 +55,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(clonedReq).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (
-        apiCall &&
-        err.status === 401 &&
-        !shouldSkip401Redirect(req)
-      ) {
+      if (apiCall && err.status === 401 && !shouldSkip401Redirect(req)) {
         const returnUrl = router.url;
 
         auth.logout();
 
-        if (
-          !isRedirecting401 &&
-          !returnUrl.startsWith('/login')
-        ) {
+        if (!isRedirecting401 && !returnUrl.startsWith('/login')) {
           isRedirecting401 = true;
 
           router
@@ -90,11 +75,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => err);
       }
 
-      if (
-        req.context.get(SKIP_ERROR_TOAST) ||
-        err.status === 400 ||
-        err.status === 401
-      ) {
+      if (req.context.get(SKIP_ERROR_TOAST) || err.status === 400 || err.status === 401) {
         return throwError(() => err);
       }
 

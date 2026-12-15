@@ -43,11 +43,16 @@ export function applyFieldErrors(form: FormGroup, fieldErrors: Record<string, st
     }
   }
 }
-export async function parseBlobProblemDetails(
-  error: unknown,
-): Promise<ParsedApiError> {
+export async function parseBlobProblemDetails(error: unknown): Promise<ParsedApiError> {
   if (!(error instanceof HttpErrorResponse)) {
     return parseProblemDetails(error);
+  }
+
+  if (error.status === 0) {
+    return {
+      detail: 'Unable to connect to the server.',
+      fieldErrors: {},
+    };
   }
 
   if (!(error.error instanceof Blob)) {
@@ -55,7 +60,6 @@ export async function parseBlobProblemDetails(
   }
 
   const fallbackMessages: Record<number, string> = {
-    0: 'Unable to connect to the server.',
     400: 'The receipt is not available.',
     401: 'Your session has expired. Please log in again.',
     403: 'You do not have permission to download this file.',
@@ -64,9 +68,7 @@ export async function parseBlobProblemDetails(
   };
 
   const fallback: ParsedApiError = {
-    detail:
-      fallbackMessages[error.status] ??
-      'Failed to download file.',
+    detail: fallbackMessages[error.status] ?? 'Failed to download file.',
     fieldErrors: {},
   };
 
@@ -88,10 +90,8 @@ export async function parseBlobProblemDetails(
     );
 
     const hasMessage =
-      (typeof parsed.detail === 'string' &&
-        parsed.detail.trim().length > 0) ||
-      (typeof parsed.title === 'string' &&
-        parsed.title.trim().length > 0);
+      (typeof parsed.detail === 'string' && parsed.detail.trim().length > 0) ||
+      (typeof parsed.title === 'string' && parsed.title.trim().length > 0);
 
     return {
       detail: hasMessage ? result.detail : fallback.detail,

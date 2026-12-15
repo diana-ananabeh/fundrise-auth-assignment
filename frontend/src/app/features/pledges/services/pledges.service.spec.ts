@@ -1,15 +1,9 @@
-import {
-  HttpResponse,
-  provideHttpClient,
-} from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpResponse, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../../environments/environment';
-import { SKIP_ERROR_TOAST } from '../../../core/interceptors/auth.interceptor';
+import { SKIP_ERROR_TOAST } from '../../../core/http/context-tokens';
 import { PledgesService } from './pledges.service';
 
 describe('PledgesService', () => {
@@ -20,10 +14,7 @@ describe('PledgesService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(PledgesService);
@@ -61,9 +52,7 @@ describe('PledgesService', () => {
       result = response;
     });
 
-    const req = httpMock.expectOne(
-      `${apiUrl}/${pledgeId}/receipt`,
-    );
+    const req = httpMock.expectOne(`${apiUrl}/${pledgeId}/receipt`);
 
     expect(req.request.method).toBe('GET');
     expect(req.request.responseType).toBe('blob');
@@ -79,8 +68,6 @@ describe('PledgesService', () => {
     expect(result).toBeInstanceOf(HttpResponse);
     expect(result?.status).toBe(200);
     expect(result?.body).toEqual(pdf);
-    expect(result?.headers.get('Content-Disposition')).toBe(
-      'attachment; filename="receipt-1.pdf"',
-    );
+    expect(result?.headers.get('Content-Disposition')).toBe('attachment; filename="receipt-1.pdf"');
   });
 });

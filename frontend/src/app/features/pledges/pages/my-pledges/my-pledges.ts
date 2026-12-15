@@ -72,6 +72,8 @@ export class MyPledges implements OnInit {
         return 'bg-danger';
       case 'Refunded':
         return 'bg-info text-dark';
+      default:
+        return 'bg-secondary';
     }
   }
 
