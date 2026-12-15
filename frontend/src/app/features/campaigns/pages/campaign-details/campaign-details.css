@@ -1,0 +1,259 @@
+/* FE-16 Campaign Details — Hopewell visual language
+   Uses tokens and helpers already defined on .hw-public (public layout).
+   Local classes are prefixed with cd- to stay scoped to this page. */
+
+:host {
+  display: block;
+}
+
+/* ---------- Status banner ---------- */
+.cd-status-banner {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius, 20px);
+  background: #fff;
+  box-shadow: var(--shadow-soft, 0 10px 30px -10px rgba(15, 23, 42, 0.12));
+  border-left: 4px solid #94a3b8;
+}
+
+.cd-status-banner--success {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.cd-status-banner--danger {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+
+.cd-status-banner--warning {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.cd-status-banner__text {
+  font-family: var(--font-body, "Nunito Sans", sans-serif);
+  color: var(--clr-text, #0f172a);
+  font-size: 0.95rem;
+}
+
+.cd-status-banner__reason {
+  font-size: 0.9rem;
+  color: var(--clr-text-muted, #5b6b7c);
+}
+
+/* ---------- Hero ---------- */
+.cd-hero {
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.cd-hero__media {
+  aspect-ratio: 21 / 9;
+  background: #e2e8f0;
+}
+
+.cd-hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cd-hero__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 3rem;
+}
+
+.cd-title {
+  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--clr-text, #0f172a);
+}
+
+.cd-owner {
+  font-size: 0.95rem;
+}
+
+.cd-summary {
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* ---------- Panels ---------- */
+.cd-panel {
+  overflow: hidden;
+}
+
+.cd-section-heading {
+  font-family: var(--font-display, "Poppins", sans-serif);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  color: var(--clr-text, #0f172a);
+}
+
+.cd-story {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  color: var(--clr-text, #0f172a);
+  font-size: 1rem;
+}
+
+/* ---------- Stats ---------- */
+.cd-stat {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  text-align: center;
+}
+
+.cd-stat__value {
+  display: block;
+  font-family: var(--font-display, "Poppins", sans-serif);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--clr-primary-dark, #0f7a37);
+}
+
+.cd-stat__label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--clr-text-muted, #5b6b7c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.15rem;
+}
+
+/* ---------- Reward tiers ---------- */
+.cd-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cd-tier {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cd-tier:hover {
+  border-color: #bbf7d0;
+  box-shadow: 0 8px 20px -12px rgba(22, 163, 74, 0.35);
+}
+
+.cd-tier--full {
+  opacity: 0.72;
+  background: #f8fafc;
+}
+
+.cd-tier__title {
+  font-family: var(--font-display, "Poppins", sans-serif);
+  font-weight: 600;
+  color: var(--clr-text, #0f172a);
+}
+
+.cd-tier__amount {
+  font-family: var(--font-display, "Poppins", sans-serif);
+  font-weight: 700;
+  color: var(--clr-primary-dark, #0f7a37);
+  font-size: 1.05rem;
+}
+
+.cd-tier__places {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Updates ---------- */
+.cd-updates {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cd-update {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.cd-update:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.cd-update__title {
+  font-family: var(--font-display, "Poppins", sans-serif);
+  font-weight: 600;
+  color: var(--clr-text, #0f172a);
+}
+
+.cd-update__text {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: var(--clr-text, #0f172a);
+  font-size: 0.95rem;
+}
+
+.cd-update__img {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+}
+
+/* ---------- Sidebar sticky on large screens ---------- */
+@media (min-width: 992px) {
+  .cd-sidebar {
+    position: sticky;
+    top: 112px;
+  }
+}
+
+/* ---------- Hopewell button helpers used in error states ---------- */
+:host .btn-hw-primary,
+:host .btn-hw-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display, "Poppins", sans-serif);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 12px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+:host .btn-hw-primary {
+  color: #fff;
+  border: none;
+  background: linear-gradient(135deg, #16a34a, #0f7a37);
+  box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.5);
+}
+
+:host .btn-hw-primary:hover {
+  color: #fff;
+}
+
+:host .btn-hw-outline {
+  color: var(--clr-text, #0f172a);
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+}
+
+:host .btn-hw-outline:hover {
+  color: #0f7a37;
+  border-color: #16a34a;
+}
