@@ -1,0 +1,131 @@
+﻿<section class="live-campaigns container-fluid py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-2">Live Campaigns</h1>
+    <p class="text-muted mb-0">Manage and cancel active campaigns.</p>
+  </div>
+
+  <div class="alert alert-warning" role="note">
+    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+    Cancelling a campaign stops fundraising. All paid pledges will be refunded through background
+    processing. Cancellation does not mean that refunds have already completed.
+  </div>
+
+  @if (cancelError(); as message) {
+    <div class="alert alert-danger" role="alert">
+      {{ message }}
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-body">
+      @if (loading()) {
+        <div class="text-center py-5" role="status">
+          <span class="spinner-border text-primary" aria-hidden="true"></span>
+          <p class="mt-2 mb-0">Loading live campaigns...</p>
+        </div>
+      } @else if (error(); as message) {
+        <div class="alert alert-danger" role="alert">
+          {{ message }}
+        </div>
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="busyId() !== null"
+          (click)="reload()"
+        >
+          Retry
+        </button>
+      } @else if (rows().length === 0) {
+        <div class="text-center py-5">
+          <i class="bi bi-folder2-open fs-2" aria-hidden="true"></i>
+          <h2 class="h5 mt-3">No live campaigns</h2>
+          <p class="text-muted mb-0">There are no active campaigns to cancel.</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">
+              Live campaigns
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Campaign</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Raised</th>
+                <th scope="col">Goal</th>
+                <th scope="col">Backers</th>
+                <th scope="col">End date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr>
+                  <td class="campaign-title">
+                    <strong>{{ row.title }}</strong>
+                    <div class="small text-muted">#{{ row.id }}</div>
+                  </td>
+                  <td>{{ row.ownerName }}</td>
+                  <td>{{ row.raisedAmount | currency: 'USD' }}</td>
+                  <td>{{ row.goal | currency: 'USD' }}</td>
+                  <td>{{ row.backersCount }}</td>
+                  <td>{{ row.endDate ? (row.endDate | date: 'mediumDate') : '-' }}</td>
+                  <td><span class="badge bg-success">Live</span></td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="busyId() !== null"
+                      [attr.aria-label]="'Cancel ' + row.title"
+                      (click)="openCancel(row)"
+                    >
+                      @if (busyId() === row.id) {
+                        <span
+                          class="spinner-border spinner-border-sm me-1"
+                          aria-hidden="true"
+                        ></span>
+                        Cancelling...
+                      } @else {
+                        Cancel
+                      }
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+          <span class="small text-muted"> {{ totalCount() }} live campaign(s) </span>
+
+          <fieldset [disabled]="busyId() !== null">
+            <app-pagination
+              [page]="page()"
+              [totalPages]="totalPages()"
+              (pageChange)="changePage($event)"
+            />
+          </fieldset>
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="selected() !== null"
+    title="Cancel campaign"
+    [message]="
+      'Cancel ' +
+      (selected()?.title ?? '') +
+      '? All paid pledges will be refunded through background processing. This action cannot be undone. Enter a reason of up to 1000 characters.'
+    "
+    confirmText="Cancel campaign"
+    cancelText="Keep campaign"
+    [requireReason]="true"
+    reasonLabel="Cancellation reason"
+    reasonPlaceholder="Enter the cancellation reason..."
+    (confirmed)="confirmCancel($event)"
+    (cancelled)="closeDialog()"
+  />
+</section>

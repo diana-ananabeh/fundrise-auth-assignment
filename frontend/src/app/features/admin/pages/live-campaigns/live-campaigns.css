@@ -1,0 +1,19 @@
+﻿:host-context(.concept-dashboard) .live-campaigns .campaign-title {
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+:host-context(.concept-dashboard) .live-campaigns th {
+  white-space: nowrap;
+}
+
+:host-context(.concept-dashboard) .live-campaigns td {
+  vertical-align: middle;
+}
+
+:host-context(.concept-dashboard) .live-campaigns fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
