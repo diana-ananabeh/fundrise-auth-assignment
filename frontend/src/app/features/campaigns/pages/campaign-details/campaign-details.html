@@ -43,6 +43,7 @@
 
 @if (state() === 'ready' && campaign(); as c) {
 <article class="campaign-details">
+
   <!-- Status banner for non-Live campaigns -->
   @if (showStatusBanner()) {
   <div class="cd-status-banner"
@@ -54,6 +55,7 @@
       <app-status-badge [status]="c.status" />
       <span class="cd-status-banner__text">{{ statusBannerMessage() }}</span>
     </div>
+
     @if (decisionReason(); as reason) {
     <p class="cd-status-banner__reason mb-0 mt-2">
       <strong>Reason:</strong> {{ reason }}
@@ -76,6 +78,7 @@
         <i class="bi bi-image"></i>
       </div>
       }
+
       <span class="cause-tag">{{ c.categoryName }}</span>
     </div>
 
@@ -106,8 +109,10 @@
   </header>
 
   <div class="row g-4 mt-1">
+
     <!-- Main column: story + updates -->
     <div class="col-lg-8">
+
       <section class="cd-panel cause-card" aria-labelledby="story-heading">
         <div class="cause-body">
           <h2 id="story-heading" class="cd-section-heading">Story</h2>
@@ -119,6 +124,7 @@
         <div class="cause-body">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 id="updates-heading" class="cd-section-heading mb-0">Updates</h2>
+
             <!--
               FE-25 · Post-update form seam
               When FE-25 lands, show the owner post-update form here for
@@ -138,8 +144,10 @@
                   {{ u.createdAt | date:'mediumDate' }}
                 </time>
               </div>
+
               <h3 class="cd-update__title h6 mb-2">{{ u.title }}</h3>
               <p class="cd-update__text mb-2">{{ u.text }}</p>
+
               @if (updateImageUrl(u); as img) {
               <img [src]="img"
                    [alt]="u.title"
@@ -158,11 +166,13 @@
         Comments UI will mount below updates when that feature is scheduled.
       -->
       <!-- Comments: reserved for a later task -->
+
     </div>
 
     <!-- Sidebar: progress, tiers, back panel -->
     <aside class="col-lg-4">
       <div class="cd-sidebar">
+
         <section class="cd-panel cause-card" aria-labelledby="progress-heading">
           <div class="cause-body">
             <h2 id="progress-heading" class="cd-section-heading">Funding progress</h2>
@@ -185,6 +195,7 @@
                   <span class="cd-stat__label">Backers</span>
                 </div>
               </div>
+
               <div class="col-6">
                 <div class="cd-stat">
                   <span class="cd-stat__value">{{ daysLeftLabel() }}</span>
@@ -194,11 +205,11 @@
             </div>
 
             <!--
-              FE-22 · Back / pledge panel seam
-              When FE-22 lands, mount the back/pledge panel here.
+              FE-25 / FR-16 · Back / pledge panel seam
+              When FE-25 / FR-16 lands, mount the back/pledge panel here.
               Hide for the campaign owner; require login for visitors.
             -->
-            <!-- FE-22: back panel -->
+            <!-- FE-25 / FR-16: back panel -->
           </div>
         </section>
 
@@ -215,17 +226,23 @@
                   [class.cd-tier--full]="isTierFull(tier)">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <h3 class="cd-tier__title h6 mb-1">{{ tier.title }}</h3>
+
                   <span class="cd-tier__places badge rounded-pill"
                         [class.bg-secondary]="!isTierFull(tier)"
                         [class.bg-dark]="isTierFull(tier)">
                     {{ placesLeftLabel(tier) }}
                   </span>
                 </div>
+
                 <p class="cd-tier__amount mb-1">
                   {{ tier.minAmount | currency:'USD':'symbol':'1.2-2' }}
                   <span class="text-muted small">or more</span>
                 </p>
-                <p class="cd-tier__desc small text-muted mb-0">{{ tier.description }}</p>
+
+                <p class="cd-tier__desc small text-muted mb-0">
+                  {{ tier.description }}
+                </p>
+
                 @if (tier.limit != null) {
                 <p class="small text-muted mb-0 mt-1">
                   {{ tier.claimedCount }} of {{ tier.limit }} claimed
@@ -237,8 +254,10 @@
             }
           </div>
         </section>
+
       </div>
     </aside>
+
   </div>
 </article>
 }
