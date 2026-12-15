@@ -74,8 +74,13 @@
   box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
 }
 
-.form-group input.ng-invalid.ng-touched {
+.form-group input.is-invalid {
   border-color: #dc3545;
+}
+
+.form-group input.is-invalid:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
 }
 
 .field-hint {
@@ -84,6 +89,15 @@
   font-size: 12px;
   color: #6b7280;
   line-height: 1.5;
+}
+
+.validation-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #b42318;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .register-button {

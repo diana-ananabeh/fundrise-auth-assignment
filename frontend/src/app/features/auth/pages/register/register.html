@@ -27,7 +27,24 @@
             placeholder="Enter your full name"
             autocomplete="name"
             required
+            [class.is-invalid]="!!fieldError('fullName')"
+            [attr.aria-invalid]="!!fieldError('fullName')"
+            [attr.aria-describedby]="
+              fieldError('fullName')
+                ? 'fullName-error'
+                : null
+            "
           />
+
+          @if (fieldError('fullName'); as error) {
+            <small
+              id="fullName-error"
+              class="validation-error"
+              aria-live="polite"
+            >
+              {{ error }}
+            </small>
+          }
         </div>
 
         <!-- Email Address -->
@@ -41,7 +58,24 @@
             placeholder="Enter your email address"
             autocomplete="email"
             required
+            [class.is-invalid]="!!fieldError('email')"
+            [attr.aria-invalid]="!!fieldError('email')"
+            [attr.aria-describedby]="
+              fieldError('email')
+                ? 'email-error'
+                : null
+            "
           />
+
+          @if (fieldError('email'); as error) {
+            <small
+              id="email-error"
+              class="validation-error"
+              aria-live="polite"
+            >
+              {{ error }}
+            </small>
+          }
         </div>
 
         <!-- Phone Number -->
@@ -55,11 +89,29 @@
             placeholder="0791234567"
             autocomplete="tel"
             required
+            [class.is-invalid]="!!fieldError('phoneNumber')"
+            [attr.aria-invalid]="!!fieldError('phoneNumber')"
+            [attr.aria-describedby]="
+              fieldError('phoneNumber')
+                ? 'phone-hint phone-error'
+                : 'phone-hint'
+            "
           />
 
-          <small class="field-hint">
-            Enter a valid Jordanian phone number.
+          <small id="phone-hint" class="field-hint">
+            Accepted formats: 0791234567,
+            +962791234567 or 079-123-4567.
           </small>
+
+          @if (fieldError('phoneNumber'); as error) {
+            <small
+              id="phone-error"
+              class="validation-error"
+              aria-live="polite"
+            >
+              {{ error }}
+            </small>
+          }
         </div>
 
         <!-- Password -->
@@ -73,12 +125,29 @@
             placeholder="Create a password"
             autocomplete="new-password"
             required
+            [class.is-invalid]="!!fieldError('password')"
+            [attr.aria-invalid]="!!fieldError('password')"
+            [attr.aria-describedby]="
+              fieldError('password')
+                ? 'password-hint password-error'
+                : 'password-hint'
+            "
           />
 
-          <small class="field-hint">
+          <small id="password-hint" class="field-hint">
             Use at least 8 characters and no more than
             72 UTF-8 bytes.
           </small>
+
+          @if (fieldError('password'); as error) {
+            <small
+              id="password-error"
+              class="validation-error"
+              aria-live="polite"
+            >
+              {{ error }}
+            </small>
+          }
         </div>
 
         <!-- Confirm Password -->
@@ -94,7 +163,24 @@
             placeholder="Confirm your password"
             autocomplete="new-password"
             required
+            [class.is-invalid]="!!fieldError('confirmPassword')"
+            [attr.aria-invalid]="!!fieldError('confirmPassword')"
+            [attr.aria-describedby]="
+              fieldError('confirmPassword')
+                ? 'confirmPassword-error'
+                : null
+            "
           />
+
+          @if (fieldError('confirmPassword'); as error) {
+            <small
+              id="confirmPassword-error"
+              class="validation-error"
+              aria-live="polite"
+            >
+              {{ error }}
+            </small>
+          }
         </div>
 
         <!-- Submit Button -->
