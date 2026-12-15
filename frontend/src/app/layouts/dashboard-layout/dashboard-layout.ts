@@ -51,7 +51,18 @@ export class DashboardLayout {
         return 'FundRise Dashboard';
     }
   });
+protected readonly dashboardLink = computed(() => {
+  switch (this.auth.role()) {
+    case 'Admin':
+      return '/admin/dashboard';
 
+    case 'CampaignOwner':
+      return '/owner/dashboard';
+
+    default:
+      return '/campaigns';
+  }
+});
   protected toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
   }

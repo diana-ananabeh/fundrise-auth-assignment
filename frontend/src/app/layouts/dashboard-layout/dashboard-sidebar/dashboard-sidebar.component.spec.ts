@@ -1,18 +1,44 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import {
+  ComponentFixture,
+  TestBed,
+} from '@angular/core/testing';
+
 import { provideRouter } from '@angular/router';
+
+import { AuthService } from '../../../core/auth/auth.service';
+import type { Role } from '../../../core/models/role';
+
 import { DashboardSidebarComponent } from './dashboard-sidebar.component';
 
 describe('DashboardSidebarComponent', () => {
   let component: DashboardSidebarComponent;
   let fixture: ComponentFixture<DashboardSidebarComponent>;
 
+  const role = signal<Role | null>(null);
+
+  const authMock = {
+    role: role.asReadonly(),
+  };
+
   beforeEach(async () => {
+    role.set(null);
+
     await TestBed.configureTestingModule({
       imports: [DashboardSidebarComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: authMock,
+        },
+      ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DashboardSidebarComponent);
+    fixture = TestBed.createComponent(
+      DashboardSidebarComponent
+    );
+
     component = fixture.componentInstance;
 
     await fixture.whenStable();
@@ -20,5 +46,183 @@ describe('DashboardSidebarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should display admin navigation', async () => {
+    role.set('Admin');
+
+    await fixture.whenStable();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Admin Menu');
+    expect(text).toContain('Manage Users');
+    expect(text).toContain('Campaign Review');
+    expect(text).toContain('Categories');
+    expect(text).toContain('Audit Log');
+    expect(text).not.toContain('My Campaigns');
+  });
+
+  it('should display campaign owner navigation', async () => {
+    role.set('CampaignOwner');
+
+    await fixture.whenStable();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Owner Menu');
+    expect(text).toContain('My Campaigns');
+    expect(text).toContain('Create Campaign');
+    expect(text).not.toContain('Manage Users');
+    expect(text).not.toContain('Audit Log');
+  });
+
+  it('should use the admin dashboard link', async () => {
+    role.set('Admin');
+
+    await fixture.whenStable();
+
+    const link = fixture.nativeElement.querySelector(
+      '#submenu-dashboard a'
+    );
+
+    expect(link.getAttribute('href'))
+      .toBe('/admin/dashboard');
+  });
+
+  it('should use the owner dashboard link', async () => {
+    role.set('CampaignOwner');
+
+    await fixture.whenStable();
+
+    const link = fixture.nativeElement.querySelector(
+      '#submenu-dashboard a'
+    );
+
+    expect(link.getAttribute('href'))
+      .toBe('/owner/dashboard');
+  });
+
+  it('should hide privileged navigation from backers', async () => {
+    role.set('Backer');
+
+    await fixture.whenStable();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).not.toContain('Manage Users');
+    expect(text).not.toContain('My Campaigns');
+    expect(text).not.toContain('Reports');
+    expect(text).not.toContain('Overview');
+  });
+
+  it('should hide privileged navigation without a session', () => {
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).not.toContain('Manage Users');
+    expect(text).not.toContain('My Campaigns');
+    expect(text).toContain('Public site');
+  });
+
+  it('should update navigation when the role changes', async () => {
+    role.set('Admin');
+
+    await fixture.whenStable();
+
+    role.set('CampaignOwner');
+
+    await fixture.whenStable();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('My Campaigns');
+    expect(text).not.toContain('Manage Users');
+  });
+
+  it('should keep unfinished features disabled', async () => {
+    role.set('Admin');
+
+    await fixture.whenStable();
+
+    const disabledLinks =
+      fixture.nativeElement.querySelectorAll(
+        '[aria-disabled="true"]'
+      );
+
+    expect(disabledLinks.length).toBe(5);
+
+    for (const link of disabledLinks) {
+      expect(link.hasAttribute('href')).toBe(false);
+    }
+  });
+
+  it('should apply the active class when the sidebar opens', async () => {
+    fixture.componentRef.setInput('sidebarOpen', true);
+
+    await fixture.whenStable();
+
+    const sidebar = fixture.nativeElement.querySelector(
+      '#dashboard-sidebar'
+    );
+
+    expect(sidebar.classList.contains('active'))
+      .toBe(true);
+  });
+
+  it('should toggle the dashboard submenu', async () => {
+    role.set('Admin');
+
+    await fixture.whenStable();
+
+    const button = fixture.nativeElement.querySelector(
+      '[aria-controls="submenu-dashboard"]'
+    );
+
+    expect(button.getAttribute('aria-expanded'))
+      .toBe('true');
+
+    button.click();
+
+    await fixture.whenStable();
+
+    expect(button.getAttribute('aria-expanded'))
+      .toBe('false');
+  });
+
+  it('should emit sidebarClose when a navigation link is clicked', async () => {
+    let closed = false;
+
+    component.sidebarClose.subscribe(() => {
+      closed = true;
+    });
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector(
+        'a[href="/campaigns"]'
+      );
+
+    link.addEventListener(
+      'click',
+      event => event.preventDefault(),
+      { once: true }
+    );
+
+    // Register a valid destination to avoid a routing error.
+    const router = TestBed.inject(
+      (await import('@angular/router')).Router
+    );
+
+    router.resetConfig([
+      {
+        path: 'campaigns',
+        children: [],
+      },
+    ]);
+
+    link.click();
+
+    await fixture.whenStable();
+
+    expect(closed).toBe(true);
   });
 });

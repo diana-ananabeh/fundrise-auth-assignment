@@ -11,11 +11,14 @@ import {
 
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
-
+import { NotificationBellComponent } from '../../../features/notifications/components/notification-bell/notification-bell.component';
 @Component({
   selector: 'app-dashboard-header',
   standalone: true,
-  imports: [RouterLink],
+ imports: [
+  RouterLink,
+  NotificationBellComponent,
+],
   templateUrl: './dashboard-header.component.html',
   styleUrl: './dashboard-header.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,9 +77,12 @@ export class DashboardHeaderComponent {
     this.auth.logout();
     void this.router.navigate(['/login']);
   }
-
+protected readonly isLoggedIn = computed(() =>
+  this.auth.isLoggedIn()
+);
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
     this.closeUserMenu();
   }
+
 }

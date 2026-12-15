@@ -9,44 +9,117 @@
       aria-label="Sidebar"
     >
       <ul class="navbar-nav flex-column w-100">
-        <li class="nav-divider">Menu</li>
 
-        <li class="nav-item">
-          <button
-            type="button"
-            class="nav-link"
-            aria-controls="submenu-dashboard"
-            [attr.aria-expanded]="dashboardMenuOpen()"
-            (click)="toggleDashboardMenu()"
-          >
-            <i class="bi bi-graph-up"></i>
-            Dashboard
-
-            <i
-              class="bi bi-chevron-down chevron"
-              [class.open]="dashboardMenuOpen()"
-            ></i>
-          </button>
-
-          <div
-            id="submenu-dashboard"
-            class="collapse"
-            [class.show]="dashboardMenuOpen()"
-          >
-            <ul class="nav flex-column">
-              <li class="nav-item">
-                <a
-                  class="nav-link"
-                  routerLink="/admin/dashboard"
-                  routerLinkActive="active"
-                  (click)="closeSidebar()"
-                >
-                  Overview
-                </a>
-              </li>
-            </ul>
-          </div>
+        <li class="nav-divider">
+          @if (isAdmin()) {
+            Admin Menu
+          } @else if (isOwner()) {
+            Owner Menu
+          } @else {
+            Menu
+          }
         </li>
+
+        @if (isAdmin() || isOwner()) {
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link"
+              aria-controls="submenu-dashboard"
+              [attr.aria-expanded]="dashboardMenuOpen()"
+              (click)="toggleDashboardMenu()"
+            >
+              <i class="bi bi-graph-up"></i>
+              Dashboard
+
+              <i
+                class="bi bi-chevron-down chevron"
+                [class.open]="dashboardMenuOpen()"
+              ></i>
+            </button>
+
+            <div
+              id="submenu-dashboard"
+              class="collapse"
+              [class.show]="dashboardMenuOpen()"
+            >
+              <ul class="nav flex-column">
+                <li class="nav-item">
+                  <a
+                    class="nav-link"
+                    [routerLink]="dashboardLink()"
+                    routerLinkActive="active"
+                    (click)="closeSidebar()"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
+        }
+
+        @if (isAdmin()) {
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-people"></i>
+              Manage Users
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-clipboard-check"></i>
+              Campaign Review
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-tags"></i>
+              Categories
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-journal-text"></i>
+              Audit Log
+            </span>
+          </li>
+        }
+
+        @if (isOwner()) {
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-folder"></i>
+              My Campaigns
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-plus-circle"></i>
+              Create Campaign
+            </span>
+          </li>
+        }
+
+        @if (isAdmin() || isOwner()) {
+          <li class="nav-item">
+            <span class="nav-link disabled"
+                  aria-disabled="true">
+              <i class="bi bi-bar-chart"></i>
+              Reports
+            </span>
+          </li>
+        }
 
         <li class="nav-item">
           <a
@@ -58,6 +131,7 @@
             Public site
           </a>
         </li>
+
       </ul>
     </nav>
   </div>
