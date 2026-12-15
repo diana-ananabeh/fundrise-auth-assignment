@@ -1,0 +1,66 @@
+.hw-review-table thead th {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid #e2e8f0;
+  padding: 14px 16px;
+}
+
+.hw-review-table tbody td {
+  padding: 14px 16px;
+  font-size: 0.92rem;
+}
+
+.hw-col-owner {
+  color: #2563eb;
+  font-weight: 500;
+}
+
+.hw-badge-category {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.hw-col-goal {
+  color: #16a34a;
+}
+
+.hw-col-date {
+  color: #ea580c;
+  font-weight: 500;
+}
+
+.hw-badge-pending {
+  background-color: #fff7ed;
+  color: #ea580c;
+  border: 1px solid #fed7aa;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.hw-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2050;
+  padding: 16px;
+}
+
+.hw-modal-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
