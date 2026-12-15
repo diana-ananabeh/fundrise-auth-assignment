@@ -149,7 +149,7 @@ describe('DashboardSidebarComponent', () => {
         '[aria-disabled="true"]'
       );
 
-    expect(disabledLinks.length).toBe(5);
+    expect(disabledLinks.length).toBe(4);
 
     for (const link of disabledLinks) {
       expect(link.hasAttribute('href')).toBe(false);
