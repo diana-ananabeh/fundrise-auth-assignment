@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+:host-context(.hw-public) .my-pledges-page {
+  min-height: 60vh;
+}
+
+:host-context(.hw-public) .page-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+:host-context(.hw-public) .pledges-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+:host-context(.hw-public) .table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:host-context(.hw-public) .table th,
+:host-context(.hw-public) .table td {
+  padding: 16px;
+}
+
+:host-context(.hw-public) .campaign-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:host-context(.hw-public) .campaign-link:hover {
+  text-decoration: underline;
+}
+
+:host-context(.hw-public) .badge {
+  padding: 7px 12px;
+  font-weight: 500;
+}
+
+:host-context(.hw-public) .btn-sm {
+  white-space: nowrap;
+}
