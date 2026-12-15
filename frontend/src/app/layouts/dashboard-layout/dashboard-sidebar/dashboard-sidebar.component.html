@@ -73,16 +73,18 @@
           </li>
 
           <li class="nav-item">
-            <span
-              class="nav-link disabled"
-              aria-disabled="true"
+            <a
+              class="nav-link"
+              routerLink="/admin/review"
+              routerLinkActive="active"
+              (click)="closeSidebar()"
             >
               <i
                 class="bi bi-clipboard-check"
                 aria-hidden="true"
               ></i>
               Campaign Review
-            </span>
+            </a>
           </li>
 
           <li class="nav-item">
