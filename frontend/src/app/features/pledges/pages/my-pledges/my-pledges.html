@@ -53,7 +53,7 @@
 
           <tbody>
             @for (pledge of pledges(); track pledge.pledgeId) {
-              <tr>
+              <tr [attr.aria-busy]="downloadingId() === pledge.pledgeId">
                 <td>
                   <a
                     class="campaign-link"
@@ -70,7 +70,7 @@
                 <td>{{ pledge.rewardTitle || 'No reward' }}</td>
 
                 <td>
-                  <span class="badge" [class]="'badge ' + badgeClass(pledge.status)">
+                  <span class="badge" [class]="badgeClass(pledge.status)">
                     {{ pledge.status }}
                   </span>
                 </td>

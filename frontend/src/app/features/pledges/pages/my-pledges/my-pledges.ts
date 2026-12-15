@@ -1,5 +1,4 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,26 +9,17 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, finalize, from, tap, ignoreElements } from 'rxjs';
 
 import type { MyPledgeResponse } from '../../../../core/models/pledge.models';
-import {
-  parseProblemDetails,
-  parseBlobProblemDetails,
-} from '../../../../core/errors';
+import { parseProblemDetails, parseBlobProblemDetails } from '../../../../core/errors';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { PledgesService } from '../../services/pledges.service';
 
 @Component({
   selector: 'app-my-pledges',
-  standalone: true,
-  imports: [
-    RouterLink,
-    CurrencyPipe,
-    DatePipe,
-    StateMessageComponent,
-  ],
+  imports: [RouterLink, CurrencyPipe, DatePipe, StateMessageComponent],
   templateUrl: './my-pledges.html',
   styleUrl: './my-pledges.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +44,7 @@ export class MyPledges implements OnInit {
 
     this.loading.set(true);
     this.error.set('');
+    this.downloadError.set('');
 
     this.pledgesService
       .getMyPledges()
@@ -81,16 +72,11 @@ export class MyPledges implements OnInit {
         return 'bg-danger';
       case 'Refunded':
         return 'bg-info text-dark';
-      default:
-        return 'bg-secondary';
     }
   }
 
   downloadReceipt(pledge: MyPledgeResponse): void {
-    if (
-      !pledge.canDownloadReceipt ||
-      this.downloadingId() !== null
-    ) {
+    if (!pledge.canDownloadReceipt || this.downloadingId() !== null) {
       return;
     }
 
@@ -100,8 +86,18 @@ export class MyPledges implements OnInit {
     this.pledgesService
       .downloadReceipt(pledge.pledgeId)
       .pipe(
+        catchError((error: unknown) => {
+          return from(parseBlobProblemDetails(error)).pipe(
+            tap((parsed) => {
+              this.downloadError.set(parsed.detail);
+            }),
+            ignoreElements(),
+          );
+        }),
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.downloadingId.set(null)),
+        finalize(() => {
+          this.downloadingId.set(null);
+        }),
       )
       .subscribe({
         next: (response) => {
@@ -122,64 +118,59 @@ export class MyPledges implements OnInit {
             pledge.pledgeId,
           );
 
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-
           try {
-            link.href = url;
-            link.download = fileName;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
 
-            document.body.appendChild(link);
-            link.click();
+            try {
+              link.href = url;
+              link.download = fileName;
 
-            this.toast.showSuccess('Receipt downloaded successfully.');
-          } finally {
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+              document.body.appendChild(link);
+              link.click();
+
+              this.toast.showSuccess('Receipt ready.');
+            } finally {
+              link.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+          } catch {
+            this.downloadError.set('Unable to start the receipt download.');
           }
-        },
-
-        error: async (error: unknown) => {
-          const parsed =
-            error instanceof HttpErrorResponse
-              ? await parseBlobProblemDetails(error)
-              : parseProblemDetails(error);
-
-          this.downloadError.set(parsed.detail);
         },
       });
   }
 
-  private getFileName(
-    disposition: string | null,
-    pledgeId: number,
-  ): string {
+  private getFileName(disposition: string | null, pledgeId: number): string {
     const fallback = `receipt-${pledgeId}.pdf`;
 
     if (!disposition) return fallback;
 
     let fileName = '';
 
-    const encoded = disposition.match(
-      /filename\*=UTF-8''([^;]+)/i,
-    );
+    const encoded = disposition.match(/(?:^|;)\s*filename\*\s*=\s*UTF-8'[^']*'([^;]+)/i);
 
     if (encoded) {
       try {
-        fileName = decodeURIComponent(encoded[1]);
+        fileName = decodeURIComponent(encoded[1].trim());
       } catch {
         return fallback;
       }
     } else {
-      const regular = disposition.match(
-        /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i,
-      );
+      const regular = disposition.match(/(?:^|;)\s*filename\s*=\s*(?:"([^"]+)"|([^;]+))/i);
 
       fileName = regular?.[1] ?? regular?.[2] ?? '';
     }
 
-    fileName = fileName
-      .replace(/[<>:"/\\|?*\x00-\x1F\x7F]/g, '_')
+    fileName = Array.from(fileName)
+      .map((char) => {
+        const code = char.charCodeAt(0);
+
+        return code < 32 || code === 127 ? '_' : char;
+      })
+      .join('')
+      .replace(/[<>:"/\\|?*]/g, '_')
+      .trim()
       .replace(/^\.+/, '')
       .trim();
 
@@ -187,6 +178,10 @@ export class MyPledges implements OnInit {
       return fallback;
     }
 
-    return fileName;
+    const baseName = fileName.slice(0, -4).trim();
+
+    if (!baseName) return fallback;
+
+    return `${Array.from(baseName).slice(0, 120).join('')}.pdf`;
   }
 }
