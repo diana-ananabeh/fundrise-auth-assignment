@@ -113,6 +113,10 @@ export class ReviewQueueComponent implements OnInit {
           this.busyId.set(null);
           this.confirmApproveItem.set(null);
           this.toast.showSuccess(`Campaign "${item.title}" approved and is now Live.`);
+          if (this.items().length === 0 && this.page() > 1) {
+            this.page.update((p) => Math.max(1, p - 1));
+          }
+          this.loadPending();
         },
         error: (err) => {
           this.busyId.set(null);
@@ -161,6 +165,10 @@ export class ReviewQueueComponent implements OnInit {
           this.busyId.set(null);
           this.closeRejectDialog();
           this.toast.showSuccess(`Campaign "${item.title}" rejected.`);
+          if (this.items().length === 0 && this.page() > 1) {
+            this.page.update((p) => Math.max(1, p - 1));
+          }
+          this.loadPending();
         },
         error: (err) => {
           this.busyId.set(null);

@@ -94,6 +94,9 @@ describe('ReviewQueueComponent', () => {
 
   it('should remove campaign from list on approve confirm via DOM', () => {
     setup();
+    reviewServiceMock.getPendingReview.mockReturnValueOnce(
+      of({ items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 1 })
+    );
     const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('button.btn-success');
     approveBtn.click();
     fixture.detectChanges();
@@ -118,6 +121,9 @@ describe('ReviewQueueComponent', () => {
 
   it('should close dialog and remove row on successful reject', () => {
     setup();
+    reviewServiceMock.getPendingReview.mockReturnValueOnce(
+      of({ items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 1 })
+    );
     fixture.nativeElement.querySelector('button.btn-danger').click();
     fixture.detectChanges();
 
@@ -177,5 +183,27 @@ describe('ReviewQueueComponent', () => {
     fixture.detectChanges();
 
     expect(reviewServiceMock.getPendingReview).toHaveBeenCalledWith(2, 10);
+  });
+
+  it('should step back to page 1 and reload when last item on page 2 is approved', () => {
+    setup();
+    reviewServiceMock.getPendingReview.mockReturnValue(
+      of({ items: [sampleCampaign], totalCount: 11, page: 1, pageSize: 10, totalPages: 2 })
+    );
+    fixture.nativeElement.querySelector('button.btn-outline-secondary').click();
+    fixture.detectChanges();
+
+    const nextBtn = Array.from(
+      fixture.nativeElement.querySelectorAll('button.btn-outline-secondary') as NodeListOf<HTMLButtonElement>
+    ).find((b) => b.textContent?.includes('Next'))!;
+    nextBtn.click();
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button.btn-success').click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.cd-modal-card button.btn-success').click();
+    fixture.detectChanges();
+
+    expect(reviewServiceMock.getPendingReview).toHaveBeenLastCalledWith(1, 10);
   });
 });
