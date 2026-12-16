@@ -1,0 +1,24 @@
+.hw-page-banner {
+  background: #1a1a2e;
+  color: #ffffff;
+  padding: 36px 0;
+}
+
+.hw-banner-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.hw-breadcrumb a {
+  color: #16a34a;
+  text-decoration: none;
+}
+
+.hw-breadcrumb .breadcrumb-item.active {
+  color: #cbd5e1;
+}
+
+.hw-follow-img {
+  height: 180px;
+  object-fit: cover;
+}

@@ -1,0 +1,92 @@
+<section class="hw-page-banner">
+  <div class="container">
+    <h1 class="hw-banner-title">Campaigns I Follow</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb hw-breadcrumb mb-0">
+        <li class="breadcrumb-item"><a routerLink="/campaigns">Campaigns</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Followed</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="container py-4">
+  @if (loading()) {
+    <div class="card border-0 shadow-sm rounded-3 p-5 text-center">
+      <div class="spinner-border text-success mx-auto" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="text-muted mt-3 mb-0">Loading followed campaigns...</p>
+    </div>
+  } @else if (error()) {
+    <div class="card border-0 shadow-sm rounded-3 p-5 text-center">
+      <i class="bi bi-exclamation-triangle text-danger fs-1"></i>
+      <h5 class="mt-3 mb-1">Something went wrong</h5>
+      <p class="text-muted mb-3">{{ error() }}</p>
+      <div>
+        <button type="button" class="btn-hw-primary" (click)="loadFollowed()">Retry</button>
+      </div>
+    </div>
+  } @else {
+    <div class="row g-4">
+      @for (c of items(); track c.campaignId) {
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden">
+            @if (c.imageUrl) {
+              <img [src]="c.imageUrl" [alt]="c.title" class="card-img-top hw-follow-img" />
+            }
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">{{ c.status }}</span>
+              </div>
+              <h5 class="fw-bold mb-2">
+                <a [routerLink]="['/campaigns', c.campaignId]" class="text-decoration-none text-dark">
+                  {{ c.title }}
+                </a>
+              </h5>
+              <p class="text-muted small mb-3">
+                <strong class="text-success">${{ c.raisedAmount | number:'1.0-0' }}</strong>
+                raised of ${{ c.goalAmount | number:'1.0-0' }}
+              </p>
+              <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                <a [routerLink]="['/campaigns', c.campaignId]" class="btn btn-outline-success btn-sm">
+                  View Campaign
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  [disabled]="unfollowingId() === c.campaignId"
+                  (click)="unfollow(c.campaignId)">
+                  <i class="bi bi-heartbreak me-1"></i> Unfollow
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div class="card border-0 shadow-sm rounded-3 p-5 text-center">
+            <i class="bi bi-heart fs-1 text-muted"></i>
+            <h5 class="mt-3 mb-1">You are not following any campaigns yet</h5>
+            <p class="text-muted mb-3">Explore live campaigns and follow the ones you care about.</p>
+            <div>
+              <a routerLink="/campaigns" class="btn-hw-primary">Explore Campaigns</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page() <= 1" (click)="prevPage()">
+          Previous
+        </button>
+        <span class="text-muted small">Page {{ page() }} of {{ totalPages() }}</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page() >= totalPages()" (click)="nextPage()">
+          Next
+        </button>
+      </div>
+    }
+  }
+</section>
