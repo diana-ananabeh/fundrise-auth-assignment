@@ -319,6 +319,8 @@ describe('Register', () => {
       .toBe('An account with this email already exists.');
     expect(fixture.nativeElement.querySelector('#email-error').textContent)
       .toContain('An account with this email already exists.');
+    expect(component.apiError()).toBe('');
+    expect(fixture.nativeElement.querySelector('.register-error')).toBeNull();
     expect(submitButton().disabled).toBe(true);
     expect(component.isSubmitting()).toBe(false);
     expect(router.navigate).not.toHaveBeenCalled();
@@ -379,5 +381,104 @@ describe('Register', () => {
     expect(component.isSubmitting()).toBe(false);
     expect(router.navigate).not.toHaveBeenCalled();
     expect(toast.showSuccess).not.toHaveBeenCalled();
+  });
+
+  // Commit 4: password visibility and error handling
+  it('should mask both password fields by default', () => {
+    expect(fixture.nativeElement.querySelector('#password').type).toBe('password');
+    expect(fixture.nativeElement.querySelector('#confirmPassword').type).toBe('password');
+  });
+
+  it('should toggle password visibility independently without submitting', () => {
+    fillForm();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('[aria-controls="password"]');
+    button.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#password').type).toBe('text');
+    expect(fixture.nativeElement.querySelector('#confirmPassword').type).toBe('password');
+    expect(button.getAttribute('aria-label')).toBe('Hide password');
+    button.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#password').type).toBe('password');
+    httpMock.expectNone(endpoint);
+    expect(component.registerForm.getRawValue()).toEqual(validForm);
+  });
+
+  it('should toggle confirmation visibility independently without submitting', () => {
+    fillForm();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('[aria-controls="confirmPassword"]');
+    button.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#confirmPassword').type).toBe('text');
+    expect(fixture.nativeElement.querySelector('#password').type).toBe('password');
+    expect(button.getAttribute('aria-label')).toBe('Hide confirmation password');
+    button.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#confirmPassword').type).toBe('password');
+    httpMock.expectNone(endpoint);
+    expect(component.registerForm.getRawValue()).toEqual(validForm);
+  });
+
+  it('should mask both passwords and disable visibility controls during submission', () => {
+    fillForm();
+    component.togglePassword();
+    component.toggleConfirmPassword();
+    component.onSubmit();
+    fixture.detectChanges();
+    expect(component.showPassword()).toBe(false);
+    expect(component.showConfirmPassword()).toBe(false);
+    const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('.password-toggle');
+    expect(buttons.length).toBe(2);
+    expect(Array.from(buttons).every(button => button.disabled)).toBe(true);
+    expect(fixture.nativeElement.querySelector('#password').type).toBe('password');
+    expect(fixture.nativeElement.querySelector('#confirmPassword').type).toBe('password');
+    component.togglePassword();
+    component.toggleConfirmPassword();
+    expect(component.showPassword()).toBe(false);
+    expect(component.showConfirmPassword()).toBe(false);
+    httpMock.expectOne(endpoint).error(new ProgressEvent('error'));
+    fixture.detectChanges();
+    expect(Array.from(buttons).every(button => !button.disabled)).toBe(true);
+  });
+
+  it('should clear a stale general API error when the user edits the form', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).error(new ProgressEvent('error'));
+    expect(component.apiError()).toContain('Unable to connect');
+    component.registerForm.controls.fullName.setValue('Corrected Name');
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(component.apiError()).toBe('');
+    expect(fixture.nativeElement.querySelector('.register-error')).toBeNull();
+  });
+
+  it('should preserve the duplicate email error when an unrelated field changes', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Email already exists.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+    component.registerForm.controls.fullName.setValue('Corrected Name');
+    expect(component.registerForm.controls.email.hasError('server')).toBe(true);
+    expect(component.registerForm.invalid).toBe(true);
+    component.registerForm.controls.email.setValue('corrected@example.com');
+    expect(component.registerForm.controls.email.hasError('server')).toBe(false);
+    expect(component.registerForm.valid).toBe(true);
+  });
+
+  it.each([502, 503, 504])('should show a safe message for HTTP %s', (status) => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Internal diagnostic information' },
+      { status, statusText: 'Server Error' }
+    );
+    fixture.detectChanges();
+    expect(component.apiError()).toBe('A server error occurred. Please try again later.');
+    expect(component.isSubmitting()).toBe(false);
+    expect(submitButton().disabled).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });

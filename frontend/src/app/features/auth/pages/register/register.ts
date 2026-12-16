@@ -97,6 +97,9 @@ export class Register {
   readonly isSubmitting = signal(false);
   readonly apiError = signal('');
 
+  readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
+
   // ==========================================
   // Registration Reactive Form
   // ==========================================
@@ -153,6 +156,36 @@ export class Register {
       validators: passwordsMatchValidator,
     }
   );
+
+  constructor() {
+    this.registerForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.isSubmitting()) {
+          this.apiError.set('');
+        }
+      });
+  }
+
+  // ==========================================
+  // Password visibility controls
+  // ==========================================
+
+  togglePassword(): void {
+    if (this.isSubmitting()) {
+      return;
+    }
+
+    this.showPassword.update(value => !value);
+  }
+
+  toggleConfirmPassword(): void {
+    if (this.isSubmitting()) {
+      return;
+    }
+
+    this.showConfirmPassword.update(value => !value);
+  }
 
   // ==========================================
   // Field-level validation messages
@@ -248,6 +281,8 @@ export class Register {
       password: formValue.password,
     };
 
+    this.showPassword.set(false);
+    this.showConfirmPassword.set(false);
     this.isSubmitting.set(true);
 
     this.auth
@@ -259,6 +294,10 @@ export class Register {
       .subscribe({
         next: () => {
           this.registerForm.reset();
+
+          this.showPassword.set(false);
+          this.showConfirmPassword.set(false);
+          this.apiError.set('');
 
           this.toast.showSuccess(
             'Registration successful. Please sign in.'
@@ -278,48 +317,53 @@ export class Register {
   // ==========================================
 
   private handleRegistrationError(error: unknown): void {
+    if (!(error instanceof HttpErrorResponse)) {
+      this.apiError.set(
+        'An unexpected error occurred. Please try again.'
+      );
+      return;
+    }
+
+    if (error.status === 0) {
+      this.apiError.set(
+        'Unable to connect to the server. Please try again.'
+      );
+      return;
+    }
+
+    if (error.status >= 500 && error.status < 600) {
+      this.apiError.set(
+        'A server error occurred. Please try again later.'
+      );
+      return;
+    }
+
+    if (error.status === 409) {
+      const emailControl = this.registerForm.controls.email;
+
+      emailControl.setErrors({
+        ...(emailControl.errors ?? {}),
+        server: 'An account with this email already exists.',
+      });
+
+      emailControl.markAsTouched();
+
+      // Display the duplicate email error only beneath
+      // the email field instead of displaying it twice.
+      this.apiError.set('');
+      return;
+    }
+
     const parsed = parseProblemDetails(error);
 
-    applyFieldErrors(
-      this.registerForm,
-      parsed.fieldErrors
-    );
+    if (error.status === 400) {
+      applyFieldErrors(
+        this.registerForm,
+        parsed.fieldErrors
+      );
 
-    if (error instanceof HttpErrorResponse) {
-      switch (error.status) {
-        case 0:
-          this.apiError.set(
-            'Unable to connect to the server. Please try again.'
-          );
-          return;
-
-        case 400:
-          this.apiError.set(parsed.detail);
-          return;
-
-        case 409:
-          this.registerForm.controls.email.setErrors({
-            ...(this.registerForm.controls.email.errors ?? {}),
-            server: 'An account with this email already exists.',
-          });
-
-          this.registerForm.controls.email.markAsTouched();
-
-          this.apiError.set(
-            'An account with this email already exists.'
-          );
-          return;
-
-        case 500:
-          this.apiError.set(
-            'A server error occurred. Please try again later.'
-          );
-          return;
-
-        default:
-          this.apiError.set(parsed.detail);
-          return;
-      }
+      this.apiError.set(parsed.detail);
+      return;
     }
 
     this.apiError.set(parsed.detail);
