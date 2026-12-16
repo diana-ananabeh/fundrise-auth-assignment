@@ -130,7 +130,13 @@
               When FE-23 lands, show the owner post-update form here for
               Live / Successful / Failed campaigns owned by the current user.
             -->
-            <!-- FE-23: post-update form -->
+            <app-post-update-form
+              [campaignId]="c.id"
+              [ownerId]="c.ownerId"
+              [currentUserId]="currentUserId()"
+              [status]="c.status"
+              (updatePosted)="retry()"
+            />
           </div>
 
           @if (c.updates.length === 0) {
