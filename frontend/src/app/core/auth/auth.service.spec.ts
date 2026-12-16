@@ -19,8 +19,12 @@ import { AuthService } from './auth.service';
 
 import type {
   LoginResponse,
-  OwnerUpgradeResponse
+  OwnerUpgradeResponse,
+  RegisterRequest,
+  RegisterResponse
 } from '../models/auth.models';
+
+import { SKIP_ERROR_TOAST } from '../http/context-tokens';
 
 import { environment } from '../../../environments/environment';
 
@@ -638,5 +642,89 @@ describe('AuthService', () => {
 
     // The destroyed service no longer reacts.
     expect(service.session()).not.toBeNull();
+  });
+
+  // ---- FE-11: registration does not create a session ----
+
+  const registration: RegisterRequest = {
+    fullName: 'Test Backer',
+    email: 'register@example.com',
+    phoneNumber: '0791234567',
+    password: 'Test@12345'
+  };
+
+  const registered: RegisterResponse = {
+    id: 42,
+    fullName: registration.fullName,
+    email: registration.email,
+    phoneNumber: registration.phoneNumber,
+    role: 'Backer',
+    createdAt: '2026-12-16T00:00:00Z'
+  };
+
+  it('should register through the API without creating a session', () => {
+    const service = TestBed.inject(AuthService);
+    const next = vi.fn();
+
+    service.register(registration).subscribe(next);
+
+    const request = httpMock.expectOne(
+      `${environment.apiUrl}/auth/register`
+    );
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(registration);
+    expect(request.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+
+    request.flush(registered, {
+      status: 201,
+      statusText: 'Created'
+    });
+
+    expect(next).toHaveBeenCalledWith(registered);
+    expect(service.session()).toBeNull();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.token()).toBeNull();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+    httpMock.expectNone(`${environment.apiUrl}/auth/login`);
+  });
+
+  it('should propagate duplicate email errors without creating a session', () => {
+    const service = TestBed.inject(AuthService);
+    const next = vi.fn();
+    const error = vi.fn();
+
+    service.register(registration).subscribe({ next, error });
+
+    httpMock.expectOne(`${environment.apiUrl}/auth/register`).flush(
+      { detail: 'Email already exists.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+
+    expect(next).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: 409,
+        error: { detail: 'Email already exists.' }
+      })
+    );
+    expect(service.session()).toBeNull();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  it('should not overwrite an existing session during registration', () => {
+    const service = TestBed.inject(AuthService);
+    const original = createSession();
+
+    service.saveSession(original);
+    service.register(registration).subscribe();
+
+    httpMock.expectOne(`${environment.apiUrl}/auth/register`).flush(
+      registered,
+      { status: 201, statusText: 'Created' }
+    );
+
+    expect(service.session()).toEqual(original);
+    expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual(original);
   });
 });
