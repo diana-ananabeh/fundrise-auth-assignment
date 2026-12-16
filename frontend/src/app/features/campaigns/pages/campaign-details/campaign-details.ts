@@ -24,6 +24,7 @@ import {
 } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import { FollowButtonComponent } from '../../../social/components/follow-button/follow-button.component';
 import { parseProblemDetails } from '../../../../core/errors';
 import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 import type {
@@ -70,6 +71,7 @@ type PageState =
     ProgressBarComponent,
     StateMessageComponent,
     StatusBadgeComponent,
+    FollowButtonComponent,
   ],
   templateUrl: './campaign-details.html',
   styleUrl: './campaign-details.css',
