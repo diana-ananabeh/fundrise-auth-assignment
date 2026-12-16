@@ -1,5 +1,5 @@
 
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -66,7 +66,6 @@ type PageState =
   standalone: true,
   imports: [
     CurrencyPipe,
-    DatePipe,
     RouterLink,
     ProgressBarComponent,
     StateMessageComponent,

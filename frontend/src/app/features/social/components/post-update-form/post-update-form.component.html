@@ -29,6 +29,8 @@
             <div class="invalid-feedback">Title is required.</div>
           } @else if (form.controls.title.touched && form.controls.title.hasError('maxlength')) {
             <div class="invalid-feedback">Title cannot exceed 200 characters.</div>
+          } @else if (form.controls.title.hasError('server')) {
+            <div class="invalid-feedback">{{ form.controls.title.errors?.['server'] }}</div>
           }
         </div>
 
@@ -46,6 +48,8 @@
           ></textarea>
           @if (form.controls.text.touched && form.controls.text.hasError('required')) {
             <div class="invalid-feedback">Update text is required.</div>
+          } @else if (form.controls.text.hasError('server')) {
+            <div class="invalid-feedback">{{ form.controls.text.errors?.['server'] }}</div>
           }
         </div>
 
@@ -65,6 +69,8 @@
             <div class="invalid-feedback">Image URL cannot exceed 500 characters.</div>
           } @else if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')) {
             <div class="invalid-feedback">Please enter a valid http:// or https:// URL.</div>
+          } @else if (form.controls.imageUrl.hasError('server')) {
+            <div class="invalid-feedback">{{ form.controls.imageUrl.errors?.['server'] }}</div>
           }
         </div>
 
