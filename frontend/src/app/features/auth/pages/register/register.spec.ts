@@ -481,4 +481,152 @@ describe('Register', () => {
     expect(submitButton().disabled).toBe(false);
     expect(router.navigate).not.toHaveBeenCalled();
   });
+  // ==========================================
+  // Commit 5: Final acceptance criteria tests
+  // ==========================================
+
+  it('should accept a password of exactly 8 characters', () => {
+    const control = component.registerForm.controls.password;
+
+    control.setValue('abcd1234');
+
+    expect(control.valid).toBe(true);
+  });
+
+  it('should reject a password of exactly 7 characters', () => {
+    const control = component.registerForm.controls.password;
+
+    control.setValue('abc1234');
+
+    expect(control.hasError('minlength')).toBe(true);
+  });
+
+  it('should accept 18 emojis within the 72-byte limit', () => {
+    const control = component.registerForm.controls.password;
+
+    control.setValue('😀'.repeat(18));
+
+    expect(control.valid).toBe(true);
+  });
+
+  it('should reject a phone number with leading whitespace', () => {
+    const control =
+      component.registerForm.controls.phoneNumber;
+
+    control.setValue(' 0791234567');
+
+    expect(control.hasError('pattern')).toBe(true);
+  });
+
+  it('should reject a phone number with trailing whitespace', () => {
+    const control =
+      component.registerForm.controls.phoneNumber;
+
+    control.setValue('0791234567 ');
+
+    expect(control.hasError('pattern')).toBe(true);
+  });
+
+  it('should reject a phone number with a trailing newline', () => {
+    const control =
+      component.registerForm.controls.phoneNumber;
+
+    control.setValue('0791234567\n');
+
+    expect(control.hasError('pattern')).toBe(true);
+  });
+
+  it('should reject an empty confirmation password', () => {
+    component.registerForm.setValue({
+      ...validForm,
+      confirmPassword: '',
+    });
+
+    expect(
+      component.registerForm.controls.confirmPassword
+        .hasError('required')
+    ).toBe(true);
+
+    expect(component.registerForm.invalid).toBe(true);
+  });
+
+  it('should revalidate confirmation when the original password changes', () => {
+    fillForm();
+
+    component.registerForm.controls.password
+      .setValue('Different123');
+
+    expect(
+      component.registerForm.hasError('passwordMismatch')
+    ).toBe(true);
+
+    component.registerForm.controls.confirmPassword
+      .setValue('Different123');
+
+    expect(
+      component.registerForm.hasError('passwordMismatch')
+    ).toBe(false);
+
+    expect(component.registerForm.valid).toBe(true);
+  });
+
+  it('should not store authentication data while registration is pending', () => {
+    fillForm();
+
+    component.onSubmit();
+
+    expect(component.isSubmitting()).toBe(true);
+    expect(auth.session()).toBeNull();
+    expect(auth.token()).toBeNull();
+
+    expect(
+      localStorage.getItem('fundrise_session')
+    ).toBeNull();
+
+    httpMock.expectOne(endpoint).flush(response, {
+      status: 201,
+      statusText: 'Created',
+    });
+
+    expect(
+      localStorage.getItem('fundrise_session')
+    ).toBeNull();
+  });
+
+  it('should not create a session after failed registration', () => {
+    fillForm();
+
+    component.onSubmit();
+
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Email already exists.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(auth.session()).toBeNull();
+    expect(auth.token()).toBeNull();
+
+    expect(
+      localStorage.getItem('fundrise_session')
+    ).toBeNull();
+
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should cancel a pending registration request when destroyed', () => {
+    fillForm();
+
+    component.onSubmit();
+
+    const request = httpMock.expectOne(endpoint);
+
+    fixture.destroy();
+
+    expect(request.cancelled).toBe(true);
+    expect(component.isSubmitting()).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(toast.showSuccess).not.toHaveBeenCalled();
+  });
+
 });
