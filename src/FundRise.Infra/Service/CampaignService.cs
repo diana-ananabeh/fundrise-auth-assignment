@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FundRise.Core.Constants;
 using FundRise.Core.DTOs;
 using FundRise.Core.DTOs.Campaigns;
@@ -345,7 +345,8 @@ public class CampaignService(
             throw new ExternalServiceException(
                 $"Campaign {campaign.Id} was cancelled, but its refunds could not be queued. " +
                 "The campaign stays Cancelled. Queue the refunds again with POST /api/dev/refunds/" +
-                $"{campaign.Id}.");
+                $"{campaign.Id}.",
+                "CAMPAIGN_CANCELLED_REFUND_QUEUE_FAILED");
         }
 
         return campaign.ToResponse();

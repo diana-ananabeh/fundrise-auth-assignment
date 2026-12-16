@@ -230,5 +230,6 @@ public class CampaignServiceCancelTests
         Assert.Equal(new[] { "saved", "notified" }, log);
         Assert.Contains("7", exception.Message);
         Assert.Contains("refunds could not be queued", exception.Message);
+        Assert.Equal("CAMPAIGN_CANCELLED_REFUND_QUEUE_FAILED", exception.Code);
     }
 }

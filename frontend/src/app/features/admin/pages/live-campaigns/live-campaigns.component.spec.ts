@@ -631,10 +631,8 @@ describe('LiveCampaignsComponent', () => {
           new HttpErrorResponse({
             status: 502,
             error: {
-              detail:
-                'Campaign 6 was cancelled, but its refunds could not be queued. ' +
-                'The campaign stays Cancelled. Queue the refunds again with ' +
-                'POST /api/dev/refunds/6.',
+              code: 'CAMPAIGN_CANCELLED_REFUND_QUEUE_FAILED',
+              detail: 'Refund scheduling failed.',
             },
           }),
       ),
@@ -672,7 +670,7 @@ describe('LiveCampaignsComponent', () => {
           new HttpErrorResponse({
             status: 502,
             error: {
-              detail: 'Bad gateway.',
+              detail: 'The campaign stays Cancelled.',
             },
           }),
       ),

@@ -197,11 +197,9 @@ export class LiveCampaignsComponent {
 
         error: (err: unknown) => {
           if (err instanceof HttpErrorResponse && err.status === 502) {
-            const detail = parseProblemDetails(err).detail;
-
             // The backend saves the Cancelled status before queueing refunds.
             // Only treat this specific response as a confirmed cancellation.
-            if (detail.includes('The campaign stays Cancelled.')) {
+            if (err.error?.code === 'CAMPAIGN_CANCELLED_REFUND_QUEUE_FAILED') {
               this.selected.set(null);
               this.cancelError.set(null);
 

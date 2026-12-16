@@ -23,4 +23,9 @@ public class ConflictException(string message) : AppException(message);
 public class InvalidFileException(string message) : AppException(message);
 
 // 502: an outside service failed (PayPal, SMTP)
-public class ExternalServiceException(string message) : AppException(message);
+public class ExternalServiceException(
+    string message,
+    string? code = null) : AppException(message)
+{
+    public string? Code { get; } = code;
+}
