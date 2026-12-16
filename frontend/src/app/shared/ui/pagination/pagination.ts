@@ -1,3 +1,4 @@
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,13 +16,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaginationComponent {
-  /** Current page number (one-based). */
   readonly page = input.required<number>();
-
-  /** Number of available pages. Zero represents an empty result set. */
   readonly totalPages = input.required<number>();
+  readonly disabled = input(false);
 
-  /** Emits the requested page; the parent remains responsible for loading data. */
   readonly pageChange = output<number>();
 
   protected readonly pageCount = computed(() =>
@@ -42,11 +40,14 @@ export class PaginationComponent {
   });
 
   protected readonly isPreviousDisabled = computed(
-    () => this.currentPage() <= 1
+    () => this.disabled() || this.currentPage() <= 1
   );
 
   protected readonly isNextDisabled = computed(
-    () => this.pageCount() === 0 || this.currentPage() >= this.pageCount()
+    () =>
+      this.disabled() ||
+      this.pageCount() === 0 ||
+      this.currentPage() >= this.pageCount()
   );
 
   protected goToPrevious(): void {

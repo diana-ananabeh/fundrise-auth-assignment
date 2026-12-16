@@ -225,4 +225,61 @@ describe('DashboardSidebarComponent', () => {
 
     expect(closed).toBe(true);
   });
+  it('should render and activate the Live Campaigns link and close the sidebar', async () => {
+  role.set('Admin');
+
+  const router = TestBed.inject(
+    (await import('@angular/router')).Router
+  );
+
+  router.resetConfig([
+    {
+      path: 'admin',
+      children: [
+        {
+          path: 'campaigns',
+          children: [],
+        },
+      ],
+    },
+  ]);
+
+  await fixture.whenStable();
+
+  const link: HTMLAnchorElement =
+    fixture.nativeElement.querySelector(
+      'a[href="/admin/campaigns"]'
+    );
+
+  expect(link).not.toBeNull();
+  expect(link.getAttribute('href')).toBe('/admin/campaigns');
+  expect(link.textContent).toContain('Live Campaigns');
+
+  let closed = false;
+
+  component.sidebarClose.subscribe(() => {
+    closed = true;
+  });
+
+  link.click();
+
+  await fixture.whenStable();
+
+  expect(router.url).toBe('/admin/campaigns');
+  expect(link.classList.contains('active')).toBe(true);
+  expect(closed).toBe(true);
+});
+it('should hide the Live Campaigns link from non-admin users', async () => {
+  for (const currentRole of ['Backer', 'CampaignOwner', null] as const) {
+    role.set(currentRole);
+
+    await fixture.whenStable();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'a[href="/admin/campaigns"]'
+      )
+    ).toBeNull();
+  }
+});
 });

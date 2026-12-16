@@ -1,4 +1,5 @@
-﻿:host-context(.concept-dashboard) .live-campaigns .campaign-title {
+
+:host-context(.concept-dashboard) .live-campaigns .campaign-title {
   min-width: 180px;
   overflow-wrap: anywhere;
 }
@@ -11,9 +12,7 @@
   vertical-align: middle;
 }
 
-:host-context(.concept-dashboard) .live-campaigns fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+.live-campaigns__refresh-status {
+  min-height: 24px;
+  font-size: 0.875rem;
 }

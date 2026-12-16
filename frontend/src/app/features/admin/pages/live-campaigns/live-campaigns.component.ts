@@ -1,4 +1,5 @@
-﻿import { CurrencyPipe, DatePipe } from '@angular/common';
+
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,17 +9,26 @@ import type { CampaignListItemResponse } from '../../../../core/models/campaign.
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
+import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
 import { AdminCampaignsService } from '../../services/admin-campaigns.service';
 
 @Component({
-  selector: 'app-live-campaigns',
+  selector: 'app-live-campaigns.component',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, ConfirmDialogComponent, PaginationComponent],
-  templateUrl: './live-campaigns.html',
-  styleUrl: './live-campaigns.css',
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    ConfirmDialogComponent,
+    PaginationComponent,
+    StateMessageComponent,
+    StatusBadgeComponent,
+  ],
+  templateUrl: './live-campaigns.component.html',
+  styleUrl: './live-campaigns.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LiveCampaigns {
+export class LiveCampaignsComponent {
   private readonly service = inject(AdminCampaignsService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -43,13 +53,10 @@ export class LiveCampaigns {
         switchMap(() => {
           this.loading.set(true);
           this.error.set(null);
-          this.rows.set([]);
 
           return this.service.getLiveCampaigns(this.page(), this.pageSize).pipe(
             catchError((err: unknown) => {
               this.error.set(this.errorMessage(err));
-              this.totalPages.set(0);
-              this.totalCount.set(0);
               this.loading.set(false);
               return EMPTY;
             }),
@@ -76,6 +83,11 @@ export class LiveCampaigns {
 
   reload(): void {
     if (this.busyId() !== null) return;
+
+    if (this.selected() === null) {
+      this.cancelError.set(null);
+    }
+
     this.reload$.next();
   }
 
@@ -99,6 +111,7 @@ export class LiveCampaigns {
   openCancel(row: CampaignListItemResponse): void {
     if (
       this.loading() ||
+      this.error() !== null ||
       this.busyId() !== null ||
       this.selected() !== null ||
       row.status !== 'Live' ||
@@ -112,17 +125,34 @@ export class LiveCampaigns {
   }
 
   closeDialog(): void {
+    if (this.busyId() !== null) return;
+
     this.selected.set(null);
+    this.cancelError.set(null);
   }
 
   confirmCancel(reason: string): void {
     const row = this.selected();
 
-    if (!row || this.busyId() !== null) return;
+    if (!row || this.busyId() !== null || this.loading()) return;
+
+    this.cancelError.set(null);
+
+    if (this.error() !== null) {
+      this.cancelError.set(
+        'Campaign status could not be verified. Close this dialog and refresh the list before retrying.',
+      );
+      return;
+    }
+
+    if (!this.rows().some((item) => item.id === row.id && item.status === 'Live')) {
+      this.cancelError.set(
+        'This campaign is no longer available in the live campaigns list. Close this dialog and refresh the list.',
+      );
+      return;
+    }
 
     const trimmedReason = reason.trim();
-    this.selected.set(null);
-    this.cancelError.set(null);
 
     if (!trimmedReason) {
       this.cancelError.set('Cancellation reason is required.');
@@ -139,6 +169,8 @@ export class LiveCampaigns {
     this.service
       .cancel(row.id, trimmedReason)
       .pipe(
+        // Leaving the page aborts the client request, but the server may
+        // still complete the cancellation. Reload the list on the next visit.
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.busyId.set(null)),
       )
@@ -148,11 +180,13 @@ export class LiveCampaigns {
             this.cancelError.set(
               'Cancellation could not be confirmed. Check the campaign status before retrying.',
             );
+
             this.reload$.next();
             return;
           }
 
-          this.rows.update((rows) => rows.filter((item) => item.id !== row.id));
+          this.selected.set(null);
+          this.cancelError.set(null);
 
           this.toast.showSuccess(
             `Campaign "${row.title}" cancelled. Refunds are processed separately in the background.`,
@@ -160,10 +194,31 @@ export class LiveCampaigns {
 
           this.reload$.next();
         },
-        error: (err: unknown) => {
-          this.cancelError.set(this.errorMessage(err));
 
-          // Reconcile the list instead of automatically retrying a mutation.
+        error: (err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 502) {
+            const detail = parseProblemDetails(err).detail;
+
+            // The backend saves the Cancelled status before queueing refunds.
+            // Only treat this specific response as a confirmed cancellation.
+            if (detail.includes('The campaign stays Cancelled.')) {
+              this.selected.set(null);
+              this.cancelError.set(null);
+
+              this.toast.showError(
+                `Campaign "${row.title}" was cancelled, but refunds could not be queued. Contact engineering.`,
+              );
+            } else {
+              this.cancelError.set(
+                'Cancellation could not be confirmed. Contact engineering before retrying.',
+              );
+            }
+          } else {
+            this.cancelError.set(this.errorMessage(err));
+          }
+
+          // Reconcile the list without retrying the mutation automatically.
+          // Keep the dialog open on unconfirmed cancellation failures.
           this.reload$.next();
         },
       });

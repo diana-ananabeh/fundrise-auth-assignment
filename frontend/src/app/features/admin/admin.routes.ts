@@ -1,4 +1,4 @@
-﻿import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
 /**
  * The entire admin route tree is protected in app.routes.ts
@@ -10,24 +10,24 @@ export const ADMIN_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Live Campaigns | FundRise',
     loadComponent: () =>
-      import('./pages/live-campaigns/live-campaigns').then((m) => m.LiveCampaigns),
+      import('./pages/live-campaigns/live-campaigns.component').then((m) => m.LiveCampaignsComponent),
   },
   {
     path: 'dashboard',
     pathMatch: 'full',
     title: 'Admin Dashboard | FundRise',
-    children: [],
+    children: []
   },
   {
     path: 'review',
     title: 'Admin Review Queue | FundRise',
     loadComponent: () =>
-      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
+      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent)
   },
   {
     path: 'campaigns/:id/review',
     title: 'Admin Review Queue | FundRise',
     loadComponent: () =>
-      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
-  },
+      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent)
+  }
 ];
