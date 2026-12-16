@@ -1,0 +1,18 @@
+@if (auth.role() === 'Admin') {
+  <!-- Admin cannot follow campaigns -->
+} @else if (!auth.isLoggedIn()) {
+  <a routerLink="/login" class="btn btn-outline-success btn-sm">
+    <i class="bi bi-heart me-1"></i> Log in to follow
+  </a>
+} @else {
+  <button
+    type="button"
+    class="btn btn-sm"
+    [class.btn-success]="following()"
+    [class.btn-outline-success]="!following()"
+    [disabled]="pending()"
+    (click)="toggle()">
+    <i class="bi me-1" [class.bi-heart-fill]="following()" [class.bi-heart]="!following()"></i>
+    {{ following() ? 'Following' : 'Follow' }}
+  </button>
+}
