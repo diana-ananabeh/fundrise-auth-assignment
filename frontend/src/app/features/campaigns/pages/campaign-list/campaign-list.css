@@ -1,0 +1,75 @@
+/* FE-15 Campaign List — Hopewell visual language
+   Uses tokens already defined on .hw-public (public layout).
+   Local classes are prefixed with cl- to stay scoped to this page. */
+
+:host {
+  display: block;
+}
+
+.cl-header .section-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--clr-text, #0f172a);
+}
+
+.cl-filters {
+  border-radius: var(--radius, 20px);
+  background: var(--clr-surface, #ffffff);
+  box-shadow: var(--shadow-soft, 0 10px 30px -10px rgba(15, 23, 42, 0.12));
+}
+
+.cl-filters .form-control,
+.cl-filters .form-select {
+  border-radius: 12px;
+  border-color: #e2e8f0;
+  font-size: 0.95rem;
+}
+
+.cl-filters .input-group-text {
+  border-radius: 12px 0 0 12px;
+  border-color: #e2e8f0;
+}
+
+.cl-filters .input-group .form-control {
+  border-radius: 0 12px 12px 0;
+}
+
+.cl-filters .form-control:focus,
+.cl-filters .form-select:focus {
+  border-color: var(--clr-primary, #16a34a);
+  box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.15);
+}
+
+.cl-filters .form-check-input:checked {
+  background-color: var(--clr-primary, #16a34a);
+  border-color: var(--clr-primary, #16a34a);
+}
+
+.cl-filters .btn-link {
+  color: var(--clr-primary-dark, #0f7a37);
+  font-weight: 600;
+}
+
+.cl-filters .btn-link:hover {
+  color: var(--clr-primary, #16a34a);
+}
+
+.cl-summary {
+  font-family: var(--font-body, "Nunito Sans", sans-serif);
+}
+
+.cl-pagination {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1rem;
+}
+
+/* Soft card lift already handled by app-campaign-card; keep grid breathing room. */
+.cl-grid {
+  min-height: 8rem;
+}
+
+@media (max-width: 575.98px) {
+  .cl-filters .card-body {
+    padding: 1rem !important;
+  }
+}
