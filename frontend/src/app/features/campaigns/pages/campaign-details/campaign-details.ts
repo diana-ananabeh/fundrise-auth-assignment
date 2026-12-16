@@ -57,7 +57,8 @@ type PageState =
  *
  * Integration seams:
  * - FE-25 / FR-16: Back / pledge panel.
- * - FE-23: Follow campaign integration.
+ * - FE-22: Follow campaign integration.
+ * - FE-23: Post-update form.
  */
 @Component({
   selector: 'app-campaign-details',

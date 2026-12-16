@@ -88,8 +88,26 @@
 }
 
 /* ---------- Panels ---------- */
+/* Override shared .cause-card { height: 100% } from the public list grid.
+   On the details page, Story / Updates / sidebar cards must size to content
+   so they do not stretch and push or obscure the footer. */
+.cd-panel.cause-card {
+  height: auto;
+}
+
+.cd-panel.cause-card:hover {
+  /* Large content panels should not lift on hover like list cards. */
+  transform: none;
+  box-shadow: var(--shadow-soft, 0 10px 30px -10px rgba(15, 23, 42, 0.12));
+}
+
 .cd-panel {
   overflow: hidden;
+}
+
+/* Keep the page content above the footer with clear separation. */
+.campaign-details {
+  padding-bottom: 1rem;
 }
 
 .cd-section-heading {
