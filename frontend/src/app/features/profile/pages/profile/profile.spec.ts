@@ -11,12 +11,14 @@ import {
   it,
   expect,
   beforeEach,
+  afterEach,
   vi,
 } from 'vitest';
 
 import { Profile } from './profile';
 import { ProfileService } from '../../services/profile.service';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { environment } from '../../../../../environments/environment';
 
 import type {
   ProfileResponse,
@@ -39,6 +41,7 @@ describe('Profile', () => {
   const profileService = {
     getProfile: vi.fn<ProfileService['getProfile']>(),
     updateProfile: vi.fn<ProfileService['updateProfile']>(),
+    uploadPhoto: vi.fn<ProfileService['uploadPhoto']>(),
   };
 
   const toastService = {
@@ -55,6 +58,7 @@ describe('Profile', () => {
 
     await TestBed.configureTestingModule({
       imports: [Profile],
+
       providers: [
         {
           provide: ProfileService,
@@ -73,6 +77,10 @@ describe('Profile', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  // ==========================================
+  // Profile loading and display
+  // ==========================================
 
   it('should create the profile component', () => {
     createComponent();
@@ -99,7 +107,8 @@ describe('Profile', () => {
         phoneNumber: profile.phoneNumber,
       });
 
-    expect(component.profileForm.pristine).toBe(true);
+    expect(component.profileForm.pristine)
+      .toBe(true);
   });
 
   it('should display the user initials', () => {
@@ -125,15 +134,18 @@ describe('Profile', () => {
   it('should display email and role as read-only', () => {
     createComponent();
 
-    const element = fixture.nativeElement as HTMLElement;
+    const element =
+      fixture.nativeElement as HTMLElement;
 
-    const email = element.querySelector<HTMLInputElement>(
-      '#email',
-    );
+    const email =
+      element.querySelector<HTMLInputElement>(
+        '#email',
+      );
 
-    const role = element.querySelector<HTMLInputElement>(
-      '#role',
-    );
+    const role =
+      element.querySelector<HTMLInputElement>(
+        '#role',
+      );
 
     expect(email?.readOnly).toBe(true);
     expect(email?.value).toBe(profile.email);
@@ -141,6 +153,10 @@ describe('Profile', () => {
     expect(role?.readOnly).toBe(true);
     expect(role?.value).toBe('Backer');
   });
+
+  // ==========================================
+  // Profile updates
+  // ==========================================
 
   it('should update valid profile information', () => {
     createComponent();
@@ -168,7 +184,8 @@ describe('Profile', () => {
         phoneNumber: '0781234567',
       });
 
-    expect(component.profile()).toEqual(updatedProfile);
+    expect(component.profile())
+      .toEqual(updatedProfile);
 
     expect(toastService.showSuccess)
       .toHaveBeenCalledWith(
@@ -176,7 +193,9 @@ describe('Profile', () => {
       );
 
     expect(component.saving()).toBe(false);
-    expect(component.profileForm.pristine).toBe(true);
+
+    expect(component.profileForm.pristine)
+      .toBe(true);
   });
 
   it('should trim editable values before saving', () => {
@@ -203,13 +222,18 @@ describe('Profile', () => {
       });
   });
 
+  // ==========================================
+  // Profile validation
+  // ==========================================
+
   it('should not submit an empty full name', () => {
     createComponent();
 
     component.fullName.setValue('');
     component.saveProfile();
 
-    expect(component.fullName.invalid).toBe(true);
+    expect(component.fullName.invalid)
+      .toBe(true);
 
     expect(profileService.updateProfile)
       .not.toHaveBeenCalled();
@@ -221,7 +245,8 @@ describe('Profile', () => {
     component.fullName.setValue('   ');
     component.saveProfile();
 
-    expect(component.fullName.invalid).toBe(true);
+    expect(component.fullName.invalid)
+      .toBe(true);
 
     expect(profileService.updateProfile)
       .not.toHaveBeenCalled();
@@ -233,7 +258,8 @@ describe('Profile', () => {
     component.phoneNumber.setValue('12345');
     component.saveProfile();
 
-    expect(component.phoneNumber.invalid).toBe(true);
+    expect(component.phoneNumber.invalid)
+      .toBe(true);
 
     expect(profileService.updateProfile)
       .not.toHaveBeenCalled();
@@ -243,21 +269,28 @@ describe('Profile', () => {
     '0791234567',
     '+962791234567',
     '079-123-4567',
-  ])('should accept the phone format %s', (phone) => {
-    createComponent();
+  ])(
+    'should accept the phone format %s',
+    (phone) => {
+      createComponent();
 
-    component.phoneNumber.setValue(phone);
+      component.phoneNumber.setValue(phone);
 
-    expect(component.phoneNumber.valid).toBe(true);
-  });
+      expect(component.phoneNumber.valid)
+        .toBe(true);
+    },
+  );
 
   it('should reject a name longer than 150 characters', () => {
     createComponent();
 
-    component.fullName.setValue('a'.repeat(151));
+    component.fullName.setValue(
+      'a'.repeat(151),
+    );
 
-    expect(component.fullName.hasError('maxlength'))
-      .toBe(true);
+    expect(
+      component.fullName.hasError('maxlength'),
+    ).toBe(true);
   });
 
   it('should not send requests for unchanged values', () => {
@@ -272,8 +305,13 @@ describe('Profile', () => {
   it('should restore the original form on cancel', () => {
     createComponent();
 
-    component.fullName.setValue('Changed User');
-    component.phoneNumber.setValue('0781234567');
+    component.fullName.setValue(
+      'Changed User',
+    );
+
+    component.phoneNumber.setValue(
+      '0781234567',
+    );
 
     component.resetForm();
 
@@ -287,28 +325,36 @@ describe('Profile', () => {
       .toBe(true);
   });
 
+  // ==========================================
+  // Profile error handling
+  // ==========================================
+
   it('should display a profile loading error', () => {
     profileService.getProfile.mockReturnValue(
       throwError(
-        () => new HttpErrorResponse({
-          status: 500,
-        }),
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+          }),
       ),
     );
 
     createComponent();
 
     expect(component.loadError()).toBeTruthy();
+
     expect(component.profile()).toBeNull();
+
     expect(component.loading()).toBe(false);
   });
 
   it('should retry loading after a failed request', () => {
     profileService.getProfile.mockReturnValueOnce(
       throwError(
-        () => new HttpErrorResponse({
-          status: 500,
-        }),
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+          }),
       ),
     );
 
@@ -320,6 +366,7 @@ describe('Profile', () => {
       .toHaveBeenCalledTimes(2);
 
     expect(component.profile()).toEqual(profile);
+
     expect(component.loadError()).toBe('');
   });
 
@@ -328,28 +375,37 @@ describe('Profile', () => {
 
     profileService.updateProfile.mockReturnValue(
       throwError(
-        () => new HttpErrorResponse({
-          status: 400,
-          error: {
-            title: 'Validation failed',
-            errors: {
-              PhoneNumber: [
-                'Invalid phone number.',
-              ],
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              title: 'Validation failed',
+
+              errors: {
+                PhoneNumber: [
+                  'Invalid phone number.',
+                ],
+              },
             },
-          },
-        }),
+          }),
       ),
     );
 
-    component.phoneNumber.setValue('0781234567');
+    component.phoneNumber.setValue(
+      '0781234567',
+    );
+
     component.saveProfile();
 
-    expect(component.phoneNumber.getError('server'))
-      .toBe('Invalid phone number.');
+    expect(
+      component.phoneNumber.getError('server'),
+    ).toBe('Invalid phone number.');
 
-    expect(component.phoneNumber.touched).toBe(true);
+    expect(component.phoneNumber.touched)
+      .toBe(true);
+
     expect(component.saveError()).toBeTruthy();
+
     expect(component.saving()).toBe(false);
 
     expect(component.profile()).toEqual(profile);
@@ -360,13 +416,17 @@ describe('Profile', () => {
 
     profileService.updateProfile.mockReturnValue(
       throwError(
-        () => new HttpErrorResponse({
-          status: 500,
-        }),
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+          }),
       ),
     );
 
-    component.fullName.setValue('Changed User');
+    component.fullName.setValue(
+      'Changed User',
+    );
+
     component.saveProfile();
 
     expect(component.profile()).toEqual(profile);
@@ -375,6 +435,7 @@ describe('Profile', () => {
       .toBe('Changed User');
 
     expect(component.saveError()).toBeTruthy();
+
     expect(component.saving()).toBe(false);
 
     expect(toastService.showSuccess)
@@ -384,13 +445,16 @@ describe('Profile', () => {
   it('should prevent duplicate update requests', () => {
     createComponent();
 
-    const response = new Subject<ProfileResponse>();
+    const response =
+      new Subject<ProfileResponse>();
 
     profileService.updateProfile.mockReturnValue(
       response.asObservable(),
     );
 
-    component.fullName.setValue('Updated User');
+    component.fullName.setValue(
+      'Updated User',
+    );
 
     component.saveProfile();
     component.saveProfile();
@@ -408,5 +472,531 @@ describe('Profile', () => {
     response.complete();
 
     expect(component.saving()).toBe(false);
+  });
+
+  // ==========================================
+  // Profile photo preview and upload
+  // ==========================================
+
+  describe('Profile photo', () => {
+    const photoPath =
+      '/uploads/profiles/test-photo.png';
+
+    const previewUrl =
+      'blob:profile-preview';
+
+    const createPreview = vi.fn(
+      (_file: Blob) => previewUrl,
+    );
+
+    const revokePreview = vi.fn<
+      (url: string) => void
+    >();
+
+    function createImage(
+      name = 'profile.png',
+      type = 'image/png',
+    ): File {
+      return new File(
+        ['mock-image-content'],
+        name,
+        { type },
+      );
+    }
+
+    beforeEach(() => {
+      createPreview.mockReturnValue(
+        previewUrl,
+      );
+
+      // Mock browser-specific object URL methods
+      // while preserving the native URL constructor.
+      vi.stubGlobal(
+        'URL',
+        class extends URL {
+          static override createObjectURL =
+            createPreview;
+
+          static override revokeObjectURL =
+            revokePreview;
+        },
+      );
+    });
+
+    afterEach(() => {
+      try {
+        fixture?.destroy();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    // =======================================
+    // Existing photo and preview
+    // =======================================
+
+    it('should display initials when no photo exists', () => {
+      createComponent();
+
+      expect(component.savedPhotoUrl())
+        .toBeNull();
+
+      expect(component.visiblePhotoUrl())
+        .toBeNull();
+
+      expect(component.initials())
+        .toBe('TU');
+    });
+
+    it('should resolve an existing relative photo URL', () => {
+      profileService.getProfile.mockReturnValue(
+        of({
+          ...profile,
+          photoUrl: photoPath,
+        }),
+      );
+
+      createComponent();
+
+      const expectedUrl =
+        `${environment.apiOrigin.replace(/\/$/, '')}${photoPath}`;
+
+      expect(component.savedPhotoUrl())
+        .toBe(expectedUrl);
+
+      expect(component.visiblePhotoUrl())
+        .toBe(expectedUrl);
+    });
+
+    it('should preview a selected image without uploading it', () => {
+      createComponent();
+
+      const file = createImage();
+
+      component.selectPhoto(file);
+
+      expect(component.selectedPhoto())
+        .toBe(file);
+
+      expect(component.photoPreviewUrl())
+        .toBe(previewUrl);
+
+      expect(component.visiblePhotoUrl())
+        .toBe(previewUrl);
+
+      expect(createPreview)
+        .toHaveBeenCalledWith(file);
+
+      expect(profileService.uploadPhoto)
+        .not.toHaveBeenCalled();
+    });
+
+    // =======================================
+    // Image validation
+    // =======================================
+
+    it.each([
+      ['profile.jpg', 'image/jpeg'],
+      ['profile.jpeg', 'image/jpeg'],
+      ['profile.png', 'image/png'],
+      ['profile.webp', 'image/webp'],
+      ['PROFILE.PNG', 'image/png'],
+    ])(
+      'should accept the supported image %s',
+      (name, type) => {
+        createComponent();
+
+        const file = createImage(
+          name,
+          type,
+        );
+
+        component.selectPhoto(file);
+
+        expect(component.selectedPhoto())
+          .toBe(file);
+
+        expect(component.photoError())
+          .toBe('');
+      },
+    );
+
+    it('should reject an unsupported file extension', () => {
+      createComponent();
+
+      const file = new File(
+        ['document-content'],
+        'document.pdf',
+        { type: 'application/pdf' },
+      );
+
+      component.selectPhoto(file);
+
+      expect(component.selectedPhoto())
+        .toBeNull();
+
+      expect(component.photoPreviewUrl())
+        .toBeNull();
+
+      expect(component.photoError())
+        .toContain(
+          'Only JPG, JPEG, PNG and WEBP',
+        );
+
+      expect(profileService.uploadPhoto)
+        .not.toHaveBeenCalled();
+    });
+
+    it('should reject an empty image', () => {
+      createComponent();
+
+      const file = new File(
+        [],
+        'empty.png',
+        { type: 'image/png' },
+      );
+
+      component.selectPhoto(file);
+
+      expect(component.selectedPhoto())
+        .toBeNull();
+
+      expect(component.photoError())
+        .toBe(
+          'Please select a non-empty image.',
+        );
+    });
+
+    it('should reject images larger than 2 MB', () => {
+      createComponent();
+
+      const file = new File(
+        [new Uint8Array(2 * 1024 * 1024 + 1)],
+        'large.png',
+        { type: 'image/png' },
+      );
+
+      component.selectPhoto(file);
+
+      expect(component.selectedPhoto())
+        .toBeNull();
+
+      expect(component.photoError())
+        .toBe(
+          'Image must not exceed 2 MB.',
+        );
+
+      expect(profileService.uploadPhoto)
+        .not.toHaveBeenCalled();
+    });
+
+    it('should accept an image exactly 2 MB in size', () => {
+      createComponent();
+
+      const file = new File(
+        [new Uint8Array(2 * 1024 * 1024)],
+        'boundary.png',
+        { type: 'image/png' },
+      );
+
+      component.selectPhoto(file);
+
+      expect(component.selectedPhoto())
+        .toBe(file);
+
+      expect(component.photoError())
+        .toBe('');
+    });
+
+    // =======================================
+    // Photo cancellation
+    // =======================================
+
+    it('should cancel the selected photo and release its preview', () => {
+      createComponent();
+
+      component.selectPhoto(createImage());
+
+      component.cancelPhotoSelection();
+
+      expect(component.selectedPhoto())
+        .toBeNull();
+
+      expect(component.photoPreviewUrl())
+        .toBeNull();
+
+      expect(component.photoError())
+        .toBe('');
+
+      expect(revokePreview)
+        .toHaveBeenCalledWith(previewUrl);
+
+      expect(profileService.uploadPhoto)
+        .not.toHaveBeenCalled();
+    });
+
+    it('should restore the saved photo after cancelling a preview', () => {
+      profileService.getProfile.mockReturnValue(
+        of({
+          ...profile,
+          photoUrl: photoPath,
+        }),
+      );
+
+      createComponent();
+
+      const originalUrl =
+        component.savedPhotoUrl();
+
+      component.selectPhoto(createImage());
+
+      expect(component.visiblePhotoUrl())
+        .toBe(previewUrl);
+
+      component.cancelPhotoSelection();
+
+      expect(component.visiblePhotoUrl())
+        .toBe(originalUrl);
+    });
+
+    // =======================================
+    // Successful photo upload
+    // =======================================
+
+    it('should upload the selected photo successfully', () => {
+      createComponent();
+
+      const file = createImage();
+
+      const updatedProfile: ProfileResponse = {
+        ...profile,
+        photoUrl: photoPath,
+      };
+
+      profileService.uploadPhoto.mockReturnValue(
+        of(updatedProfile),
+      );
+
+      component.selectPhoto(file);
+
+      component.uploadProfilePhoto();
+
+      expect(profileService.uploadPhoto)
+        .toHaveBeenCalledWith(file);
+
+      expect(component.profile())
+        .toEqual(updatedProfile);
+
+      expect(component.selectedPhoto())
+        .toBeNull();
+
+      expect(component.photoPreviewUrl())
+        .toBeNull();
+
+      expect(component.uploadingPhoto())
+        .toBe(false);
+
+      expect(toastService.showSuccess)
+        .toHaveBeenCalledWith(
+          'Profile photo updated successfully.',
+        );
+
+      expect(revokePreview)
+        .toHaveBeenCalledWith(previewUrl);
+    });
+
+    it('should preserve unsaved personal information during photo upload', () => {
+      createComponent();
+
+      component.fullName.setValue(
+        'Unsaved Name',
+      );
+
+      profileService.uploadPhoto.mockReturnValue(
+        of({
+          ...profile,
+          photoUrl: photoPath,
+        }),
+      );
+
+      component.selectPhoto(createImage());
+
+      component.uploadProfilePhoto();
+
+      expect(component.fullName.value)
+        .toBe('Unsaved Name');
+
+      expect(component.profile()?.fullName)
+        .toBe(profile.fullName);
+
+      expect(component.profile()?.photoUrl)
+        .toBe(photoPath);
+    });
+
+    // =======================================
+    // Photo upload errors and guards
+    // =======================================
+
+    it('should display backend errors for invalid image content', () => {
+      createComponent();
+
+      profileService.uploadPhoto.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+
+              error: {
+                detail:
+                  'Invalid image content.',
+              },
+            }),
+        ),
+      );
+
+      const file = createImage();
+
+      component.selectPhoto(file);
+
+      component.uploadProfilePhoto();
+
+      expect(component.photoError())
+        .toBe('Invalid image content.');
+
+      expect(component.uploadingPhoto())
+        .toBe(false);
+
+      expect(component.selectedPhoto())
+        .toBe(file);
+
+      expect(component.profile())
+        .toEqual(profile);
+
+      expect(toastService.showSuccess)
+        .not.toHaveBeenCalled();
+    });
+
+    it('should prevent upload when no photo is selected', () => {
+      createComponent();
+
+      component.uploadProfilePhoto();
+
+      expect(profileService.uploadPhoto)
+        .not.toHaveBeenCalled();
+    });
+
+    it('should prevent duplicate photo upload requests', () => {
+      createComponent();
+
+      const response =
+        new Subject<ProfileResponse>();
+
+      profileService.uploadPhoto.mockReturnValue(
+        response.asObservable(),
+      );
+
+      component.selectPhoto(createImage());
+
+      component.uploadProfilePhoto();
+      component.uploadProfilePhoto();
+
+      expect(profileService.uploadPhoto)
+        .toHaveBeenCalledTimes(1);
+
+      expect(component.uploadingPhoto())
+        .toBe(true);
+
+      response.next({
+        ...profile,
+        photoUrl: photoPath,
+      });
+
+      response.complete();
+
+      expect(component.uploadingPhoto())
+        .toBe(false);
+    });
+
+    it('should block personal information updates during photo upload', () => {
+      createComponent();
+
+      const response =
+        new Subject<ProfileResponse>();
+
+      profileService.uploadPhoto.mockReturnValue(
+        response.asObservable(),
+      );
+
+      component.fullName.setValue(
+        'Updated Name',
+      );
+
+      component.selectPhoto(createImage());
+
+      component.uploadProfilePhoto();
+
+      component.saveProfile();
+
+      expect(profileService.updateProfile)
+        .not.toHaveBeenCalled();
+
+      response.complete();
+    });
+
+    // =======================================
+    // Image errors and cleanup
+    // =======================================
+
+    it('should display initials when the saved image fails to load', () => {
+      profileService.getProfile.mockReturnValue(
+        of({
+          ...profile,
+          photoUrl: photoPath,
+        }),
+      );
+
+      createComponent();
+
+      const savedUrl =
+        component.savedPhotoUrl()!;
+
+      component.onPhotoError(savedUrl);
+
+      expect(component.visiblePhotoUrl())
+        .toBeNull();
+
+      expect(component.initials())
+        .toBe('TU');
+    });
+
+    it('should reject a selected image that cannot be displayed', () => {
+      createComponent();
+
+      component.selectPhoto(createImage());
+
+      component.onPhotoError(previewUrl);
+
+      expect(component.selectedPhoto())
+        .toBeNull();
+
+      expect(component.photoPreviewUrl())
+        .toBeNull();
+
+      expect(component.photoError())
+        .toBe(
+          'The selected file could not be displayed as an image.',
+        );
+    });
+
+    it('should release the preview when the component is destroyed', () => {
+      createComponent();
+
+      component.selectPhoto(createImage());
+
+      fixture.destroy();
+
+      expect(revokePreview)
+        .toHaveBeenCalledWith(previewUrl);
+    });
   });
 });

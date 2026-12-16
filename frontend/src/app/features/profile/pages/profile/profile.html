@@ -1,24 +1,31 @@
 <section class="profile-section">
   <div class="profile-container">
 
+    <!-- Page heading -->
     <div class="page-heading">
       <h1>My Profile</h1>
       <p>View and manage your personal information.</p>
     </div>
 
+    <!-- Loading state -->
     @if (loading()) {
+
       <div class="profile-card state-card" role="status">
+
         <div
           class="spinner-border text-success"
           aria-hidden="true">
         </div>
 
         <p>Loading your profile...</p>
+
       </div>
 
+    <!-- Loading error -->
     } @else if (loadError()) {
 
       <div class="profile-card state-card">
+
         <p class="text-danger" role="alert">
           {{ loadError() }}
         </p>
@@ -29,8 +36,10 @@
           (click)="loadProfile()">
           Try Again
         </button>
+
       </div>
 
+    <!-- Profile content -->
     } @else if (profile(); as user) {
 
       <div class="profile-grid">
@@ -38,10 +47,125 @@
         <!-- Account summary -->
         <aside class="profile-card account-card">
 
-          <div class="profile-avatar">
-            {{ initials() }}
+          <!-- Profile photo section -->
+          <div class="profile-photo-section">
+
+            <!-- Saved photo, selected preview or initials -->
+            <div class="profile-avatar">
+
+              @if (visiblePhotoUrl(); as photoSrc) {
+
+                <img
+                  [src]="photoSrc"
+                  [alt]="'Profile photo of ' + user.fullName"
+                  (error)="onPhotoError(photoSrc)"
+                  class="profile-photo">
+
+              } @else {
+
+                <span>{{ initials() }}</span>
+
+              }
+
+            </div>
+
+            <!-- Hidden file input -->
+            <input
+              #photoInput
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              (change)="onPhotoSelected($event)"
+              hidden>
+
+            <!-- Select profile photo -->
+            <button
+              type="button"
+              class="btn btn-outline-success choose-photo-btn"
+              (click)="photoInput.click()"
+              [disabled]="saving() || uploadingPhoto()">
+
+              {{ savedPhotoUrl()
+                ? 'Change Photo'
+                : 'Choose Photo'
+              }}
+
+            </button>
+
+            <!-- Supported image information -->
+            <small class="photo-hint">
+              JPG, JPEG, PNG or WEBP. Max 2 MB.
+            </small>
+
+            <!-- Selected photo preview information -->
+            @if (selectedPhoto(); as file) {
+
+              <div class="photo-selection">
+
+                <small class="preview-label">
+                  Photo preview
+                </small>
+
+                <small class="selected-file-name">
+                  {{ file.name }}
+                </small>
+
+                <div class="photo-actions">
+
+                  <!-- Upload selected photo -->
+                  <button
+                    type="button"
+                    class="btn btn-success"
+                    (click)="uploadProfilePhoto()"
+                    [disabled]="uploadingPhoto() || saving()">
+
+                    @if (uploadingPhoto()) {
+
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                        aria-hidden="true">
+                      </span>
+
+                      Uploading...
+
+                    } @else {
+
+                      Upload Photo
+
+                    }
+
+                  </button>
+
+                  <!-- Cancel selected photo -->
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="cancelPhotoSelection()"
+                    [disabled]="uploadingPhoto()">
+
+                    Cancel
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+            <!-- Photo validation and API errors -->
+            @if (photoError()) {
+
+              <small class="photo-error" role="alert">
+
+                {{ photoError() }}
+
+              </small>
+
+            }
+
           </div>
 
+          <!-- Account information -->
           <h2>{{ user.fullName }}</h2>
 
           <p class="account-email">
@@ -55,26 +179,35 @@
           <hr>
 
           <div class="member-info">
+
             <span>Member since</span>
+
             <strong>
               {{ user.createdAt | date: 'mediumDate' }}
             </strong>
+
           </div>
 
         </aside>
 
-        <!-- Editable profile information -->
+        <!-- Personal information form -->
         <div class="profile-card details-card">
 
           <div class="card-heading">
+
             <h2>Personal Information</h2>
+
             <p>Update your name and contact details.</p>
+
           </div>
 
+          <!-- General profile update error -->
           @if (saveError()) {
+
             <div class="alert alert-danger" role="alert">
               {{ saveError() }}
             </div>
+
           }
 
           <form
@@ -82,10 +215,12 @@
             (ngSubmit)="saveProfile()"
             novalidate>
 
-            <fieldset [disabled]="saving()">
+            <fieldset
+              [disabled]="saving() || uploadingPhoto()">
 
               <!-- Full name -->
               <div class="form-group">
+
                 <label for="fullName">
                   Full Name
                   <span class="required">*</span>
@@ -101,20 +236,32 @@
                   [attr.aria-invalid]="
                     fullName.invalid && fullName.touched
                   "
-                  aria-describedby="fullName-error">
+                  [attr.aria-describedby]="
+                    fieldError('fullName')
+                      ? 'fullName-error'
+                      : null
+                  ">
 
                 @if (fieldError('fullName')) {
+
                   <small
                     id="fullName-error"
                     class="field-error">
+
                     {{ fieldError('fullName') }}
+
                   </small>
+
                 }
+
               </div>
 
-              <!-- Email: read only -->
+              <!-- Email address: read-only -->
               <div class="form-group">
-                <label for="email">Email Address</label>
+
+                <label for="email">
+                  Email Address
+                </label>
 
                 <input
                   id="email"
@@ -125,10 +272,12 @@
                 <small class="field-hint">
                   Your email address cannot be changed here.
                 </small>
+
               </div>
 
               <!-- Phone number -->
               <div class="form-group">
+
                 <label for="phoneNumber">
                   Phone Number
                   <span class="required">*</span>
@@ -145,58 +294,88 @@
                   [attr.aria-invalid]="
                     phoneNumber.invalid && phoneNumber.touched
                   "
-                  aria-describedby="phone-hint phone-error">
+                  [attr.aria-describedby]="
+                    fieldError('phoneNumber')
+                      ? 'phone-hint phone-error'
+                      : 'phone-hint'
+                  ">
 
                 <small
                   id="phone-hint"
                   class="field-hint">
+
                   Example: 0791234567 or +962791234567
+
                 </small>
 
                 @if (fieldError('phoneNumber')) {
+
                   <small
                     id="phone-error"
                     class="field-error">
+
                     {{ fieldError('phoneNumber') }}
+
                   </small>
+
                 }
+
               </div>
 
-              <!-- Role: read only -->
+              <!-- Account role: read-only -->
               <div class="form-group">
-                <label for="role">Account Role</label>
+
+                <label for="role">
+                  Account Role
+                </label>
 
                 <input
                   id="role"
                   type="text"
                   [value]="roleLabel()"
                   readonly>
+
               </div>
 
+              <!-- Personal information actions -->
               <div class="form-actions">
 
                 <button
                   type="button"
                   class="btn btn-outline-secondary"
                   (click)="resetForm()"
-                  [disabled]="profileForm.pristine || saving()">
+                  [disabled]="
+                    profileForm.pristine ||
+                    saving() ||
+                    uploadingPhoto()
+                  ">
+
                   Cancel
+
                 </button>
 
                 <button
                   type="submit"
                   class="btn btn-success"
-                  [disabled]="profileForm.pristine || saving()">
+                  [disabled]="
+                    profileForm.pristine ||
+                    saving() ||
+                    uploadingPhoto()
+                  ">
 
                   @if (saving()) {
+
                     <span
                       class="spinner-border spinner-border-sm me-2"
                       aria-hidden="true">
                     </span>
 
                     Saving...
+
                   } @else {
+
                     Save Changes
+
                   }
 
                 </button>
@@ -204,9 +383,14 @@
               </div>
 
             </fieldset>
+
           </form>
+
         </div>
+
       </div>
+
     }
+
   </div>
 </section>
