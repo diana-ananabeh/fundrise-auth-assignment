@@ -43,23 +43,61 @@ export function applyFieldErrors(form: FormGroup, fieldErrors: Record<string, st
     }
   }
 }
-
-export async function parseBlobProblemDetails(err: HttpErrorResponse): Promise<ParsedApiError> {
-  if (err.error instanceof Blob) {
-    try {
-      const text = await err.error.text();
-      const parsed = JSON.parse(text) as Partial<ProblemDetails>;
-      return parseProblemDetails(
-        new HttpErrorResponse({
-          status: err.status,
-          statusText: err.statusText,
-          url: err.url ?? undefined,
-          error: parsed
-        })
-      );
-    } catch {
-      return { detail: 'Failed to download file.', fieldErrors: {} };
-    }
+export async function parseBlobProblemDetails(error: unknown): Promise<ParsedApiError> {
+  if (!(error instanceof HttpErrorResponse)) {
+    return parseProblemDetails(error);
   }
-  return parseProblemDetails(err);
+
+  if (error.status === 0) {
+    return {
+      detail: 'Unable to connect to the server.',
+      fieldErrors: {},
+    };
+  }
+
+  if (!(error.error instanceof Blob)) {
+    return parseProblemDetails(error);
+  }
+
+  const fallbackMessages: Record<number, string> = {
+    400: 'The receipt is not available.',
+    401: 'Your session has expired. Please log in again.',
+    403: 'You do not have permission to download this file.',
+    404: 'The requested file was not found.',
+    500: 'A server error occurred while downloading the file.',
+  };
+
+  const fallback: ParsedApiError = {
+    detail: fallbackMessages[error.status] ?? 'Failed to download file.',
+    fieldErrors: {},
+  };
+
+  try {
+    const text = await error.error.text();
+    const parsed = JSON.parse(text) as Partial<ProblemDetails>;
+
+    if (!parsed || typeof parsed !== 'object') {
+      return fallback;
+    }
+
+    const result = parseProblemDetails(
+      new HttpErrorResponse({
+        status: error.status,
+        statusText: error.statusText,
+        url: error.url ?? undefined,
+        error: parsed,
+      }),
+    );
+
+    const hasMessage =
+      (typeof parsed.detail === 'string' && parsed.detail.trim().length > 0) ||
+      (typeof parsed.title === 'string' && parsed.title.trim().length > 0);
+
+    return {
+      detail: hasMessage ? result.detail : fallback.detail,
+      fieldErrors: result.fieldErrors,
+    };
+  } catch {
+    return fallback;
+  }
 }
