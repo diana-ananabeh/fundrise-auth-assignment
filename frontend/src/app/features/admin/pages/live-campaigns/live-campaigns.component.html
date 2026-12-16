@@ -1,4 +1,3 @@
-
 <section class="live-campaigns container-fluid py-4">
   <div class="mb-4">
     <h1 class="h3 mb-2">Live Campaigns</h1>
@@ -14,10 +13,7 @@
   <div class="card" [attr.aria-busy]="loading()">
     <div class="card-body">
       @if (loading() && rows().length === 0) {
-        <app-state-message
-          variant="loading"
-          title="Loading live campaigns..."
-        />
+        <app-state-message variant="loading" title="Loading live campaigns..." />
       } @else if (error(); as message) {
         <app-state-message
           variant="error"
@@ -36,10 +32,7 @@
       } @else {
         <div class="live-campaigns__refresh-status" role="status">
           @if (loading()) {
-            <span
-              class="spinner-border spinner-border-sm me-1"
-              aria-hidden="true"
-            ></span>
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
             Refreshing live campaigns...
           }
         </div>
@@ -87,9 +80,7 @@
                       class="btn btn-sm btn-outline-danger"
                       [disabled]="loading() || busyId() !== null || selected() !== null"
                       [attr.aria-label]="
-                        busyId() === row.id
-                          ? 'Cancelling ' + row.title
-                          : 'Cancel ' + row.title
+                        busyId() === row.id ? 'Cancelling ' + row.title : 'Cancel ' + row.title
                       "
                       (click)="openCancel(row)"
                     >
@@ -111,9 +102,7 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
-          <span class="small text-muted">
-            {{ totalCount() }} live campaign(s)
-          </span>
+          <span class="small text-muted"> {{ totalCount() }} live campaign(s) </span>
 
           <app-pagination
             [page]="page()"
@@ -139,10 +128,12 @@
     [requireReason]="true"
     [maxLength]="1000"
     [busy]="busyId() !== null"
+    [confirmDisabled]="loading()"
     [errorMessage]="cancelError()"
     [closeOnConfirm]="false"
     reasonLabel="Cancellation reason"
     reasonPlaceholder="Enter the cancellation reason..."
+    (reasonChanged)="cancelError.set(null)"
     (confirmed)="confirmCancel($event)"
     (cancelled)="closeDialog()"
   />

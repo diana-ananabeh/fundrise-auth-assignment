@@ -1,4 +1,3 @@
-
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -14,7 +13,7 @@ import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-
 import { AdminCampaignsService } from '../../services/admin-campaigns.service';
 
 @Component({
-  selector: 'app-live-campaigns.component',
+  selector: 'app-live-campaigns',
   standalone: true,
   imports: [
     CurrencyPipe,
@@ -188,6 +187,7 @@ export class LiveCampaignsComponent {
           this.selected.set(null);
           this.cancelError.set(null);
 
+          this.rows.update((rows) => rows.filter((item) => item.id !== row.id));
           this.toast.showSuccess(
             `Campaign "${row.title}" cancelled. Refunds are processed separately in the background.`,
           );
@@ -205,6 +205,7 @@ export class LiveCampaignsComponent {
               this.selected.set(null);
               this.cancelError.set(null);
 
+              this.rows.update((rows) => rows.filter((item) => item.id !== row.id));
               this.toast.showError(
                 `Campaign "${row.title}" was cancelled, but refunds could not be queued. Contact engineering.`,
               );

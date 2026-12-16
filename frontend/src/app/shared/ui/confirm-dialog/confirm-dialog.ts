@@ -1,4 +1,3 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,9 +22,7 @@ export class ConfirmDialogComponent {
   private static nextDialogId = 0;
 
   readonly open = input(false);
-  readonly dialogId = input(
-    `fundrise-confirm-dialog-${ConfirmDialogComponent.nextDialogId++}`,
-  );
+  readonly dialogId = input(`fundrise-confirm-dialog-${ConfirmDialogComponent.nextDialogId++}`);
 
   readonly title = input('Are you sure?');
   readonly message = input('Please confirm that you want to continue.');
@@ -37,12 +34,14 @@ export class ConfirmDialogComponent {
 
   readonly maxLength = input<number | null>(null);
   readonly busy = input(false);
+  readonly confirmDisabled = input(false);
   readonly errorMessage = input<string | null>(null);
   readonly closeOnConfirm = input(true);
 
   /** Emits the trimmed reason, or an empty string when no reason is required. */
   readonly confirmed = output<string>();
   readonly cancelled = output<void>();
+  readonly reasonChanged = output<string>();
 
   protected readonly reason = signal('');
 
@@ -66,17 +65,14 @@ export class ConfirmDialogComponent {
   });
 
   protected readonly canConfirm = computed(
-    () => !this.busy() && this.reasonError() === null,
+    () => !this.busy() && !this.confirmDisabled() && this.reasonError() === null,
   );
 
-  private readonly dialogElement =
-    viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
+  private readonly dialogElement = viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
 
-  private readonly reasonField =
-    viewChild<ElementRef<HTMLTextAreaElement>>('reasonField');
+  private readonly reasonField = viewChild<ElementRef<HTMLTextAreaElement>>('reasonField');
 
-  private readonly confirmButton =
-    viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
+  private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
 
   private returnFocusTo: HTMLElement | null = null;
 
@@ -93,16 +89,13 @@ export class ConfirmDialogComponent {
         this.reason.set('');
 
         this.returnFocusTo =
-          typeof document !== 'undefined' &&
-          document.activeElement instanceof HTMLElement
+          typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
 
         dialog.showModal();
 
-        const field = this.requireReason()
-          ? this.reasonField()?.nativeElement
-          : undefined;
+        const field = this.requireReason() ? this.reasonField()?.nativeElement : undefined;
 
         (field ?? this.confirmButton()?.nativeElement)?.focus();
       } else if (!shouldOpen && dialog.open) {
@@ -118,6 +111,7 @@ export class ConfirmDialogComponent {
     }
 
     this.reason.set(value);
+    this.reasonChanged.emit(value);
   }
 
   protected onConfirm(): void {
@@ -125,9 +119,7 @@ export class ConfirmDialogComponent {
       return;
     }
 
-    const submittedReason = this.requireReason()
-      ? this.reason().trim()
-      : '';
+    const submittedReason = this.requireReason() ? this.reason().trim() : '';
 
     if (this.closeOnConfirm()) {
       this.closeDialog();

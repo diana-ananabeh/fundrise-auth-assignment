@@ -1,4 +1,3 @@
-
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
@@ -21,10 +20,7 @@ describe('LiveCampaignsComponent', () => {
     'showModal',
   );
 
-  const originalClose = Object.getOwnPropertyDescriptor(
-    HTMLDialogElement.prototype,
-    'close',
-  );
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 
   const campaign = {
     id: 6,
@@ -134,9 +130,7 @@ describe('LiveCampaignsComponent', () => {
       },
     });
 
-    service.getLiveCampaigns.mockReturnValue(
-      of(result([campaign, secondCampaign])),
-    );
+    service.getLiveCampaigns.mockReturnValue(of(result([campaign, secondCampaign])));
 
     service.cancel.mockReturnValue(of(cancelled));
 
@@ -153,21 +147,13 @@ describe('LiveCampaignsComponent', () => {
     fixture?.destroy();
 
     if (originalShowModal) {
-      Object.defineProperty(
-        HTMLDialogElement.prototype,
-        'showModal',
-        originalShowModal,
-      );
+      Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal);
     } else {
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
     }
 
     if (originalClose) {
-      Object.defineProperty(
-        HTMLDialogElement.prototype,
-        'close',
-        originalClose,
-      );
+      Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose);
     } else {
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     }
@@ -184,17 +170,13 @@ describe('LiveCampaignsComponent', () => {
     expect(component.loading()).toBe(false);
     expect(fixture.nativeElement.textContent).toContain(campaign.title);
 
-    expect(
-      fixture.nativeElement.querySelectorAll('app-status-badge').length,
-    ).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('app-status-badge').length).toBe(2);
   });
 
   it('should render the background refund warning', () => {
     create();
 
-    const warning = fixture.nativeElement.querySelector(
-      '.alert-warning[role="note"]',
-    );
+    const warning = fixture.nativeElement.querySelector('.alert-warning[role="note"]');
 
     expect(warning).not.toBeNull();
     expect(warning.textContent).toContain('All paid pledges will be refunded');
@@ -210,13 +192,9 @@ describe('LiveCampaignsComponent', () => {
     create();
 
     expect(component.loading()).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain(
-      'Loading live campaigns',
-    );
+    expect(fixture.nativeElement.textContent).toContain('Loading live campaigns');
 
-    expect(
-      fixture.nativeElement.querySelector('app-state-message'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-state-message')).not.toBeNull();
   });
 
   it('should display empty state', () => {
@@ -227,9 +205,7 @@ describe('LiveCampaignsComponent', () => {
     expect(component.rows()).toEqual([]);
     expect(fixture.nativeElement.textContent).toContain('No live campaigns');
 
-    expect(
-      fixture.nativeElement.querySelector('app-state-message'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-state-message')).not.toBeNull();
   });
 
   it('should display a loading error and allow retry', () => {
@@ -242,9 +218,7 @@ describe('LiveCampaignsComponent', () => {
     expect(component.loading()).toBe(false);
     expect(component.error()).toContain('Unable to connect');
 
-    expect(
-      fixture.nativeElement.querySelector('app-state-message'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-state-message')).not.toBeNull();
 
     component.reload();
 
@@ -253,15 +227,11 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should request the selected server-side page', () => {
-    service.getLiveCampaigns.mockReturnValueOnce(
-      of(result([campaign], 1, 2, 11)),
-    );
+    service.getLiveCampaigns.mockReturnValueOnce(of(result([campaign], 1, 2, 11)));
 
     create();
 
-    service.getLiveCampaigns.mockReturnValue(
-      of(result([secondCampaign], 2, 2, 11)),
-    );
+    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign], 2, 2, 11)));
 
     component.changePage(2);
 
@@ -287,13 +257,9 @@ describe('LiveCampaignsComponent', () => {
     expect(component.rows()).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('table')).toBe(table);
 
-    expect(
-      fixture.nativeElement.querySelector('app-pagination'),
-    ).toBe(pagination);
+    expect(fixture.nativeElement.querySelector('app-pagination')).toBe(pagination);
 
-    expect(fixture.nativeElement.textContent).toContain(
-      'Refreshing live campaigns',
-    );
+    expect(fixture.nativeElement.textContent).toContain('Refreshing live campaigns');
 
     pending.next(result([secondCampaign]));
     pending.complete();
@@ -318,10 +284,9 @@ describe('LiveCampaignsComponent', () => {
   it('should open the confirmation dialog', () => {
     create();
 
-    const button: HTMLButtonElement =
-      fixture.nativeElement.querySelector(
-        'button[aria-label="Cancel Mobile Health Clinic"]',
-      );
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[aria-label="Cancel Mobile Health Clinic"]',
+    );
 
     button.click();
     fixture.detectChanges();
@@ -428,9 +393,7 @@ describe('LiveCampaignsComponent', () => {
     expect(getDialog().open).toBe(false);
     expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
 
-    expect(toast.showSuccess).toHaveBeenCalledWith(
-      expect.stringContaining('background'),
-    );
+    expect(toast.showSuccess).toHaveBeenCalledWith(expect.stringContaining('background'));
   });
 
   it('should prevent duplicate cancellation requests through the DOM', () => {
@@ -462,9 +425,7 @@ describe('LiveCampaignsComponent', () => {
 
     expect(service.cancel).toHaveBeenCalledTimes(1);
 
-    service.getLiveCampaigns.mockReturnValue(
-      of(result([secondCampaign])),
-    );
+    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     pending.next(cancelled);
     pending.complete();
@@ -498,9 +459,7 @@ describe('LiveCampaignsComponent', () => {
 
     getDialog().dispatchEvent(escapeEvent);
 
-    getDialog().dispatchEvent(
-      new MouseEvent('click', { bubbles: true }),
-    );
+    getDialog().dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     component.closeDialog();
 
@@ -511,9 +470,7 @@ describe('LiveCampaignsComponent', () => {
     expect(component.selected()).toEqual(campaign);
     expect(getReasonField().value).toBe('Admin test');
 
-    service.getLiveCampaigns.mockReturnValue(
-      of(result([secondCampaign])),
-    );
+    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     pending.next(cancelled);
     pending.complete();
@@ -524,9 +481,7 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should handle network errors and preserve the entered reason', () => {
-    service.cancel.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 0 })),
-    );
+    service.cancel.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
 
     create();
     selectCampaign();
@@ -542,9 +497,7 @@ describe('LiveCampaignsComponent', () => {
     expect(getReasonField().disabled).toBe(false);
     expect(getConfirmButton().disabled).toBe(false);
 
-    expect(
-      getDialog().querySelector('[role="alert"]')?.textContent,
-    ).toContain('Unable to connect');
+    expect(getDialog().querySelector('[role="alert"]')?.textContent).toContain('Unable to connect');
 
     expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
     expect(service.cancel).toHaveBeenCalledTimes(1);
@@ -572,13 +525,11 @@ describe('LiveCampaignsComponent', () => {
 
     submitReason('Admin test');
 
-    expect(component.cancelError()).toContain(
+    expect(component.cancelError()).toContain('The cancellation reason is invalid.');
+
+    expect(getDialog().querySelector('[role="alert"]')?.textContent).toContain(
       'The cancellation reason is invalid.',
     );
-
-    expect(
-      getDialog().querySelector('[role="alert"]')?.textContent,
-    ).toContain('The cancellation reason is invalid.');
 
     expect(getDialog().open).toBe(true);
     expect(getReasonField().value).toBe('Admin test');
@@ -590,55 +541,46 @@ describe('LiveCampaignsComponent', () => {
   it.each([
     [404, 'Campaign was not found.'],
     [409, 'Campaign is no longer live.'],
-  ])(
-    'should reconcile stale campaigns after a %i response',
-    (status, detail) => {
-      service.cancel.mockReturnValue(
-        throwError(
-          () =>
-            new HttpErrorResponse({
-              status,
-              error: { detail },
-            }),
-        ),
-      );
+  ])('should reconcile stale campaigns after a %i response', (status, detail) => {
+    service.cancel.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status,
+            error: { detail },
+          }),
+      ),
+    );
 
-      create();
-      selectCampaign();
+    create();
+    selectCampaign();
 
-      service.getLiveCampaigns.mockReturnValue(
-        of(result([secondCampaign])),
-      );
+    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
 
-      submitReason('Admin test');
+    submitReason('Admin test');
 
-      expect(component.cancelError()).toContain(detail);
-      expect(component.rows()).toEqual([secondCampaign]);
-      expect(component.selected()).toEqual(campaign);
-      expect(component.busyId()).toBeNull();
-      expect(getDialog().open).toBe(true);
-      expect(getReasonField().value).toBe('Admin test');
+    expect(component.cancelError()).toContain(detail);
+    expect(component.rows()).toEqual([secondCampaign]);
+    expect(component.selected()).toEqual(campaign);
+    expect(component.busyId()).toBeNull();
+    expect(getDialog().open).toBe(true);
+    expect(getReasonField().value).toBe('Admin test');
 
-      expect(
-        getDialog().querySelector('[role="alert"]')?.textContent,
-      ).toContain(detail);
+    expect(getDialog().querySelector('[role="alert"]')?.textContent).toContain(detail);
 
-      expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
-      expect(toast.showSuccess).not.toHaveBeenCalled();
+    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(toast.showSuccess).not.toHaveBeenCalled();
 
-      // A stale campaign must not be submitted again.
-      getConfirmButton().click();
-      fixture.detectChanges();
+    // A stale campaign must not be submitted again.
+    getConfirmButton().click();
+    fixture.detectChanges();
 
-      expect(service.cancel).toHaveBeenCalledTimes(1);
-      expect(component.cancelError()).toContain('no longer available');
-    },
-  );
+    expect(service.cancel).toHaveBeenCalledTimes(1);
+    expect(component.cancelError()).toContain('no longer available');
+  });
 
   it('should allow retry after a recoverable cancellation error', () => {
-    service.cancel.mockReturnValueOnce(
-      throwError(() => new HttpErrorResponse({ status: 0 })),
-    );
+    service.cancel.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
 
     create();
     selectCampaign();
@@ -648,9 +590,7 @@ describe('LiveCampaignsComponent', () => {
     expect(getDialog().open).toBe(true);
     expect(getReasonField().value).toBe('Admin test');
 
-    service.getLiveCampaigns.mockReturnValue(
-      of(result([secondCampaign])),
-    );
+    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     getConfirmButton().click();
     fixture.detectChanges();
@@ -663,9 +603,7 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should clear cancellation errors when the dialog closes', () => {
-    service.cancel.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 0 })),
-    );
+    service.cancel.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
 
     create();
     selectCampaign();
@@ -683,9 +621,7 @@ describe('LiveCampaignsComponent', () => {
     selectCampaign();
 
     expect(getReasonField().value).toBe('');
-    expect(
-      getDialog().querySelector('[role="alert"]'),
-    ).toBeNull();
+    expect(getDialog().querySelector('[role="alert"]')).toBeNull();
   });
 
   it('should handle confirmed cancellation when refund queueing fails with 502', () => {
@@ -707,9 +643,7 @@ describe('LiveCampaignsComponent', () => {
     create();
     selectCampaign();
 
-    service.getLiveCampaigns.mockReturnValue(
-      of(result([secondCampaign])),
-    );
+    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     submitReason('Admin test');
 
@@ -726,13 +660,9 @@ describe('LiveCampaignsComponent', () => {
       expect.stringContaining('refunds could not be queued'),
     );
 
-    expect(toast.showError.mock.calls[0][0]).not.toContain(
-      '/api/dev/refunds',
-    );
+    expect(toast.showError.mock.calls[0][0]).not.toContain('/api/dev/refunds');
 
-    expect(fixture.nativeElement.textContent).not.toContain(
-      '/api/dev/refunds',
-    );
+    expect(fixture.nativeElement.textContent).not.toContain('/api/dev/refunds');
   });
 
   it('should not assume cancellation succeeded for an unrelated 502', () => {
@@ -753,9 +683,7 @@ describe('LiveCampaignsComponent', () => {
 
     submitReason('Admin test');
 
-    expect(component.cancelError()).toContain(
-      'Cancellation could not be confirmed',
-    );
+    expect(component.cancelError()).toContain('Cancellation could not be confirmed');
 
     expect(component.selected()).toEqual(campaign);
     expect(getDialog().open).toBe(true);
@@ -766,18 +694,14 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should not report success when cancellation is unconfirmed', () => {
-    service.cancel.mockReturnValue(
-      of({ ...cancelled, status: 'Live' }),
-    );
+    service.cancel.mockReturnValue(of({ ...cancelled, status: 'Live' }));
 
     create();
     selectCampaign();
 
     submitReason('Admin test');
 
-    expect(component.cancelError()).toContain(
-      'Cancellation could not be confirmed',
-    );
+    expect(component.cancelError()).toContain('Cancellation could not be confirmed');
 
     expect(component.selected()).toEqual(campaign);
     expect(getDialog().open).toBe(true);
@@ -787,15 +711,11 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should return to the previous page after cancelling its last row', () => {
-    service.getLiveCampaigns.mockReturnValueOnce(
-      of(result([secondCampaign], 1, 2, 11)),
-    );
+    service.getLiveCampaigns.mockReturnValueOnce(of(result([secondCampaign], 1, 2, 11)));
 
     create();
 
-    service.getLiveCampaigns.mockReturnValueOnce(
-      of(result([campaign], 2, 2, 11)),
-    );
+    service.getLiveCampaigns.mockReturnValueOnce(of(result([campaign], 2, 2, 11)));
 
     component.changePage(2);
     selectCampaign();
@@ -836,5 +756,78 @@ describe('LiveCampaignsComponent', () => {
     component.confirmCancel('Admin test');
 
     expect(service.cancel).not.toHaveBeenCalled();
+  });
+
+  it('should remove the cancelled row before the reload completes', () => {
+    create();
+    selectCampaign();
+
+    const pending = new Subject<PagedResult<CampaignListItemResponse>>();
+    service.getLiveCampaigns.mockReturnValue(pending);
+
+    submitReason('Admin test');
+
+    expect(component.loading()).toBe(true);
+    expect(component.rows()).toEqual([secondCampaign]);
+    expect(component.selected()).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain(campaign.title);
+
+    pending.next(result([secondCampaign]));
+    pending.complete();
+
+    fixture.detectChanges();
+
+    expect(component.loading()).toBe(false);
+    expect(component.totalCount()).toBe(1);
+  });
+
+  it('should clear the cancellation error when the reason is edited', () => {
+    service.cancel.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+
+    create();
+    selectCampaign();
+    submitReason('Admin test');
+
+    expect(component.cancelError()).not.toBeNull();
+    expect(getDialog().querySelector('[role="alert"]')).not.toBeNull();
+
+    enterReason('Updated cancellation reason');
+
+    expect(component.cancelError()).toBeNull();
+    expect(getDialog().querySelector('[role="alert"]')).toBeNull();
+    expect(getReasonField().value).toBe('Updated cancellation reason');
+    expect(getDialog().open).toBe(true);
+    expect(service.cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should disable confirmation while reconciling the campaign list', () => {
+    service.cancel.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+
+    create();
+    selectCampaign();
+
+    const pending = new Subject<PagedResult<CampaignListItemResponse>>();
+    service.getLiveCampaigns.mockReturnValue(pending);
+
+    submitReason('Admin test');
+
+    expect(component.loading()).toBe(true);
+    expect(component.busyId()).toBeNull();
+    expect(getConfirmButton().disabled).toBe(true);
+    expect(getCancelButton().disabled).toBe(false);
+    expect(getReasonField().disabled).toBe(false);
+
+    getConfirmButton().click();
+
+    expect(service.cancel).toHaveBeenCalledTimes(1);
+
+    pending.next(result([campaign, secondCampaign]));
+    pending.complete();
+
+    fixture.detectChanges();
+
+    expect(component.loading()).toBe(false);
+    expect(getConfirmButton().disabled).toBe(false);
+    expect(getReasonField().value).toBe('Admin test');
   });
 });

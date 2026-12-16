@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
@@ -27,9 +26,7 @@ describe('Admin Live Campaigns route guards', () => {
       .flatMap((route) => route.children ?? [])
       .find((route) => route.path === 'admin');
 
-    const campaignsRoute = ADMIN_ROUTES.find(
-      (route) => route.path === 'campaigns',
-    );
+    const campaignsRoute = ADMIN_ROUTES.find((route) => route.path === 'campaigns');
 
     if (!adminRoute || !campaignsRoute) {
       throw new Error('The real admin campaigns route is missing.');
@@ -86,9 +83,7 @@ describe('Admin Live Campaigns route guards', () => {
 
     await harness.navigateByUrl('/admin/campaigns');
 
-    expect(router.url).toBe(
-      '/login?returnUrl=%2Fadmin%2Fcampaigns',
-    );
+    expect(router.url).toBe('/login?returnUrl=%2Fadmin%2Fcampaigns');
   });
 
   it('should deny access to Backers', async () => {

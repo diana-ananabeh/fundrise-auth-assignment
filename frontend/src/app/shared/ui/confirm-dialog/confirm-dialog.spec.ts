@@ -1,4 +1,3 @@
-
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmDialogComponent } from './confirm-dialog';
@@ -9,10 +8,7 @@ describe('ConfirmDialogComponent', () => {
     'showModal',
   );
 
-  const originalClose = Object.getOwnPropertyDescriptor(
-    HTMLDialogElement.prototype,
-    'close',
-  );
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 
   beforeEach(() => {
     Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
@@ -34,21 +30,13 @@ describe('ConfirmDialogComponent', () => {
 
   afterEach(() => {
     if (originalShowModal) {
-      Object.defineProperty(
-        HTMLDialogElement.prototype,
-        'showModal',
-        originalShowModal,
-      );
+      Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal);
     } else {
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
     }
 
     if (originalClose) {
-      Object.defineProperty(
-        HTMLDialogElement.prototype,
-        'close',
-        originalClose,
-      );
+      Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose);
     } else {
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     }
@@ -64,9 +52,7 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('requireReason', true);
     fixture.detectChanges();
 
-    const confirmButton = fixture.nativeElement.querySelector(
-      '.btn-danger',
-    ) as HTMLButtonElement;
+    const confirmButton = fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement;
 
     expect(confirmButton.disabled).toBe(true);
 
@@ -91,17 +77,13 @@ describe('ConfirmDialogComponent', () => {
     const onConfirmed = vi.fn();
     fixture.componentInstance.confirmed.subscribe(onConfirmed);
 
-    const reasonField = fixture.nativeElement.querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
+    const reasonField = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
     reasonField.value = '  Incomplete documentation  ';
     reasonField.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    (
-      fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement
-    ).click();
+    (fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement).click();
 
     expect(onConfirmed).toHaveBeenCalledWith('Incomplete documentation');
   });
@@ -119,9 +101,7 @@ describe('ConfirmDialogComponent', () => {
     const onConfirmed = vi.fn();
     fixture.componentInstance.confirmed.subscribe(onConfirmed);
 
-    (
-      fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement
-    ).click();
+    (fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement).click();
 
     expect(onConfirmed).toHaveBeenCalledWith('');
   });
@@ -135,13 +115,9 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('open', true);
     fixture.detectChanges();
 
-    const dialog = fixture.nativeElement.querySelector(
-      'dialog',
-    ) as HTMLDialogElement;
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
 
-    const button = fixture.nativeElement.querySelector(
-      '.btn-danger',
-    ) as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement;
 
     expect(dialog.open).toBe(true);
 
@@ -164,9 +140,7 @@ describe('ConfirmDialogComponent', () => {
       fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
-      const dialog = fixture.nativeElement.querySelector(
-        'dialog',
-      ) as HTMLDialogElement;
+      const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
 
       const escapeEvent = new Event('cancel', {
         cancelable: true,
@@ -195,13 +169,9 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('maxLength', 1000);
     fixture.detectChanges();
 
-    const field = fixture.nativeElement.querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
+    const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
-    const button = fixture.nativeElement.querySelector(
-      '.btn-danger',
-    ) as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement;
 
     const onConfirmed = vi.fn();
     fixture.componentInstance.confirmed.subscribe(onConfirmed);
@@ -213,9 +183,7 @@ describe('ConfirmDialogComponent', () => {
     fixture.detectChanges();
 
     expect(button.disabled).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain(
-      'cannot exceed 1000 characters',
-    );
+    expect(fixture.nativeElement.textContent).toContain('cannot exceed 1000 characters');
 
     button.click();
 
@@ -244,17 +212,11 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('closeOnConfirm', false);
     fixture.detectChanges();
 
-    const dialog = fixture.nativeElement.querySelector(
-      'dialog',
-    ) as HTMLDialogElement;
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
 
-    const field = fixture.nativeElement.querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
+    const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
-    const button = fixture.nativeElement.querySelector(
-      '.btn-danger',
-    ) as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement;
 
     const onConfirmed = vi.fn();
     fixture.componentInstance.confirmed.subscribe(onConfirmed);
@@ -288,17 +250,11 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('closeOnConfirm', false);
     fixture.detectChanges();
 
-    const dialog = fixture.nativeElement.querySelector(
-      'dialog',
-    ) as HTMLDialogElement;
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
 
-    const field = fixture.nativeElement.querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
+    const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
-    const confirmButton = fixture.nativeElement.querySelector(
-      '.btn-danger',
-    ) as HTMLButtonElement;
+    const confirmButton = fixture.nativeElement.querySelector('.btn-danger') as HTMLButtonElement;
 
     const cancelButton = fixture.nativeElement.querySelector(
       '.btn-outline-secondary',
@@ -331,9 +287,7 @@ describe('ConfirmDialogComponent', () => {
 
     dialog.dispatchEvent(escapeEvent);
 
-    dialog.dispatchEvent(
-      new MouseEvent('click', { bubbles: true }),
-    );
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     fixture.detectChanges();
 
@@ -368,13 +322,9 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('closeOnConfirm', false);
     fixture.detectChanges();
 
-    const dialog = fixture.nativeElement.querySelector(
-      'dialog',
-    ) as HTMLDialogElement;
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
 
-    const field = fixture.nativeElement.querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
+    const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
     field.value = 'Admin cancellation';
     field.dispatchEvent(new Event('input'));
@@ -384,10 +334,7 @@ describe('ConfirmDialogComponent', () => {
     fixture.detectChanges();
 
     fixture.componentRef.setInput('busy', false);
-    fixture.componentRef.setInput(
-      'errorMessage',
-      'Unable to cancel the campaign.',
-    );
+    fixture.componentRef.setInput('errorMessage', 'Unable to cancel the campaign.');
 
     fixture.detectChanges();
 
@@ -416,9 +363,7 @@ describe('ConfirmDialogComponent', () => {
     fixture.componentRef.setInput('requireReason', true);
     fixture.detectChanges();
 
-    const field = fixture.nativeElement.querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
+    const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
     field.value = 'Previous reason';
     field.dispatchEvent(new Event('input'));
