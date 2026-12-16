@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 /** Reusable Previous / Next pagination controls. */
 @Component({
@@ -15,19 +9,18 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaginationComponent {
-  /** Current page number (one-based). */
+  /** Current page number (1-based). */
   readonly page = input.required<number>();
-
-  /** Number of available pages. Zero represents an empty result set. */
+  /** Total number of available pages. */
   readonly totalPages = input.required<number>();
+  /** Disables pagination controls while an operation is in progress. */
+  readonly disabled = input(false);
 
-  /** Emits the requested page; the parent remains responsible for loading data. */
+  /** Emits the requested page number. */
   readonly pageChange = output<number>();
 
   protected readonly pageCount = computed(() =>
-    Number.isFinite(this.totalPages())
-      ? Math.max(0, Math.trunc(this.totalPages()))
-      : 0
+    Number.isFinite(this.totalPages()) ? Math.max(0, Math.trunc(this.totalPages())) : 0,
   );
 
   protected readonly currentPage = computed(() => {
@@ -35,18 +28,15 @@ export class PaginationComponent {
       return 0;
     }
 
-    return Math.min(
-      Math.max(1, Math.trunc(this.page())),
-      this.pageCount()
-    );
+    return Math.min(Math.max(1, Math.trunc(this.page())), this.pageCount());
   });
 
   protected readonly isPreviousDisabled = computed(
-    () => this.currentPage() <= 1
+    () => this.disabled() || this.currentPage() <= 1,
   );
 
   protected readonly isNextDisabled = computed(
-    () => this.pageCount() === 0 || this.currentPage() >= this.pageCount()
+    () => this.disabled() || this.pageCount() === 0 || this.currentPage() >= this.pageCount(),
   );
 
   protected goToPrevious(): void {

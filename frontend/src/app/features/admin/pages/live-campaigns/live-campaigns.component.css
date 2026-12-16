@@ -1,0 +1,17 @@
+:host-context(.concept-dashboard) .live-campaigns .campaign-title {
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+:host-context(.concept-dashboard) .live-campaigns th {
+  white-space: nowrap;
+}
+
+:host-context(.concept-dashboard) .live-campaigns td {
+  vertical-align: middle;
+}
+
+.live-campaigns__refresh-status {
+  min-height: 24px;
+  font-size: 0.875rem;
+}

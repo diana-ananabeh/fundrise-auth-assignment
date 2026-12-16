@@ -41,6 +41,12 @@ public class GlobalExceptionHandler(
             Detail = exception is AppException ? exception.Message : null
         };
 
+        if (exception is ExternalServiceException externalException &&
+            !string.IsNullOrWhiteSpace(externalException.Code))
+        {
+            problem.Extensions["code"] = externalException.Code;
+        }
+
         // Validation errors come as a list of field -> messages
         if (exception is ValidationException ve)
         {
