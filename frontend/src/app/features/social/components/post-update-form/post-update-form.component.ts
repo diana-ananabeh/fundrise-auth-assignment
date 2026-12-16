@@ -1,35 +1,54 @@
-import { CommonModule } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { finalize } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
-import { parseProblemDetails } from '../../../../core/errors';
+import { applyFieldErrors, parseProblemDetails } from '../../../../core/errors';
+import { CreateCampaignUpdateRequest } from '../../../../core/models/campaign.models';
 import { ToastService } from '../../../../core/toast/toast.service';
-
-export interface CreateCampaignUpdateRequest {
-  title: string;
-  text: string;
-  imageUrl: string | null;
-}
+import { CampaignUpdatesService } from '../../services/campaign-updates.service';
 
 const ALLOWED_UPDATE_STATUSES = new Set(['Live', 'Successful', 'Failed']);
 
+function trimmedRequired(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return { required: true };
+  }
+  return null;
+}
+
 @Component({
   selector: 'app-post-update-form',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './post-update-form.component.html',
   styleUrl: './post-update-form.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostUpdateFormComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
+  private readonly updatesService = inject(CampaignUpdatesService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly campaignId = input.required<number>();
-  readonly ownerId = input.required<string | number>();
-  readonly currentUserId = input<string | number | null>(null);
+  readonly ownerId = input.required<number>();
+  readonly currentUserId = input<number | null>(null);
   readonly status = input.required<string>();
 
   readonly updatePosted = output<void>();
@@ -50,8 +69,8 @@ export class PostUpdateFormComponent {
   });
 
   readonly form = this.fb.nonNullable.group({
-    title: ['', [Validators.required, Validators.maxLength(200)]],
-    text: ['', [Validators.required]],
+    title: ['', [trimmedRequired, Validators.maxLength(200)]],
+    text: ['', [trimmedRequired]],
     imageUrl: ['', [Validators.maxLength(500), Validators.pattern(/^https?:\/\/.+/i)]],
   });
 
@@ -62,29 +81,31 @@ export class PostUpdateFormComponent {
     }
 
     const raw = this.form.getRawValue();
-    const trimmedImageUrl = raw.imageUrl.trim();
-
-    const payload: CreateCampaignUpdateRequest = {
+    const body: CreateCampaignUpdateRequest = {
       title: raw.title.trim(),
       text: raw.text.trim(),
-      imageUrl: trimmedImageUrl.length > 0 ? trimmedImageUrl : null,
+      imageUrl: raw.imageUrl.trim() ? raw.imageUrl.trim() : null,
     };
 
     this.isSubmitting.set(true);
     this.error.set(null);
 
-    this.http
-      .post(`${environment.apiUrl}/campaigns/${this.campaignId()}/updates`, payload)
-      .pipe(finalize(() => this.isSubmitting.set(false)))
+    this.updatesService
+      .createUpdate(this.campaignId(), body)
+      .pipe(
+        finalize(() => this.isSubmitting.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe({
         next: () => {
-          this.toast.showSuccess('Campaign update posted successfully.');
           this.form.reset({ title: '', text: '', imageUrl: '' });
+          this.toast.showSuccess('Campaign update posted.');
           this.updatePosted.emit();
         },
         error: (err: HttpErrorResponse) => {
           const parsed = parseProblemDetails(err);
-          this.error.set(parsed.detail || 'Failed to post campaign update. Please try again.');
+          applyFieldErrors(this.form, parsed.fieldErrors);
+          this.error.set(parsed.detail);
         },
       });
   }

@@ -35,7 +35,7 @@ import type { CampaignStatus } from '../../../../core/models/campaign-status';
 import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
-import { PostUpdateFormComponent } from '../../../social/components/post-update-form/post-update-form.component';
+import { CampaignUpdatesComponent } from '../../../social/components/campaign-updates/campaign-updates.component';
 import { CampaignService } from '../../services/campaign.service';
 
 type PageState =
@@ -71,7 +71,7 @@ type PageState =
     ProgressBarComponent,
     StateMessageComponent,
     StatusBadgeComponent,
-    PostUpdateFormComponent,
+    CampaignUpdatesComponent,
   ],
   templateUrl: './campaign-details.html',
   styleUrl: './campaign-details.css',
