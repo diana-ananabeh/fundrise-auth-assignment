@@ -53,6 +53,68 @@ describe('authInterceptor', () => {
     httpMock.verify();
   });
 
+  it('should not show a toast for 403 on campaign details (inline Access Denied)', () => {
+    http.get(`${environment.apiUrl}/campaigns/4/details`).subscribe({
+      error: () => undefined,
+    });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/campaigns/4/details`,
+    );
+    req.flush(
+      { detail: 'You are not allowed to view this campaign.' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+
+    expect(toast.showError).not.toHaveBeenCalled();
+  });
+
+  it('should not show a toast for 404 on campaign details', () => {
+    http.get(`${environment.apiUrl}/campaigns/99/details`).subscribe({
+      error: () => undefined,
+    });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/campaigns/99/details`,
+    );
+    req.flush(
+      { detail: 'Campaign not found.' },
+      { status: 404, statusText: 'Not Found' },
+    );
+
+    expect(toast.showError).not.toHaveBeenCalled();
+  });
+
+  it('should still show a toast for 403 on other API endpoints', () => {
+    http.get(`${environment.apiUrl}/campaigns/4`).subscribe({
+      error: () => undefined,
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/campaigns/4`);
+    req.flush(
+      { detail: 'Forbidden resource.' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+
+    expect(toast.showError).toHaveBeenCalledWith('Forbidden resource.');
+  });
+
+  it('should still show a toast for 500 on campaign details', () => {
+    http.get(`${environment.apiUrl}/campaigns/4/details`).subscribe({
+      error: () => undefined,
+    });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/campaigns/4/details`,
+    );
+    req.flush(
+      { detail: 'Server failure' },
+      { status: 500, statusText: 'Server Error' },
+    );
+
+    expect(toast.showError).toHaveBeenCalledWith('Server failure');
+  });
+
   it('should attach the authorization token', () => {
     http
       .get(url, {

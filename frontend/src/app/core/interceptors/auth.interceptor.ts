@@ -25,6 +25,16 @@ function shouldSkip401Redirect(req: HttpRequest<unknown>): boolean {
   return false;
 }
 
+/**
+ * Campaign details page renders its own inline states for 401 / 403 / 404.
+ * Suppress the global error toast so users do not see duplicate feedback.
+ */
+function shouldSkipErrorToast(req: HttpRequest<unknown>, status: number): boolean {
+  if (req.method !== 'GET') return false;
+  if (!/\/campaigns\/\d+\/details\/?$/.test(req.url)) return false;
+  return status === 401 || status === 403 || status === 404;
+}
+
 function isApiRequest(url: string): boolean {
   try {
     const apiBase = new URL(environment.apiUrl, window.location.origin);
@@ -71,11 +81,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               isRedirecting401 = false;
             });
         }
-
         return throwError(() => err);
       }
 
-      if (req.context.get(SKIP_ERROR_TOAST) || err.status === 400 || err.status === 401) {
+      if (
+        req.context.get(SKIP_ERROR_TOAST) ||
+        err.status === 400 ||
+        err.status === 401 ||
+        shouldSkipErrorToast(req, err.status)
+      ) {
         return throwError(() => err);
       }
 
