@@ -1,17 +1,27 @@
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 import {
-  ComponentFixture,
-  TestBed,
-} from '@angular/core/testing';
-
-import { provideRouter } from '@angular/router';
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { Register } from './register';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { ToastService } from '../../../../core/toast/toast.service';
+import { environment } from '../../../../../environments/environment';
+import type { RegisterResponse } from '../../../../core/models/auth.models';
 
 describe('Register', () => {
   let component: Register;
   let fixture: ComponentFixture<Register>;
+  let httpMock: HttpTestingController;
+  let auth: AuthService;
+  let router: Router;
 
+  const toast = { showSuccess: vi.fn() };
+  const endpoint = `${environment.apiUrl}/auth/register`;
   const validForm = {
     fullName: 'Test Backer',
     email: 'test@example.com',
@@ -19,34 +29,63 @@ describe('Register', () => {
     password: 'Test@12345',
     confirmPassword: 'Test@12345',
   };
+  const response: RegisterResponse = {
+    id: 42,
+    fullName: validForm.fullName,
+    email: validForm.email,
+    phoneNumber: validForm.phoneNumber,
+    role: 'Backer',
+    createdAt: '2026-12-16T00:00:00Z',
+  };
 
   beforeEach(async () => {
+    localStorage.removeItem('fundrise_session');
+    toast.showSuccess.mockClear();
+
     await TestBed.configureTestingModule({
       imports: [Register],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ToastService, useValue: toast },
       ],
     }).compileComponents();
 
+    httpMock = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
     fixture = TestBed.createComponent(Register);
     component = fixture.componentInstance;
-
     await fixture.whenStable();
   });
 
-  // ==========================================
-  // Component and form foundation
-  // ==========================================
+  afterEach(() => {
+    httpMock.verify();
+    fixture.destroy();
+    vi.restoreAllMocks();
+    localStorage.removeItem('fundrise_session');
+  });
 
+  function submitButton(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector('button[type="submit"]');
+  }
+
+  function fillForm(): void {
+    component.registerForm.setValue(validForm);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  }
+
+  // Component and form foundation (6 tests)
   it('should create the register component', () => {
     expect(component).toBeTruthy();
   });
 
   it('should display the registration heading', () => {
-    const heading =
-      fixture.nativeElement.querySelector('h1');
-
-    expect(heading.textContent)
+    expect(fixture.nativeElement.querySelector('h1').textContent)
       .toContain('Create Your Account');
   });
 
@@ -64,100 +103,67 @@ describe('Register', () => {
     expect(component.registerForm.invalid).toBe(true);
   });
 
-  it('should disable submission before API integration', () => {
-    const button: HTMLButtonElement =
-      fixture.nativeElement.querySelector(
-        'button[type="submit"]'
-      );
-
-    expect(button.disabled).toBe(true);
+  it('should disable submission when the form is invalid', () => {
+    expect(submitButton().disabled).toBe(true);
   });
 
   it('should provide a link to the login page', () => {
-    const link: HTMLAnchorElement =
-      fixture.nativeElement.querySelector('.login-link a');
-
-    expect(link.getAttribute('href')).toBe('/login');
+    expect(fixture.nativeElement.querySelector('.login-link a')
+      .getAttribute('href')).toBe('/login');
   });
 
-  // ==========================================
-  // Full name validation
-  // ==========================================
-
+  // Full name validation (4 tests)
   it('should reject an empty full name', () => {
     const control = component.registerForm.controls.fullName;
-
     control.setValue('');
-
     expect(control.hasError('required')).toBe(true);
   });
 
   it('should reject a whitespace-only full name', () => {
     const control = component.registerForm.controls.fullName;
-
     control.setValue('   ');
-
     expect(control.hasError('required')).toBe(true);
   });
 
   it('should accept a full name of 150 characters', () => {
     const control = component.registerForm.controls.fullName;
-
     control.setValue('a'.repeat(150));
-
     expect(control.valid).toBe(true);
   });
 
   it('should reject a full name longer than 150 characters', () => {
     const control = component.registerForm.controls.fullName;
-
     control.setValue('a'.repeat(151));
-
     expect(control.hasError('maxlength')).toBe(true);
   });
 
-  // ==========================================
-  // Email validation
-  // ==========================================
-
+  // Email validation (3 tests)
   it('should reject an invalid email address', () => {
     const control = component.registerForm.controls.email;
-
     control.setValue('invalid-email');
-
     expect(control.hasError('email')).toBe(true);
   });
 
   it('should accept a valid email address', () => {
     const control = component.registerForm.controls.email;
-
     control.setValue('test@example.com');
-
     expect(control.valid).toBe(true);
   });
 
   it('should reject an email longer than 256 characters', () => {
     const control = component.registerForm.controls.email;
-
     control.setValue('a'.repeat(257) + '@example.com');
-
     expect(control.hasError('maxlength')).toBe(true);
   });
 
-  // ==========================================
-  // Phone number validation
-  // ==========================================
-
+  // Phone number validation (7 tests)
   it.each([
     '0791234567',
     '+962791234567',
     '079-123-4567',
   ])('should accept phone number %s', (phone) => {
-    const control =
-      component.registerForm.controls.phoneNumber;
-
+    const control = component.registerForm.controls.phoneNumber;
     control.setValue(phone);
-
     expect(control.valid).toBe(true);
   });
 
@@ -167,98 +173,211 @@ describe('Register', () => {
     '079ABC4567',
     '079 123 4567',
   ])('should reject phone number %s', (phone) => {
-    const control =
-      component.registerForm.controls.phoneNumber;
-
+    const control = component.registerForm.controls.phoneNumber;
     control.setValue(phone);
-
     expect(control.hasError('pattern')).toBe(true);
   });
 
-  // ==========================================
-  // Password validation
-  // ==========================================
-
+  // Password validation (7 tests)
   it('should reject passwords shorter than 8 characters', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('abc123');
-
     expect(control.hasError('minlength')).toBe(true);
   });
 
   it('should reject a whitespace-only password', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('        ');
-
     expect(control.hasError('required')).toBe(true);
   });
 
   it('should accept a password containing exactly 72 bytes', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('a'.repeat(72));
-
     expect(control.valid).toBe(true);
   });
 
   it('should reject a password exceeding 72 bytes', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('a'.repeat(73));
-
     expect(control.hasError('maxBytes')).toBe(true);
   });
 
   it('should accept 36 Arabic letters within 72 bytes', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('ا'.repeat(36));
-
     expect(control.valid).toBe(true);
   });
 
   it('should reject 37 Arabic letters exceeding 72 bytes', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('ا'.repeat(37));
-
     expect(control.hasError('maxBytes')).toBe(true);
   });
 
   it('should reject 19 emojis exceeding 72 bytes', () => {
     const control = component.registerForm.controls.password;
-
     control.setValue('😀'.repeat(19));
-
     expect(control.hasError('maxBytes')).toBe(true);
   });
 
-  // ==========================================
-  // Password confirmation and overall validity
-  // ==========================================
-
+  // Password confirmation and overall validity (2 tests)
   it('should reject mismatched passwords', () => {
     component.registerForm.setValue({
       ...validForm,
       confirmPassword: 'Different123',
     });
-
-    expect(
-      component.registerForm.hasError('passwordMismatch')
-    ).toBe(true);
-
+    expect(component.registerForm.hasError('passwordMismatch')).toBe(true);
     expect(component.registerForm.invalid).toBe(true);
   });
 
   it('should accept a fully valid registration form', () => {
     component.registerForm.setValue(validForm);
-
     expect(component.registerForm.valid).toBe(true);
+    expect(component.registerForm.hasError('passwordMismatch')).toBe(false);
+  });
 
-    expect(
-      component.registerForm.hasError('passwordMismatch')
-    ).toBe(false);
+  // Registration API integration (10 tests)
+  it('should not send a request for an invalid form', () => {
+    component.onSubmit();
+    httpMock.expectNone(endpoint);
+    expect(component.registerForm.touched).toBe(true);
+    expect(component.isSubmitting()).toBe(false);
+  });
+
+  it('should enable the submit button for a valid form', () => {
+    fillForm();
+    expect(submitButton().disabled).toBe(false);
+  });
+
+  it('should submit only the four API fields without modifying the password', () => {
+    const password = ' Test@12345 ';
+    component.registerForm.setValue({
+      ...validForm,
+      fullName: ' Test Backer ',
+      password,
+      confirmPassword: password,
+    });
+    component.onSubmit();
+    const request = httpMock.expectOne(endpoint);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      fullName: validForm.fullName,
+      email: validForm.email,
+      phoneNumber: validForm.phoneNumber,
+      password,
+    });
+    request.flush(response, { status: 201, statusText: 'Created' });
+  });
+
+  it('should prevent duplicate requests and disable submission while loading', () => {
+    fillForm();
+    component.onSubmit();
+    component.onSubmit();
+    fixture.detectChanges();
+    expect(component.isSubmitting()).toBe(true);
+    expect(submitButton().disabled).toBe(true);
+    expect(submitButton().textContent).toContain('Creating Account');
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#email');
+    expect(input.readOnly).toBe(true);
+    const request = httpMock.expectOne(endpoint);
+    request.flush(response, { status: 201, statusText: 'Created' });
+    expect(component.isSubmitting()).toBe(false);
+  });
+
+  it('should clear the form, notify success and redirect without logging in', () => {
+    fillForm();
+    submitButton().click();
+    httpMock.expectOne(endpoint).flush(response, {
+      status: 201,
+      statusText: 'Created',
+    });
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    expect(toast.showSuccess).toHaveBeenCalledWith(
+      'Registration successful. Please sign in.'
+    );
+    expect(component.registerForm.getRawValue()).toEqual({
+      fullName: '', email: '', phoneNumber: '', password: '', confirmPassword: '',
+    });
+    expect(component.isSubmitting()).toBe(false);
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(auth.session()).toBeNull();
+    expect(auth.token()).toBeNull();
+    expect(localStorage.getItem('fundrise_session')).toBeNull();
+    httpMock.expectNone(`${environment.apiUrl}/auth/login`);
+  });
+
+  it('should display a duplicate email error under the email field', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Email already exists.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+    fixture.detectChanges();
+    expect(component.registerForm.controls.email.getError('server'))
+      .toBe('An account with this email already exists.');
+    expect(fixture.nativeElement.querySelector('#email-error').textContent)
+      .toContain('An account with this email already exists.');
+    expect(submitButton().disabled).toBe(true);
+    expect(component.isSubmitting()).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(toast.showSuccess).not.toHaveBeenCalled();
+  });
+
+  it('should allow retry after correcting a duplicate email', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Email already exists.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+    component.registerForm.controls.email.setValue('another@example.com');
+    expect(component.registerForm.valid).toBe(true);
+    component.onSubmit();
+    const retry = httpMock.expectOne(endpoint);
+    expect(retry.request.body.email).toBe('another@example.com');
+    expect(component.apiError()).toBe('');
+    retry.flush(response, { status: 201, statusText: 'Created' });
+  });
+
+  it('should map backend validation errors to the corresponding fields', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Validation failed.', errors: { PhoneNumber: ['Invalid phone number format.'] } },
+      { status: 400, statusText: 'Bad Request' }
+    );
+    fixture.detectChanges();
+    expect(component.registerForm.controls.phoneNumber.getError('server'))
+      .toBe('Invalid phone number format.');
+    expect(fixture.nativeElement.querySelector('#phone-error').textContent)
+      .toContain('Invalid phone number format.');
+    expect(component.isSubmitting()).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should display a connection error and allow retry', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).error(new ProgressEvent('error'));
+    fixture.detectChanges();
+    expect(component.apiError()).toContain('Unable to connect');
+    expect(component.isSubmitting()).toBe(false);
+    expect(submitButton().disabled).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should display a friendly server error and reset loading', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush(
+      { detail: 'Internal test error' },
+      { status: 500, statusText: 'Internal Server Error' }
+    );
+    expect(component.apiError()).toBe('A server error occurred. Please try again later.');
+    expect(component.isSubmitting()).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 });

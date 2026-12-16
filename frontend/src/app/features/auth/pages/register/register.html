@@ -10,9 +10,21 @@
         </p>
       </div>
 
+      <!-- API Error Message -->
+      @if (apiError()) {
+        <div class="register-error" role="alert">
+          <i
+            class="bi bi-exclamation-circle me-2"
+            aria-hidden="true"
+          ></i>
+          {{ apiError() }}
+        </div>
+      }
+
       <form
         [formGroup]="registerForm"
         (ngSubmit)="onSubmit()"
+        [attr.aria-busy]="isSubmitting()"
         novalidate
       >
 
@@ -27,6 +39,7 @@
             placeholder="Enter your full name"
             autocomplete="name"
             required
+            [readOnly]="isSubmitting()"
             [class.is-invalid]="!!fieldError('fullName')"
             [attr.aria-invalid]="!!fieldError('fullName')"
             [attr.aria-describedby]="
@@ -58,6 +71,7 @@
             placeholder="Enter your email address"
             autocomplete="email"
             required
+            [readOnly]="isSubmitting()"
             [class.is-invalid]="!!fieldError('email')"
             [attr.aria-invalid]="!!fieldError('email')"
             [attr.aria-describedby]="
@@ -89,6 +103,7 @@
             placeholder="0791234567"
             autocomplete="tel"
             required
+            [readOnly]="isSubmitting()"
             [class.is-invalid]="!!fieldError('phoneNumber')"
             [attr.aria-invalid]="!!fieldError('phoneNumber')"
             [attr.aria-describedby]="
@@ -125,6 +140,7 @@
             placeholder="Create a password"
             autocomplete="new-password"
             required
+            [readOnly]="isSubmitting()"
             [class.is-invalid]="!!fieldError('password')"
             [attr.aria-invalid]="!!fieldError('password')"
             [attr.aria-describedby]="
@@ -163,6 +179,7 @@
             placeholder="Confirm your password"
             autocomplete="new-password"
             required
+            [readOnly]="isSubmitting()"
             [class.is-invalid]="!!fieldError('confirmPassword')"
             [attr.aria-invalid]="!!fieldError('confirmPassword')"
             [attr.aria-describedby]="
@@ -187,9 +204,20 @@
         <button
           type="submit"
           class="register-button"
-          [disabled]="true"
+          [disabled]="
+            registerForm.invalid || isSubmitting()
+          "
         >
-          Create Account
+          @if (isSubmitting()) {
+            <span
+              class="register-spinner"
+              aria-hidden="true"
+            ></span>
+
+            Creating Account...
+          } @else {
+            Create Account
+          }
         </button>
 
       </form>

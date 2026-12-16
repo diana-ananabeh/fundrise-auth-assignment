@@ -43,6 +43,8 @@
   margin: 0;
 }
 
+/* Form fields */
+
 .form-group {
   margin-bottom: 22px;
 }
@@ -83,6 +85,13 @@
   box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
 }
 
+.form-group input[readonly] {
+  background-color: #f8f9fa;
+  cursor: wait;
+}
+
+/* Validation messages */
+
 .field-hint {
   display: block;
   margin-top: 6px;
@@ -99,6 +108,22 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+/* API error message */
+
+.register-error {
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #b91c1c;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Submit button */
 
 .register-button {
   display: flex;
@@ -127,6 +152,26 @@
   cursor: not-allowed;
 }
 
+/* Loading spinner */
+
+.register-spinner {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: register-spin 0.8s linear infinite;
+}
+
+@keyframes register-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Login navigation */
+
 .login-link {
   margin-top: 25px;
   text-align: center;
@@ -150,6 +195,8 @@
   outline-offset: 3px;
 }
 
+/* Mobile responsiveness */
+
 @media (max-width: 576px) {
   .register-section {
     padding: 40px 15px;
@@ -164,7 +211,13 @@
   }
 }
 
+/* Reduced motion accessibility */
+
 @media (prefers-reduced-motion: reduce) {
+  .register-spinner {
+    animation: none;
+  }
+
   .form-group input,
   .register-button {
     transition: none;
