@@ -5,7 +5,7 @@ import {
   DestroyRef
 } from '@angular/core';
 
-import {HttpClient, HttpContext,} from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, Subject, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -151,20 +151,16 @@ export class AuthService {
         })
       );
   }
-   register(
-  request: RegisterRequest
-): Observable<RegisterResponse> {
-  return this.http.post<RegisterResponse>(
-    `${environment.apiUrl}/auth/register`,
-    request,
-    {
-      context: new HttpContext().set(
-        SKIP_ERROR_TOAST,
-        true
-      ),
-    }
-  );
-}
+  register(request: RegisterRequest): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(
+      `${environment.apiUrl}/auth/register`,
+      request,
+      {
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      }
+    );
+  }
+
   /**
    * Saves a full login response, or merges an owner-upgrade response into the
    * current session. Returns true when the session was saved, false when the

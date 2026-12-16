@@ -166,6 +166,15 @@
   overflow-wrap: anywhere;
 }
 
+/* Keep live regions mounted without adding space when empty. */
+.validation-error:empty {
+  margin-top: 0;
+}
+
+.submit-hint {
+  margin: 0 0 10px;
+}
+
 /* General API error */
 
 .register-error {

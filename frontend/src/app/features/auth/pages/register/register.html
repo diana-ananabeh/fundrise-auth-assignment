@@ -11,8 +11,9 @@
       </div>
 
       <!-- API Error Message -->
+      <div aria-live="polite" aria-atomic="true">
       @if (apiError()) {
-        <div class="register-error" role="alert">
+        <div class="register-error">
           <i
             class="bi bi-exclamation-circle me-2"
             aria-hidden="true"
@@ -21,6 +22,7 @@
           {{ apiError() }}
         </div>
       }
+      </div>
 
       <form
         [formGroup]="registerForm"
@@ -50,15 +52,12 @@
             "
           />
 
-          @if (fieldError('fullName'); as error) {
-            <small
-              id="fullName-error"
-              class="validation-error"
-              aria-live="polite"
-            >
-              {{ error }}
-            </small>
-          }
+          <small
+            id="fullName-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('fullName') }}</small>
         </div>
 
         <!-- Email Address -->
@@ -69,6 +68,7 @@
             id="email"
             type="email"
             formControlName="email"
+            (blur)="normalizeField('email')"
             placeholder="Enter your email address"
             autocomplete="email"
             required
@@ -82,15 +82,12 @@
             "
           />
 
-          @if (fieldError('email'); as error) {
-            <small
-              id="email-error"
-              class="validation-error"
-              aria-live="polite"
-            >
-              {{ error }}
-            </small>
-          }
+          <small
+            id="email-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('email') }}</small>
         </div>
 
         <!-- Phone Number -->
@@ -101,6 +98,7 @@
             id="phoneNumber"
             type="tel"
             formControlName="phoneNumber"
+            (blur)="normalizeField('phoneNumber')"
             placeholder="0791234567"
             autocomplete="tel"
             required
@@ -119,15 +117,12 @@
             +962791234567 or 079-123-4567.
           </small>
 
-          @if (fieldError('phoneNumber'); as error) {
-            <small
-              id="phone-error"
-              class="validation-error"
-              aria-live="polite"
-            >
-              {{ error }}
-            </small>
-          }
+          <small
+            id="phone-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('phoneNumber') }}</small>
         </div>
 
         <!-- Password -->
@@ -173,15 +168,12 @@
             72 UTF-8 bytes.
           </small>
 
-          @if (fieldError('password'); as error) {
-            <small
-              id="password-error"
-              class="validation-error"
-              aria-live="polite"
-            >
-              {{ error }}
-            </small>
-          }
+          <small
+            id="password-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('password') }}</small>
         </div>
 
         <!-- Confirm Password -->
@@ -228,21 +220,22 @@
             </button>
           </div>
 
-          @if (fieldError('confirmPassword'); as error) {
-            <small
-              id="confirmPassword-error"
-              class="validation-error"
-              aria-live="polite"
-            >
-              {{ error }}
-            </small>
-          }
+          <small
+            id="confirmPassword-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('confirmPassword') }}</small>
         </div>
 
         <!-- Submit Button -->
+        <p id="register-submit-hint" class="field-hint submit-hint">
+          Complete all five fields with valid information to enable Create Account.
+        </p>
         <button
           type="submit"
           class="register-button"
+          aria-describedby="register-submit-hint"
           [disabled]="
             registerForm.invalid || isSubmitting()
           "

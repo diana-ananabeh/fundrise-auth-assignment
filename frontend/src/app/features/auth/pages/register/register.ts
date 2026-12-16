@@ -109,7 +109,6 @@ export class Register {
       fullName: [
         '',
         [
-          Validators.required,
           notWhitespaceValidator,
           Validators.maxLength(150),
         ],
@@ -118,7 +117,6 @@ export class Register {
       email: [
         '',
         [
-          Validators.required,
           notWhitespaceValidator,
           Validators.email,
           Validators.maxLength(256),
@@ -128,7 +126,6 @@ export class Register {
       phoneNumber: [
         '',
         [
-          Validators.required,
           notWhitespaceValidator,
           Validators.pattern(PHONE_PATTERN),
         ],
@@ -137,7 +134,6 @@ export class Register {
       password: [
         '',
         [
-          Validators.required,
           notWhitespaceValidator,
           Validators.minLength(8),
           maxPasswordBytesValidator,
@@ -147,7 +143,6 @@ export class Register {
       confirmPassword: [
         '',
         [
-          Validators.required,
           notWhitespaceValidator,
         ],
       ],
@@ -165,6 +160,24 @@ export class Register {
           this.apiError.set('');
         }
       });
+  }
+
+  // ==========================================
+  // Input normalization
+  // ==========================================
+
+  normalizeField(field: 'email' | 'phoneNumber'): void {
+    if (this.isSubmitting()) {
+      return;
+    }
+
+    const control = this.registerForm.controls[field];
+    const normalized = control.value.trim();
+
+    // Do not revalidate an unchanged value or clear its server error.
+    if (normalized !== control.value) {
+      control.setValue(normalized);
+    }
   }
 
   // ==========================================
@@ -232,7 +245,7 @@ export class Register {
 
     if (field === 'phoneNumber') {
       if (control.hasError('pattern')) {
-        return 'Invalid phone number format.';
+        return 'Enter a valid Jordanian phone number using one of the accepted formats above.';
       }
     }
 
@@ -276,8 +289,8 @@ export class Register {
 
     const request: RegisterRequest = {
       fullName: formValue.fullName.trim(),
-      email: formValue.email.trim(),
-      phoneNumber: formValue.phoneNumber.trim(),
+      email: formValue.email,
+      phoneNumber: formValue.phoneNumber,
       password: formValue.password,
     };
 
@@ -362,7 +375,20 @@ export class Register {
         parsed.fieldErrors
       );
 
-      this.apiError.set(parsed.detail);
+      const entries = Object.entries(parsed.fieldErrors);
+      const unmapped = entries.filter(([key]) =>
+        !this.registerForm.get(key)?.hasError('server')
+      );
+
+      // Keep general or unmapped errors visible, but avoid repeating
+      // a generic validation banner when every error is field-specific.
+      this.apiError.set(
+        entries.length === 0
+          ? parsed.detail
+          : unmapped.length > 0
+            ? unmapped.flatMap(([, messages]) => messages).join(' ')
+            : ''
+      );
       return;
     }
 

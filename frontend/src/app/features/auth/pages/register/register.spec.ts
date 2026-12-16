@@ -629,4 +629,89 @@ describe('Register', () => {
     expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 
+  // Commit 6: review feedback regression tests
+  it('should map a title-only PascalCase validation response without a banner', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush({
+      title: 'Validation failed',
+      status: 400,
+      errors: {
+        PhoneNumber: ['Invalid phone number format.'],
+        Email: ['Invalid email address.'],
+      },
+    }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#phone-error').textContent)
+      .toContain('Invalid phone number format.');
+    expect(fixture.nativeElement.querySelector('#email-error').textContent)
+      .toContain('Invalid email address.');
+    expect(component.apiError()).toBe('');
+    expect(fixture.nativeElement.querySelector('.register-error')).toBeNull();
+    expect(component.isSubmitting()).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should show a general validation error when no fields are mapped', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush({ title: 'Validation failed', status: 400 },
+      { status: 400, statusText: 'Bad Request' });
+    expect(component.apiError()).toBe('Validation failed');
+  });
+
+  it('should preserve unmapped errors alongside mapped field errors', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush({
+      title: 'Validation failed', status: 400,
+      errors: { PhoneNumber: ['Invalid phone number format.'],
+        Other: ['Registration is temporarily unavailable.'] },
+    }, { status: 400, statusText: 'Bad Request' });
+    expect(component.registerForm.controls.phoneNumber.getError('server'))
+      .toBe('Invalid phone number format.');
+    expect(component.apiError()).toBe('Registration is temporarily unavailable.');
+  });
+
+  it.each(['email', 'phoneNumber'] as const)('should normalize %s on blur', field => {
+    fillForm();
+    const control = component.registerForm.controls[field];
+    control.setValue(` ${validForm[field]} `);
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(`#${field}`);
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(control.value).toBe(validForm[field]);
+    expect(control.valid).toBe(true);
+    expect(submitButton().disabled).toBe(false);
+  });
+
+  it('should preserve an unchanged duplicate email error on blur', () => {
+    fillForm();
+    component.onSubmit();
+    httpMock.expectOne(endpoint).flush({ detail: 'Email already exists.' },
+      { status: 409, statusText: 'Conflict' });
+    fixture.nativeElement.querySelector('#email').dispatchEvent(new Event('blur'));
+    expect(component.registerForm.controls.email.hasError('server')).toBe(true);
+  });
+
+  it('should keep field live regions mounted before and after validation', () => {
+    const region = fixture.nativeElement.querySelector('#phone-error');
+    expect(region).not.toBeNull();
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent.trim()).toBe('');
+    component.registerForm.controls.phoneNumber.setValue('123');
+    component.registerForm.controls.phoneNumber.markAsTouched();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#phone-error')).toBe(region);
+    expect(region.textContent).toContain('accepted formats above');
+  });
+
+  it('should explain why the initial submit button is disabled', () => {
+    const hint = fixture.nativeElement.querySelector('#register-submit-hint');
+    expect(submitButton().disabled).toBe(true);
+    expect(submitButton().getAttribute('aria-describedby')).toBe(hint.id);
+    expect(hint.textContent).toContain('Complete all five fields');
+  });
+
 });
