@@ -1,12 +1,6 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  ActivatedRoute,
-  ParamMap,
-  convertToParamMap,
-  provideRouter,
-} from '@angular/router';
+import { ActivatedRoute, ParamMap, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +11,7 @@ import type {
   CampaignDetailsTierResponse,
 } from '../../../../core/models/campaign.models';
 import type { Role } from '../../../../core/models/role';
+import { PledgesService } from '../../../pledges/services/pledges.service';
 import { CampaignService } from '../../services/campaign.service';
 import { CampaignDetailsPage } from './campaign-details';
 
@@ -78,9 +73,7 @@ describe('CampaignDetailsPage', () => {
     };
   }
 
-  function createDecisionResponse(
-    reason: string | null,
-  ): CampaignResponse {
+  function createDecisionResponse(reason: string | null): CampaignResponse {
     return {
       id: 1,
       title: 'Test Campaign',
@@ -102,17 +95,11 @@ describe('CampaignDetailsPage', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
 
-    routeParams = new BehaviorSubject(
-      convertToParamMap({ id: '1' }),
-    );
+    routeParams = new BehaviorSubject(convertToParamMap({ id: '1' }));
 
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign()),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign()));
 
-    campaignServiceMock.getById.mockReturnValue(
-      of(createDecisionResponse(null)),
-    );
+    campaignServiceMock.getById.mockReturnValue(of(createDecisionResponse(null)));
 
     authMock.session.mockReturnValue(null);
     authMock.isLoggedIn.mockReturnValue(false);
@@ -122,6 +109,12 @@ describe('CampaignDetailsPage', () => {
       imports: [CampaignDetailsPage],
       providers: [
         provideRouter([]),
+        {
+          provide: PledgesService,
+          useValue: {
+            createPledge: vi.fn(),
+          },
+        },
         {
           provide: CampaignService,
           useValue: campaignServiceMock,
@@ -167,9 +160,7 @@ describe('CampaignDetailsPage', () => {
   it('should show loading while fetching campaign details', () => {
     const pendingRequest = new Subject<CampaignDetailsResponse>();
 
-    campaignServiceMock.getDetails.mockReturnValue(
-      pendingRequest.asObservable(),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(pendingRequest.asObservable());
 
     routeParams.next(convertToParamMap({ id: '2' }));
 
@@ -188,27 +179,20 @@ describe('CampaignDetailsPage', () => {
     [401, 'unauthorized'],
     [403, 'forbidden'],
     [404, 'not-found'],
-  ] as const)(
-    'should handle HTTP %i errors',
-    (status, expectedState) => {
-      campaignServiceMock.getDetails.mockReturnValue(
-        throwError(
-          () => new HttpErrorResponse({ status }),
-        ),
-      );
+  ] as const)('should handle HTTP %i errors', (status, expectedState) => {
+    campaignServiceMock.getDetails.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status })),
+    );
 
-      routeParams.next(convertToParamMap({ id: '2' }));
+    routeParams.next(convertToParamMap({ id: '2' }));
 
-      expect(component.state()).toBe(expectedState);
-      expect(component.campaign()).toBeNull();
-    },
-  );
+    expect(component.state()).toBe(expectedState);
+    expect(component.campaign()).toBeNull();
+  });
 
   it('should show a useful message for unauthorized access', () => {
     campaignServiceMock.getDetails.mockReturnValue(
-      throwError(
-        () => new HttpErrorResponse({ status: 401 }),
-      ),
+      throwError(() => new HttpErrorResponse({ status: 401 })),
     );
 
     routeParams.next(convertToParamMap({ id: '2' }));
@@ -219,9 +203,7 @@ describe('CampaignDetailsPage', () => {
 
   it('should show a useful message for forbidden access', () => {
     campaignServiceMock.getDetails.mockReturnValue(
-      throwError(
-        () => new HttpErrorResponse({ status: 403 }),
-      ),
+      throwError(() => new HttpErrorResponse({ status: 403 })),
     );
 
     routeParams.next(convertToParamMap({ id: '2' }));
@@ -233,10 +215,11 @@ describe('CampaignDetailsPage', () => {
   it('should handle unexpected server errors', () => {
     campaignServiceMock.getDetails.mockReturnValue(
       throwError(
-        () => new HttpErrorResponse({
-          status: 500,
-          error: { detail: 'Server failure' },
-        }),
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: { detail: 'Server failure' },
+          }),
       ),
     );
 
@@ -249,11 +232,10 @@ describe('CampaignDetailsPage', () => {
   it('should cancel the previous request when the route changes', () => {
     const firstRequest = new Subject<CampaignDetailsResponse>();
 
-    campaignServiceMock.getDetails.mockImplementation(
-      (id: number) =>
-        id === 2
-          ? firstRequest.asObservable()
-          : of(createCampaign({ id: 3, title: 'Third Campaign' })),
+    campaignServiceMock.getDetails.mockImplementation((id: number) =>
+      id === 2
+        ? firstRequest.asObservable()
+        : of(createCampaign({ id: 3, title: 'Third Campaign' })),
     );
 
     routeParams.next(convertToParamMap({ id: '2' }));
@@ -274,9 +256,7 @@ describe('CampaignDetailsPage', () => {
 
     campaignServiceMock.getDetails
       .mockReturnValueOnce(firstRequest.asObservable())
-      .mockReturnValueOnce(
-        of(createCampaign({ id: 2, title: 'Reloaded Campaign' })),
-      );
+      .mockReturnValueOnce(of(createCampaign({ id: 2, title: 'Reloaded Campaign' })));
 
     routeParams.next(convertToParamMap({ id: '2' }));
 
@@ -291,9 +271,7 @@ describe('CampaignDetailsPage', () => {
   });
 
   it('should load the rejection reason for the campaign owner', () => {
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign({ status: 'Rejected' })),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ status: 'Rejected' })));
 
     campaignServiceMock.getById.mockReturnValue(
       of(createDecisionResponse('Incomplete campaign information')),
@@ -306,15 +284,11 @@ describe('CampaignDetailsPage', () => {
     routeParams.next(convertToParamMap({ id: '2' }));
 
     expect(campaignServiceMock.getById).toHaveBeenCalledWith(1);
-    expect(component.decisionReason()).toBe(
-      'Incomplete campaign information',
-    );
+    expect(component.decisionReason()).toBe('Incomplete campaign information');
   });
 
   it('should not request a rejection reason for a different user', () => {
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign({ status: 'Rejected' })),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ status: 'Rejected' })));
 
     authMock.session.mockReturnValue({ id: 99 });
     authMock.isLoggedIn.mockReturnValue(true);
@@ -327,13 +301,9 @@ describe('CampaignDetailsPage', () => {
   });
 
   it('should allow an Admin to load the rejection reason', () => {
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign({ status: 'Rejected' })),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ status: 'Rejected' })));
 
-    campaignServiceMock.getById.mockReturnValue(
-      of(createDecisionResponse('Policy violation')),
-    );
+    campaignServiceMock.getById.mockReturnValue(of(createDecisionResponse('Policy violation')));
 
     authMock.session.mockReturnValue({ id: 99 });
     authMock.isLoggedIn.mockReturnValue(true);
@@ -346,9 +316,7 @@ describe('CampaignDetailsPage', () => {
   });
 
   it('should not fail when loading the decision reason fails', () => {
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign({ status: 'Rejected' })),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ status: 'Rejected' })));
 
     campaignServiceMock.getById.mockReturnValue(
       throwError(() => new Error('Decision reason unavailable')),
@@ -365,57 +333,35 @@ describe('CampaignDetailsPage', () => {
   });
 
   it('should label unlimited reward tiers correctly', () => {
-    expect(
-      component.placesLeftLabel(
-        createTier({ limit: null, placesLeft: null }),
-      ),
-    ).toBe('Unlimited');
+    expect(component.placesLeftLabel(createTier({ limit: null, placesLeft: null }))).toBe(
+      'Unlimited',
+    );
   });
 
   it('should label full reward tiers correctly', () => {
-    expect(
-      component.placesLeftLabel(
-        createTier({ limit: 10, placesLeft: 0 }),
-      ),
-    ).toBe('Full');
+    expect(component.placesLeftLabel(createTier({ limit: 10, placesLeft: 0 }))).toBe('Full');
   });
 
   it('should label one remaining reward place correctly', () => {
-    expect(
-      component.placesLeftLabel(
-        createTier({ limit: 10, placesLeft: 1 }),
-      ),
-    ).toBe('1 place left');
+    expect(component.placesLeftLabel(createTier({ limit: 10, placesLeft: 1 }))).toBe(
+      '1 place left',
+    );
   });
 
   it('should label multiple remaining reward places correctly', () => {
-    expect(
-      component.placesLeftLabel(
-        createTier({ limit: 10, placesLeft: 4 }),
-      ),
-    ).toBe('4 places left');
+    expect(component.placesLeftLabel(createTier({ limit: 10, placesLeft: 4 }))).toBe(
+      '4 places left',
+    );
   });
 
   it('should identify full reward tiers', () => {
-    expect(
-      component.isTierFull(
-        createTier({ limit: 10, placesLeft: 0 }),
-      ),
-    ).toBe(true);
+    expect(component.isTierFull(createTier({ limit: 10, placesLeft: 0 }))).toBe(true);
 
-    expect(
-      component.isTierFull(
-        createTier({ limit: 10, placesLeft: 3 }),
-      ),
-    ).toBe(false);
+    expect(component.isTierFull(createTier({ limit: 10, placesLeft: 3 }))).toBe(false);
   });
 
   it('should identify unlimited reward tiers as not full', () => {
-    expect(
-      component.isTierFull(
-        createTier({ limit: null, placesLeft: null }),
-      ),
-    ).toBe(false);
+    expect(component.isTierFull(createTier({ limit: null, placesLeft: null }))).toBe(false);
   });
 
   it('should calculate the remaining time label', () => {
@@ -423,9 +369,7 @@ describe('CampaignDetailsPage', () => {
   });
 
   it('should show Ending today when no days remain', () => {
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign({ daysLeft: 0 })),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ daysLeft: 0 })));
 
     routeParams.next(convertToParamMap({ id: '2' }));
 
@@ -453,9 +397,7 @@ describe('CampaignDetailsPage', () => {
   });
 
   it('should show the status banner for non-live campaigns', () => {
-    campaignServiceMock.getDetails.mockReturnValue(
-      of(createCampaign({ status: 'Cancelled' })),
-    );
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ status: 'Cancelled' })));
 
     routeParams.next(convertToParamMap({ id: '2' }));
 
@@ -472,4 +414,93 @@ describe('CampaignDetailsPage', () => {
 
     expect(component.coverImageFailed()).toBe(true);
   });
+  it('should preserve campaign details while refreshing', () => {
+    const pendingRequest = new Subject<CampaignDetailsResponse>();
+    const previousCampaign = component.campaign();
+
+    campaignServiceMock.getDetails.mockReturnValue(pendingRequest.asObservable());
+    component.retry();
+
+    expect(component.state()).toBe('ready');
+    expect(component.campaign()).toBe(previousCampaign);
+    expect(component.refreshing()).toBe(true);
+
+    pendingRequest.next(createCampaign({ raisedAmount: 750 }));
+
+    expect(component.campaign()?.raisedAmount).toBe(750);
+    expect(component.state()).toBe('ready');
+    expect(component.refreshing()).toBe(false);
+  });
+
+  it('should cancel a pending refresh when navigating away', () => {
+    const pendingRequest = new Subject<CampaignDetailsResponse>();
+
+    campaignServiceMock.getDetails.mockReturnValue(pendingRequest.asObservable());
+    component.retry();
+
+    expect(pendingRequest.observed).toBe(true);
+
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ id: 2 })));
+    routeParams.next(convertToParamMap({ id: '2' }));
+
+    expect(pendingRequest.observed).toBe(false);
+    expect(component.campaign()?.id).toBe(2);
+    expect(component.refreshing()).toBe(false);
+    expect(component.refreshError()).toBe('');
+  });
+
+  it.each([0, 500])(
+    'should preserve campaign details when refresh fails with status %i',
+    (status) => {
+      const previousCampaign = component.campaign();
+
+      campaignServiceMock.getDetails.mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status })),
+      );
+
+      component.retry();
+
+      expect(component.state()).toBe('ready');
+      expect(component.campaign()).toBe(previousCampaign);
+      expect(component.refreshing()).toBe(false);
+      expect(component.refreshError()).toContain('Unable to refresh campaign availability');
+    },
+  );
+
+  it('should recover after retrying a failed refresh', () => {
+    campaignServiceMock.getDetails.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+
+    component.retry();
+    expect(component.refreshError()).not.toBe('');
+
+    campaignServiceMock.getDetails.mockReturnValue(of(createCampaign({ raisedAmount: 800 })));
+
+    component.retry();
+
+    expect(component.state()).toBe('ready');
+    expect(component.campaign()?.raisedAmount).toBe(800);
+    expect(component.refreshing()).toBe(false);
+    expect(component.refreshError()).toBe('');
+  });
+
+  it.each([
+    [401, 'unauthorized'],
+    [403, 'forbidden'],
+    [404, 'not-found'],
+  ] as const)(
+    'should clear inaccessible campaign details after refresh returns %i',
+    (status, expectedState) => {
+      campaignServiceMock.getDetails.mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status })),
+      );
+
+      component.retry();
+
+      expect(component.state()).toBe(expectedState);
+      expect(component.campaign()).toBeNull();
+      expect(component.refreshing()).toBe(false);
+    },
+  );
 });

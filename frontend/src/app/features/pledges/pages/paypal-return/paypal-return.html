@@ -1,0 +1,60 @@
+﻿<section class="container py-5">
+  <div class="card shadow-sm mx-auto payment-card">
+    <div class="card-body p-4 p-md-5 text-center" aria-live="polite">
+
+      @switch (state()) {
+        @case ('loading') {
+          <div class="spinner-border text-primary mb-3" role="status">
+            <span class="visually-hidden">Processing payment</span>
+          </div>
+          <h1 class="h3">Confirming your payment</h1>
+          <p class="text-muted">
+            Please wait while we verify your payment with PayPal.
+          </p>
+        }
+
+        @case ('success') {
+          <i class="bi bi-check-circle-fill text-success payment-icon" aria-hidden="true"></i>
+          <h1 class="h3 mt-3">Payment successful</h1>
+          <p>{{ message() }}</p>
+
+          @if (payment(); as result) {
+            <p class="fs-4 fw-bold">
+              {{ result.amount | currency:'USD' }}
+            </p>
+            <p class="text-muted">Pledge #{{ result.pledgeId }}</p>
+          }
+        }
+
+        @case ('unknown') {
+          <i class="bi bi-exclamation-triangle-fill text-warning payment-icon" aria-hidden="true"></i>
+          <h1 class="h3 mt-3">Payment status unconfirmed</h1>
+          <p>{{ message() }}</p>
+        }
+
+        @case ('failed') {
+          <i class="bi bi-info-circle-fill text-warning payment-icon" aria-hidden="true"></i>
+          <h1 class="h3 mt-3">Payment not completed</h1>
+          <p>{{ message() }}</p>
+        }
+
+        @case ('invalid') {
+          <i class="bi bi-x-circle-fill text-danger payment-icon" aria-hidden="true"></i>
+          <h1 class="h3 mt-3">Invalid payment request</h1>
+          <p>{{ message() }}</p>
+        }
+      }
+
+      @if (state() !== 'loading') {
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+          <a routerLink="/my-pledges" class="btn btn-primary">
+            My Pledges
+          </a>
+          <a routerLink="/campaigns" class="btn btn-outline-secondary">
+            Browse Campaigns
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</section>

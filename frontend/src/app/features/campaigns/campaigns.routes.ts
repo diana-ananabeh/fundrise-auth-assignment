@@ -2,16 +2,18 @@ import { Routes } from '@angular/router';
 
 /**
  * Public campaign routes (list + details).
+ * FE-15: /campaigns → CampaignListPage
  * FE-16: /campaigns/:id → CampaignDetailsPage
- * FE-15 (list) lands on path '' when implemented.
  */
 export const CAMPAIGNS_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
     title: 'Campaigns | FundRise',
-    // FE-15 campaign list page will replace this empty children stub.
-    children: [],
+    loadComponent: () =>
+      import('./pages/campaign-list/campaign-list').then(
+        (m) => m.CampaignListPage
+      ),
   },
   {
     path: ':id',

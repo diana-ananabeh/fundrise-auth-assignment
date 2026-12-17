@@ -4,15 +4,23 @@
   <!-- Cover image or placeholder -->
   <div class="card-img-top position-relative overflow-hidden campaign-cover">
     @if (coverUrl(); as url) {
-    <img [src]="url"
-         [alt]="campaign().title"
-         class="w-100 h-100 object-fit-cover"
-         loading="lazy" />
+      @if (!coverFailed()) {
+        <img [src]="url"
+             [alt]="campaign().title"
+             class="w-100 h-100 object-fit-cover"
+             loading="lazy"
+             (error)="onCoverError()" />
+      } @else {
+        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-secondary"
+             aria-hidden="true">
+          <i class="bi bi-image fs-1"></i>
+        </div>
+      }
     } @else {
-    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-secondary"
-         aria-hidden="true">
-      <i class="bi bi-image fs-1"></i>
-    </div>
+      <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-secondary"
+           aria-hidden="true">
+        <i class="bi bi-image fs-1"></i>
+      </div>
     }
 
     <!-- Category chip overlaid on the image -->
