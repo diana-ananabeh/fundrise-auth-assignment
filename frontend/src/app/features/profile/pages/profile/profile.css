@@ -1,0 +1,501 @@
+:host {
+  display: block;
+}
+
+/* ==========================================
+   Main profile layout
+   ========================================== */
+
+/* The public layout owns the page background
+   and outer spacing. */
+
+.profile-container {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+/* Page heading */
+
+.page-heading {
+  margin-bottom: 30px;
+}
+
+.page-heading h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin-bottom: 8px;
+}
+
+.page-heading p {
+  color: var(--clr-text-muted);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Profile grid */
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.profile-card {
+  background-color: var(--clr-surface);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--radius);
+  padding: 30px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* ==========================================
+   Account summary
+   ========================================== */
+
+.account-card {
+  text-align: center;
+}
+
+.account-card h2 {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--clr-text);
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+
+.account-email {
+  font-size: 14px;
+  color: var(--clr-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.role-badge {
+  display: inline-block;
+  background-color: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 7px 16px;
+}
+
+.account-card hr {
+  margin: 25px 0;
+  color: var(--bs-border-color);
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.member-info span {
+  color: var(--clr-text-muted);
+}
+
+.member-info strong {
+  color: var(--clr-text);
+}
+
+/* ==========================================
+   Profile photo section
+   ========================================== */
+
+.profile-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.profile-avatar {
+  position: relative;
+  width: 106px;
+  height: 106px;
+  margin: 0 auto 14px;
+  border: 3px solid var(--clr-primary-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.profile-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.choose-photo-btn {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 7px 16px;
+  border-radius: var(--bs-border-radius);
+}
+
+.photo-hint {
+  display: block;
+  color: var(--clr-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ==========================================
+   Selected image preview
+   ========================================== */
+
+.photo-selection {
+  width: 100%;
+  padding: 12px;
+  background-color: var(--clr-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  margin-top: 15px;
+  box-sizing: border-box;
+}
+
+.preview-label {
+  display: block;
+  color: var(--clr-primary-dark);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.selected-file-name {
+  display: block;
+  color: var(--clr-text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.photo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-actions .btn {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  border-radius: var(--bs-border-radius);
+}
+
+.photo-error {
+  display: block;
+  color: var(--bs-danger-text-emphasis);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   Personal information heading
+   ========================================== */
+
+.card-heading {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.card-heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin-bottom: 6px;
+}
+
+.card-heading p {
+  font-size: 14px;
+  color: var(--clr-text-muted);
+  margin: 0;
+}
+
+/* ==========================================
+   Form controls
+   ========================================== */
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  color: var(--clr-text);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.form-group input {
+  width: 100%;
+  height: 48px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--clr-text-muted) 80%,
+    var(--clr-surface)
+  );
+  border-radius: var(--bs-border-radius);
+  background-color: var(--clr-surface);
+  color: var(--clr-text);
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
+}
+
+.form-group input[readonly] {
+  background-color: var(--clr-bg);
+  color: var(--clr-text-muted);
+}
+
+.form-group input.ng-invalid.ng-touched {
+  border-color: var(--bs-danger);
+}
+
+.form-group input:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.required {
+  color: var(--bs-danger-text-emphasis);
+}
+
+.field-hint {
+  display: block;
+  color: var(--clr-text-muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.field-error {
+  display: block;
+  color: var(--bs-danger-text-emphasis);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+fieldset {
+  min-width: 0;
+}
+
+/* ==========================================
+   Profile form actions
+   ========================================== */
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.form-actions .btn {
+  min-width: 110px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--bs-border-radius);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   Profile-scoped Bootstrap button theme
+   ========================================== */
+
+/* Use the darker brand shade for readable
+   white button labels. */
+
+.btn-success {
+  --bs-btn-color: var(--clr-surface);
+  --bs-btn-bg: var(--clr-primary-dark);
+  --bs-btn-border-color: var(--clr-primary-dark);
+
+  --bs-btn-hover-color: var(--clr-surface);
+
+  --bs-btn-hover-bg: color-mix(
+    in srgb,
+    var(--clr-primary-dark) 85%,
+    var(--clr-text)
+  );
+
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+
+  --bs-btn-active-color: var(--clr-surface);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-bg);
+
+  --bs-btn-disabled-color: var(--clr-surface);
+  --bs-btn-disabled-bg: var(--clr-primary-dark);
+  --bs-btn-disabled-border-color: var(--clr-primary-dark);
+
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--clr-primary-dark);
+  --bs-btn-border-color: var(--clr-primary);
+
+  --bs-btn-hover-color: var(--clr-primary-dark);
+  --bs-btn-hover-bg: var(--clr-primary-light);
+  --bs-btn-hover-border-color: var(--clr-primary-dark);
+
+  --bs-btn-active-color: var(--clr-surface);
+  --bs-btn-active-bg: var(--clr-primary-dark);
+  --bs-btn-active-border-color: var(--clr-primary-dark);
+
+  --bs-btn-disabled-color: var(--clr-primary-dark);
+  --bs-btn-disabled-border-color: var(--clr-primary);
+
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+
+/* ==========================================
+   Loading and error states
+   ========================================== */
+
+.state-card {
+  text-align: center;
+  padding: 50px 25px;
+}
+
+/* Bootstrap's text-success utility otherwise
+   uses its default green. */
+
+.state-card .text-success {
+  color: var(--clr-primary-dark) !important;
+}
+
+.state-card p {
+  margin: 15px 0;
+  color: var(--clr-text-muted);
+}
+
+/* ==========================================
+   Campaign Owner role request
+   ========================================== */
+
+.owner-request-section {
+  border-top: 1px solid var(--bs-border-color);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+
+.owner-request-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin: 0 0 8px;
+}
+
+.owner-request-section p {
+  color: var(--clr-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.owner-request-section .btn {
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.owner-confirmation {
+  background-color: var(--clr-bg);
+  border: 1px solid var(--bs-border-color);
+  padding: 12px;
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.owner-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.owner-error {
+  color: var(--bs-danger-text-emphasis);
+  font-size: 13px;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   Responsive design
+   ========================================== */
+
+@media (max-width: 768px) {
+
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-card {
+    padding: 24px;
+  }
+
+  .page-heading h1 {
+    font-size: 27px;
+  }
+
+  .photo-selection {
+    max-width: 280px;
+  }
+
+  .photo-hint {
+    font-size: 12px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+    font-size: 32px;
+  }
+
+}

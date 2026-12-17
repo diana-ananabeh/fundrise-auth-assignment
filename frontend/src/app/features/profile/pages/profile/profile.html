@@ -1,0 +1,598 @@
+<section class="profile-section">
+
+  <div class="profile-container">
+
+    <!-- Page heading -->
+
+    <div class="page-heading">
+
+      <h1>My Profile</h1>
+
+      <p>View and manage your personal information.</p>
+
+    </div>
+
+    <!-- Loading state -->
+
+    @if (loading()) {
+
+      <div class="profile-card state-card" role="status">
+
+        <div
+          class="spinner-border text-success"
+          aria-hidden="true">
+        </div>
+
+        <p>Loading your profile...</p>
+
+      </div>
+
+    <!-- Loading error -->
+
+    } @else if (loadError()) {
+
+      <div class="profile-card state-card">
+
+        <p class="text-danger" role="alert">
+          {{ loadError() }}
+        </p>
+
+        <button
+          type="button"
+          class="btn btn-outline-success"
+          (click)="loadProfile()">
+
+          Try Again
+
+        </button>
+
+      </div>
+
+    <!-- Profile content -->
+
+    } @else if (profile(); as user) {
+
+      <!-- REVIEW FIX: JWT role mismatch warning -->
+
+      @if (roleMismatch()) {
+
+        <div
+          id="profile-role-mismatch"
+          class="alert alert-warning mb-3"
+          role="alert">
+
+          Your account role has changed. Please sign out and sign in
+          again to refresh your permissions.
+
+        </div>
+
+      }
+
+      <div class="profile-grid">
+
+        <!-- Account summary -->
+
+        <aside class="profile-card account-card">
+
+          <!-- Profile photo -->
+
+          <div class="profile-photo-section">
+
+            <div class="profile-avatar">
+
+              @if (visiblePhotoUrl(); as photoSrc) {
+
+                <img
+                  [src]="photoSrc"
+                  [alt]="'Profile photo of ' + user.fullName"
+                  (error)="onPhotoError(photoSrc)"
+                  class="profile-photo">
+
+              } @else {
+
+                <span>{{ initials() }}</span>
+
+              }
+
+            </div>
+
+            <!-- Hidden file input -->
+
+            <input
+              #photoInput
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              (change)="onPhotoSelected($event)"
+              hidden>
+
+            <!-- Select photo -->
+
+            <button
+              type="button"
+              class="btn btn-outline-success choose-photo-btn"
+              (click)="photoInput.click()"
+              [disabled]="
+                saving() ||
+                uploadingPhoto() ||
+                requestingOwner()
+              ">
+
+              {{
+                savedPhotoUrl()
+                  ? 'Change Photo'
+                  : 'Choose Photo'
+              }}
+
+            </button>
+
+            <small class="photo-hint">
+
+              JPG, JPEG, PNG or WEBP. Max 2 MB.
+
+            </small>
+
+            <!-- Selected photo preview -->
+
+            @if (selectedPhoto(); as file) {
+
+              <div class="photo-selection">
+
+                <small class="preview-label">
+
+                  Photo preview
+
+                </small>
+
+                <small class="selected-file-name">
+
+                  {{ file.name }}
+
+                </small>
+
+                <div class="photo-actions">
+
+                  <button
+                    type="button"
+                    class="btn btn-success"
+                    (click)="uploadProfilePhoto()"
+                    [disabled]="
+                      uploadingPhoto() ||
+                      saving() ||
+                      requestingOwner()
+                    ">
+
+                    @if (uploadingPhoto()) {
+
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                        aria-hidden="true">
+                      </span>
+
+                      Uploading...
+
+                    } @else {
+
+                      Upload Photo
+
+                    }
+
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="cancelPhotoSelection()"
+                    [disabled]="
+                      uploadingPhoto() ||
+                      requestingOwner()
+                    ">
+
+                    Cancel
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+            <!-- Photo error -->
+
+            @if (photoError()) {
+
+              <small
+                class="photo-error"
+                role="alert">
+
+                {{ photoError() }}
+
+              </small>
+
+            }
+
+          </div>
+
+          <!-- Account information -->
+
+          <h2>{{ user.fullName }}</h2>
+
+          <p class="account-email">
+
+            {{ user.email }}
+
+          </p>
+
+          <span class="role-badge">
+
+            {{ roleLabel() }}
+
+          </span>
+
+          <hr>
+
+          <div class="member-info">
+
+            <span>Member since</span>
+
+            <strong>
+
+              {{ user.createdAt | date: 'mediumDate' }}
+
+            </strong>
+
+          </div>
+
+          <!-- Campaign Owner role request -->
+
+          @if (canRequestOwner()) {
+
+            <section
+              class="owner-request-section"
+              aria-labelledby="owner-request-title">
+
+              <h3 id="owner-request-title">
+
+                Become a Campaign Owner
+
+              </h3>
+
+              <p>
+
+                Create and manage your own
+                fundraising campaigns.
+
+              </p>
+
+              <!-- Confirmation state -->
+
+              @if (confirmingOwner()) {
+
+                <p class="owner-confirmation">
+
+                  Your account role will change
+                  immediately to Campaign Owner.
+                  Would you like to continue?
+
+                </p>
+
+                <div class="owner-actions">
+
+                  <button
+                    type="button"
+                    id="confirm-owner-request"
+                    class="btn btn-success"
+                    (click)="requestOwnerRole()"
+                    [disabled]="
+                      requestingOwner() ||
+                      saving() ||
+                      uploadingPhoto()
+                    ">
+
+                    @if (requestingOwner()) {
+
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                        aria-hidden="true">
+                      </span>
+
+                      Updating...
+
+                    } @else {
+
+                      Confirm
+
+                    }
+
+                  </button>
+
+                  <!-- Cancel owner request -->
+
+                  <button
+                    type="button"
+                    id="cancel-owner-request"
+                    class="btn btn-outline-secondary"
+                    (click)="cancelOwnerRequest()"
+                    [disabled]="requestingOwner()">
+
+                    Cancel
+
+                  </button>
+
+                </div>
+
+              } @else {
+
+                <!-- Request Owner role button -->
+
+                <button
+                  type="button"
+                  id="request-owner"
+                  class="btn btn-success"
+                  (click)="startOwnerRequest()"
+                  [disabled]="
+                    saving() ||
+                    uploadingPhoto() ||
+                    requestingOwner()
+                  ">
+
+                  Become a Campaign Owner
+
+                </button>
+
+              }
+
+            </section>
+
+          }
+
+          <!-- Owner request error -->
+
+          @if (ownerError()) {
+
+            <p
+              class="owner-error"
+              role="alert">
+
+              {{ ownerError() }}
+
+            </p>
+
+          }
+
+        </aside>
+
+        <!-- Personal information form -->
+
+        <div class="profile-card details-card">
+
+          <div class="card-heading">
+
+            <h2>Personal Information</h2>
+
+            <p>Update your name and contact details.</p>
+
+          </div>
+
+          <!-- General profile update error -->
+
+          @if (saveError()) {
+
+            <div
+              class="alert alert-danger"
+              role="alert">
+
+              {{ saveError() }}
+
+            </div>
+
+          }
+
+          <form
+            [formGroup]="profileForm"
+            (ngSubmit)="saveProfile()"
+            novalidate>
+
+            <fieldset
+              [disabled]="
+                saving() ||
+                uploadingPhoto() ||
+                requestingOwner()
+              ">
+
+              <!-- Full name -->
+
+              <div class="form-group">
+
+                <label for="fullName">
+
+                  Full Name
+
+                  <span class="required">*</span>
+
+                </label>
+
+                <input
+                  id="fullName"
+                  type="text"
+                  formControlName="fullName"
+                  autocomplete="name"
+                  maxlength="150"
+                  (blur)="trimField('fullName')"
+                  [attr.aria-invalid]="
+                    fullName.invalid && fullName.touched
+                  "
+                  [attr.aria-describedby]="
+                    fieldError('fullName')
+                      ? 'fullName-error'
+                      : null
+                  ">
+
+                @if (fieldError('fullName')) {
+
+                  <small
+                    id="fullName-error"
+                    class="field-error">
+
+                    {{ fieldError('fullName') }}
+
+                  </small>
+
+                }
+
+              </div>
+
+              <!-- Email address -->
+
+              <div class="form-group">
+
+                <label for="email">
+
+                  Email Address
+
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  [value]="user.email"
+                  readonly>
+
+                <small class="field-hint">
+
+                  Your email address cannot be changed here.
+
+                </small>
+
+              </div>
+
+              <!-- Phone number -->
+
+              <div class="form-group">
+
+                <label for="phoneNumber">
+
+                  Phone Number
+
+                  <span class="required">*</span>
+
+                </label>
+
+                <input
+                  id="phoneNumber"
+                  type="tel"
+                  formControlName="phoneNumber"
+                  autocomplete="tel"
+                  placeholder="0791234567"
+                  maxlength="30"
+                  (blur)="trimField('phoneNumber')"
+                  [attr.aria-invalid]="
+                    phoneNumber.invalid && phoneNumber.touched
+                  "
+                  [attr.aria-describedby]="
+                    fieldError('phoneNumber')
+                      ? 'phone-hint phone-error'
+                      : 'phone-hint'
+                  ">
+
+                <small
+                  id="phone-hint"
+                  class="field-hint">
+
+                  Example: 0791234567 or +962791234567
+
+                </small>
+
+                @if (fieldError('phoneNumber')) {
+
+                  <small
+                    id="phone-error"
+                    class="field-error">
+
+                    {{ fieldError('phoneNumber') }}
+
+                  </small>
+
+                }
+
+              </div>
+
+              <!-- Account role -->
+
+              <div class="form-group">
+
+                <label for="role">
+
+                  Account Role
+
+                </label>
+
+                <input
+                  id="role"
+                  type="text"
+                  [value]="roleLabel()"
+                  readonly>
+
+              </div>
+
+              <!-- Personal information actions -->
+
+              <div class="form-actions">
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="resetForm()"
+                  [disabled]="
+                    profileForm.pristine ||
+                    saving() ||
+                    uploadingPhoto() ||
+                    requestingOwner()
+                  ">
+
+                  Cancel
+
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn-success"
+                  [disabled]="
+                    profileForm.pristine ||
+                    saving() ||
+                    uploadingPhoto() ||
+                    requestingOwner()
+                  ">
+
+                  @if (saving()) {
+
+                    <span
+                      class="spinner-border spinner-border-sm me-2"
+                      aria-hidden="true">
+                    </span>
+
+                    Saving...
+
+                  } @else {
+
+                    Save Changes
+
+                  }
+
+                </button>
+
+              </div>
+
+            </fieldset>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>
