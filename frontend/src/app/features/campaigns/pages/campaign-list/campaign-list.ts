@@ -30,6 +30,9 @@ import type { CategoryResponse } from '../../../../core/models/category.models';
 import { CampaignCardComponent } from '../../../../shared/ui/campaign-card/campaign-card';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+import { HwCtaBannerComponent } from '../../../home/components/hw-cta-banner/hw-cta-banner.component';
+import { HwHowItWorksComponent } from '../../../home/components/hw-how-it-works/hw-how-it-works.component';
+import { HwStatsBandComponent } from '../../../home/components/hw-stats-band/hw-stats-band.component';
 import { CampaignService } from '../../services/campaign.service';
 import { CategoryService } from '../../services/category.service';
 
@@ -76,6 +79,9 @@ interface ListFilters {
     CampaignCardComponent,
     PaginationComponent,
     StateMessageComponent,
+    HwStatsBandComponent,
+    HwHowItWorksComponent,
+    HwCtaBannerComponent,
   ],
   templateUrl: './campaign-list.html',
   styleUrl: './campaign-list.css',
