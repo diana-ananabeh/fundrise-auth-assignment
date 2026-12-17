@@ -11,27 +11,26 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../../../../environments/environment';
+import { parseProblemDetails } from '../../../../../core/errors';
 import { SKIP_ERROR_TOAST } from '../../../../../core/http/context-tokens';
+import { Role } from '../../../../../core/models/role';
 import { ToastService } from '../../../../../core/toast/toast.service';
 import { ConfirmDialogComponent } from '../../../../../shared/ui/confirm-dialog/confirm-dialog';
 
-export type CommentActionRole = 'Admin' | 'CampaignOwner' | 'Backer' | null;
-
-export interface CommentItem {
+export interface CommentResponse {
   id: number;
-  campaignId?: number;
-  authorId: number;
-  authorName?: string;
-  text: string;
+  campaignId: number;
+  userId: number;
+  userName: string;
+  userPhotoUrl: string | null;
   parentId: number | null;
-  isHidden: boolean;
-  createdAt?: string;
-  replies?: CommentItem[];
+  text: string;
+  createdAt: string;
+  replies: CommentResponse[];
 }
 
 @Component({
   selector: 'app-comment-actions',
-  standalone: true,
   imports: [ConfirmDialogComponent],
   templateUrl: './comment-actions.component.html',
   styleUrl: './comment-actions.component.css',
@@ -43,26 +42,34 @@ export class CommentActionsComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly apiUrl = environment.apiUrl;
 
-  readonly campaignId = input.required<number>();
-  readonly comment = input.required<CommentItem>();
+  readonly comment = input.required<CommentResponse>();
   readonly currentUserId = input<number | null>(null);
-  readonly currentUserRole = input<CommentActionRole>(null);
+  readonly currentUserRole = input<Role | null>(null);
   readonly campaignOwnerId = input.required<number>();
 
-  readonly replyCreated = output<CommentItem>();
+  readonly replyCreated = output<CommentResponse>();
   readonly commentHidden = output<number>();
 
   readonly replyText = signal('');
   readonly pendingReply = signal(false);
   readonly pendingHide = signal(false);
   readonly confirmHideOpen = signal(false);
+  readonly hideError = signal<string | null>(null);
 
-  readonly isOwner = computed(
-    () => this.currentUserId() !== null && this.currentUserId() === this.campaignOwnerId(),
+  private readonly isOwnerMatch = computed(
+    () =>
+      this.currentUserRole() === 'CampaignOwner' &&
+      this.currentUserId() !== null &&
+      this.currentUserId() === this.campaignOwnerId(),
   );
-  readonly isAdmin = computed(() => this.currentUserRole() === 'Admin');
-  readonly canReply = computed(() => this.isOwner());
-  readonly canHide = computed(() => this.isOwner() || this.isAdmin());
+
+  readonly canReply = computed(
+    () => this.isOwnerMatch() && this.comment().parentId === null,
+  );
+
+  readonly canHide = computed(
+    () => this.currentUserRole() === 'Admin' || this.isOwnerMatch(),
+  );
 
   onReplyInput(event: Event): void {
     const target = event.target as HTMLTextAreaElement | null;
@@ -77,7 +84,7 @@ export class CommentActionsComponent {
 
     this.pendingReply.set(true);
     this.http
-      .post<CommentItem>(
+      .post<CommentResponse>(
         `${this.apiUrl}/comments/${this.comment().id}/reply`,
         { text },
         { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
@@ -92,7 +99,8 @@ export class CommentActionsComponent {
         },
         error: (err: HttpErrorResponse) => {
           this.pendingReply.set(false);
-          const msg = err.error?.detail || err.error?.title || 'Failed to post reply.';
+          const parsed = parseProblemDetails(err);
+          const msg = parsed.fieldErrors['text']?.[0] || parsed.detail || 'Failed to post reply.';
           this.toast.showError(msg);
         },
       });
@@ -102,6 +110,7 @@ export class CommentActionsComponent {
     if (!this.canHide() || this.pendingHide()) {
       return;
     }
+    this.hideError.set(null);
     this.confirmHideOpen.set(true);
   }
 
@@ -109,6 +118,7 @@ export class CommentActionsComponent {
     if (this.pendingHide()) {
       return;
     }
+    this.hideError.set(null);
     this.confirmHideOpen.set(false);
   }
 
@@ -119,6 +129,7 @@ export class CommentActionsComponent {
 
     const commentId = this.comment().id;
     this.pendingHide.set(true);
+    this.hideError.set(null);
     this.http
       .patch<void>(
         `${this.apiUrl}/comments/${commentId}/hide`,
@@ -135,8 +146,8 @@ export class CommentActionsComponent {
         },
         error: (err: HttpErrorResponse) => {
           this.pendingHide.set(false);
-          const msg = err.error?.detail || err.error?.title || 'Failed to hide comment.';
-          this.toast.showError(msg);
+          const parsed = parseProblemDetails(err);
+          this.hideError.set(parsed.detail || 'Failed to hide comment.');
         },
       });
   }
