@@ -1,233 +1,234 @@
 <!-- FE-16 · Campaign Details Page (Hopewell visual language) -->
 @if (state() === 'loading') {
-<app-state-message variant="loading"
-                   title="Loading campaign"
-                   message="Please wait while we load the campaign details." />
+  <app-state-message
+    variant="loading"
+    title="Loading campaign"
+    message="Please wait while we load the campaign details."
+  />
 }
 
 @if (state() === 'not-found') {
-<app-state-message variant="empty"
-                   title="Campaign not found"
-                   message="We could not find a campaign with this address. It may have been removed or the link is incorrect." />
-<div class="text-center mt-3">
-  <a routerLink="/campaigns" class="btn-hw-primary">Browse campaigns</a>
-</div>
+  <app-state-message
+    variant="empty"
+    title="Campaign not found"
+    message="We could not find a campaign with this address. It may have been removed or the link is incorrect."
+  />
+  <div class="text-center mt-3">
+    <a routerLink="/campaigns" class="btn-hw-primary">Browse campaigns</a>
+  </div>
 }
 
 @if (state() === 'unauthorized') {
-<app-state-message variant="error"
-                   title="Sign in required"
-                   [message]="errorDetail()" />
-<div class="text-center mt-3 d-flex flex-wrap gap-2 justify-content-center">
-  <a routerLink="/login" class="btn-hw-primary">Sign in</a>
-  <a routerLink="/campaigns" class="btn-hw-outline">Browse public campaigns</a>
-</div>
+  <app-state-message variant="error" title="Sign in required" [message]="errorDetail()" />
+  <div class="text-center mt-3 d-flex flex-wrap gap-2 justify-content-center">
+    <a routerLink="/login" class="btn-hw-primary">Sign in</a>
+    <a routerLink="/campaigns" class="btn-hw-outline">Browse public campaigns</a>
+  </div>
 }
 
 @if (state() === 'forbidden') {
-<app-state-message variant="error"
-                   title="Access denied"
-                   [message]="errorDetail()" />
-<div class="text-center mt-3">
-  <a routerLink="/campaigns" class="btn-hw-outline">Browse public campaigns</a>
-</div>
+  <app-state-message variant="error" title="Access denied" [message]="errorDetail()" />
+  <div class="text-center mt-3">
+    <a routerLink="/campaigns" class="btn-hw-outline">Browse public campaigns</a>
+  </div>
 }
 
 @if (state() === 'error') {
-<app-state-message variant="error"
-                   title="Something went wrong"
-                   [message]="errorDetail()"
-                   [showRetry]="true"
-                   (retry)="retry()" />
+  <app-state-message
+    variant="error"
+    title="Something went wrong"
+    [message]="errorDetail()"
+    [showRetry]="true"
+    (retry)="retry()"
+  />
 }
 
 @if (state() === 'ready' && campaign(); as c) {
-<article class="campaign-details">
+  <article class="campaign-details">
+    <!-- Status banner for non-Live campaigns -->
+    @if (showStatusBanner()) {
+      <div
+        class="cd-status-banner"
+        [class.cd-status-banner--success]="c.status === 'Successful'"
+        [class.cd-status-banner--danger]="
+          c.status === 'Rejected' || c.status === 'Failed' || c.status === 'Cancelled'
+        "
+        [class.cd-status-banner--warning]="c.status === 'PendingReview' || c.status === 'Draft'"
+        role="status"
+      >
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <app-status-badge [status]="c.status" />
+          <span class="cd-status-banner__text">{{ statusBannerMessage() }}</span>
+        </div>
 
-  <!-- Status banner for non-Live campaigns -->
-  @if (showStatusBanner()) {
-  <div class="cd-status-banner"
-       [class.cd-status-banner--success]="c.status === 'Successful'"
-       [class.cd-status-banner--danger]="c.status === 'Rejected' || c.status === 'Failed' || c.status === 'Cancelled'"
-       [class.cd-status-banner--warning]="c.status === 'PendingReview' || c.status === 'Draft'"
-       role="status">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <app-status-badge [status]="c.status" />
-      <span class="cd-status-banner__text">{{ statusBannerMessage() }}</span>
-    </div>
-
-    @if (decisionReason(); as reason) {
-    <p class="cd-status-banner__reason mb-0 mt-2">
-      <strong>Reason:</strong> {{ reason }}
-    </p>
+        @if (decisionReason(); as reason) {
+          <p class="cd-status-banner__reason mb-0 mt-2"><strong>Reason:</strong> {{ reason }}</p>
+        }
+      </div>
     }
-  </div>
-  }
 
-  <!-- Hero: cover + title block -->
-  <header class="cd-hero cause-card">
-    <div class="cd-hero__media cause-img">
-      @if (coverUrl() && !coverImageFailed()) {
-      <img [src]="coverUrl()!"
-           [alt]="c.title"
-           class="cd-hero__img"
-           loading="eager"
-           (error)="onCoverImageError()" />
-      } @else {
-      <div class="cd-hero__placeholder cause-img-placeholder" aria-hidden="true">
-        <i class="bi bi-image"></i>
-      </div>
-      }
+    <!-- Hero: cover + title block -->
+    <header class="cd-hero cause-card">
+      <div class="cd-hero__media cause-img">
+        @if (coverUrl() && !coverImageFailed()) {
+          <img
+            [src]="coverUrl()!"
+            [alt]="c.title"
+            class="cd-hero__img"
+            loading="eager"
+            (error)="onCoverImageError()"
+          />
+        } @else {
+          <div class="cd-hero__placeholder cause-img-placeholder" aria-hidden="true">
+            <i class="bi bi-image"></i>
+          </div>
+        }
 
-      <span class="cause-tag">{{ c.categoryName }}</span>
-    </div>
-
-    <div class="cd-hero__body cause-body">
-      <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
-        <p class="eyebrow mb-0">{{ c.categoryName }}</p>
-        <app-status-badge [status]="c.status" />
+        <span class="cause-tag">{{ c.categoryName }}</span>
       </div>
 
-      <h1 class="section-title cd-title mb-2">{{ c.title }}</h1>
+      <div class="cd-hero__body cause-body">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+          <p class="eyebrow mb-0">{{ c.categoryName }}</p>
+          <app-status-badge [status]="c.status" />
+        </div>
 
-      <p class="cd-owner text-muted mb-3">
-        <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
-        by <span class="fw-semibold text-body">{{ c.ownerName }}</span>
-      </p>
+        <h1 class="section-title cd-title mb-2">{{ c.title }}</h1>
 
-      @if (c.summary) {
-      <p class="section-sub cd-summary mb-0">{{ c.summary }}</p>
-      }
+        <p class="cd-owner text-muted mb-3">
+          <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+          by <span class="fw-semibold text-body">{{ c.ownerName }}</span>
+        </p>
 
-      <!--
+        @if (c.summary) {
+          <p class="section-sub cd-summary mb-0">{{ c.summary }}</p>
+        }
+
+        <!--
         FE-22 · Follow button seam
         When FE-22 lands, mount the follow control here.
         Inputs: campaignId, isFollowing, ownerId (hide for owner/Admin).
       -->
-      <!-- FE-22: follow button -->
-    </div>
-  </header>
+        <!-- FE-22: follow button -->
+      </div>
+    </header>
 
-  <div class="row g-4 mt-1">
+    <div class="row g-4 mt-1">
+      <!-- Main column: story + updates -->
+      <div class="col-lg-8">
+        <section class="cd-panel cause-card" aria-labelledby="story-heading">
+          <div class="cause-body">
+            <h2 id="story-heading" class="cd-section-heading">Story</h2>
+            <div class="cd-story">{{ c.story }}</div>
+          </div>
+        </section>
 
-    <!-- Main column: story + updates -->
-    <div class="col-lg-8">
+        <section class="cd-panel cause-card mt-4" aria-labelledby="updates-heading">
+          <div class="cause-body">
+            <app-campaign-updates
+              [campaignId]="c.id"
+              [ownerId]="c.ownerId"
+              [currentUserId]="currentUserId()"
+              [status]="c.status"
+            />
+          </div>
+        </section>
 
-      <section class="cd-panel cause-card" aria-labelledby="story-heading">
-        <div class="cause-body">
-          <h2 id="story-heading" class="cd-section-heading">Story</h2>
-          <div class="cd-story">{{ c.story }}</div>
-        </div>
-      </section>
-
-      <section class="cd-panel cause-card mt-4" aria-labelledby="updates-heading">
-        <div class="cause-body">
-          <app-campaign-updates
-            [campaignId]="c.id"
-            [ownerId]="c.ownerId"
-            [currentUserId]="currentUserId()"
-            [status]="c.status"
-          />
-        </div>
-      </section>
-
-      <!--
+        <!--
         Later · Comments seam
         Comments UI will mount below updates when that feature is scheduled.
       -->
-      <!-- Comments: reserved for a later task -->
-
-    </div>
-
-    <!-- Sidebar: progress, tiers, back panel -->
-    <aside class="col-lg-4">
-      <div class="cd-sidebar">
-
-        <section class="cd-panel cause-card" aria-labelledby="progress-heading">
-          <div class="cause-body">
-            <h2 id="progress-heading" class="cd-section-heading">Funding progress</h2>
-
-            <div class="cause-meta mb-1">
-              <span class="raised">
-                {{ c.raisedAmount | currency:'USD':'symbol':'1.2-2' }}
-              </span>
-              <span class="goal">
-                of {{ c.goal | currency:'USD':'symbol':'1.2-2' }}
-              </span>
-            </div>
-
-            <app-progress-bar [percent]="c.percentFunded" />
-
-            <div class="cd-stats row g-2 mt-3">
-              <div class="col-6">
-                <div class="cd-stat">
-                  <span class="cd-stat__value">{{ c.backersCount }}</span>
-                  <span class="cd-stat__label">Backers</span>
-                </div>
-              </div>
-
-              <div class="col-6">
-                <div class="cd-stat">
-                  <span class="cd-stat__value">{{ daysLeftLabel() }}</span>
-                  <span class="cd-stat__label">Time</span>
-                </div>
-              </div>
-            </div>
-
-            <!--
-              FE-25 / FR-16 · Back / pledge panel seam
-              When FE-25 / FR-16 lands, mount the back/pledge panel here.
-              Hide for the campaign owner; require login for visitors.
-            -->
-            <!-- FE-25 / FR-16: back panel -->
-          </div>
-        </section>
-
-        <section class="cd-panel cause-card mt-4" aria-labelledby="tiers-heading">
-          <div class="cause-body">
-            <h2 id="tiers-heading" class="cd-section-heading">Reward tiers</h2>
-
-            @if (c.rewardTiers.length === 0) {
-            <p class="text-muted mb-0">No reward tiers for this campaign.</p>
-            } @else {
-            <ul class="cd-tiers list-unstyled mb-0">
-              @for (tier of c.rewardTiers; track tier.id) {
-              <li class="cd-tier"
-                  [class.cd-tier--full]="isTierFull(tier)">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                  <h3 class="cd-tier__title h6 mb-1">{{ tier.title }}</h3>
-
-                  <span class="cd-tier__places badge rounded-pill"
-                        [class.bg-secondary]="!isTierFull(tier)"
-                        [class.bg-dark]="isTierFull(tier)">
-                    {{ placesLeftLabel(tier) }}
-                  </span>
-                </div>
-
-                <p class="cd-tier__amount mb-1">
-                  {{ tier.minAmount | currency:'USD':'symbol':'1.2-2' }}
-                  <span class="text-muted small">or more</span>
-                </p>
-
-                <p class="cd-tier__desc small text-muted mb-0">
-                  {{ tier.description }}
-                </p>
-
-                @if (tier.limit != null) {
-                <p class="small text-muted mb-0 mt-1">
-                  {{ tier.claimedCount }} of {{ tier.limit }} claimed
-                </p>
-                }
-              </li>
-              }
-            </ul>
-            }
-          </div>
-        </section>
-
+        <!-- Comments: reserved for a later task -->
       </div>
-    </aside>
 
-  </div>
-</article>
+      <!-- Sidebar: progress, tiers, back panel -->
+      <aside class="col-lg-4">
+        <div class="cd-sidebar">
+          <section class="cd-panel cause-card" aria-labelledby="progress-heading">
+            <div class="cause-body">
+              <h2 id="progress-heading" class="cd-section-heading">Funding progress</h2>
+
+              <div class="cause-meta mb-1">
+                <span class="raised">
+                  {{ c.raisedAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
+                </span>
+                <span class="goal"> of {{ c.goal | currency: 'USD' : 'symbol' : '1.2-2' }} </span>
+              </div>
+
+              <app-progress-bar [percent]="c.percentFunded" />
+
+              <div class="cd-stats row g-2 mt-3">
+                <div class="col-6">
+                  <div class="cd-stat">
+                    <span class="cd-stat__value">{{ c.backersCount }}</span>
+                    <span class="cd-stat__label">Backers</span>
+                  </div>
+                </div>
+
+                <div class="col-6">
+                  <div class="cd-stat">
+                    <span class="cd-stat__value">{{ daysLeftLabel() }}</span>
+                    <span class="cd-stat__label">Time</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- FE-25 / FR-16: Back campaign panel -->
+              <div class="mt-4">
+                <app-back-campaign-panel
+                  [campaign]="c"
+                  [refreshing]="refreshing()"
+                  [refreshError]="refreshError()"
+                  (refreshRequested)="retry()"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="cd-panel cause-card mt-4" aria-labelledby="tiers-heading">
+            <div class="cause-body">
+              <h2 id="tiers-heading" class="cd-section-heading">Reward tiers</h2>
+
+              @if (c.rewardTiers.length === 0) {
+                <p class="text-muted mb-0">No reward tiers for this campaign.</p>
+              } @else {
+                <ul class="cd-tiers list-unstyled mb-0">
+                  @for (tier of c.rewardTiers; track tier.id) {
+                    <li class="cd-tier" [class.cd-tier--full]="isTierFull(tier)">
+                      <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h3 class="cd-tier__title h6 mb-1">{{ tier.title }}</h3>
+
+                        <span
+                          class="cd-tier__places badge rounded-pill"
+                          [class.bg-secondary]="!isTierFull(tier)"
+                          [class.bg-dark]="isTierFull(tier)"
+                        >
+                          {{ placesLeftLabel(tier) }}
+                        </span>
+                      </div>
+
+                      <p class="cd-tier__amount mb-1">
+                        {{ tier.minAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
+                        <span class="text-muted small">or more</span>
+                      </p>
+
+                      <p class="cd-tier__desc small text-muted mb-0">
+                        {{ tier.description }}
+                      </p>
+
+                      @if (tier.limit != null) {
+                        <p class="small text-muted mb-0 mt-1">
+                          {{ tier.claimedCount }} of {{ tier.limit }} claimed
+                        </p>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </article>
 }
