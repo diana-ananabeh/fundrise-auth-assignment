@@ -12,14 +12,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   Subject,
   catchError,
-  debounceTime,
-  distinctUntilChanged,
+  filter,
   map,
   merge,
   of,
-  startWith,
   switchMap,
+  take,
   tap,
+  timer,
 } from 'rxjs';
 
 import { parseProblemDetails } from '../../../../core/errors';
@@ -49,6 +49,7 @@ const SORT_OPTIONS: readonly CampaignSort[] = [
 ];
 
 const DEFAULT_PAGE_SIZE = 12;
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface ListFilters {
   search: string;
@@ -90,8 +91,20 @@ export class CampaignListPage {
   /** Manual retry after an error. */
   private readonly retry$ = new Subject<void>();
 
-  /** Local search box value (debounced before writing to the URL). */
+  /**
+   * Local search box value. Each emission starts a 300 ms debounce;
+   * a newer emission (or an explicit cancel) aborts the previous timer.
+   */
   private readonly searchInput$ = new Subject<string>();
+
+  /** Cancels any in-flight debounced search without writing to the URL. */
+  private readonly cancelPendingSearch$ = new Subject<void>();
+
+  /**
+   * Guards against a second navigation when we correct an out-of-range page.
+   * Prevents infinite redirect loops if totalPages is still lower than page.
+   */
+  private correctingPage = false;
 
   readonly state = signal<ListState>('loading');
   readonly items = signal<CampaignListItemResponse[]>([]);
@@ -103,7 +116,9 @@ export class CampaignListPage {
 
   /** Current filters derived from the URL (single source of truth). */
   readonly filters = toSignal(
-    this.route.queryParamMap.pipe(map((params) => this.parseQueryParams(params))),
+    this.route.queryParamMap.pipe(
+      map((params) => this.parseQueryParams(params))
+    ),
     { initialValue: this.parseQueryParams(this.route.snapshot.queryParamMap) }
   );
 
@@ -161,11 +176,19 @@ export class CampaignListPage {
       });
 
     // Debounced search → write to URL (page resets to 1).
+    // switchMap cancels the previous timer when a new keystroke arrives or
+    // when cancelPendingSearch$ fires (e.g. clear filters).
+    // No distinctUntilChanged: the same term must work again after clear /
+    // history navigation; we compare against the URL filter instead.
     this.searchInput$
       .pipe(
-        debounceTime(300),
-        map((value) => value.trim()),
-        distinctUntilChanged(),
+        switchMap((value) =>
+          merge(
+            timer(SEARCH_DEBOUNCE_MS).pipe(map(() => value.trim())),
+            this.cancelPendingSearch$.pipe(map(() => null as string | null))
+          ).pipe(take(1))
+        ),
+        filter((search): search is string => search !== null),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((search) => {
@@ -176,17 +199,19 @@ export class CampaignListPage {
       });
 
     // Load campaigns whenever query params change or the user retries.
+    // queryParamMap already emits the current value on subscribe — do not
+    // add startWith, or the initial list is requested twice.
     // switchMap cancels any in-flight request when a newer one starts.
     merge(
       this.route.queryParamMap.pipe(map(() => undefined)),
       this.retry$.pipe(map(() => undefined))
     )
       .pipe(
-        startWith(undefined),
         switchMap(() => {
           const f = this.parseQueryParams(this.route.snapshot.queryParamMap);
           this.state.set('loading');
           this.errorDetail.set('');
+          this.correctingPage = false;
 
           return this.campaigns
             .list({
@@ -200,10 +225,27 @@ export class CampaignListPage {
             })
             .pipe(
               tap((result) => {
+                // Out-of-range page: campaigns exist but page is past the end.
+                // Navigate to the last valid page once; the next queryParam
+                // emission reloads the correct data.
+                if (
+                  result.totalPages > 0 &&
+                  f.page > result.totalPages &&
+                  !this.correctingPage
+                ) {
+                  this.correctingPage = true;
+                  this.totalCount.set(result.totalCount);
+                  this.totalPages.set(result.totalPages);
+                  this.patchQuery({ page: result.totalPages });
+                  return;
+                }
+
                 this.items.set(result.items);
                 this.totalCount.set(result.totalCount);
                 this.totalPages.set(result.totalPages);
-                this.state.set(result.items.length === 0 ? 'empty' : 'ready');
+                this.state.set(
+                  result.items.length === 0 ? 'empty' : 'ready'
+                );
               }),
               catchError((err) => {
                 this.items.set([]);
@@ -263,8 +305,13 @@ export class CampaignListPage {
     this.patchQuery({ page });
   }
 
+  /**
+   * Clears every filter and cancels any pending debounced search so the
+   * previous term cannot be written to the URL after navigation.
+   */
   clearFilters(): void {
     this.searchDraft = '';
+    this.cancelPendingSearch$.next();
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {},

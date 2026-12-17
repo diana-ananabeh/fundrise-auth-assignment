@@ -6,8 +6,8 @@ import {
   convertToParamMap,
   provideRouter,
 } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignListItemResponse } from '../../../../core/models/campaign.models';
 import type { CategoryResponse } from '../../../../core/models/category.models';
@@ -58,15 +58,21 @@ describe('CampaignListPage', () => {
   function paged(
     items: CampaignListItemResponse[],
     page = 1,
-    totalPages = 1
+    totalPages = 1,
+    totalCount?: number
   ): PagedResult<CampaignListItemResponse> {
     return {
       items,
-      totalCount: items.length,
+      totalCount: totalCount ?? items.length,
       page,
       pageSize: 12,
       totalPages,
     };
+  }
+
+  function setQuery(params: Record<string, string>): void {
+    queryParams.next(convertToParamMap(params));
+    fixture.detectChanges();
   }
 
   beforeEach(async () => {
@@ -106,9 +112,13 @@ describe('CampaignListPage', () => {
     fixture.detectChanges();
   });
 
-  it('loads campaigns and categories on init', () => {
-    expect(categoryServiceMock.getAll).toHaveBeenCalled();
-    expect(campaignServiceMock.list).toHaveBeenCalled();
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('loads campaigns and categories on init exactly once', () => {
+    expect(categoryServiceMock.getAll).toHaveBeenCalledTimes(1);
+    expect(campaignServiceMock.list).toHaveBeenCalledTimes(1);
     expect(component.state()).toBe('ready');
     expect(component.items().length).toBe(1);
     expect(component.categories().length).toBe(1);
@@ -116,8 +126,7 @@ describe('CampaignListPage', () => {
 
   it('shows empty state when the API returns no items', () => {
     campaignServiceMock.list.mockReturnValue(of(paged([])));
-    queryParams.next(convertToParamMap({ search: 'zzz' }));
-    fixture.detectChanges();
+    setQuery({ search: 'zzz' });
 
     expect(component.state()).toBe('empty');
     expect(component.items().length).toBe(0);
@@ -127,18 +136,14 @@ describe('CampaignListPage', () => {
     campaignServiceMock.list.mockReturnValue(
       throwError(() => ({ status: 500, message: 'Server error' }))
     );
-    queryParams.next(convertToParamMap({ page: '2' }));
-    fixture.detectChanges();
+    setQuery({ page: '2' });
 
     expect(component.state()).toBe('error');
     expect(component.errorDetail().length).toBeGreaterThan(0);
   });
 
   it('parses status and sort from the URL', () => {
-    queryParams.next(
-      convertToParamMap({ status: 'Successful', sort: 'MostFunded', page: '3' })
-    );
-    fixture.detectChanges();
+    setQuery({ status: 'Successful', sort: 'MostFunded', page: '3' });
 
     expect(component.status()).toBe('Successful');
     expect(component.sort()).toBe('MostFunded');
@@ -146,8 +151,7 @@ describe('CampaignListPage', () => {
   });
 
   it('ignores invalid status values from the URL', () => {
-    queryParams.next(convertToParamMap({ status: 'Draft' }));
-    fixture.detectChanges();
+    setQuery({ status: 'Draft' });
 
     expect(component.status()).toBeNull();
   });
@@ -158,5 +162,204 @@ describe('CampaignListPage', () => {
       [],
       expect.objectContaining({ queryParams: {} })
     );
+  });
+
+  it('debounces search by 300 ms before updating the URL', () => {
+    vi.useFakeTimers();
+    routerMock.navigate.mockClear();
+    component.onSearchInput('water');
+
+    vi.advanceTimersByTime(299);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ search: 'water', page: null }),
+      })
+    );
+  });
+
+  it('cancels a stale search when a newer term is typed', () => {
+    vi.useFakeTimers();
+    routerMock.navigate.mockClear();
+    component.onSearchInput('wa');
+    vi.advanceTimersByTime(100);
+    component.onSearchInput('water');
+    vi.advanceTimersByTime(300);
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ search: 'water' }),
+      })
+    );
+  });
+
+  it('cancels a pending debounced search when filters are cleared', () => {
+    vi.useFakeTimers();
+    routerMock.navigate.mockClear();
+    component.onSearchInput('water');
+    vi.advanceTimersByTime(100);
+    component.clearFilters();
+    vi.advanceTimersByTime(300);
+
+    // Only the clear navigation should have run — not a late search=water write.
+    const searchNavigations = routerMock.navigate.mock.calls.filter(
+      (call) => call[1]?.queryParams?.search === 'water'
+    );
+    expect(searchNavigations).toHaveLength(0);
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: {} })
+    );
+  });
+
+  it('allows searching the same term again after clearing filters', () => {
+    vi.useFakeTimers();
+    // Simulate URL already having search=water, then clear, then type water again.
+    setQuery({ search: 'water' });
+    routerMock.navigate.mockClear();
+
+    component.clearFilters();
+    // Simulate the URL actually clearing (router is mocked).
+    setQuery({});
+    routerMock.navigate.mockClear();
+
+    component.onSearchInput('water');
+    vi.advanceTimersByTime(300);
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ search: 'water' }),
+      })
+    );
+  });
+
+  it('resets page to 1 when a filter changes', () => {
+    routerMock.navigate.mockClear();
+    component.onStatusChange('Live');
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          status: 'Live',
+          page: null, // page 1 is omitted from the URL
+        }),
+      })
+    );
+  });
+
+  it('requests the next page when pagination changes', () => {
+    routerMock.navigate.mockClear();
+    component.onPageChange(2);
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ page: '2' }),
+      })
+    );
+  });
+
+  it('corrects an out-of-range page to the last valid page', () => {
+    campaignServiceMock.list.mockReturnValue(
+      of(paged([createItem()], 999, 3, 30))
+    );
+    routerMock.navigate.mockClear();
+
+    setQuery({ page: '999' });
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ page: '3' }),
+      })
+    );
+  });
+
+  it('does not redirect when the result set is empty', () => {
+    campaignServiceMock.list.mockReturnValue(of(paged([], 5, 0, 0)));
+    routerMock.navigate.mockClear();
+
+    setQuery({ page: '5', search: 'nothing' });
+
+    expect(component.state()).toBe('empty');
+    // No corrective navigation to another page.
+    const pageFixes = routerMock.navigate.mock.calls.filter(
+      (call) =>
+        call[1]?.queryParams?.page != null &&
+        call[1]?.queryParams?.page !== '5'
+    );
+    expect(pageFixes).toHaveLength(0);
+  });
+
+  it('retries the list request after an API error', () => {
+    campaignServiceMock.list
+      .mockReturnValueOnce(
+        throwError(() => ({ status: 500, message: 'Server error' }))
+      )
+      .mockReturnValueOnce(of(paged([createItem()])));
+
+    setQuery({ page: '1' });
+    expect(component.state()).toBe('error');
+
+    const callsBefore = campaignServiceMock.list.mock.calls.length;
+    component.retry();
+    fixture.detectChanges();
+
+    expect(campaignServiceMock.list.mock.calls.length).toBeGreaterThan(
+      callsBefore
+    );
+    expect(component.state()).toBe('ready');
+  });
+
+  it('passes the correct API parameters for all filters', () => {
+    campaignServiceMock.list.mockClear();
+    setQuery({
+      search: 'school',
+      categoryId: '2',
+      status: 'Failed',
+      endingSoon: 'true',
+      sort: 'EndingSoon',
+      page: '2',
+    });
+
+    expect(campaignServiceMock.list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        search: 'school',
+        categoryId: 2,
+        status: 'Failed',
+        endingSoon: true,
+        sort: 'EndingSoon',
+        page: 2,
+        pageSize: 12,
+      })
+    );
+  });
+
+  it('cancels a slow in-flight list request when query params change', () => {
+    const first$ = new Subject<PagedResult<CampaignListItemResponse>>();
+    const second = paged([createItem({ id: 2, title: 'Second' })]);
+
+    campaignServiceMock.list
+      .mockReturnValueOnce(first$.asObservable())
+      .mockReturnValueOnce(of(second));
+
+    setQuery({ search: 'one' });
+    expect(component.state()).toBe('loading');
+
+    setQuery({ search: 'two' });
+    // Late response from the first request must not overwrite the second.
+    first$.next(paged([createItem({ id: 99, title: 'Stale' })]));
+    first$.complete();
+    fixture.detectChanges();
+
+    expect(component.items()[0]?.title).toBe('Second');
+    expect(component.items()[0]?.id).toBe(2);
   });
 });
