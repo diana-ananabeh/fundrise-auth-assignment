@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 import { guestGuard } from '../../core/guards/guest.guard';
 
@@ -7,6 +8,13 @@ export const AUTH_ROUTES: Routes = [
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./pages/login/login').then(m => m.Login),
-    title: 'Login | FundRise'
-  }
+    title: 'Login | FundRise',
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/register/register').then(m => m.Register),
+    title: 'Register | FundRise',
+  },
 ];

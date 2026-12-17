@@ -4,6 +4,7 @@
   aria-modal="true"
   [attr.aria-labelledby]="dialogId() + '-title'"
   [attr.aria-describedby]="dialogId() + '-description'"
+  [attr.aria-busy]="busy()"
   (cancel)="onEscape($event)"
 >
   <div class="fundrise-confirm-dialog__content">
@@ -11,8 +12,12 @@
       <span class="fundrise-confirm-dialog__icon" aria-hidden="true">
         <i class="bi bi-exclamation-triangle"></i>
       </span>
+
       <div class="flex-grow-1">
-        <h2 class="h5 mb-2" [id]="dialogId() + '-title'">{{ title() }}</h2>
+        <h2 class="h5 mb-2" [id]="dialogId() + '-title'">
+          {{ title() }}
+        </h2>
+
         <p class="text-muted mb-3" [id]="dialogId() + '-description'">
           {{ message() }}
         </p>
@@ -22,9 +27,11 @@
     @if (requireReason()) {
       <div class="mb-3">
         <label class="form-label fw-semibold" [for]="dialogId() + '-reason'">
-          {{ reasonLabel() }} <span class="text-danger" aria-hidden="true">*</span>
+          {{ reasonLabel() }}
+          <span class="text-danger" aria-hidden="true">*</span>
           <span class="visually-hidden">(required)</span>
         </label>
+
         <textarea
           #reasonField
           class="form-control"
@@ -32,22 +39,46 @@
           [id]="dialogId() + '-reason'"
           [value]="reason()"
           [placeholder]="reasonPlaceholder()"
+          [attr.maxlength]="maxLength()"
+          [disabled]="busy()"
           [attr.aria-required]="true"
-          [attr.aria-invalid]="!canConfirm()"
+          [attr.aria-invalid]="reasonError() !== null"
+          [attr.aria-describedby]="dialogId() + '-reason-feedback'"
           (input)="onReasonChange(reasonField.value)"
         ></textarea>
-        @if (!canConfirm()) {
-          <small class="text-danger d-block mt-1" aria-live="polite">
-            A reason is required before you can continue.
-          </small>
-        }
+
+        <div [id]="dialogId() + '-reason-feedback'">
+          @if (maxLength() !== null) {
+            <small class="text-muted d-block text-end mt-1">
+              {{ reason().length }} / {{ maxLength() }}
+            </small>
+          }
+
+          @if (reasonError(); as validationError) {
+            <small class="text-danger d-block mt-1" aria-live="polite">
+              {{ validationError }}
+            </small>
+          }
+        </div>
+      </div>
+    }
+
+    @if (errorMessage(); as error) {
+      <div class="alert alert-danger" role="alert">
+        {{ error }}
       </div>
     }
 
     <div class="d-flex justify-content-end flex-wrap gap-2">
-      <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="busy()"
+        (click)="onCancel()"
+      >
         {{ cancelText() }}
       </button>
+
       <button
         #confirmButton
         type="button"
@@ -55,7 +86,12 @@
         [disabled]="!canConfirm()"
         (click)="onConfirm()"
       >
-        {{ confirmText() }}
+        @if (busy()) {
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          Processing...
+        } @else {
+          {{ confirmText() }}
+        }
       </button>
     </div>
   </div>

@@ -1,15 +1,35 @@
 import { Routes } from '@angular/router';
 
 /**
- * Temporary admin dashboard route until the real admin pages are implemented.
  * The entire admin route tree is protected in app.routes.ts
  * by authGuard and roleGuard('Admin').
  */
 export const ADMIN_ROUTES: Routes = [
   {
+    path: 'campaigns',
+    pathMatch: 'full',
+    title: 'Live Campaigns | FundRise',
+    loadComponent: () =>
+      import('./pages/live-campaigns/live-campaigns.component').then(
+        (m) => m.LiveCampaignsComponent,
+      ),
+  },
+  {
     path: 'dashboard',
     pathMatch: 'full',
     title: 'Admin Dashboard | FundRise',
-    children: []
-  }
+    children: [],
+  },
+  {
+    path: 'review',
+    title: 'Admin Review Queue | FundRise',
+    loadComponent: () =>
+      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
+  },
+  {
+    path: 'campaigns/:id/review',
+    title: 'Admin Review Queue | FundRise',
+    loadComponent: () =>
+      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
+  },
 ];

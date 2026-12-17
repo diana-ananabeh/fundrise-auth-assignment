@@ -1,0 +1,19 @@
+.cd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2050;
+  padding: 16px;
+}
+
+.cd-modal-card {
+  background: var(--bs-body-bg, #ffffff);
+  border-radius: var(--bs-border-radius-lg, 0.5rem);
+  padding: 24px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--bs-box-shadow-lg);
+}

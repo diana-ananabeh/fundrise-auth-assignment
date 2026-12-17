@@ -1,0 +1,135 @@
+<div id="dashboard-sidebar" class="nav-left-sidebar sidebar-dark" [class.active]="sidebarOpen()">
+  <div class="menu-list">
+    <nav class="navbar navbar-expand navbar-light" aria-label="Sidebar">
+      <ul class="navbar-nav flex-column w-100">
+        <li class="nav-divider">
+          @if (isAdmin()) {
+            Admin Menu
+          } @else if (isOwner()) {
+            Owner Menu
+          } @else {
+            Menu
+          }
+        </li>
+
+        @if (isAdmin() || isOwner()) {
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link"
+              aria-controls="submenu-dashboard"
+              [attr.aria-expanded]="dashboardMenuOpen()"
+              (click)="toggleDashboardMenu()"
+            >
+              <i class="bi bi-graph-up" aria-hidden="true"></i>
+              Dashboard
+
+              <i
+                class="bi bi-chevron-down chevron"
+                aria-hidden="true"
+                [class.open]="dashboardMenuOpen()"
+              ></i>
+            </button>
+
+            <div id="submenu-dashboard" class="collapse" [class.show]="dashboardMenuOpen()">
+              <ul class="nav flex-column">
+                <li class="nav-item">
+                  <a
+                    class="nav-link"
+                    [routerLink]="dashboardLink()"
+                    routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
+                    (click)="closeSidebar()"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
+        }
+
+        @if (isAdmin()) {
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              Manage Users
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/review"
+              routerLinkActive="active"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+              Campaign Review
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/campaigns"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-flag" aria-hidden="true"></i>
+              Live Campaigns
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">
+              <i class="bi bi-tags" aria-hidden="true"></i>
+              Categories
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">
+              <i class="bi bi-journal-text" aria-hidden="true"></i>
+              Audit Log
+            </span>
+          </li>
+        }
+
+        @if (isOwner()) {
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">
+              <i class="bi bi-folder" aria-hidden="true"></i>
+              My Campaigns
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">
+              <i class="bi bi-plus-circle" aria-hidden="true"></i>
+              Create Campaign
+            </span>
+          </li>
+        }
+
+        @if (isAdmin() || isOwner()) {
+          <li class="nav-item">
+            <span class="nav-link disabled" aria-disabled="true">
+              <i class="bi bi-bar-chart" aria-hidden="true"></i>
+              Reports
+            </span>
+          </li>
+        }
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/campaigns" (click)="closeSidebar()">
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            Public site
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<section class="my-pledges-page container py-5">
+  <div class="mb-4">
+    <h1 class="page-title">My Pledges</h1>
+    <p class="text-muted">
+      View your contributions and download payment receipts.
+    </p>
+  </div>
+
+  @if (downloadError()) {
+    <div class="alert alert-danger" role="alert">
+      {{ downloadError() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <app-state-message
+      variant="loading"
+      message="Loading your pledges..."
+    />
+  } @else if (error()) {
+    <app-state-message
+      variant="error"
+      [message]="error()"
+      [showRetry]="true"
+      (retry)="loadPledges()"
+    />
+  } @else if (pledges().length === 0) {
+    <app-state-message
+      variant="empty"
+      title="No pledges yet"
+      message="You have not backed any campaigns yet."
+    />
+
+    <div class="text-center mt-3">
+      <a routerLink="/campaigns" class="btn btn-primary">
+        Explore Campaigns
+      </a>
+    </div>
+  } @else {
+    <div class="pledges-card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Campaign</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Reward</th>
+              <th scope="col">Status</th>
+              <th scope="col">Date</th>
+              <th scope="col">Receipt</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (pledge of pledges(); track pledge.pledgeId) {
+              <tr [attr.aria-busy]="downloadingId() === pledge.pledgeId">
+                <td>
+                  <a
+                    class="campaign-link"
+                    [routerLink]="['/campaigns', pledge.campaignId]"
+                  >
+                    {{ pledge.campaignTitle }}
+                  </a>
+                </td>
+
+                <td>
+                  {{ pledge.amount | currency:'USD':'symbol':'1.2-2' }}
+                </td>
+
+                <td>{{ pledge.rewardTitle || 'No reward' }}</td>
+
+                <td>
+                  <span class="badge" [class]="badgeClass(pledge.status)">
+                    {{ pledge.status }}
+                  </span>
+                </td>
+
+                <td>{{ pledge.createdAt | date:'mediumDate' }}</td>
+
+                <td>
+                  @if (pledge.canDownloadReceipt) {
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm"
+                      [disabled]="downloadingId() !== null"
+                      (click)="downloadReceipt(pledge)"
+                    >
+                      @if (downloadingId() === pledge.pledgeId) {
+                        <span
+                          class="spinner-border spinner-border-sm me-1"
+                          aria-hidden="true"
+                        ></span>
+                        Downloading...
+                      } @else {
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Receipt
+                      }
+                    </button>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>
