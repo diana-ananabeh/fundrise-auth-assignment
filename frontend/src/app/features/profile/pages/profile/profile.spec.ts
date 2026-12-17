@@ -69,6 +69,7 @@ describe('Profile', () => {
     signal<LoginResponse | null>(null);
 
   const authService = {
+
     session: authSession.asReadonly(),
 
     role: () => authSession()?.role ?? null,
@@ -80,9 +81,8 @@ describe('Profile', () => {
 
     saveSession:
       vi.fn<AuthService['saveSession']>(),
-  };
 
-  // Generate a successful Owner upgrade response.
+  };
 
   function ownerUpgrade(
     overrides: Partial<OwnerUpgradeResponse> = {},
@@ -203,6 +203,7 @@ describe('Profile', () => {
   function createComponent(): void {
 
     fixture = TestBed.createComponent(Profile);
+
     component = fixture.componentInstance;
 
     fixture.detectChanges();
@@ -274,6 +275,116 @@ describe('Profile', () => {
 
     expect(component.roleLabel())
       .toBe('Campaign Owner');
+
+  });
+
+  // ==========================================
+  // REVIEW FIX: Role mismatch warning
+  // ==========================================
+
+  it('should not warn when the profile and session roles match', () => {
+
+    createComponent();
+
+    expect(component.roleMismatch())
+      .toBe(false);
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '#profile-role-mismatch',
+      ),
+    ).toBeNull();
+
+  });
+
+  it.each([
+    ['Backer', 'CampaignOwner'],
+    ['Admin', 'Backer'],
+    ['CampaignOwner', 'Admin'],
+  ] as const)(
+    'should warn when the session role %s differs from the profile role %s',
+    (sessionRole, profileRole) => {
+
+      authSession.update(current => ({
+        ...current!,
+        role: sessionRole,
+      }));
+
+      profileService.getProfile.mockReturnValue(
+        of({
+          ...profile,
+          role: profileRole,
+        }),
+      );
+
+      const originalSession = authSession();
+
+      createComponent();
+
+      expect(component.roleMismatch())
+        .toBe(true);
+
+      const warning =
+        fixture.nativeElement.querySelector(
+          '#profile-role-mismatch',
+        ) as HTMLElement | null;
+
+      expect(warning)
+        .not.toBeNull();
+
+      expect(warning?.textContent)
+        .toContain('sign out and sign in');
+
+      expect(component.profile()?.role)
+        .toBe(profileRole);
+
+      // The existing authentication session
+      // must remain unchanged.
+
+      expect(authSession())
+        .toEqual(originalSession);
+
+      expect(authService.saveSession)
+        .not.toHaveBeenCalled();
+
+      expect(component.canRequestOwner())
+        .toBe(false);
+
+    },
+  );
+
+  it('should clear the role warning when a fresh matching session is available', () => {
+
+    profileService.getProfile.mockReturnValue(
+      of({
+        ...profile,
+        role: 'CampaignOwner',
+      }),
+    );
+
+    createComponent();
+
+    expect(component.roleMismatch())
+      .toBe(true);
+
+    // Simulate a newly authenticated session.
+
+    authSession.update(current => ({
+      ...current!,
+      role: 'CampaignOwner',
+      token: 'fresh-owner-token',
+    }));
+
+    fixture.detectChanges();
+
+    expect(component.roleMismatch())
+      .toBe(false);
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '#profile-role-mismatch',
+      ),
+    ).toBeNull();
 
   });
 
@@ -596,8 +707,12 @@ describe('Profile', () => {
     expect(component.phoneNumber.touched)
       .toBe(true);
 
+    // REVIEW FIX: Verify the improved banner text.
+
     expect(component.saveError())
-      .toBeTruthy();
+      .toBe(
+        'Please correct the highlighted fields and try again.',
+      );
 
     expect(component.saving())
       .toBe(false);
@@ -606,6 +721,95 @@ describe('Profile', () => {
       .toEqual(profile);
 
   });
+
+  // ==========================================
+  // REVIEW FIX: Improved API error details
+  // ==========================================
+
+  it('should display a non-field validation detail from the backend', () => {
+
+    createComponent();
+
+    profileService.updateProfile.mockReturnValue(
+
+      throwError(
+        () => new HttpErrorResponse({
+          status: 400,
+          error: {
+            detail: 'The profile update could not be accepted.',
+          },
+        }),
+      ),
+
+    );
+
+    component.fullName.setValue(
+      'Updated User',
+    );
+
+    component.saveProfile();
+
+    expect(component.saveError())
+      .toBe(
+        'The profile update could not be accepted.',
+      );
+
+    expect(component.fullName.hasError('server'))
+      .toBe(false);
+
+    expect(component.profile())
+      .toEqual(profile);
+
+  });
+
+  it.each([
+    [
+      'Only active accounts may update their profiles.',
+      'Only active accounts may update their profiles.',
+    ],
+    [
+      '   ',
+      'You do not have permission to perform this action.',
+    ],
+  ])(
+    'should display an appropriate forbidden response for detail %j',
+    (detail, expected) => {
+
+      createComponent();
+
+      profileService.updateProfile.mockReturnValue(
+
+        throwError(
+          () => new HttpErrorResponse({
+            status: 403,
+            error: {
+              detail,
+            },
+          }),
+        ),
+
+      );
+
+      component.fullName.setValue(
+        'Updated User',
+      );
+
+      component.saveProfile();
+
+      expect(component.saveError())
+        .toBe(expected);
+
+      expect(component.profile())
+        .toEqual(profile);
+
+      expect(component.saving())
+        .toBe(false);
+
+      expect(toastService.showSuccess)
+        .not.toHaveBeenCalled();
+
+    },
+  );
 
   it('should preserve profile data when saving fails', () => {
 
@@ -718,9 +922,6 @@ describe('Profile', () => {
         previewUrl,
       );
 
-      // Preserve the native URL constructor
-      // while mocking object URL methods.
-
       vi.stubGlobal(
         'URL',
         class extends URL {
@@ -794,7 +995,7 @@ describe('Profile', () => {
     });
 
     // =======================================
-    // REVIEW FIX: Absolute avatar URLs
+    // Absolute avatar URLs
     // =======================================
 
     it.each([
@@ -805,12 +1006,10 @@ describe('Profile', () => {
       (url) => {
 
         profileService.getProfile.mockReturnValue(
-
           of({
             ...profile,
             photoUrl: url,
           }),
-
         );
 
         createComponent();
@@ -873,7 +1072,8 @@ describe('Profile', () => {
 
       createComponent();
 
-      const file = createImage();
+      const file =
+        createImage();
 
       component.selectPhoto(file);
 
@@ -953,7 +1153,7 @@ describe('Profile', () => {
     });
 
     // =======================================
-    // REVIEW FIX: MIME type validation
+    // MIME type validation
     // =======================================
 
     it.each([
@@ -995,10 +1195,8 @@ describe('Profile', () => {
 
       createComponent();
 
-      const file = createImage(
-        'profile.png',
-        '',
-      );
+      const file =
+        createImage('profile.png', '');
 
       component.selectPhoto(file);
 
@@ -1081,7 +1279,7 @@ describe('Profile', () => {
     });
 
     // =======================================
-    // REVIEW FIX: Preserve valid selection
+    // Preserve valid photo selection
     // =======================================
 
     it.each([
@@ -1708,14 +1906,10 @@ describe('Profile', () => {
 
       createComponent();
 
-      // Direct request without confirmation.
-
       component.requestOwnerRole();
 
       expect(profileService.requestOwnerRole)
         .not.toHaveBeenCalled();
-
-      // Open the confirmation.
 
       fixture.nativeElement.querySelector(
         '#request-owner',
@@ -1728,8 +1922,6 @@ describe('Profile', () => {
           '#confirm-owner-request',
         ),
       ).not.toBeNull();
-
-      // Cancel the confirmation.
 
       fixture.nativeElement.querySelector(
         '#cancel-owner-request',
@@ -1763,8 +1955,6 @@ describe('Profile', () => {
         of(response),
       );
 
-      // Verify unsaved form values are preserved.
-
       component.fullName.setValue(
         'Unsaved Name',
       );
@@ -1781,8 +1971,6 @@ describe('Profile', () => {
       expect(authService.saveSession)
         .toHaveBeenCalledWith(response);
 
-      // Verify the new token, role and expiry.
-
       expect(authSession()).toEqual({
         ...before,
         role: response.role,
@@ -1796,10 +1984,21 @@ describe('Profile', () => {
       expect(component.profile()?.role)
         .toBe('CampaignOwner');
 
+      // REVIEW FIX:
+      // A successful role upgrade with a fresh token
+      // must not display the role mismatch warning.
+
+      expect(component.roleMismatch())
+        .toBe(false);
+
+      expect(
+        fixture.nativeElement.querySelector(
+          '#profile-role-mismatch',
+        ),
+      ).toBeNull();
+
       expect(component.fullName.value)
         .toBe('Unsaved Name');
-
-      // The upgrade button disappears.
 
       expect(
         fixture.nativeElement.querySelector(
@@ -1836,17 +2035,11 @@ describe('Profile', () => {
 
       component.requestOwnerRole();
 
-      // Attempt a second request.
-
       component.requestOwnerRole();
 
-      component.fullName.setValue(
-        'Changed',
-      );
+      component.fullName.setValue('Changed');
 
       component.saveProfile();
-
-      // Attempt to cancel during the request.
 
       component.cancelOwnerRequest();
 
@@ -2003,8 +2196,7 @@ describe('Profile', () => {
 
       component.requestOwnerRole();
 
-      // Simulate logout while the API
-      // request is still running.
+      // Simulate logout while the request is pending.
 
       authSession.set(null);
 
@@ -2033,9 +2225,7 @@ describe('Profile', () => {
 
       createComponent();
 
-      authService.saveSession.mockReturnValue(
-        false,
-      );
+      authService.saveSession.mockReturnValue(false);
 
       profileService.requestOwnerRole.mockReturnValue(
         of(ownerUpgrade()),
@@ -2049,9 +2239,7 @@ describe('Profile', () => {
         .toBe('Backer');
 
       expect(component.ownerError())
-        .toContain(
-          'Unable to update your session',
-        );
+        .toContain('Unable to update your session');
 
       expect(toastService.showSuccess)
         .not.toHaveBeenCalled();

@@ -34,9 +34,7 @@
       <div class="profile-card state-card">
 
         <p class="text-danger" role="alert">
-
           {{ loadError() }}
-
         </p>
 
         <button
@@ -53,6 +51,22 @@
     <!-- Profile content -->
 
     } @else if (profile(); as user) {
+
+      <!-- REVIEW FIX: JWT role mismatch warning -->
+
+      @if (roleMismatch()) {
+
+        <div
+          id="profile-role-mismatch"
+          class="alert alert-warning mb-3"
+          role="alert">
+
+          Your account role has changed. Please sign out and sign in
+          again to refresh your permissions.
+
+        </div>
+
+      }
 
       <div class="profile-grid">
 

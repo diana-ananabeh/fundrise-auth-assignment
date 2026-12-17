@@ -59,13 +59,9 @@ const ALLOWED_PHOTO_TYPES = [
 export class Profile {
 
   private readonly auth = inject(AuthService);
-
   private readonly profileService = inject(ProfileService);
-
   private readonly toast = inject(ToastService);
-
   private readonly fb = inject(FormBuilder);
-
   private readonly destroyRef = inject(DestroyRef);
 
   // ==========================================
@@ -75,11 +71,8 @@ export class Profile {
   readonly profile = signal<ProfileResponse | null>(null);
 
   readonly loading = signal(false);
-
   readonly saving = signal(false);
-
   readonly loadError = signal('');
-
   readonly saveError = signal('');
 
   // ==========================================
@@ -87,9 +80,7 @@ export class Profile {
   // ==========================================
 
   readonly requestingOwner = signal(false);
-
   readonly confirmingOwner = signal(false);
-
   readonly ownerError = signal('');
 
   // Only the current authenticated Backer
@@ -98,7 +89,6 @@ export class Profile {
   readonly canRequestOwner = computed(() => {
 
     const profile = this.profile();
-
     const session = this.auth.session();
 
     return (
@@ -159,7 +149,6 @@ export class Profile {
       this.profile()?.fullName.trim() ?? '';
 
     return (
-
       name
         .split(/\s+/)
         .filter(Boolean)
@@ -168,7 +157,30 @@ export class Profile {
           part.charAt(0).toUpperCase()
         )
         .join('') || '?'
+    );
 
+  });
+
+  // ==========================================
+  // REVIEW FIX: Detect stale session role
+  // ==========================================
+
+  // The profile reflects the current server-side role.
+  // The session keeps its existing role until a valid
+  // replacement session is obtained.
+
+  readonly roleMismatch = computed(() => {
+
+    const profile = this.profile();
+    const session = this.auth.session();
+    const sessionRole = this.auth.role();
+
+    return (
+      !!profile &&
+      !!session &&
+      session.id === profile.id &&
+      sessionRole !== null &&
+      sessionRole !== profile.role
     );
 
   });
@@ -186,7 +198,7 @@ export class Profile {
   });
 
   // Resolve both relative and absolute avatar URLs
-  // using the existing shared API asset helper.
+  // using the shared API asset helper.
 
   readonly savedPhotoUrl = computed(() =>
     resolveApiAssetUrl(this.profile()?.photoUrl)
@@ -200,11 +212,7 @@ export class Profile {
       this.photoPreviewUrl() ??
       this.savedPhotoUrl();
 
-    if (
-      !url ||
-      url === this.failedPhotoUrl()
-    ) {
-
+    if (!url || url === this.failedPhotoUrl()) {
       return null;
     }
 
@@ -219,23 +227,17 @@ export class Profile {
   constructor() {
 
     this.profileForm.valueChanges
-
       .pipe(
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
-
       .subscribe(() => {
-
         this.saveError.set('');
-
       });
 
     // Release temporary photo resources.
 
     this.destroyRef.onDestroy(() => {
-
       this.releasePhotoPreview();
-
     });
 
     this.loadProfile();
@@ -243,15 +245,11 @@ export class Profile {
   }
 
   get fullName() {
-
     return this.profileForm.controls.fullName;
-
   }
 
   get phoneNumber() {
-
     return this.profileForm.controls.phoneNumber;
-
   }
 
   // ==========================================
@@ -266,7 +264,6 @@ export class Profile {
       this.uploadingPhoto() ||
       this.requestingOwner()
     ) {
-
       return;
     }
 
@@ -277,21 +274,16 @@ export class Profile {
     this.failedPhotoUrl.set(null);
 
     this.profileService
-
       .getProfile()
-
       .pipe(
 
         takeUntilDestroyed(this.destroyRef),
 
         finalize(() => {
-
           this.loading.set(false);
-
         }),
 
       )
-
       .subscribe({
 
         next: (profile) => {
@@ -303,7 +295,7 @@ export class Profile {
 
           this.auth.updateProfileName(
             profile.id,
-            profile.fullName
+            profile.fullName,
           );
 
         },
@@ -313,12 +305,10 @@ export class Profile {
           this.profile.set(null);
 
           this.loadError.set(
-
             this.getErrorMessage(
               error,
               'Unable to load your profile. Please try again.',
             ),
-
           );
 
         },
@@ -340,20 +330,17 @@ export class Profile {
       this.requestingOwner() ||
       !this.profile()
     ) {
-
       return;
     }
 
     this.saveError.set('');
 
     this.trimField('fullName');
-
     this.trimField('phoneNumber');
 
     this.profileForm.markAllAsTouched();
 
     if (this.profileForm.invalid) {
-
       return;
     }
 
@@ -373,26 +360,22 @@ export class Profile {
       this.profileForm.markAsPristine();
 
       return;
+
     }
 
     this.saving.set(true);
 
     this.profileService
-
       .updateProfile(request)
-
       .pipe(
 
         takeUntilDestroyed(this.destroyRef),
 
         finalize(() => {
-
           this.saving.set(false);
-
         }),
 
       )
-
       .subscribe({
 
         next: (profile) => {
@@ -403,7 +386,7 @@ export class Profile {
 
           this.auth.updateProfileName(
             profile.id,
-            profile.fullName
+            profile.fullName,
           );
 
           this.toast.showSuccess(
@@ -427,15 +410,30 @@ export class Profile {
               parsed.fieldErrors,
             );
 
+            // REVIEW FIX:
+            // Give actionable instructions when field
+            // validation errors have been applied.
+
+            if (
+              this.fullName.hasError('server') ||
+              this.phoneNumber.hasError('server')
+            ) {
+
+              this.saveError.set(
+                'Please correct the highlighted fields and try again.',
+              );
+
+              return;
+
+            }
+
           }
 
           this.saveError.set(
-
             this.getErrorMessage(
               error,
               'Unable to update your profile. Please try again.',
             ),
-
           );
 
         },
@@ -456,7 +454,6 @@ export class Profile {
       this.uploadingPhoto() ||
       this.requestingOwner()
     ) {
-
       return;
     }
 
@@ -475,9 +472,7 @@ export class Profile {
       control.value.trim();
 
     if (trimmed !== control.value) {
-
       control.setValue(trimmed);
-
     }
 
   }
@@ -491,18 +486,12 @@ export class Profile {
     const control =
       this.profileForm.controls[field];
 
-    if (
-      !control.touched ||
-      !control.errors
-    ) {
-
+    if (!control.touched || !control.errors) {
       return '';
     }
 
     if (control.hasError('server')) {
-
       return control.getError('server');
-
     }
 
     if (field === 'fullName') {
@@ -511,15 +500,11 @@ export class Profile {
         control.hasError('required') ||
         control.hasError('pattern')
       ) {
-
         return 'Full name is required.';
-
       }
 
       if (control.hasError('maxlength')) {
-
         return 'Full name cannot exceed 150 characters.';
-
       }
 
     }
@@ -527,21 +512,15 @@ export class Profile {
     if (field === 'phoneNumber') {
 
       if (control.hasError('required')) {
-
         return 'Phone number is required.';
-
       }
 
       if (control.hasError('maxlength')) {
-
         return 'Phone number cannot exceed 30 characters.';
-
       }
 
       if (control.hasError('pattern')) {
-
         return 'Enter a valid Jordanian phone number.';
-
       }
 
     }
@@ -554,8 +533,6 @@ export class Profile {
   // Campaign Owner role request
   // ==========================================
 
-  // Display the confirmation section.
-
   startOwnerRequest(): void {
 
     if (
@@ -565,7 +542,6 @@ export class Profile {
       this.uploadingPhoto() ||
       this.requestingOwner()
     ) {
-
       return;
     }
 
@@ -607,7 +583,6 @@ export class Profile {
       this.uploadingPhoto() ||
       this.requestingOwner()
     ) {
-
       return;
     }
 
@@ -616,21 +591,16 @@ export class Profile {
     this.requestingOwner.set(true);
 
     this.profileService
-
       .requestOwnerRole()
-
       .pipe(
 
         takeUntilDestroyed(this.destroyRef),
 
         finalize(() => {
-
           this.requestingOwner.set(false);
-
         }),
 
       )
-
       .subscribe({
 
         next: (response) => {
@@ -646,14 +616,14 @@ export class Profile {
             this.confirmingOwner.set(false);
 
             this.ownerError.set(
-              'Your session changed. Please sign in again to check your account role.'
+              'Your session changed. Please sign in again to check your account role.',
             );
 
             return;
 
           }
 
-          // Validate the backend's upgrade response.
+          // Validate the backend upgrade response.
 
           if (
             !response ||
@@ -668,7 +638,7 @@ export class Profile {
             this.confirmingOwner.set(false);
 
             this.ownerError.set(
-              'The server did not return a valid Owner session. Please sign in again to check your account role.'
+              'The server did not return a valid Owner session. Please sign in again to check your account role.',
             );
 
             return;
@@ -686,7 +656,7 @@ export class Profile {
             this.confirmingOwner.set(false);
 
             this.ownerError.set(
-              'Unable to update your session. Please sign in again to check your account role.'
+              'Unable to update your session. Please sign in again to check your account role.',
             );
 
             return;
@@ -694,23 +664,21 @@ export class Profile {
           }
 
           // Update the displayed role without clearing
-          // unsaved form changes or photo selections.
+          // unsaved personal information or photo selections.
 
           this.profile.update(profile =>
-
             profile
               ? {
                   ...profile,
-                  role: response.role
+                  role: response.role,
                 }
-              : profile
-
+              : profile,
           );
 
           this.confirmingOwner.set(false);
 
           this.toast.showSuccess(
-            'You are now a Campaign Owner.'
+            'You are now a Campaign Owner.',
           );
 
         },
@@ -751,9 +719,7 @@ export class Profile {
     input.value = '';
 
     if (!file) {
-
       return;
-
     }
 
     this.selectPhoto(file);
@@ -771,9 +737,7 @@ export class Profile {
       this.requestingOwner() ||
       !this.profile()
     ) {
-
       return;
-
     }
 
     this.photoError.set('');
@@ -805,10 +769,11 @@ export class Profile {
     const fileName =
       file.name.toLowerCase();
 
-    // Find the supported extension and matching MIME type.
+    // Find the supported extension and MIME type.
 
     const allowedType = ALLOWED_PHOTO_TYPES.find(
-      ({ extension }) => fileName.endsWith(extension),
+      ({ extension }) =>
+        fileName.endsWith(extension),
     );
 
     if (!allowedType) {
@@ -821,11 +786,12 @@ export class Profile {
 
     }
 
-    // Some browsers do not report a MIME type.
-    // In that case, allow the extension check and
-    // let the API validate the actual file content.
+    // Allow empty MIME types because some browsers
+    // do not provide this information.
+    // Actual content validation remains server-side.
 
-    const mimeType = file.type.toLowerCase();
+    const mimeType =
+      file.type.toLowerCase();
 
     if (mimeType && mimeType !== allowedType.mimeType) {
 
@@ -845,9 +811,6 @@ export class Profile {
       const previewUrl =
         URL.createObjectURL(file);
 
-      // Release the old preview only after
-      // successfully creating the new preview.
-
       this.releasePhotoPreview();
 
       this.selectedPhoto.set(file);
@@ -857,7 +820,7 @@ export class Profile {
     } catch {
 
       // Preserve the previous valid selection
-      // if creating the new preview fails.
+      // when preview creation fails.
 
       this.photoError.set(
         'Unable to preview the selected image.',
@@ -883,9 +846,7 @@ export class Profile {
       this.uploadingPhoto() ||
       this.requestingOwner()
     ) {
-
       return;
-
     }
 
     this.photoError.set('');
@@ -893,21 +854,16 @@ export class Profile {
     this.uploadingPhoto.set(true);
 
     this.profileService
-
       .uploadPhoto(file)
-
       .pipe(
 
         takeUntilDestroyed(this.destroyRef),
 
         finalize(() => {
-
           this.uploadingPhoto.set(false);
-
         }),
 
       )
-
       .subscribe({
 
         next: (profile) => {
@@ -918,7 +874,7 @@ export class Profile {
 
           this.auth.updateProfileName(
             profile.id,
-            profile.fullName
+            profile.fullName,
           );
 
           this.failedPhotoUrl.set(null);
@@ -934,12 +890,10 @@ export class Profile {
         error: (error: unknown) => {
 
           this.photoError.set(
-
             this.getErrorMessage(
               error,
               'Unable to upload your profile photo. Please try again.',
             ),
-
           );
 
         },
@@ -956,9 +910,7 @@ export class Profile {
       this.uploadingPhoto() ||
       this.requestingOwner()
     ) {
-
       return;
-
     }
 
     this.releasePhotoPreview();
@@ -998,9 +950,7 @@ export class Profile {
     const url = this.photoPreviewUrl();
 
     if (url) {
-
       URL.revokeObjectURL(url);
-
     }
 
     this.photoPreviewUrl.set(null);
@@ -1014,75 +964,67 @@ export class Profile {
   // ==========================================
 
   private setProfile(
-    profile: ProfileResponse
+    profile: ProfileResponse,
   ): void {
 
     this.profile.set(profile);
 
     this.profileForm.reset({
-
       fullName: profile.fullName,
-
       phoneNumber: profile.phoneNumber,
-
     });
 
     this.saveError.set('');
 
   }
 
-  // Resolve API error messages.
+  // ==========================================
+  // API error handling
+  // ==========================================
 
   private getErrorMessage(
-
     error: unknown,
-
     fallback: string,
-
   ): string {
 
     if (error instanceof HttpErrorResponse) {
 
       if (error.status === 0) {
-
         return 'Unable to connect to the server.';
-
       }
 
       if (error.status === 401) {
-
         return 'Your session has expired. Please log in again.';
-
       }
+
+      // REVIEW FIX:
+      // Preserve a meaningful backend detail for
+      // forbidden requests when it is available.
 
       if (error.status === 403) {
 
-        return 'You do not have permission to perform this action.';
+        const detail = error.error?.detail;
+
+        return typeof detail === 'string' && detail.trim()
+          ? detail.trim()
+          : 'You do not have permission to perform this action.';
 
       }
 
       if (error.status === 404) {
-
         return 'Profile not found.';
-
       }
 
       if (error.status === 413) {
-
         return 'The selected image exceeds the upload size limit.';
-
       }
 
       if (error.status >= 500) {
-
         return fallback;
-
       }
 
       if (error.status === 400) {
-
         return parseProblemDetails(error).detail;
-
       }
 
     }
