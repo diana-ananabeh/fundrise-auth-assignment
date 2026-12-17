@@ -32,4 +32,13 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
   },
+  {
+    path: 'categories',
+    pathMatch: 'full',
+    title: 'Categories | FundRise',
+    loadComponent: () =>
+      import('./pages/categories/categories.component').then(
+        (m) => m.CategoriesComponent,
+      ),
+  },
 ];
