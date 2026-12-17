@@ -10,8 +10,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  AbstractControl,
   FormBuilder,
   ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -39,6 +42,87 @@ type LoadState = 'loading' | 'ready' | 'error' | 'forbidden' | 'not-found';
 
 /** Statuses the owner may still edit (API CampaignTransitions.EnsureEditable). */
 const EDITABLE_STATUSES: readonly CampaignStatus[] = ['Draft', 'Rejected'];
+
+/**
+ * Reject values that are empty after trimming (whitespace-only).
+ * Aligns with backend FluentValidation NotEmpty on trimmed strings.
+ */
+function noWhitespaceOnly(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    if (value == null) {
+      return { required: true };
+    }
+    if (typeof value === 'string' && value.trim().length === 0) {
+      return { required: true };
+    }
+    return null;
+  };
+}
+
+/**
+ * Require a whole number (integer). Fractional duration values are rejected.
+ */
+function integerValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const num = Number(value);
+    if (!Number.isFinite(num) || !Number.isInteger(num)) {
+      return { integer: true };
+    }
+    return null;
+  };
+}
+
+/**
+ * Align with backend PrecisionScale(18, 2, ignoreTrailingZeros: true):
+ * at most 18 significant digits total and at most 2 decimal places.
+ */
+function monetaryPrecisionValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const num = Number(value);
+    if (!Number.isFinite(num)) {
+      return { monetary: true };
+    }
+
+    // Prefer the raw string when available so trailing decimals are visible.
+    const raw = typeof value === 'string' ? value.trim() : String(value);
+
+    let text: string;
+    if (/^-?\d+(\.\d+)?$/.test(raw)) {
+      text = raw;
+    } else {
+      // Number inputs may yield a number; use a stable decimal representation.
+      text = num.toFixed(10).replace(/\.?0+$/, '');
+      if (text === '-0') {
+        text = '0';
+      }
+    }
+
+    const negative = text.startsWith('-');
+    const unsigned = negative ? text.slice(1) : text;
+    const [intPart = '', fracPart = ''] = unsigned.split('.');
+
+    if (fracPart.length > 2) {
+      return { monetary: true };
+    }
+
+    const digits = intPart.replace(/^0+/, '') + fracPart;
+    const significant = digits.length === 0 ? 0 : digits.length;
+    if (significant > 18) {
+      return { monetary: true };
+    }
+
+    return null;
+  };
+}
 
 /**
  * FE-17 / FR-08 — Campaign create & edit form (Campaign Owner).
@@ -98,6 +182,15 @@ export class CampaignFormPage implements OnInit {
   /** Decision reason shown for Rejected campaigns. */
   readonly decisionReason = signal<string | null>(null);
 
+  /**
+   * Monotonic generation counters bumped on every route-param change and on
+   * each new save/upload. Responses that finish after a later generation are
+   * ignored so they cannot overwrite another campaign's form state.
+   */
+  private loadGeneration = 0;
+  private saveGeneration = 0;
+  private uploadGeneration = 0;
+
   readonly isEditable = computed(() => {
     if (this.mode() === 'create') {
       return true;
@@ -116,26 +209,22 @@ export class CampaignFormPage implements OnInit {
   );
 
   readonly form = this.fb.nonNullable.group({
-    title: [
-      '',
-      [Validators.required, Validators.maxLength(200)],
-    ],
-    summary: [
-      '',
-      [Validators.required, Validators.maxLength(500)],
-    ],
-    story: ['', [Validators.required]],
-    categoryId: [
-      0 as number,
-      [Validators.required, Validators.min(1)],
-    ],
+    title: ['', [noWhitespaceOnly(), Validators.maxLength(200)]],
+    summary: ['', [noWhitespaceOnly(), Validators.maxLength(500)]],
+    story: ['', [noWhitespaceOnly()]],
+    categoryId: [0 as number, [Validators.required, Validators.min(1)]],
     goal: [
       null as number | null,
-      [Validators.required, Validators.min(0.01)],
+      [Validators.required, Validators.min(0.01), monetaryPrecisionValidator()],
     ],
     durationDays: [
       30,
-      [Validators.required, Validators.min(7), Validators.max(60)],
+      [
+        Validators.required,
+        integerValidator(),
+        Validators.min(7),
+        Validators.max(60),
+      ],
     ],
   });
 
@@ -155,6 +244,16 @@ export class CampaignFormPage implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         switchMap((params) => {
+          // Invalidate any in-flight load / save / upload for the previous route.
+          this.loadGeneration += 1;
+          this.saveGeneration += 1;
+          this.uploadGeneration += 1;
+          const generation = this.loadGeneration;
+
+          // Drop pending UI flags so a late response cannot re-enable them.
+          this.saving.set(false);
+          this.uploading.set(false);
+
           const rawId = params.get('id');
           if (!rawId) {
             this.mode.set('create');
@@ -181,8 +280,16 @@ export class CampaignFormPage implements OnInit {
           this.loadError.set('');
 
           return this.ownerCampaigns.getById(id).pipe(
-            tap((campaign) => this.applyCampaign(campaign)),
+            tap((campaign) => {
+              if (generation !== this.loadGeneration) {
+                return;
+              }
+              this.applyCampaign(campaign);
+            }),
             catchError((err: unknown) => {
+              if (generation !== this.loadGeneration) {
+                return EMPTY;
+              }
               this.handleLoadError(err);
               return EMPTY;
             })
@@ -198,25 +305,38 @@ export class CampaignFormPage implements OnInit {
     // Allow selecting the same file again after an error.
     input.value = '';
 
-    if (!file || this.uploading() || !this.isEditable()) {
+    // Guard: no upload while another is in flight, while saving, or when read-only.
+    if (!file || this.uploading() || this.saving() || !this.isEditable()) {
       return;
     }
 
     this.formError.set('');
     this.uploading.set(true);
+    this.uploadGeneration += 1;
+    const generation = this.uploadGeneration;
 
     this.ownerCampaigns
       .uploadCover(file)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.uploading.set(false))
+        finalize(() => {
+          if (generation === this.uploadGeneration) {
+            this.uploading.set(false);
+          }
+        })
       )
       .subscribe({
         next: (imageUrl) => {
+          if (generation !== this.uploadGeneration) {
+            return;
+          }
           this.coverUrl.set(imageUrl);
           this.toast.showSuccess('Cover image uploaded.');
         },
         error: (err: unknown) => {
+          if (generation !== this.uploadGeneration) {
+            return;
+          }
           const detail = this.extractUploadError(err);
           this.formError.set(detail);
           this.toast.showError(detail);
@@ -255,21 +375,41 @@ export class CampaignFormPage implements OnInit {
 
     this.saving.set(true);
     this.formError.set('');
+    // Prevent concurrent edits while the request is in flight.
+    this.form.disable({ emitEvent: false });
+    this.saveGeneration += 1;
+    const generation = this.saveGeneration;
 
     if (this.mode() === 'create') {
       this.ownerCampaigns
         .create(body)
         .pipe(
           takeUntilDestroyed(this.destroyRef),
-          finalize(() => this.saving.set(false))
+          finalize(() => {
+            if (generation === this.saveGeneration) {
+              this.saving.set(false);
+              // Re-enable only if still on create mode and editable.
+              if (this.mode() === 'create' && this.isEditable()) {
+                this.form.enable({ emitEvent: false });
+              }
+            }
+          })
         )
         .subscribe({
           next: (created) => {
+            if (generation !== this.saveGeneration) {
+              return;
+            }
             this.toast.showSuccess('Campaign created as Draft.');
             // Redirect to edit so the owner can add reward tiers (FE-18).
             void this.router.navigate(['/owner/campaigns', created.id, 'edit']);
           },
-          error: (err: unknown) => this.handleSaveError(err),
+          error: (err: unknown) => {
+            if (generation !== this.saveGeneration) {
+              return;
+            }
+            this.handleSaveError(err);
+          },
         });
       return;
     }
@@ -277,6 +417,9 @@ export class CampaignFormPage implements OnInit {
     const id = this.campaignId();
     if (id == null) {
       this.saving.set(false);
+      if (this.isEditable()) {
+        this.form.enable({ emitEvent: false });
+      }
       return;
     }
 
@@ -284,14 +427,30 @@ export class CampaignFormPage implements OnInit {
       .update(id, body)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.saving.set(false))
+        finalize(() => {
+          if (generation === this.saveGeneration) {
+            this.saving.set(false);
+            // Ensure form is re-enabled on failure when still editable.
+            if (this.isEditable() && this.form.disabled) {
+              this.form.enable({ emitEvent: false });
+            }
+          }
+        })
       )
       .subscribe({
         next: (updated) => {
+          if (generation !== this.saveGeneration) {
+            return;
+          }
           this.applyCampaign(updated);
           this.toast.showSuccess('Campaign saved.');
         },
-        error: (err: unknown) => this.handleSaveError(err),
+        error: (err: unknown) => {
+          if (generation !== this.saveGeneration) {
+            return;
+          }
+          this.handleSaveError(err);
+        },
       });
   }
 
@@ -314,6 +473,12 @@ export class CampaignFormPage implements OnInit {
     if (c.errors['maxlength']) {
       const max = c.errors['maxlength'].requiredLength;
       return `Must be at most ${max} characters.`;
+    }
+    if (c.errors['integer']) {
+      return 'Campaign duration must be a whole number of days.';
+    }
+    if (c.errors['monetary']) {
+      return 'Campaign goal must have a valid monetary format.';
     }
     if (c.errors['min']) {
       if (name === 'goal') {
@@ -402,6 +567,10 @@ export class CampaignFormPage implements OnInit {
     applyFieldErrors(this.form, parsed.fieldErrors);
     this.formError.set(parsed.detail);
     // coverUrl is intentionally left as-is so retries do not re-upload.
+    // Form values are preserved; only enable if still editable.
+    if (this.isEditable()) {
+      this.form.enable({ emitEvent: false });
+    }
   }
 
   private extractUploadError(err: unknown): string {
