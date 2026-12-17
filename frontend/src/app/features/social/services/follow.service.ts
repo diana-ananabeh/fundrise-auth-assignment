@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { SKIP_ERROR_TOAST } from '../../../core/http/context-tokens';
 import { CampaignStatus } from '../../../core/models/campaign-status';
 import { PagedResult } from '../../../core/models/paged-result';
 
@@ -31,19 +32,22 @@ export class FollowService {
   follow(campaignId: number): Observable<FollowCampaignResponse> {
     return this.http.post<FollowCampaignResponse>(
       `${this.apiUrl}/campaigns/${campaignId}/follow`,
-      {}
+      {},
+      { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
   }
 
   unfollow(campaignId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/campaigns/${campaignId}/follow`);
+    return this.http.delete<void>(`${this.apiUrl}/campaigns/${campaignId}/follow`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
   getFollowed(page = 1, pageSize = 10): Observable<PagedResult<FollowedCampaignDto>> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize);
     return this.http.get<PagedResult<FollowedCampaignDto>>(
       `${this.apiUrl}/me/followed-campaigns`,
-      { params }
+      { params, context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
   }
 }
