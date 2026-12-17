@@ -42,11 +42,11 @@ export class HwStatsBandComponent implements OnInit, OnDestroy {
   private rafId: number | null = null;
 
   ngOnInit(): void {
-    const duration = 1200;
+    const duration = 2200;
     const start = performance.now();
 
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
+    const timer = setInterval(() => {
+      const progress = Math.min(1, (performance.now() - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
 
       this.campaigns.set(Math.round(1200 * eased));
@@ -54,17 +54,17 @@ export class HwStatsBandComponent implements OnInit, OnDestroy {
       this.delivery.set(Math.round(98 * eased));
       this.raised.set(Number((2.4 * eased).toFixed(1)));
 
-      if (progress < 1) {
-        this.rafId = requestAnimationFrame(step);
+      if (progress >= 1) {
+        clearInterval(timer);
       }
-    };
+    }, 30);
 
-    this.rafId = requestAnimationFrame(step);
+    this.rafId = timer as unknown as number;
   }
 
   ngOnDestroy(): void {
     if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
+      clearInterval(this.rafId);
     }
   }
 }
