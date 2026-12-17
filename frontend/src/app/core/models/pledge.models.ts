@@ -23,7 +23,7 @@ export interface CapturePaymentResponse {
   gatewayReference: string;
   captureId: string | null;
   amount: number;
-  status: string;
+  status: PledgeStatus;
   paidAt: string | null; // ISO DateTime
 }
 

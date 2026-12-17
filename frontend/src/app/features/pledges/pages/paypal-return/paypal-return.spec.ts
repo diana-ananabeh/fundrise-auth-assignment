@@ -1,4 +1,4 @@
-﻿import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, Subject, throwError, NEVER } from 'rxjs';
@@ -130,7 +130,7 @@ describe('PaypalReturn', () => {
     ['Unexpected', 'unknown'],
   ])('should handle pledge status %s', (status, expected) => {
     service.capturePayment.mockReturnValue(
-      of({ ...paid, status }),
+      of({ ...paid, status: status as CapturePaymentResponse['status'] }),
     );
 
     const fixture = create();
@@ -151,7 +151,7 @@ describe('PaypalReturn', () => {
 
   it.each([
     [400, 'failed'],
-    [401, 'unknown'],
+    [401, 'loading'],
     [403, 'invalid'],
     [404, 'invalid'],
     [409, 'unknown'],

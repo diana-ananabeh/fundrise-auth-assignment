@@ -1,4 +1,4 @@
-﻿import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -73,6 +73,10 @@ export class PaypalReturn {
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse) {
             switch (error.status) {
+              case 401:
+                // The auth interceptor handles login redirection.
+                return;
+
               case 400:
                 this.state.set('failed');
                 this.message.set('The payment request could not be completed. Check My Pledges for its current status.');

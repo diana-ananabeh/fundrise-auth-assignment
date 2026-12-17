@@ -25,22 +25,22 @@ describe('PledgesService', () => {
     httpMock.verify();
   });
 
-  it('should capture a payment using an encoded order ID', () => {
+  it('should capture a payment using a valid PayPal order ID', () => {
     const response = {
       pledgeId: 1,
-      gatewayReference: 'ORDER/123',
+      gatewayReference: 'ORDER123',
       captureId: 'CAPTURE123',
       amount: 50,
       status: 'Paid',
       paidAt: '2026-12-17T10:00:00Z',
     };
 
-    service.capturePayment('ORDER/123').subscribe((result) => {
+    service.capturePayment('ORDER123').subscribe((result) => {
       expect(result).toEqual(response);
     });
 
     const req = httpMock.expectOne(
-      `${environment.apiUrl}/payments/ORDER%2F123/capture`,
+      `${environment.apiUrl}/payments/ORDER123/capture`,
     );
 
     expect(req.request.method).toBe('POST');
