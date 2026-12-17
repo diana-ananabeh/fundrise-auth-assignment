@@ -93,7 +93,15 @@
           <app-status-badge [status]="c.status" />
         </div>
 
-        <h1 class="section-title cd-title mb-2">{{ c.title }}</h1>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <h1 class="section-title cd-title mb-0">{{ c.title }}</h1>
+          <app-follow-button
+            [campaignId]="c.id"
+            [campaignTitle]="c.title"
+            [initialFollowing]="c.isFollowing"
+            [canFollow]="!isOwner() && c.status !== 'Draft' && c.status !== 'PendingReview' && c.status !== 'Rejected'"
+          />
+        </div>
 
         <p class="cd-owner text-muted mb-3">
           <i class="bi bi-person-circle me-1" aria-hidden="true"></i>

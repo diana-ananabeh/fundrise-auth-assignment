@@ -1,0 +1,27 @@
+@if (auth.role() === 'Admin' || !canFollow()) {
+  <!-- Hidden for Admin or non-public/owner campaigns -->
+} @else if (!auth.isLoggedIn()) {
+  <a
+    [routerLink]="['/login']"
+    [queryParams]="{ returnUrl: router.url }"
+    class="btn btn-outline-success btn-sm">
+    <i class="bi bi-heart me-1" aria-hidden="true"></i> Log in to follow
+  </a>
+} @else {
+  <button
+    type="button"
+    class="btn btn-sm"
+    [class.btn-success]="following()"
+    [class.btn-outline-success]="!following()"
+    [disabled]="pending()"
+    [attr.aria-pressed]="following()"
+    [attr.aria-label]="(following() ? 'Unfollow ' : 'Follow ') + (campaignTitle() || 'campaign')"
+    (click)="toggle()">
+    <i
+      class="bi me-1"
+      aria-hidden="true"
+      [class.bi-heart-fill]="following()"
+      [class.bi-heart]="!following()"></i>
+    {{ following() ? 'Following' : 'Follow' }}
+  </button>
+}

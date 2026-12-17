@@ -1,0 +1,83 @@
+<section class="hw-page-banner">
+  <div class="container">
+    <h1 class="hw-banner-title">Campaigns I Follow</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb hw-breadcrumb mb-0">
+        <li class="breadcrumb-item"><a routerLink="/campaigns">Campaigns</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Followed</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="container py-4">
+  @if (loading()) {
+    <app-state-message variant="loading" message="Loading followed campaigns..." />
+  } @else if (error()) {
+    <app-state-message
+      variant="error"
+      title="Something went wrong"
+      [message]="error()!"
+      [showRetry]="true"
+      (retry)="loadFollowed()"
+    />
+  } @else if (items().length === 0) {
+    <app-state-message
+      variant="empty"
+      title="You are not following any campaigns yet"
+      message="Explore live campaigns and follow the ones you care about."
+    >
+      <a routerLink="/campaigns" class="btn-hw-primary mt-2">Explore Campaigns</a>
+    </app-state-message>
+  } @else {
+    <div class="row g-4">
+      @for (c of items(); track c.campaignId) {
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden">
+            @if (coverUrl(c); as img) {
+              <img [src]="img" [alt]="c.title" class="card-img-top hw-follow-img" loading="lazy" />
+            }
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <app-status-badge [status]="c.status" />
+              </div>
+              <h5 class="fw-bold mb-2">
+                <a [routerLink]="['/campaigns', c.campaignId]" class="text-decoration-none text-dark">
+                  {{ c.title }}
+                </a>
+              </h5>
+              <p class="text-muted small mb-3">
+                <strong class="text-success">${{ c.raisedAmount | number:'1.0-0' }}</strong>
+                raised of ${{ c.goal | number:'1.0-0' }}
+              </p>
+              <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                <a [routerLink]="['/campaigns', c.campaignId]" class="btn btn-outline-success btn-sm">
+                  View Campaign
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  [disabled]="unfollowingId() === c.campaignId"
+                  [attr.aria-label]="'Unfollow ' + c.title"
+                  (click)="unfollow(c.campaignId)">
+                  <i class="bi bi-heartbreak me-1" aria-hidden="true"></i> Unfollow
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="mt-4">
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          [disabled]="loading()"
+          (pageChange)="onPageChange($event)"
+        />
+      </div>
+    }
+  }
+</section>

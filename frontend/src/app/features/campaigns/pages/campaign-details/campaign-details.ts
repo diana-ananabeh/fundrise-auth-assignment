@@ -13,6 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, Observable, Subject, catchError, map, merge, of, switchMap, tap } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import { FollowButtonComponent } from '../../../social/components/follow-button/follow-button.component';
 import { parseProblemDetails } from '../../../../core/errors';
 import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 import type {
@@ -53,6 +54,7 @@ type PageState = 'loading' | 'ready' | 'not-found' | 'unauthorized' | 'forbidden
     ProgressBarComponent,
     StateMessageComponent,
     StatusBadgeComponent,
+    FollowButtonComponent,
     CampaignUpdatesComponent,
     BackCampaignPanel,
   ],

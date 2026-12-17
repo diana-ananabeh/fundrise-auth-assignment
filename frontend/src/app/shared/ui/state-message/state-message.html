@@ -18,6 +18,8 @@
     {{ message() || defaultMessage() }}
   </p>
 
+  <ng-content />
+
   @if (variant() === 'error' && showRetry()) {
     <button type="button" class="btn btn-outline-primary btn-sm mt-3" (click)="retry.emit()">
       <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
