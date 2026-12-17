@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -47,6 +48,10 @@ export class CategoriesComponent {
   readonly deleting = signal(false);
   readonly deleteError = signal<string | null>(null);
 
+  readonly isBusy = computed(
+    () => this.loading() || this.creating() || this.saving() || this.deleting(),
+  );
+
   constructor() {
     this.reload$
       .pipe(
@@ -72,12 +77,16 @@ export class CategoriesComponent {
   }
 
   reload(): void {
+    if (this.isBusy()) {
+      return;
+    }
+
     this.reload$.next();
   }
 
   onCreate(): void {
     const name = this.newName().trim();
-    if (!name || this.creating()) {
+    if (!name || this.isBusy() || this.editingId() !== null || this.deleteTarget() !== null) {
       return;
     }
 
@@ -105,7 +114,7 @@ export class CategoriesComponent {
   }
 
   startEdit(category: CategoryResponse): void {
-    if (this.saving() || this.deleting() || this.creating()) {
+    if (this.isBusy() || this.editingId() !== null || this.deleteTarget() !== null) {
       return;
     }
 
@@ -119,16 +128,14 @@ export class CategoriesComponent {
       return;
     }
 
-    this.editingId.set(null);
-    this.editName.set('');
-    this.editError.set(null);
+    this.resetEditState();
   }
 
   onSave(): void {
     const id = this.editingId();
     const name = this.editName().trim();
 
-    if (id === null || !name || this.saving()) {
+    if (id === null || !name || this.isBusy()) {
       return;
     }
 
@@ -148,7 +155,7 @@ export class CategoriesComponent {
               .map((c) => (c.id === updated.id ? updated : c))
               .sort((a, b) => a.name.localeCompare(b.name)),
           );
-          this.cancelEdit();
+          this.resetEditState();
           this.toast.showSuccess(`Category renamed to "${updated.name}".`);
         },
         error: (err: unknown) => {
@@ -158,7 +165,7 @@ export class CategoriesComponent {
   }
 
   openDelete(category: CategoryResponse): void {
-    if (this.saving() || this.deleting() || this.creating() || this.editingId() !== null) {
+    if (this.isBusy() || this.editingId() !== null || this.deleteTarget() !== null) {
       return;
     }
 
@@ -177,7 +184,7 @@ export class CategoriesComponent {
 
   confirmDelete(): void {
     const target = this.deleteTarget();
-    if (!target || this.deleting()) {
+    if (!target || this.isBusy()) {
       return;
     }
 
@@ -197,10 +204,15 @@ export class CategoriesComponent {
           this.toast.showSuccess(`Category "${target.name}" deleted.`);
         },
         error: (err: unknown) => {
-          // 409 / 400 when category is used by campaigns — surface API message, keep row
           this.deleteError.set(this.errorMessage(err));
         },
       });
+  }
+
+  private resetEditState(): void {
+    this.editingId.set(null);
+    this.editName.set('');
+    this.editError.set(null);
   }
 
   private errorMessage(err: unknown): string {

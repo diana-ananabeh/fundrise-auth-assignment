@@ -19,7 +19,7 @@
             maxlength="100"
             [ngModel]="newName()"
             (ngModelChange)="newName.set($event); createError.set(null)"
-            [disabled]="creating()"
+            [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null"
             name="newName"
             autocomplete="off"
           />
@@ -32,7 +32,7 @@
           <button
             type="submit"
             class="btn btn-primary"
-            [disabled]="creating() || !newName().trim()"
+            [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null || !newName().trim()"
           >
             @if (creating()) {
               <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
@@ -46,7 +46,7 @@
     </div>
   </div>
 
-  <div class="card" [attr.aria-busy]="loading()">
+  <div class="card" [attr.aria-busy]="isBusy()">
     <div class="card-body">
       @if (loading() && categories().length === 0) {
         <app-state-message variant="loading" title="Loading categories..." />
@@ -55,7 +55,7 @@
           variant="error"
           title="Unable to load categories"
           [message]="message"
-          [showRetry]="!creating() && !saving() && !deleting()"
+          [showRetry]="!isBusy()"
           retryText="Retry"
           (retry)="reload()"
         />
@@ -102,7 +102,7 @@
                       <button
                         type="button"
                         class="btn btn-sm btn-primary me-1"
-                        [disabled]="saving() || !editName().trim()"
+                        [disabled]="isBusy() || !editName().trim()"
                         (click)="onSave()"
                       >
                         @if (saving()) {
@@ -127,14 +127,7 @@
                       <button
                         type="button"
                         class="btn btn-sm btn-outline-secondary me-1"
-                        [disabled]="
-                          loading() ||
-                          creating() ||
-                          saving() ||
-                          deleting() ||
-                          editingId() !== null ||
-                          deleteTarget() !== null
-                        "
+                        [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null"
                         (click)="startEdit(category)"
                       >
                         Rename
@@ -142,14 +135,7 @@
                       <button
                         type="button"
                         class="btn btn-sm btn-outline-danger"
-                        [disabled]="
-                          loading() ||
-                          creating() ||
-                          saving() ||
-                          deleting() ||
-                          editingId() !== null ||
-                          deleteTarget() !== null
-                        "
+                        [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null"
                         (click)="openDelete(category)"
                       >
                         Delete

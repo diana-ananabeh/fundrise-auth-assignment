@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import type { CategoryResponse } from '../../../../core/models/category.models';
 import { ToastService } from '../../../../core/toast/toast.service';
@@ -82,21 +82,29 @@ describe('CategoriesComponent', () => {
     expect(component.error()).toBeNull();
   });
 
-  it('should surface load errors', () => {
-    service.getAll.mockReturnValue(
-      throwError(
-        () =>
-          new HttpErrorResponse({
-            status: 500,
-            error: { detail: 'Server unavailable' },
-          }),
-      ),
-    );
+  it('should surface load errors and allow retry', () => {
+    service.getAll
+      .mockReturnValueOnce(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 500,
+              error: { detail: 'Server unavailable' },
+            }),
+        ),
+      )
+      .mockReturnValueOnce(of([tech, health]));
 
     create();
 
     expect(component.error()).toBe('Server unavailable');
     expect(component.loading()).toBe(false);
+
+    component.reload();
+
+    expect(service.getAll).toHaveBeenCalledTimes(2);
+    expect(component.error()).toBeNull();
+    expect(component.categories()).toEqual([tech, health]);
   });
 
   it('should not create when name is empty or whitespace', () => {
@@ -105,6 +113,47 @@ describe('CategoriesComponent', () => {
     component.onCreate();
 
     expect(service.create).not.toHaveBeenCalled();
+  });
+
+  it('should prevent category creation while initial load is in progress', () => {
+    const load$ = new Subject<CategoryResponse[]>();
+    service.getAll.mockReturnValue(load$.asObservable());
+
+    create();
+    expect(component.loading()).toBe(true);
+
+    component.newName.set('Arts');
+    component.onCreate();
+
+    expect(service.create).not.toHaveBeenCalled();
+
+    load$.next([tech, health]);
+    load$.complete();
+    expect(component.loading()).toBe(false);
+  });
+
+  it('should prevent duplicate submissions while create request is pending', () => {
+    const create$ = new Subject<CategoryResponse>();
+    service.create.mockReturnValue(create$.asObservable());
+
+    create();
+    component.newName.set('Arts');
+
+    component.onCreate();
+    component.onCreate();
+
+    expect(service.create).toHaveBeenCalledTimes(1);
+    expect(component.creating()).toBe(true);
+
+    // Reload should also be blocked while a mutation is in flight
+    component.reload();
+    expect(service.getAll).toHaveBeenCalledTimes(1);
+
+    create$.next({ id: 3, name: 'Arts' });
+    create$.complete();
+
+    expect(component.creating()).toBe(false);
+    expect(component.newName()).toBe('');
   });
 
   it('should create a category and clear the form', () => {
@@ -142,7 +191,7 @@ describe('CategoriesComponent', () => {
     expect(component.newName()).toBe('Tech');
   });
 
-  it('should rename a category', () => {
+  it('should rename a category and exit edit mode cleanly', () => {
     const updated: CategoryResponse = { id: 1, name: 'Technology' };
     service.update.mockReturnValue(of(updated));
 
@@ -154,7 +203,52 @@ describe('CategoriesComponent', () => {
     expect(service.update).toHaveBeenCalledWith(1, { name: 'Technology' });
     expect(component.categories().find((c) => c.id === 1)?.name).toBe('Technology');
     expect(component.editingId()).toBeNull();
+    expect(component.editName()).toBe('');
+    expect(component.saving()).toBe(false);
     expect(toast.showSuccess).toHaveBeenCalled();
+  });
+
+  it('should preserve edit mode and input when rename fails', () => {
+    service.update.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { detail: 'Category name already exists.' },
+          }),
+      ),
+    );
+
+    create();
+    component.startEdit(tech);
+    component.editName.set('Health');
+    component.onSave();
+
+    expect(component.editingId()).toBe(1);
+    expect(component.editName()).toBe('Health');
+    expect(component.editError()).toBe('Category name already exists.');
+    expect(component.saving()).toBe(false);
+  });
+
+  it('should prevent duplicate submissions while update request is pending', () => {
+    const update$ = new Subject<CategoryResponse>();
+    service.update.mockReturnValue(update$.asObservable());
+
+    create();
+    component.startEdit(tech);
+    component.editName.set('Technology');
+
+    component.onSave();
+    component.onSave();
+
+    expect(service.update).toHaveBeenCalledTimes(1);
+    expect(component.saving()).toBe(true);
+
+    update$.next({ id: 1, name: 'Technology' });
+    update$.complete();
+
+    expect(component.saving()).toBe(false);
+    expect(component.editingId()).toBeNull();
   });
 
   it('should not save an empty rename', () => {
@@ -164,6 +258,37 @@ describe('CategoriesComponent', () => {
     component.onSave();
 
     expect(service.update).not.toHaveBeenCalled();
+  });
+
+  it('should cancel delete without making an API request', () => {
+    create();
+    component.openDelete(health);
+    expect(component.deleteTarget()).toEqual(health);
+
+    component.closeDelete();
+
+    expect(component.deleteTarget()).toBeNull();
+    expect(service.delete).not.toHaveBeenCalled();
+  });
+
+  it('should prevent duplicate submissions while delete request is pending', () => {
+    const delete$ = new Subject<void>();
+    service.delete.mockReturnValue(delete$.asObservable());
+
+    create();
+    component.openDelete(health);
+
+    component.confirmDelete();
+    component.confirmDelete();
+
+    expect(service.delete).toHaveBeenCalledTimes(1);
+    expect(component.deleting()).toBe(true);
+
+    delete$.next(undefined);
+    delete$.complete();
+
+    expect(component.deleting()).toBe(false);
+    expect(component.deleteTarget()).toBeNull();
   });
 
   it('should delete a category after confirmation', () => {
