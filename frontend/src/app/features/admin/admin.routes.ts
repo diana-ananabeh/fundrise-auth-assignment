@@ -37,17 +37,13 @@ export const ADMIN_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'User Management | FundRise',
     loadComponent: () =>
-      import('./pages/users/users.component').then(
-        (m) => m.UsersComponent,
-      ),
+      import('./pages/users/users.component').then((m) => m.UsersComponent),
   },
   {
     path: 'jobs',
     pathMatch: 'full',
     title: 'Admin Jobs | FundRise',
     loadComponent: () =>
-      import('./pages/jobs/jobs.component').then(
-        (m) => m.JobsComponent,
-      ),
+      import('./pages/jobs/jobs.component').then((m) => m.JobsComponent),
   },
 ];
