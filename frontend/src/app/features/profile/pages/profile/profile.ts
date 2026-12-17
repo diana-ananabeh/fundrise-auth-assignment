@@ -22,7 +22,7 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProfileService } from '../../services/profile.service';
 import { ToastService } from '../../../../core/toast/toast.service';
-import { environment } from '../../../../../environments/environment';
+import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 
 import type {
   ProfileResponse,
@@ -41,11 +41,11 @@ const PHONE_PATTERN =
 
 const MAX_PHOTO_SIZE = 2 * 1024 * 1024;
 
-const ALLOWED_PHOTO_EXTENSIONS = [
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.webp',
+const ALLOWED_PHOTO_TYPES = [
+  { extension: '.jpg', mimeType: 'image/jpeg' },
+  { extension: '.jpeg', mimeType: 'image/jpeg' },
+  { extension: '.png', mimeType: 'image/png' },
+  { extension: '.webp', mimeType: 'image/webp' },
 ];
 
 @Component({
@@ -185,26 +185,12 @@ export class Profile {
 
   });
 
-  // Resolve the saved backend photo URL.
+  // Resolve both relative and absolute avatar URLs
+  // using the existing shared API asset helper.
 
-  readonly savedPhotoUrl = computed(() => {
-
-    const photoUrl = this.profile()?.photoUrl;
-
-    if (!photoUrl) {
-      return null;
-    }
-
-    if (!photoUrl.startsWith('/uploads/profiles/')) {
-      return null;
-    }
-
-    const origin =
-      environment.apiOrigin.replace(/\/$/, '');
-
-    return `${origin}${photoUrl}`;
-
-  });
+  readonly savedPhotoUrl = computed(() =>
+    resolveApiAssetUrl(this.profile()?.photoUrl)
+  );
 
   // Preview takes priority over the saved photo.
 
@@ -282,7 +268,6 @@ export class Profile {
     ) {
 
       return;
-
     }
 
     this.loading.set(true);
@@ -357,7 +342,6 @@ export class Profile {
     ) {
 
       return;
-
     }
 
     this.saveError.set('');
@@ -371,7 +355,6 @@ export class Profile {
     if (this.profileForm.invalid) {
 
       return;
-
     }
 
     const request: UpdateProfileRequest =
@@ -390,7 +373,6 @@ export class Profile {
       this.profileForm.markAsPristine();
 
       return;
-
     }
 
     this.saving.set(true);
@@ -476,7 +458,6 @@ export class Profile {
     ) {
 
       return;
-
     }
 
     this.setProfile(profile);
@@ -516,7 +497,6 @@ export class Profile {
     ) {
 
       return '';
-
     }
 
     if (control.hasError('server')) {
@@ -587,7 +567,6 @@ export class Profile {
     ) {
 
       return;
-
     }
 
     this.ownerError.set('');
@@ -630,7 +609,6 @@ export class Profile {
     ) {
 
       return;
-
     }
 
     this.ownerError.set('');
@@ -743,9 +721,7 @@ export class Profile {
 
             error instanceof HttpErrorResponse &&
             error.status === 404
-
               ? 'Your account or the Campaign Owner role could not be found.'
-
               : this.getErrorMessage(
                   error,
                   'Unable to request the Campaign Owner role. Please try again.',
@@ -800,8 +776,6 @@ export class Profile {
 
     }
 
-    this.releasePhotoPreview();
-
     this.photoError.set('');
 
     // Reject empty images.
@@ -831,15 +805,13 @@ export class Profile {
     const fileName =
       file.name.toLowerCase();
 
-    const validExtension =
-      ALLOWED_PHOTO_EXTENSIONS.some(
-        (extension) =>
+    // Find the supported extension and matching MIME type.
 
-          fileName.endsWith(extension),
+    const allowedType = ALLOWED_PHOTO_TYPES.find(
+      ({ extension }) => fileName.endsWith(extension),
+    );
 
-      );
-
-    if (!validExtension) {
+    if (!allowedType) {
 
       this.photoError.set(
         'Only JPG, JPEG, PNG and WEBP images are allowed.',
@@ -849,18 +821,43 @@ export class Profile {
 
     }
 
-    // Create a temporary local preview.
+    // Some browsers do not report a MIME type.
+    // In that case, allow the extension check and
+    // let the API validate the actual file content.
+
+    const mimeType = file.type.toLowerCase();
+
+    if (mimeType && mimeType !== allowedType.mimeType) {
+
+      this.photoError.set(
+        'The selected image type does not match its file extension.',
+      );
+
+      return;
+
+    }
+
+    // Create the new preview before discarding
+    // the previous valid selection.
 
     try {
 
       const previewUrl =
         URL.createObjectURL(file);
 
+      // Release the old preview only after
+      // successfully creating the new preview.
+
+      this.releasePhotoPreview();
+
       this.selectedPhoto.set(file);
 
       this.photoPreviewUrl.set(previewUrl);
 
     } catch {
+
+      // Preserve the previous valid selection
+      // if creating the new preview fails.
 
       this.photoError.set(
         'Unable to preview the selected image.',
