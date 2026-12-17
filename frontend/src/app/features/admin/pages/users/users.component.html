@@ -1,0 +1,319 @@
+<section class="admin-users container-fluid py-4">
+
+  <!-- Page heading -->
+  <div class="mb-4">
+    <h1 class="h3 mb-2">User Management</h1>
+
+    <p class="text-muted mb-0">
+      View and manage FundRise user accounts.
+    </p>
+  </div>
+
+  <div
+    class="card"
+    [attr.aria-busy]="loading() || busyId() !== null"
+  >
+    <div class="card-body">
+
+      <!-- Registered users heading -->
+      <div
+        class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"
+      >
+        <h2 class="h5 mb-0">Registered users</h2>
+
+        @if (!loading() && !error()) {
+          <span class="small text-muted">
+            {{ totalCount() }} user(s)
+          </span>
+        }
+      </div>
+
+      <!-- Search and page size controls -->
+      <div class="row g-3 align-items-end mb-4">
+
+        <!-- Search -->
+        <div class="col-12 col-md-8">
+
+          <label for="user-search" class="form-label">
+            Search users
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text">
+              <i
+                class="bi bi-search"
+                aria-hidden="true"
+              ></i>
+            </span>
+
+            <input
+              #searchInput
+              id="user-search"
+              type="search"
+              class="form-control"
+              placeholder="Search by name or email"
+              [value]="search()"
+              [readOnly]="actionLocked()"
+              (input)="onSearchChange(searchInput.value)"
+            />
+
+            @if (search()) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="actionLocked()"
+                (click)="clearSearch()"
+              >
+                Clear
+              </button>
+            }
+
+          </div>
+        </div>
+
+        <!-- Page size -->
+        <div class="col-12 col-md-4">
+
+          <label for="page-size" class="form-label">
+            Users per page
+          </label>
+
+          <select
+            #pageSizeSelect
+            id="page-size"
+            class="form-select"
+            [value]="requestedPageSize()"
+            [disabled]="actionLocked()"
+            (change)="changePageSize(pageSizeSelect.value)"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">
+                {{ size }}
+              </option>
+            }
+          </select>
+
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      @if (loading()) {
+        <app-state-message
+          variant="loading"
+          title="Loading users..."
+        />
+
+      <!-- API error state -->
+      } @else if (error(); as message) {
+        <app-state-message
+          variant="error"
+          title="Unable to load users"
+          [message]="message"
+          [showRetry]="true"
+          retryText="Retry"
+          (retry)="reload()"
+        />
+
+      <!-- Empty state -->
+      } @else if (rows().length === 0) {
+        <app-state-message
+          variant="empty"
+          title="No users found"
+          [message]="
+            search().trim()
+              ? 'No users match your search.'
+              : 'There are no users to display.'
+          "
+        />
+
+      <!-- Users table -->
+      } @else {
+
+        <div class="table-responsive">
+
+          <table class="table table-hover align-middle mb-0">
+
+            <caption class="visually-hidden">
+              Registered FundRise users
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Full Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Joined</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (row of rows(); track row.id) {
+
+                <tr>
+
+                  <!-- User ID -->
+                  <td>#{{ row.id }}</td>
+
+                  <!-- Full name -->
+                  <td class="user-name">
+                    <strong>{{ row.fullName }}</strong>
+
+                    @if (isCurrentUser(row)) {
+                      <div class="small text-muted">
+                        Your account
+                      </div>
+                    }
+                  </td>
+
+                  <!-- Email -->
+                  <td class="user-email">
+                    {{ row.email }}
+                  </td>
+
+                  <!-- Phone number -->
+                  <td>
+                    {{ row.phoneNumber || '—' }}
+                  </td>
+
+                  <!-- Role badge -->
+                  <td>
+                    <span
+                      class="badge role-badge"
+                      [class.role-admin]="row.role === 'Admin'"
+                      [class.role-owner]="row.role === 'CampaignOwner'"
+                      [class.role-backer]="row.role === 'Backer'"
+                    >
+                      {{ roleLabel(row.role) }}
+                    </span>
+                  </td>
+
+                  <!-- Account status -->
+                  <td>
+                    <span
+                      class="badge"
+                      [class.bg-success]="row.isActive"
+                      [class.bg-danger]="!row.isActive"
+                    >
+                      {{ row.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+
+                  <!-- Registration date -->
+                  <td>
+                    {{ row.createdAt | date: 'mediumDate' }}
+                  </td>
+
+                  <!-- User management actions -->
+                  <td class="user-actions">
+
+                    @if (isCurrentUser(row)) {
+
+                      <!-- Protect the current Admin account -->
+                      <span class="small text-muted">
+                        <i
+                          class="bi bi-shield-lock me-1"
+                          aria-hidden="true"
+                        ></i>
+                        Protected
+                      </span>
+
+                    } @else if (canManageUser(row)) {
+
+                      <div class="d-flex flex-column gap-2">
+
+                        <!-- Corrected role assignment dropdown -->
+                        <select
+                          #roleSelect
+                          class="form-select form-select-sm"
+                          [disabled]="actionLocked()"
+                          [attr.aria-label]="'Change role for ' + row.fullName"
+                          (change)="onRoleSelection(row, roleSelect)"
+                        >
+                          @for (role of roles; track role) {
+                            <option
+                              [value]="role"
+                              [selected]="role === row.role"
+                            >
+                              {{ roleLabel(role) }}
+                            </option>
+                          }
+                        </select>
+
+                        <!-- Deactivate active accounts -->
+                        @if (row.isActive) {
+
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="actionLocked()"
+                            [attr.aria-label]="'Deactivate ' + row.fullName"
+                            (click)="openDeactivate(row)"
+                          >
+                            Deactivate
+                          </button>
+
+                        } @else {
+
+                          <!-- Prevent repeated deactivation -->
+                          <span class="small text-muted">
+                            Already inactive
+                          </span>
+
+                        }
+                      </div>
+
+                    }
+
+                  </td>
+
+                </tr>
+
+              }
+            </tbody>
+
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3"
+        >
+          <span class="small text-muted">
+            Showing {{ firstItem() }}–{{ lastItem() }}
+            of {{ totalCount() }} users
+          </span>
+
+          <app-pagination
+            [page]="page()"
+            [totalPages]="totalPages()"
+            (pageChange)="changePage($event)"
+          />
+        </div>
+
+      }
+
+    </div>
+  </div>
+
+  <!-- Shared confirmation dialog -->
+  <app-confirm-dialog
+    [open]="selected() !== null"
+    [title]="dialogTitle()"
+    [message]="dialogMessage()"
+    [confirmText]="dialogConfirmText()"
+    cancelText="Cancel"
+    [requireReason]="false"
+    [busy]="busyId() !== null"
+    [confirmDisabled]="actionError() !== null || loading()"
+    [errorMessage]="actionError()"
+    [closeOnConfirm]="false"
+    (confirmed)="confirmAction()"
+    (cancelled)="closeDialog()"
+  />
+
+</section>

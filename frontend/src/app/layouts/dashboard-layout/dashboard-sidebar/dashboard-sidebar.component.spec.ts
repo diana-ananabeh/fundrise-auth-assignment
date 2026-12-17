@@ -135,7 +135,11 @@ describe('DashboardSidebarComponent', () => {
 
     const disabledLinks = fixture.nativeElement.querySelectorAll('[aria-disabled="true"]');
 
-    expect(disabledLinks.length).toBe(3);
+    expect(disabledLinks.length).toBe(2);
+    const manageUsersLink = fixture.nativeElement.querySelector('a[href="/admin/users"]');
+    expect(manageUsersLink).not.toBeNull();
+    expect(manageUsersLink.textContent).toContain('Manage Users');
+    expect(manageUsersLink.hasAttribute('aria-disabled')).toBe(false);
 
     for (const link of disabledLinks) {
       expect(link.hasAttribute('href')).toBe(false);
