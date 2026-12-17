@@ -1,13 +1,19 @@
 <section class="profile-section">
+
   <div class="profile-container">
 
     <!-- Page heading -->
+
     <div class="page-heading">
+
       <h1>My Profile</h1>
+
       <p>View and manage your personal information.</p>
+
     </div>
 
     <!-- Loading state -->
+
     @if (loading()) {
 
       <div class="profile-card state-card" role="status">
@@ -22,35 +28,42 @@
       </div>
 
     <!-- Loading error -->
+
     } @else if (loadError()) {
 
       <div class="profile-card state-card">
 
         <p class="text-danger" role="alert">
+
           {{ loadError() }}
+
         </p>
 
         <button
           type="button"
           class="btn btn-outline-success"
           (click)="loadProfile()">
+
           Try Again
+
         </button>
 
       </div>
 
     <!-- Profile content -->
+
     } @else if (profile(); as user) {
 
       <div class="profile-grid">
 
         <!-- Account summary -->
+
         <aside class="profile-card account-card">
 
-          <!-- Profile photo section -->
+          <!-- Profile photo -->
+
           <div class="profile-photo-section">
 
-            <!-- Saved photo, selected preview or initials -->
             <div class="profile-avatar">
 
               @if (visiblePhotoUrl(); as photoSrc) {
@@ -70,6 +83,7 @@
             </div>
 
             <!-- Hidden file input -->
+
             <input
               #photoInput
               type="file"
@@ -77,46 +91,61 @@
               (change)="onPhotoSelected($event)"
               hidden>
 
-            <!-- Select profile photo -->
+            <!-- Select photo -->
+
             <button
               type="button"
               class="btn btn-outline-success choose-photo-btn"
               (click)="photoInput.click()"
-              [disabled]="saving() || uploadingPhoto()">
+              [disabled]="
+                saving() ||
+                uploadingPhoto() ||
+                requestingOwner()
+              ">
 
-              {{ savedPhotoUrl()
-                ? 'Change Photo'
-                : 'Choose Photo'
+              {{
+                savedPhotoUrl()
+                  ? 'Change Photo'
+                  : 'Choose Photo'
               }}
 
             </button>
 
-            <!-- Supported image information -->
             <small class="photo-hint">
+
               JPG, JPEG, PNG or WEBP. Max 2 MB.
+
             </small>
 
-            <!-- Selected photo preview information -->
+            <!-- Selected photo preview -->
+
             @if (selectedPhoto(); as file) {
 
               <div class="photo-selection">
 
                 <small class="preview-label">
+
                   Photo preview
+
                 </small>
 
                 <small class="selected-file-name">
+
                   {{ file.name }}
+
                 </small>
 
                 <div class="photo-actions">
 
-                  <!-- Upload selected photo -->
                   <button
                     type="button"
                     class="btn btn-success"
                     (click)="uploadProfilePhoto()"
-                    [disabled]="uploadingPhoto() || saving()">
+                    [disabled]="
+                      uploadingPhoto() ||
+                      saving() ||
+                      requestingOwner()
+                    ">
 
                     @if (uploadingPhoto()) {
 
@@ -135,12 +164,14 @@
 
                   </button>
 
-                  <!-- Cancel selected photo -->
                   <button
                     type="button"
                     class="btn btn-outline-secondary"
                     (click)="cancelPhotoSelection()"
-                    [disabled]="uploadingPhoto()">
+                    [disabled]="
+                      uploadingPhoto() ||
+                      requestingOwner()
+                    ">
 
                     Cancel
 
@@ -152,10 +183,13 @@
 
             }
 
-            <!-- Photo validation and API errors -->
+            <!-- Photo error -->
+
             @if (photoError()) {
 
-              <small class="photo-error" role="alert">
+              <small
+                class="photo-error"
+                role="alert">
 
                 {{ photoError() }}
 
@@ -166,14 +200,19 @@
           </div>
 
           <!-- Account information -->
+
           <h2>{{ user.fullName }}</h2>
 
           <p class="account-email">
+
             {{ user.email }}
+
           </p>
 
           <span class="role-badge">
+
             {{ roleLabel() }}
+
           </span>
 
           <hr>
@@ -183,14 +222,134 @@
             <span>Member since</span>
 
             <strong>
+
               {{ user.createdAt | date: 'mediumDate' }}
+
             </strong>
 
           </div>
 
+          <!-- Campaign Owner role request -->
+
+          @if (canRequestOwner()) {
+
+            <section
+              class="owner-request-section"
+              aria-labelledby="owner-request-title">
+
+              <h3 id="owner-request-title">
+
+                Become a Campaign Owner
+
+              </h3>
+
+              <p>
+
+                Create and manage your own
+                fundraising campaigns.
+
+              </p>
+
+              <!-- Confirmation state -->
+
+              @if (confirmingOwner()) {
+
+                <p class="owner-confirmation">
+
+                  Your account role will change
+                  immediately to Campaign Owner.
+                  Would you like to continue?
+
+                </p>
+
+                <div class="owner-actions">
+
+                  <button
+                    type="button"
+                    id="confirm-owner-request"
+                    class="btn btn-success"
+                    (click)="requestOwnerRole()"
+                    [disabled]="
+                      requestingOwner() ||
+                      saving() ||
+                      uploadingPhoto()
+                    ">
+
+                    @if (requestingOwner()) {
+
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                        aria-hidden="true">
+                      </span>
+
+                      Updating...
+
+                    } @else {
+
+                      Confirm
+
+                    }
+
+                  </button>
+
+                  <!-- Cancel owner request -->
+
+                  <button
+                    type="button"
+                    id="cancel-owner-request"
+                    class="btn btn-outline-secondary"
+                    (click)="cancelOwnerRequest()"
+                    [disabled]="requestingOwner()">
+
+                    Cancel
+
+                  </button>
+
+                </div>
+
+              } @else {
+
+                <!-- Request Owner role button -->
+
+                <button
+                  type="button"
+                  id="request-owner"
+                  class="btn btn-success"
+                  (click)="startOwnerRequest()"
+                  [disabled]="
+                    saving() ||
+                    uploadingPhoto() ||
+                    requestingOwner()
+                  ">
+
+                  Become a Campaign Owner
+
+                </button>
+
+              }
+
+            </section>
+
+          }
+
+          <!-- Owner request error -->
+
+          @if (ownerError()) {
+
+            <p
+              class="owner-error"
+              role="alert">
+
+              {{ ownerError() }}
+
+            </p>
+
+          }
+
         </aside>
 
         <!-- Personal information form -->
+
         <div class="profile-card details-card">
 
           <div class="card-heading">
@@ -202,10 +361,15 @@
           </div>
 
           <!-- General profile update error -->
+
           @if (saveError()) {
 
-            <div class="alert alert-danger" role="alert">
+            <div
+              class="alert alert-danger"
+              role="alert">
+
               {{ saveError() }}
+
             </div>
 
           }
@@ -216,14 +380,22 @@
             novalidate>
 
             <fieldset
-              [disabled]="saving() || uploadingPhoto()">
+              [disabled]="
+                saving() ||
+                uploadingPhoto() ||
+                requestingOwner()
+              ">
 
               <!-- Full name -->
+
               <div class="form-group">
 
                 <label for="fullName">
+
                   Full Name
+
                   <span class="required">*</span>
+
                 </label>
 
                 <input
@@ -256,11 +428,14 @@
 
               </div>
 
-              <!-- Email address: read-only -->
+              <!-- Email address -->
+
               <div class="form-group">
 
                 <label for="email">
+
                   Email Address
+
                 </label>
 
                 <input
@@ -270,17 +445,23 @@
                   readonly>
 
                 <small class="field-hint">
+
                   Your email address cannot be changed here.
+
                 </small>
 
               </div>
 
               <!-- Phone number -->
+
               <div class="form-group">
 
                 <label for="phoneNumber">
+
                   Phone Number
+
                   <span class="required">*</span>
+
                 </label>
 
                 <input
@@ -322,11 +503,14 @@
 
               </div>
 
-              <!-- Account role: read-only -->
+              <!-- Account role -->
+
               <div class="form-group">
 
                 <label for="role">
+
                   Account Role
+
                 </label>
 
                 <input
@@ -338,6 +522,7 @@
               </div>
 
               <!-- Personal information actions -->
+
               <div class="form-actions">
 
                 <button
@@ -347,7 +532,8 @@
                   [disabled]="
                     profileForm.pristine ||
                     saving() ||
-                    uploadingPhoto()
+                    uploadingPhoto() ||
+                    requestingOwner()
                   ">
 
                   Cancel
@@ -360,7 +546,8 @@
                   [disabled]="
                     profileForm.pristine ||
                     saving() ||
-                    uploadingPhoto()
+                    uploadingPhoto() ||
+                    requestingOwner()
                   ">
 
                   @if (saving()) {
@@ -393,4 +580,5 @@
     }
 
   </div>
+
 </section>

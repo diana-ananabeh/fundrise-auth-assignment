@@ -2,7 +2,9 @@
   display: block;
 }
 
-/* Main profile layout */
+/* ==========================================
+   Main profile layout
+   ========================================== */
 
 .profile-section {
   min-height: 75vh;
@@ -52,7 +54,9 @@
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }
 
-/* Account summary */
+/* ==========================================
+   Account summary
+   ========================================== */
 
 .account-card {
   text-align: center;
@@ -102,7 +106,9 @@
   color: #374151;
 }
 
-/* Profile photo section */
+/* ==========================================
+   Profile photo section
+   ========================================== */
 
 .profile-photo-section {
   display: flex;
@@ -154,7 +160,9 @@
   text-align: center;
 }
 
-/* Selected image preview */
+/* ==========================================
+   Selected image preview
+   ========================================== */
 
 .photo-selection {
   width: 100%;
@@ -205,7 +213,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Personal information heading */
+/* ==========================================
+   Personal information heading
+   ========================================== */
 
 .card-heading {
   padding-bottom: 20px;
@@ -226,7 +236,9 @@
   margin: 0;
 }
 
-/* Form controls */
+/* ==========================================
+   Form controls
+   ========================================== */
 
 .form-group {
   margin-bottom: 22px;
@@ -295,7 +307,9 @@ fieldset {
   min-width: 0;
 }
 
-/* Profile form actions */
+/* ==========================================
+   Profile form actions
+   ========================================== */
 
 .form-actions {
   display: flex;
@@ -317,7 +331,9 @@ fieldset {
   cursor: not-allowed;
 }
 
-/* Loading and error states */
+/* ==========================================
+   Loading and error states
+   ========================================== */
 
 .state-card {
   text-align: center;
@@ -329,9 +345,62 @@ fieldset {
   color: #6b7280;
 }
 
-/* Responsive design */
+/* ==========================================
+   NEW: Campaign Owner role request
+   ========================================== */
+
+.owner-request-section {
+  border-top: 1px solid #e5e7eb;
+  margin-top: 24px;
+  padding-top: 24px;
+}
+
+.owner-request-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222222;
+  margin: 0 0 8px;
+}
+
+.owner-request-section p {
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.owner-request-section .btn {
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.owner-confirmation {
+  background-color: #f8f9fa;
+  border: 1px solid #e5e7eb;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.owner-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.owner-error {
+  color: #dc3545;
+  font-size: 13px;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   Responsive design
+   ========================================== */
 
 @media (max-width: 768px) {
+
   .profile-section {
     padding: 35px 15px;
   }
@@ -355,9 +424,11 @@ fieldset {
   .photo-hint {
     font-size: 12px;
   }
+
 }
 
 @media (max-width: 480px) {
+
   .form-actions {
     flex-direction: column-reverse;
   }
@@ -371,4 +442,5 @@ fieldset {
     height: 96px;
     font-size: 32px;
   }
+
 }
