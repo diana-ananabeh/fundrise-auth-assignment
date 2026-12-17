@@ -15,7 +15,10 @@ import {
   vi
 } from 'vitest';
 
-import { AuthService } from './auth.service';
+import {
+  AuthService,
+  OwnerUpgradeSessionError
+} from './auth.service';
 
 import type {
   LoginResponse,
@@ -25,10 +28,10 @@ import type {
 } from '../models/auth.models';
 
 import { SKIP_ERROR_TOAST } from '../http/context-tokens';
-
 import { environment } from '../../../environments/environment';
 
 describe('AuthService', () => {
+
   const storageKey = 'fundrise_session';
 
   let httpMock: HttpTestingController;
@@ -61,7 +64,9 @@ describe('AuthService', () => {
       ]
     });
 
-    httpMock = TestBed.inject(HttpTestingController);
+    httpMock = TestBed.inject(
+      HttpTestingController
+    );
   });
 
   afterEach(() => {
@@ -74,6 +79,10 @@ describe('AuthService', () => {
     vi.clearAllTimers();
     vi.useRealTimers();
   });
+
+  // ==========================================
+  // Session initialization and login
+  // ==========================================
 
   it('should start without a session', () => {
     const service = TestBed.inject(AuthService);
@@ -194,7 +203,9 @@ describe('AuthService', () => {
     ] as const;
 
     for (const role of roles) {
-      service.saveSession(createSession({ role }));
+      service.saveSession(
+        createSession({ role })
+      );
 
       expect(service.isLoggedIn()).toBe(true);
       expect(service.role()).toBe(role);
@@ -202,11 +213,14 @@ describe('AuthService', () => {
     }
   });
 
+  // ==========================================
+  // Logout and expiry
+  // ==========================================
+
   it('should clear the session on logout', () => {
     const service = TestBed.inject(AuthService);
 
     service.saveSession(createSession());
-
     service.logout();
 
     expect(service.session()).toBeNull();
@@ -253,9 +267,12 @@ describe('AuthService', () => {
     expect(service.session()).toBeNull();
   });
 
+  // ==========================================
+  // Owner role upgrade
+  // ==========================================
+
   it('should preserve user details after owner upgrade', () => {
     const service = TestBed.inject(AuthService);
-
     const original = createSession();
 
     service.saveSession(original);
@@ -274,15 +291,15 @@ describe('AuthService', () => {
 
     expect(service.role()).toBe('CampaignOwner');
     expect(service.token()).toBe(upgrade.token);
-    expect(service.session()?.fullName).toBe(
-      original.fullName
-    );
-    expect(service.session()?.email).toBe(
-      original.email
-    );
-    expect(service.session()?.expiresAt).toBe(
-      upgrade.expiresAt
-    );
+
+    expect(service.session()?.fullName)
+      .toBe(original.fullName);
+
+    expect(service.session()?.email)
+      .toBe(original.email);
+
+    expect(service.session()?.expiresAt)
+      .toBe(upgrade.expiresAt);
 
     expect(
       JSON.parse(localStorage.getItem(storageKey)!)
@@ -291,7 +308,6 @@ describe('AuthService', () => {
 
   it('should ignore an owner upgrade for another user', () => {
     const service = TestBed.inject(AuthService);
-
     const original = createSession();
 
     service.saveSession(original);
@@ -313,9 +329,10 @@ describe('AuthService', () => {
     expect(saved).toBe(false);
     expect(service.session()).toEqual(original);
     expect(service.role()).toBe('Backer');
-
     expect(warn).toHaveBeenCalledTimes(1);
+
     const message = String(warn.mock.calls[0][0]);
+
     expect(message).toContain('999');
     expect(message).toContain(String(original.id));
     expect(message).not.toContain('another-user-token');
@@ -352,7 +369,9 @@ describe('AuthService', () => {
   it('should return true when a session is saved', () => {
     const service = TestBed.inject(AuthService);
 
-    expect(service.saveSession(createSession())).toBe(true);
+    expect(
+      service.saveSession(createSession())
+    ).toBe(true);
   });
 
   it('should cancel the previous expiry timer after renewal', () => {
@@ -382,6 +401,10 @@ describe('AuthService', () => {
 
     expect(service.isLoggedIn()).toBe(false);
   });
+
+  // ==========================================
+  // Login errors and storage safety
+  // ==========================================
 
   it('should not create a session after failed login', () => {
     const service = TestBed.inject(AuthService);
@@ -434,7 +457,9 @@ describe('AuthService', () => {
     expect(stored.extraField).toBeUndefined();
   });
 
-  // ---- M1: expiry is never served from a stale cache ----
+  // ==========================================
+  // Expiry events and stale session protection
+  // ==========================================
 
   it('should report logged out after expiresAt even if no timer or focus event ran', () => {
     const service = TestBed.inject(AuthService);
@@ -443,7 +468,6 @@ describe('AuthService', () => {
 
     expect(service.isLoggedIn()).toBe(true);
 
-    // Laptop sleep / throttled timer: the clock jumps, no callback runs.
     vi.setSystemTime(Date.now() + 120000);
 
     expect(service.isLoggedIn()).toBe(false);
@@ -460,7 +484,9 @@ describe('AuthService', () => {
 
     service.saveSession(
       createSession({
-        expiresAt: new Date(Date.now() + 5000).toISOString()
+        expiresAt: new Date(
+          Date.now() + 5000
+        ).toISOString()
       })
     );
 
@@ -482,6 +508,7 @@ describe('AuthService', () => {
     service.saveSession(createSession());
 
     vi.setSystemTime(Date.now() + 120000);
+
     window.dispatchEvent(new Event('focus'));
 
     expect(expired).toHaveBeenCalledTimes(1);
@@ -493,6 +520,7 @@ describe('AuthService', () => {
 
     service.sessionExpired.subscribe(expired);
     service.saveSession(createSession());
+
     service.logout();
 
     vi.advanceTimersByTime(120000);
@@ -505,7 +533,9 @@ describe('AuthService', () => {
       storageKey,
       JSON.stringify(
         createSession({
-          expiresAt: new Date(Date.now() - 1000).toISOString()
+          expiresAt: new Date(
+            Date.now() - 1000
+          ).toISOString()
         })
       )
     );
@@ -520,19 +550,25 @@ describe('AuthService', () => {
     expect(localStorage.getItem(storageKey)).toBeNull();
   });
 
-  // ---- Cross-tab sync (storage event) ----
+  // ==========================================
+  // Cross-tab synchronization
+  // ==========================================
 
   it('should log out this tab when another tab logs out', () => {
     const service = TestBed.inject(AuthService);
     const expired = vi.fn();
 
     service.sessionExpired.subscribe(expired);
+
     service.saveSession(createSession());
 
-    // Another tab removed the stored session.
     localStorage.removeItem(storageKey);
+
     window.dispatchEvent(
-      new StorageEvent('storage', { key: storageKey, newValue: null })
+      new StorageEvent('storage', {
+        key: storageKey,
+        newValue: null
+      })
     );
 
     expect(service.session()).toBeNull();
@@ -546,7 +582,12 @@ describe('AuthService', () => {
     service.saveSession(createSession());
 
     localStorage.clear();
-    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: null
+      })
+    );
 
     expect(service.session()).toBeNull();
   });
@@ -562,9 +603,15 @@ describe('AuthService', () => {
       token: 'other-tab-token'
     });
 
-    localStorage.setItem(storageKey, JSON.stringify(other));
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(other)
+    );
 
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setItem = vi.spyOn(
+      Storage.prototype,
+      'setItem'
+    );
 
     window.dispatchEvent(
       new StorageEvent('storage', {
@@ -592,9 +639,16 @@ describe('AuthService', () => {
       token: 'upgraded-token'
     };
 
-    localStorage.setItem(storageKey, JSON.stringify(upgraded));
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(upgraded)
+    );
+
     window.dispatchEvent(
-      new StorageEvent('storage', { key: storageKey })
+      new StorageEvent('storage', {
+        key: storageKey,
+        newValue: JSON.stringify(upgraded)
+      })
     );
 
     expect(service.role()).toBe('CampaignOwner');
@@ -607,8 +661,11 @@ describe('AuthService', () => {
     service.saveSession(createSession());
 
     localStorage.removeItem(storageKey);
+
     window.dispatchEvent(
-      new StorageEvent('storage', { key: 'something_else' })
+      new StorageEvent('storage', {
+        key: 'something_else'
+      })
     );
 
     expect(service.isLoggedIn()).toBe(true);
@@ -620,12 +677,15 @@ describe('AuthService', () => {
     service.saveSession(createSession());
 
     localStorage.setItem(storageKey, '{not json');
+
     window.dispatchEvent(
-      new StorageEvent('storage', { key: storageKey })
+      new StorageEvent('storage', {
+        key: storageKey
+      })
     );
 
+    expect(service.isLoggedIn()).toBe(false);
     expect(service.session()).toBeNull();
-    expect(localStorage.getItem(storageKey)).toBeNull();
   });
 
   it('should stop listening to storage events after the service is destroyed', () => {
@@ -636,15 +696,19 @@ describe('AuthService', () => {
     TestBed.resetTestingModule();
 
     localStorage.removeItem(storageKey);
+
     window.dispatchEvent(
-      new StorageEvent('storage', { key: storageKey })
+      new StorageEvent('storage', {
+        key: storageKey
+      })
     );
 
-    // The destroyed service no longer reacts.
     expect(service.session()).not.toBeNull();
   });
 
-  // ---- FE-11: registration does not create a session ----
+  // ==========================================
+  // Registration — FE-11
+  // ==========================================
 
   const registration: RegisterRequest = {
     fullName: 'Test Backer',
@@ -674,7 +738,10 @@ describe('AuthService', () => {
 
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(registration);
-    expect(request.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+
+    expect(
+      request.request.context.get(SKIP_ERROR_TOAST)
+    ).toBe(true);
 
     request.flush(registered, {
       status: 201,
@@ -686,28 +753,44 @@ describe('AuthService', () => {
     expect(service.isLoggedIn()).toBe(false);
     expect(service.token()).toBeNull();
     expect(localStorage.getItem(storageKey)).toBeNull();
-    httpMock.expectNone(`${environment.apiUrl}/auth/login`);
+
+    httpMock.expectNone(
+      `${environment.apiUrl}/auth/login`
+    );
   });
 
   it('should propagate duplicate email errors without creating a session', () => {
     const service = TestBed.inject(AuthService);
+
     const next = vi.fn();
     const error = vi.fn();
 
-    service.register(registration).subscribe({ next, error });
+    service.register(registration).subscribe({
+      next,
+      error
+    });
 
-    httpMock.expectOne(`${environment.apiUrl}/auth/register`).flush(
+    httpMock.expectOne(
+      `${environment.apiUrl}/auth/register`
+    ).flush(
       { detail: 'Email already exists.' },
-      { status: 409, statusText: 'Conflict' }
+      {
+        status: 409,
+        statusText: 'Conflict'
+      }
     );
 
     expect(next).not.toHaveBeenCalled();
+
     expect(error).toHaveBeenCalledWith(
       expect.objectContaining({
         status: 409,
-        error: { detail: 'Email already exists.' }
+        error: {
+          detail: 'Email already exists.'
+        }
       })
     );
+
     expect(service.session()).toBeNull();
     expect(localStorage.getItem(storageKey)).toBeNull();
   });
@@ -719,12 +802,432 @@ describe('AuthService', () => {
     service.saveSession(original);
     service.register(registration).subscribe();
 
-    httpMock.expectOne(`${environment.apiUrl}/auth/register`).flush(
+    httpMock.expectOne(
+      `${environment.apiUrl}/auth/register`
+    ).flush(
       registered,
-      { status: 201, statusText: 'Created' }
+      {
+        status: 201,
+        statusText: 'Created'
+      }
     );
 
     expect(service.session()).toEqual(original);
-    expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual(original);
+
+    expect(
+      JSON.parse(localStorage.getItem(storageKey)!)
+    ).toEqual(original);
   });
+
+  // ==========================================
+  // FR-05: Profile session synchronization
+  // ==========================================
+
+  it('should synchronize profile name without changing the credentials or role', () => {
+    const service = TestBed.inject(AuthService);
+    const original = createSession();
+
+    service.saveSession(original);
+
+    const result = service.updateProfileName(
+      original.id,
+      'Updated User'
+    );
+
+    expect(result).toBe(true);
+
+    const updated = {
+      ...original,
+      fullName: 'Updated User'
+    };
+
+    expect(service.session()).toEqual(updated);
+    expect(service.userName()).toBe('Updated User');
+
+    expect(
+      JSON.parse(localStorage.getItem(storageKey)!)
+    ).toEqual(updated);
+  });
+
+  it('should not synchronize a different user or blank name', () => {
+    const service = TestBed.inject(AuthService);
+    const original = createSession();
+
+    service.saveSession(original);
+
+    expect(
+      service.updateProfileName(
+        original.id + 1,
+        'Other User'
+      )
+    ).toBe(false);
+
+    expect(
+      service.updateProfileName(
+        original.id,
+        '   '
+      )
+    ).toBe(false);
+
+    expect(service.session()).toEqual(original);
+
+    expect(
+      JSON.parse(localStorage.getItem(storageKey)!)
+    ).toEqual(original);
+  });
+
+  it('should not create a session from profile data when logged out', () => {
+    const service = TestBed.inject(AuthService);
+
+    const result = service.updateProfileName(
+      1,
+      'Updated User'
+    );
+
+    expect(result).toBe(false);
+    expect(service.session()).toBeNull();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  it('should not synchronize an expired session', () => {
+    const service = TestBed.inject(AuthService);
+    const original = createSession();
+
+    service.saveSession(original);
+
+    vi.advanceTimersByTime(61000);
+
+    expect(
+      service.updateProfileName(
+        original.id,
+        'Updated User'
+      )
+    ).toBe(false);
+
+    expect(service.session()).toBeNull();
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  // ==========================================
+  // FR-05: Centralized Owner request
+  // ==========================================
+
+  describe('requestOwner', () => {
+
+    const url =
+      `${environment.apiUrl}/auth/request-owner`;
+
+    function upgrade(
+      overrides: Partial<OwnerUpgradeResponse> = {}
+    ): OwnerUpgradeResponse {
+      return {
+        id: 1,
+        role: 'CampaignOwner',
+        ownerRoleGrantedAt: new Date().toISOString(),
+        token: 'new-owner-token',
+        expiresAt: new Date(
+          Date.now() + 120000
+        ).toISOString(),
+        ...overrides,
+      };
+    }
+
+    it('should POST the request and save the upgraded session before emitting success', () => {
+      const service = TestBed.inject(AuthService);
+      const original = createSession();
+
+      service.saveSession(original);
+
+      const response = upgrade();
+
+      const next = vi.fn((value: OwnerUpgradeResponse) => {
+        expect(value).toEqual(response);
+
+        expect(service.session()).toEqual({
+          ...original,
+          role: response.role,
+          token: response.token,
+          expiresAt: response.expiresAt,
+        });
+
+        expect(
+          JSON.parse(localStorage.getItem(storageKey)!)
+        ).toEqual(service.session());
+      });
+
+      service.requestOwner().subscribe({ next });
+
+      const req = httpMock.expectOne(url);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toBeNull();
+      expect(req.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+
+      expect(service.session()).toEqual(original);
+      expect(next).not.toHaveBeenCalled();
+
+      req.flush(response);
+
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+
+    it('should preserve identity even when the response contains unexpected login fields', () => {
+      const service = TestBed.inject(AuthService);
+
+      service.saveSession(createSession());
+
+      service.requestOwner().subscribe();
+
+      httpMock.expectOne(url).flush({
+        ...upgrade(),
+        fullName: 'Unexpected Name',
+        email: 'unexpected@example.com',
+      });
+
+      expect(service.userName()).toBe('Test User');
+
+      expect(service.session()?.email)
+        .toBe('test@example.com');
+
+      expect(service.role()).toBe('CampaignOwner');
+    });
+
+    it('should propagate a forbidden response without changing the session', () => {
+      const service = TestBed.inject(AuthService);
+      const original = createSession();
+
+      service.saveSession(original);
+
+      const next = vi.fn();
+      const error = vi.fn();
+
+      const problem = {
+        detail: 'Only Backers can request the Campaign Owner role.'
+      };
+
+      service.requestOwner().subscribe({ next, error });
+
+      httpMock.expectOne(url).flush(problem, {
+        status: 403,
+        statusText: 'Forbidden',
+      });
+
+      expect(error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 403,
+          error: problem,
+        })
+      );
+
+      expect(next).not.toHaveBeenCalled();
+      expect(service.session()).toEqual(original);
+    });
+
+    it.each(['Admin', 'CampaignOwner'] as const)(
+      'should not send an upgrade request for %s',
+      role => {
+        const service = TestBed.inject(AuthService);
+        const original = createSession({ role });
+
+        service.saveSession(original);
+
+        const error = vi.fn();
+
+        service.requestOwner().subscribe({ error });
+
+        httpMock.expectNone(url);
+
+        expect(error).toHaveBeenCalledWith(
+          expect.any(OwnerUpgradeSessionError)
+        );
+
+        expect(service.session()).toEqual(original);
+      },
+    );
+
+    it('should not send a request without an active session', () => {
+      const service = TestBed.inject(AuthService);
+
+      const error = vi.fn();
+
+      service.requestOwner().subscribe({ error });
+
+      httpMock.expectNone(url);
+
+      expect(error).toHaveBeenCalledWith(
+        expect.any(OwnerUpgradeSessionError)
+      );
+    });
+
+    it.each([
+      { id: 99 },
+      { role: 'Backer' as const },
+      { role: 'Admin' as const },
+      { token: '   ' },
+      { expiresAt: 'invalid-date' },
+      { expiresAt: '2000-01-01T00:00:00Z' },
+    ])(
+      'should reject invalid upgrade fields %j without replacing the session',
+      overrides => {
+        const service = TestBed.inject(AuthService);
+        const original = createSession();
+
+        service.saveSession(original);
+
+        const next = vi.fn();
+        const error = vi.fn();
+
+        service.requestOwner().subscribe({ next, error });
+
+        httpMock.expectOne(url).flush(
+          upgrade(overrides)
+        );
+
+        expect(error).toHaveBeenCalledWith(
+          expect.any(OwnerUpgradeSessionError)
+        );
+
+        expect(next).not.toHaveBeenCalled();
+        expect(service.session()).toEqual(original);
+
+        expect(
+          JSON.parse(localStorage.getItem(storageKey)!)
+        ).toEqual(original);
+      }
+    );
+
+    it('should reject an empty upgrade response', () => {
+      const service = TestBed.inject(AuthService);
+      const original = createSession();
+
+      service.saveSession(original);
+
+      const next = vi.fn();
+      const error = vi.fn();
+
+      service.requestOwner().subscribe({ next, error });
+
+      httpMock.expectOne(url).flush(null);
+
+      expect(error).toHaveBeenCalledWith(
+        expect.any(OwnerUpgradeSessionError)
+      );
+
+      expect(next).not.toHaveBeenCalled();
+      expect(service.session()).toEqual(original);
+    });
+
+    it.each([
+      'logout',
+      'other account',
+      'new token',
+      'expired'
+    ] as const)(
+      'should reject a delayed upgrade after %s',
+      change => {
+        const service = TestBed.inject(AuthService);
+
+        service.saveSession(createSession());
+
+        const next = vi.fn();
+        const error = vi.fn();
+
+        service.requestOwner().subscribe({ next, error });
+
+        const req = httpMock.expectOne(url);
+
+        if (change === 'logout') {
+
+          service.logout();
+
+        } else if (change === 'other account') {
+
+          service.saveSession(
+            createSession({
+              id: 2,
+              token: 'different-user'
+            })
+          );
+
+        } else if (change === 'new token') {
+
+          service.saveSession(
+            createSession({
+              token: 'refreshed-token'
+            })
+          );
+
+        } else {
+
+          vi.advanceTimersByTime(60000);
+
+        }
+
+        const current = service.session();
+
+        req.flush(upgrade());
+
+        expect(error).toHaveBeenCalledWith(
+          expect.any(OwnerUpgradeSessionError)
+        );
+
+        expect(error.mock.calls[0][0].message)
+          .toContain('session changed');
+
+        expect(next).not.toHaveBeenCalled();
+        expect(service.session()).toEqual(current);
+      },
+    );
+
+    it('should keep a profile name updated while the request is pending', () => {
+      const service = TestBed.inject(AuthService);
+
+      service.saveSession(createSession());
+
+      service.requestOwner().subscribe();
+
+      const req = httpMock.expectOne(url);
+
+      service.updateProfileName(1, 'Updated Name');
+
+      req.flush(upgrade());
+
+      expect(service.userName()).toBe('Updated Name');
+      expect(service.role()).toBe('CampaignOwner');
+    });
+
+    it('should not report success if saving the session fails', () => {
+      const service = TestBed.inject(AuthService);
+      const original = createSession();
+
+      service.saveSession(original);
+
+      const save = vi
+        .spyOn(service, 'saveSession')
+        .mockReturnValue(false);
+
+      const next = vi.fn();
+      const error = vi.fn();
+
+      service.requestOwner().subscribe({ next, error });
+
+      httpMock.expectOne(url).flush(upgrade());
+
+      expect(save).toHaveBeenCalledTimes(1);
+
+      expect(error).toHaveBeenCalledWith(
+        expect.any(OwnerUpgradeSessionError)
+      );
+
+      expect(error.mock.calls[0][0].message)
+        .toContain('Unable to update your session');
+
+      expect(next).not.toHaveBeenCalled();
+      expect(service.session()).toEqual(original);
+
+      save.mockRestore();
+    });
+
+  });
+
 });

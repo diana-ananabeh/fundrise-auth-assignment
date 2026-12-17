@@ -1,0 +1,98 @@
+@if (canPost()) {
+  <section class="post-update-card card border-0 shadow-sm mb-4" aria-labelledby="post-update-heading">
+    <div class="card-body p-4">
+      <h3 id="post-update-heading" class="h5 fw-semibold mb-1">Post a Campaign Update</h3>
+      <p class="text-muted small mb-3">
+        Share progress, milestones, or important news with your backers.
+      </p>
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 px-3 small" role="alert">
+          {{ error() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="mb-3">
+          <label for="update-title" class="form-label fw-medium">
+            Title <span class="text-danger">*</span>
+          </label>
+          <input
+            id="update-title"
+            type="text"
+            class="form-control"
+            formControlName="title"
+            placeholder="e.g., We reached our first milestone!"
+            [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid"
+          />
+          @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+            <div class="invalid-feedback">Title is required.</div>
+          } @else if (form.controls.title.touched && form.controls.title.hasError('maxlength')) {
+            <div class="invalid-feedback">Title cannot exceed 200 characters.</div>
+          } @else if (form.controls.title.hasError('server')) {
+            <div class="invalid-feedback">{{ form.controls.title.errors?.['server'] }}</div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="update-text" class="form-label fw-medium">
+            Update Details <span class="text-danger">*</span>
+          </label>
+          <textarea
+            id="update-text"
+            rows="4"
+            class="form-control"
+            formControlName="text"
+            placeholder="Tell your backers what happened..."
+            [class.is-invalid]="form.controls.text.touched && form.controls.text.invalid"
+          ></textarea>
+          @if (form.controls.text.touched && form.controls.text.hasError('required')) {
+            <div class="invalid-feedback">Update text is required.</div>
+          } @else if (form.controls.text.hasError('server')) {
+            <div class="invalid-feedback">{{ form.controls.text.errors?.['server'] }}</div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="update-image-url" class="form-label fw-medium">
+            Image URL <span class="text-muted fw-normal">(Optional)</span>
+          </label>
+          <input
+            id="update-image-url"
+            type="url"
+            class="form-control"
+            formControlName="imageUrl"
+            placeholder="https://example.com/photo.jpg"
+            [class.is-invalid]="form.controls.imageUrl.touched && form.controls.imageUrl.invalid"
+          />
+          @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('maxlength')) {
+            <div class="invalid-feedback">Image URL cannot exceed 500 characters.</div>
+          } @else if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')) {
+            <div class="invalid-feedback">Please enter a valid http:// or https:// URL.</div>
+          } @else if (form.controls.imageUrl.hasError('server')) {
+            <div class="invalid-feedback">{{ form.controls.imageUrl.errors?.['server'] }}</div>
+          }
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <button
+            type="submit"
+            class="btn btn-primary px-4"
+            [disabled]="isSubmitting() || form.invalid"
+          >
+            @if (isSubmitting()) {
+              <span
+                class="spinner-border spinner-border-sm me-2"
+                role="status"
+                aria-hidden="true"
+              ></span>
+              Posting...
+            } @else {
+              Post Update
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+}

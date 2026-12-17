@@ -1,0 +1,15 @@
+.cd-updates {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cd-update {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bs-border-color, #e2e8f0);
+}
+
+.cd-update:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}

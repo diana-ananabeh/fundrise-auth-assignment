@@ -15,7 +15,7 @@ import { ADMIN_ROUTES } from './admin.routes';
 })
 class TestPage {}
 
-describe.each(['campaigns', 'users'])(
+describe.each(['campaigns', 'users', 'jobs'])(
   'Admin %s route guards',
   (routePath) => {
     let auth: AuthService;
@@ -31,12 +31,12 @@ describe.each(['campaigns', 'users'])(
         .find((route) => route.path === 'admin');
 
       const featureRoute = ADMIN_ROUTES.find(
-        (route) => route.path === routePath
+        (route) => route.path === routePath,
       );
 
       if (!adminRoute || !featureRoute) {
         throw new Error(
-          `The real admin ${routePath} route is missing.`
+          `The real admin ${routePath} route is missing.`,
         );
       }
 
@@ -83,7 +83,7 @@ describe.each(['campaigns', 'users'])(
         role,
         token: 'test-jwt-token',
         expiresAt: new Date(
-          Date.now() + 60000
+          Date.now() + 60000,
         ).toISOString(),
       });
     }
@@ -94,7 +94,7 @@ describe.each(['campaigns', 'users'])(
       await harness.navigateByUrl(targetUrl);
 
       expect(router.url).toBe(
-        `/login?returnUrl=${encodeURIComponent(targetUrl)}`
+        `/login?returnUrl=${encodeURIComponent(targetUrl)}`,
       );
     });
 
@@ -127,5 +127,5 @@ describe.each(['campaigns', 'users'])(
 
       expect(router.url).toBe(targetUrl);
     });
-  }
+  },
 );

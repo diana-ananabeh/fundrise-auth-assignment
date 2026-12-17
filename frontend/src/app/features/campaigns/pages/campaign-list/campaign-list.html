@@ -1,0 +1,195 @@
+<!-- FE-15 · FR-11 Public Campaign List (Hopewell visual language)
+     Parent PublicLayout already provides .container.py-4 — do not nest another container. -->
+<section class="cl-page">
+  <!-- Header -->
+  <header class="cl-header mb-4">
+    <span class="eyebrow mb-2">Discover</span>
+    <h1 class="section-title display-6 mb-2">Campaigns</h1>
+    <p class="section-sub mb-0">
+      Browse live and closed campaigns. Search by title, filter by category or
+      status, and sort the results.
+    </p>
+  </header>
+
+  <!-- Filters -->
+  <div class="cl-filters card border-0 shadow-sm mb-4">
+    <div class="card-body p-3 p-md-4">
+      <div class="row g-3 align-items-end">
+        <!-- Search -->
+        <div class="col-12 col-lg-4">
+          <label class="form-label small fw-semibold mb-1" for="cl-search">
+            Search by title
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0">
+              <i class="bi bi-search text-muted" aria-hidden="true"></i>
+            </span>
+            <input
+              id="cl-search"
+              type="search"
+              class="form-control border-start-0"
+              placeholder="e.g. water, school…"
+              [ngModel]="searchDraft"
+              (ngModelChange)="onSearchInput($event)"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- Category -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label small fw-semibold mb-1" for="cl-category">
+            Category
+          </label>
+          <select
+            id="cl-category"
+            class="form-select"
+            [ngModel]="categoryId() ?? ''"
+            (ngModelChange)="onCategoryChange($event)"
+          >
+            <option value="">All categories</option>
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+          @if (categoriesError()) {
+            <div class="form-text text-danger">{{ categoriesError() }}</div>
+          }
+        </div>
+
+        <!-- Status -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label small fw-semibold mb-1" for="cl-status">
+            Status
+          </label>
+          <select
+            id="cl-status"
+            class="form-select"
+            [ngModel]="status() ?? ''"
+            (ngModelChange)="onStatusChange($event)"
+          >
+            <option value="">All statuses</option>
+            @for (s of statusOptions; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Sort -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label small fw-semibold mb-1" for="cl-sort">
+            Sort by
+          </label>
+          <select
+            id="cl-sort"
+            class="form-select"
+            [ngModel]="sort()"
+            (ngModelChange)="onSortChange($event)"
+          >
+            @for (s of sortOptions; track s) {
+              <option [value]="s">{{ sortLabels[s] }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Ending soon + clear -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="d-flex flex-column gap-2">
+            <div class="form-check mt-md-4">
+              <input
+                id="cl-ending-soon"
+                class="form-check-input"
+                type="checkbox"
+                [ngModel]="endingSoon()"
+                (ngModelChange)="onEndingSoonChange($event)"
+              />
+              <label class="form-check-label small" for="cl-ending-soon">
+                Ending soon
+              </label>
+            </div>
+            @if (hasActiveFilters()) {
+              <button
+                type="button"
+                class="btn btn-link btn-sm text-decoration-none p-0 align-self-start"
+                (click)="clearFilters()"
+              >
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                Clear filters
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result summary -->
+  @if (state() === 'ready' || state() === 'empty') {
+    <p class="cl-summary small text-muted mb-3" aria-live="polite">
+      @if (totalCount() === 0) {
+        No campaigns match your filters.
+      } @else if (totalCount() === 1) {
+        1 campaign found
+      } @else {
+        {{ totalCount() }} campaigns found
+      }
+    </p>
+  }
+
+  <!-- Loading -->
+  @if (state() === 'loading') {
+    <app-state-message
+      variant="loading"
+      title="Loading campaigns"
+      message="Please wait while we load the campaign list."
+    />
+  }
+
+  <!-- Error -->
+  @if (state() === 'error') {
+    <app-state-message
+      variant="error"
+      title="Could not load campaigns"
+      [message]="errorDetail()"
+      [showRetry]="true"
+      (retry)="retry()"
+    />
+  }
+
+  <!-- Empty -->
+  @if (state() === 'empty') {
+    <app-state-message
+      variant="empty"
+      title="No campaigns found"
+      message="Try a different search, clear the filters, or check back later for new campaigns."
+    />
+    @if (hasActiveFilters()) {
+      <div class="text-center mt-2">
+        <button type="button" class="btn-hw-outline btn-sm" (click)="clearFilters()">
+          Clear all filters
+        </button>
+      </div>
+    }
+  }
+
+  <!-- Grid -->
+  @if (state() === 'ready') {
+    <div class="row g-3 g-lg-4 cl-grid">
+      @for (campaign of items(); track campaign.id) {
+        <div class="col-12 col-sm-6 col-lg-4">
+          <app-campaign-card [campaign]="campaign" />
+        </div>
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="cl-pagination mt-4 pt-2">
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          (pageChange)="onPageChange($event)"
+        />
+      </div>
+    }
+  }
+</section>

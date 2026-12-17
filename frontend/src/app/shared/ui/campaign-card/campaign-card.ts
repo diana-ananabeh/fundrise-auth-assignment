@@ -1,6 +1,12 @@
-
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { resolveApiAssetUrl } from '../../../core/models/api-helpers';
 import type { CampaignListItemResponse } from '../../../core/models/campaign.models';
@@ -33,6 +39,9 @@ import { StatusBadgeComponent } from '../status-badge/status-badge';
 export class CampaignCardComponent {
   /** Campaign list item from the API. */
   readonly campaign = input.required<CampaignListItemResponse>();
+
+  /** True when the cover URL failed to load — show the placeholder instead. */
+  protected readonly coverFailed = signal(false);
 
   /** Resolved absolute URL for the cover image, or null. */
   protected readonly coverUrl = computed(() =>
@@ -72,4 +81,16 @@ export class CampaignCardComponent {
 
     return `${days} days left`;
   });
+
+  constructor() {
+    // Reset the broken-image flag whenever the bound campaign changes.
+    effect(() => {
+      this.campaign();
+      this.coverFailed.set(false);
+    });
+  }
+
+  protected onCoverError(): void {
+    this.coverFailed.set(true);
+  }
 }
