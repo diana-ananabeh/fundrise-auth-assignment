@@ -1,5 +1,5 @@
 
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -36,6 +36,7 @@ import type { CampaignStatus } from '../../../../core/models/campaign-status';
 import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
+import { CampaignUpdatesComponent } from '../../../social/components/campaign-updates/campaign-updates.component';
 import { CampaignService } from '../../services/campaign.service';
 
 type PageState =
@@ -66,12 +67,12 @@ type PageState =
   standalone: true,
   imports: [
     CurrencyPipe,
-    DatePipe,
     RouterLink,
     ProgressBarComponent,
     StateMessageComponent,
     StatusBadgeComponent,
     FollowButtonComponent,
+    CampaignUpdatesComponent,
   ],
   templateUrl: './campaign-details.html',
   styleUrl: './campaign-details.css',
@@ -81,6 +82,7 @@ export class CampaignDetailsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly campaigns = inject(CampaignService);
   private readonly auth = inject(AuthService);
+  readonly currentUserId = computed(() => this.auth.session()?.id ?? null);
   private readonly destroyRef = inject(DestroyRef);
 
   // Retry requests are merged with route changes so switchMap
