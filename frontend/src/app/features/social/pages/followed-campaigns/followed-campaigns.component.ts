@@ -35,7 +35,7 @@ export class FollowedCampaignsComponent implements OnInit {
   private readonly followService = inject(FollowService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly loadTrigger$ = new Subject<void>();
+  private readonly loadTrigger$ = new Subject<boolean>();
 
   protected readonly items = signal<FollowedCampaignDto[]>([]);
   protected readonly loading = signal<boolean>(true);
@@ -48,8 +48,10 @@ export class FollowedCampaignsComponent implements OnInit {
   constructor() {
     this.loadTrigger$
       .pipe(
-        switchMap(() => {
-          this.loading.set(true);
+        switchMap((quiet) => {
+          if (!quiet) {
+            this.loading.set(true);
+          }
           this.error.set(null);
           return this.followService.getFollowed(this.page(), this.pageSize).pipe(
             catchError((err) => {
@@ -81,8 +83,8 @@ export class FollowedCampaignsComponent implements OnInit {
     this.loadFollowed();
   }
 
-  protected loadFollowed(): void {
-    this.loadTrigger$.next();
+  protected loadFollowed(quiet = false): void {
+    this.loadTrigger$.next(quiet);
   }
 
   protected coverUrl(c: FollowedCampaignDto): string | null {
@@ -100,13 +102,13 @@ export class FollowedCampaignsComponent implements OnInit {
         next: () => {
           this.unfollowingId.set(null);
           this.toast.showSuccess('Unfollowed campaign.');
-          this.loadFollowed();
+          this.loadFollowed(true);
         },
         error: (err) => {
           this.unfollowingId.set(null);
           if (err?.status === 404) {
             this.toast.showInfo('Campaign was already unfollowed.');
-            this.loadFollowed();
+            this.loadFollowed(true);
             return;
           }
           if (err?.status !== 401) {

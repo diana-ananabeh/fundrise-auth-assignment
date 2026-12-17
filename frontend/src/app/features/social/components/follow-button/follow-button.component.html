@@ -15,7 +15,7 @@
     [class.btn-outline-success]="!following()"
     [disabled]="pending()"
     [attr.aria-pressed]="following()"
-    [attr.aria-label]="following() ? 'Unfollow campaign' : 'Follow campaign'"
+    [attr.aria-label]="(following() ? 'Unfollow ' : 'Follow ') + (campaignTitle() || 'campaign')"
     (click)="toggle()">
     <i
       class="bi me-1"

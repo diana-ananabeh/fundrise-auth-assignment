@@ -29,6 +29,7 @@ export class FollowButtonComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly campaignId = input.required<number>();
+  readonly campaignTitle = input<string>('');
   readonly initialFollowing = input<boolean>(false);
   readonly canFollow = input<boolean>(true);
 
