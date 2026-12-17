@@ -32,4 +32,11 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
   },
+  {
+    path: 'jobs',
+    pathMatch: 'full',
+    title: 'Admin Jobs | FundRise',
+    loadComponent: () =>
+      import('./pages/jobs/jobs.component').then((m) => m.JobsComponent),
+  },
 ];
