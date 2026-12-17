@@ -8,61 +8,49 @@ import {
   input,
   output,
   signal,
+  type OnChanges,
+  type SimpleChanges,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
-import {
-  applyFieldErrors,
-  parseProblemDetails,
-} from '../../../../core/errors';
-
-import type {
-  CampaignDetailsResponse,
-} from '../../../../core/models/campaign.models';
-
+import { applyFieldErrors, parseProblemDetails } from '../../../../core/errors';
+import type { CampaignDetailsResponse } from '../../../../core/models/campaign.models';
 import { PledgesService } from '../../services/pledges.service';
 
 @Component({
   selector: 'app-back-campaign-panel',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './back-campaign-panel.html',
   styleUrl: './back-campaign-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:pageshow)': 'onPageShow($event)',
+  },
 })
-export class BackCampaignPanel {
+export class BackCampaignPanel implements OnChanges {
   protected readonly auth = inject(AuthService);
 
   private readonly pledgesService = inject(PledgesService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly campaign = input.required<CampaignDetailsResponse>();
+  readonly refreshing = input(false);
+  readonly refreshError = input('');
   readonly refreshRequested = output<void>();
 
   readonly submitting = signal(false);
   readonly redirecting = signal(false);
   readonly errorMessage = signal('');
 
-  private readonly staleCampaign = signal<CampaignDetailsResponse | null>(null);
-
-  readonly isLive = computed(
-    () => this.campaign().status === 'Live'
-  );
+  readonly isLive = computed(() => this.campaign().status === 'Live');
 
   readonly isOwnCampaign = computed(
-    () =>
-      this.auth.isLoggedIn() &&
-      this.auth.session()?.id === this.campaign().ownerId
+    () => this.auth.isLoggedIn() && this.auth.session()?.id === this.campaign().ownerId,
   );
 
   readonly canBack = computed(() => {
@@ -76,9 +64,7 @@ export class BackCampaignPanel {
     );
   });
 
-  readonly needsRefresh = computed(
-    () => this.staleCampaign() === this.campaign()
-  );
+  readonly needsRefresh = computed(() => this.refreshing() || !!this.refreshError());
 
   readonly form = new FormGroup({
     amount: new FormControl<number | null>(null, [
@@ -89,17 +75,51 @@ export class BackCampaignPanel {
     rewardTierId: new FormControl<number | null>(null),
   });
 
-  onTierChange(): void {
-    this.errorMessage.set('');
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['campaign'] || changes['campaign'].firstChange) {
+      return;
+    }
 
     const tierId = this.form.controls.rewardTierId.value;
 
-    const tier = this.campaign().rewardTiers.find(
-      item => item.id === tierId
-    );
+    if (tierId !== null) {
+      const tier = this.campaign().rewardTiers.find((item) => item.id === tierId);
+
+      if (!tier || (tier.placesLeft !== null && tier.placesLeft <= 0)) {
+        this.form.controls.rewardTierId.setValue(null);
+
+        this.errorMessage.set(
+          'The selected reward is no longer available. Please review your pledge before continuing.',
+        );
+      }
+    }
+
+    this.updateAmountValidators();
+  }
+
+  onPageShow(event: PageTransitionEvent): void {
+    if (!event.persisted || !this.redirecting()) {
+      return;
+    }
+
+    this.redirecting.set(false);
+    this.submitting.set(false);
+    this.form.enable();
+
+    this.requestRefresh();
+  }
+
+  onTierChange(): void {
+    this.errorMessage.set('');
+    this.updateAmountValidators();
+  }
+
+  private updateAmountValidators(): void {
+    const tierId = this.form.controls.rewardTierId.value;
+
+    const tier = this.campaign().rewardTiers.find((item) => item.id === tierId);
 
     const minimum = Math.max(0.01, tier?.minAmount ?? 0.01);
-
     const amountControl = this.form.controls.amount;
 
     amountControl.setValidators([
@@ -114,16 +134,12 @@ export class BackCampaignPanel {
   submit(): void {
     this.auth.checkExpiry();
 
-    if (
-      !this.canBack() ||
-      this.submitting() ||
-      this.redirecting() ||
-      this.needsRefresh()
-    ) {
+    if (!this.canBack() || this.submitting() || this.redirecting() || this.needsRefresh()) {
       return;
     }
 
-    this.onTierChange();
+    this.errorMessage.set('');
+    this.updateAmountValidators();
 
     const { amount, rewardTierId } = this.form.getRawValue();
 
@@ -133,17 +149,10 @@ export class BackCampaignPanel {
     }
 
     if (rewardTierId !== null) {
-      const tier = this.campaign().rewardTiers.find(
-        item => item.id === rewardTierId
-      );
+      const tier = this.campaign().rewardTiers.find((item) => item.id === rewardTierId);
 
-      if (
-        !tier ||
-        (tier.placesLeft !== null && tier.placesLeft <= 0)
-      ) {
-        this.errorMessage.set(
-          'This reward tier is no longer available.'
-        );
+      if (!tier || (tier.placesLeft !== null && tier.placesLeft <= 0)) {
+        this.errorMessage.set('This reward tier is no longer available.');
 
         this.requestRefresh();
         return;
@@ -167,14 +176,12 @@ export class BackCampaignPanel {
           if (!this.redirecting() && this.form.disabled) {
             this.form.enable();
           }
-        })
+        }),
       )
       .subscribe({
-        next: response => {
+        next: (response) => {
           if (!this.isValidApprovalUrl(response.approvalUrl)) {
-            this.errorMessage.set(
-              'Invalid PayPal approval URL.'
-            );
+            this.errorMessage.set('Invalid PayPal approval URL.');
             return;
           }
 
@@ -184,9 +191,7 @@ export class BackCampaignPanel {
             window.location.assign(response.approvalUrl);
           } catch {
             this.redirecting.set(false);
-            this.errorMessage.set(
-              'Unable to redirect to PayPal.'
-            );
+            this.errorMessage.set('Unable to redirect to PayPal.');
           }
         },
 
@@ -194,25 +199,16 @@ export class BackCampaignPanel {
           const parsed = parseProblemDetails(error);
 
           this.form.enable();
-
           this.errorMessage.set(parsed.detail);
 
-          applyFieldErrors(
-            this.form,
-            parsed.fieldErrors
-          );
+          applyFieldErrors(this.form, parsed.fieldErrors);
 
           if (
             error instanceof HttpErrorResponse &&
-            (
-              error.status === 409 ||
+            (error.status === 409 ||
               error.status === 404 ||
               error.status === 403 ||
-              (
-                error.status === 400 &&
-                Object.keys(parsed.fieldErrors).length === 0
-              )
-            )
+              (error.status === 400 && Object.keys(parsed.fieldErrors).length === 0))
           ) {
             this.requestRefresh();
           }
@@ -220,9 +216,10 @@ export class BackCampaignPanel {
       });
   }
 
-  private requestRefresh(): void {
-    this.staleCampaign.set(this.campaign());
-    this.refreshRequested.emit();
+  requestRefresh(): void {
+    if (!this.refreshing()) {
+      this.refreshRequested.emit();
+    }
   }
 
   private isValidApprovalUrl(value: string): boolean {

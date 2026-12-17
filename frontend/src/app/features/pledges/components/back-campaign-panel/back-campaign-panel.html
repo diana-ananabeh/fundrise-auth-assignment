@@ -2,35 +2,27 @@
   <h3 class="panel-title">Back this campaign</h3>
 
   @if (!isLive()) {
-    <div class="alert alert-secondary">
-      This campaign is not accepting pledges.
-    </div>
+    <div class="alert alert-secondary">This campaign is not accepting pledges.</div>
   } @else if (!auth.isLoggedIn()) {
     <p>Log in to support this campaign.</p>
 
     <a
       routerLink="/login"
       [queryParams]="{
-        returnUrl: '/campaigns/' + campaign().id
+        returnUrl: '/campaigns/' + campaign().id,
       }"
       class="btn btn-success w-100"
     >
       Log in to back this campaign
     </a>
   } @else if (isOwnCampaign()) {
-    <div class="alert alert-warning">
-      You cannot back your own campaign.
-    </div>
+    <div class="alert alert-warning">You cannot back your own campaign.</div>
   } @else if (!canBack()) {
-    <div class="alert alert-warning">
-      Your account is not eligible to back campaigns.
-    </div>
+    <div class="alert alert-warning">Your account is not eligible to back campaigns.</div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="submit()">
       <div class="mb-3">
-        <label for="rewardTier" class="form-label">
-          Reward tier (optional)
-        </label>
+        <label for="rewardTier" class="form-label"> Reward tier (optional) </label>
 
         <select
           id="rewardTier"
@@ -38,21 +30,16 @@
           formControlName="rewardTierId"
           (change)="onTierChange()"
         >
-          <option [ngValue]="null">
-            No reward — support only
-          </option>
+          <option [ngValue]="null">No reward — support only</option>
 
           @for (tier of campaign().rewardTiers; track tier.id) {
             <option
               [ngValue]="tier.id"
-              [disabled]="
-                tier.placesLeft !== null &&
-                tier.placesLeft <= 0
-              "
+              [disabled]="tier.placesLeft !== null && tier.placesLeft <= 0"
             >
               {{ tier.title }} — ${{ tier.minAmount }}
 
-              @if (tier.placesLeft === 0) {
+              @if (tier.placesLeft !== null && tier.placesLeft <= 0) {
                 (Sold out)
               } @else if (tier.placesLeft !== null) {
                 ({{ tier.placesLeft }} left)
@@ -69,9 +56,7 @@
       </div>
 
       <div class="mb-3">
-        <label for="pledgeAmount" class="form-label">
-          Pledge amount (USD)
-        </label>
+        <label for="pledgeAmount" class="form-label"> Pledge amount (USD) </label>
 
         <div class="input-group">
           <span class="input-group-text">$</span>
@@ -84,32 +69,28 @@
             min="0.01"
             step="0.01"
             placeholder="Enter amount"
-            [class.is-invalid]="
-              form.controls.amount.invalid &&
-              form.controls.amount.touched
+            [class.is-invalid]="form.controls.amount.invalid && form.controls.amount.touched"
+            [attr.aria-invalid]="form.controls.amount.invalid && form.controls.amount.touched"
+            [attr.aria-describedby]="
+              form.controls.amount.invalid && form.controls.amount.touched
+                ? 'pledgeAmountErrors'
+                : null
             "
           />
         </div>
 
-        @if (form.controls.amount.touched) {
-          @if (form.controls.amount.hasError('required')) {
-            <div class="text-danger small mt-1">
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+          <div id="pledgeAmountErrors" class="text-danger small mt-1">
+            @if (form.controls.amount.hasError('required')) {
               Amount is required.
-            </div>
-          } @else if (form.controls.amount.hasError('min')) {
-            <div class="text-danger small mt-1">
-              Minimum amount:
-              ${{ form.controls.amount.errors?.['min']?.min }}
-            </div>
-          } @else if (form.controls.amount.hasError('pattern')) {
-            <div class="text-danger small mt-1">
+            } @else if (form.controls.amount.hasError('min')) {
+              Minimum amount: ${{ form.controls.amount.errors?.['min']?.min }}
+            } @else if (form.controls.amount.hasError('pattern')) {
               Enter a valid amount with up to two decimal places.
-            </div>
-          } @else if (form.controls.amount.hasError('server')) {
-            <div class="text-danger small mt-1">
+            } @else if (form.controls.amount.hasError('server')) {
               {{ form.controls.amount.errors?.['server'] }}
-            </div>
-          }
+            }
+          </div>
         }
       </div>
 
@@ -119,27 +100,32 @@
         </div>
       }
 
-      @if (needsRefresh()) {
-        <div class="alert alert-info" role="status">
-          Refreshing campaign availability...
+      @if (refreshing()) {
+        <div class="alert alert-info" role="status">Refreshing campaign availability...</div>
+      }
+
+      @if (refreshError()) {
+        <div class="alert alert-warning" role="alert">
+          <p class="mb-2">{{ refreshError() }}</p>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="refreshing() || submitting() || redirecting()"
+            (click)="requestRefresh()"
+          >
+            Retry refresh
+          </button>
         </div>
       }
 
       <button
         type="submit"
         class="btn btn-success w-100"
-        [disabled]="
-          form.invalid ||
-          submitting() ||
-          redirecting() ||
-          needsRefresh()
-        "
+        [disabled]="form.invalid || submitting() || redirecting() || needsRefresh()"
       >
         @if (submitting() || redirecting()) {
-          <span
-            class="spinner-border spinner-border-sm me-2"
-            aria-hidden="true"
-          ></span>
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
 
           @if (redirecting()) {
             Redirecting to PayPal...
@@ -152,8 +138,7 @@
       </button>
 
       <p class="payment-note">
-        You will be redirected to PayPal to complete
-        your payment securely.
+        You will be redirected to PayPal to complete your payment securely.
       </p>
     </form>
   }

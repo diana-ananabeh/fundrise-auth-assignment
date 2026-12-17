@@ -9,13 +9,9 @@ import { BackCampaignPanel } from './back-campaign-panel';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { PledgesService } from '../../services/pledges.service';
 
-import type {
-  CampaignDetailsResponse,
-} from '../../../../core/models/campaign.models';
+import type { CampaignDetailsResponse } from '../../../../core/models/campaign.models';
 
-import type {
-  CreatePledgeResponse,
-} from '../../../../core/models/pledge.models';
+import type { CreatePledgeResponse } from '../../../../core/models/pledge.models';
 
 import type { Role } from '../../../../core/models/role';
 
@@ -77,9 +73,7 @@ describe('BackCampaignPanel', () => {
 
     createPledge.mockReset();
 
-    createPledge.mockReturnValue(
-      new Subject<CreatePledgeResponse>()
-    );
+    createPledge.mockReturnValue(new Subject<CreatePledgeResponse>());
 
     await TestBed.configureTestingModule({
       imports: [BackCampaignPanel],
@@ -191,9 +185,7 @@ describe('BackCampaignPanel', () => {
     component.onTierChange();
     component.submit();
 
-    expect(
-      component.form.controls.amount.hasError('min')
-    ).toBe(true);
+    expect(component.form.controls.amount.hasError('min')).toBe(true);
 
     expect(createPledge).not.toHaveBeenCalled();
   });
@@ -230,19 +222,15 @@ describe('BackCampaignPanel', () => {
     component.submit();
 
     expect(createPledge).not.toHaveBeenCalled();
-    expect(component.errorMessage()).toContain(
-      'no longer available'
-    );
+    expect(component.errorMessage()).toContain('no longer available');
   });
 
   it('should disable sold-out reward options in the UI', () => {
     const options = Array.from(
-      fixture.nativeElement.querySelectorAll('option')
+      fixture.nativeElement.querySelectorAll('option'),
     ) as HTMLOptionElement[];
 
-    const soldOutOption = options.find(
-      option => option.textContent?.includes('Sold Out Reward')
-    );
+    const soldOutOption = options.find((option) => option.textContent?.includes('Sold Out Reward'));
 
     expect(soldOutOption?.disabled).toBe(true);
   });
@@ -259,44 +247,43 @@ describe('BackCampaignPanel', () => {
 
   it('should display API validation errors', () => {
     createPledge.mockReturnValue(
-      throwError(() => new HttpErrorResponse({
-        status: 400,
-        error: {
-          detail: 'Validation failed.',
-          errors: {
-            Amount: ['Invalid pledge amount.'],
-          },
-        },
-      }))
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              detail: 'Validation failed.',
+              errors: {
+                Amount: ['Invalid pledge amount.'],
+              },
+            },
+          }),
+      ),
     );
 
     component.form.controls.amount.setValue(50);
     component.submit();
 
-    expect(component.errorMessage()).toBe(
-      'Validation failed.'
-    );
+    expect(component.errorMessage()).toBe('Validation failed.');
 
-    expect(
-      component.form.controls.amount.errors?.['server']
-    ).toBe('Invalid pledge amount.');
+    expect(component.form.controls.amount.errors?.['server']).toBe('Invalid pledge amount.');
 
     expect(component.submitting()).toBe(false);
   });
 
   it('should request a refresh after a 409 conflict', () => {
-    const refreshSpy = vi.spyOn(
-      component.refreshRequested,
-      'emit'
-    );
+    const refreshSpy = vi.spyOn(component.refreshRequested, 'emit');
 
     createPledge.mockReturnValue(
-      throwError(() => new HttpErrorResponse({
-        status: 409,
-        error: {
-          detail: 'Reward tier is full.',
-        },
-      }))
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: {
+              detail: 'Reward tier is full.',
+            },
+          }),
+      ),
     );
 
     component.form.controls.rewardTierId.setValue(10);
@@ -304,11 +291,11 @@ describe('BackCampaignPanel', () => {
 
     component.submit();
 
-    expect(component.errorMessage()).toBe(
-      'Reward tier is full.'
-    );
+    expect(component.errorMessage()).toBe('Reward tier is full.');
 
     expect(refreshSpy).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('refreshing', true);
+    fixture.detectChanges();
     expect(component.needsRefresh()).toBe(true);
 
     component.submit();
@@ -317,24 +304,26 @@ describe('BackCampaignPanel', () => {
   });
 
   it('should request a refresh when campaign status is stale', () => {
-    const refreshSpy = vi.spyOn(
-      component.refreshRequested,
-      'emit'
-    );
+    const refreshSpy = vi.spyOn(component.refreshRequested, 'emit');
 
     createPledge.mockReturnValue(
-      throwError(() => new HttpErrorResponse({
-        status: 400,
-        error: {
-          detail: 'Campaign is not Live.',
-        },
-      }))
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              detail: 'Campaign is not Live.',
+            },
+          }),
+      ),
     );
 
     component.form.controls.amount.setValue(50);
     component.submit();
 
     expect(refreshSpy).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('refreshing', true);
+    fixture.detectChanges();
     expect(component.needsRefresh()).toBe(true);
   });
 
@@ -345,75 +334,126 @@ describe('BackCampaignPanel', () => {
     'javascript:alert(1)',
     'https://www.sandbox.paypal.com:8443/checkout',
     'invalid-url',
-  ])('should reject unsafe approval URL: %s', approvalUrl => {
+  ])('should reject unsafe approval URL: %s', (approvalUrl) => {
     createPledge.mockReturnValue(
       of({
         pledgeId: 1,
         gatewayReference: 'TEST-ORDER',
         approvalUrl,
-      })
+      }),
     );
 
     component.form.controls.amount.setValue(50);
     component.submit();
 
-    expect(component.errorMessage()).toBe(
-      'Invalid PayPal approval URL.'
-    );
+    expect(component.errorMessage()).toBe('Invalid PayPal approval URL.');
 
     expect(component.redirecting()).toBe(false);
     expect(component.submitting()).toBe(false);
   });
   it('should disable the payment button while refreshing', () => {
-  createPledge.mockReturnValue(
-    throwError(() => new HttpErrorResponse({
-      status: 409,
-      error: { detail: 'Reward tier is full.' },
-    }))
-  );
+    component.form.controls.amount.setValue(50);
+    fixture.componentRef.setInput('refreshing', true);
+    fixture.detectChanges();
 
-  component.form.controls.amount.setValue(50);
-  component.submit();
+    const button = fixture.nativeElement.querySelector(
+      'button[type="submit"]',
+    ) as HTMLButtonElement;
 
-  fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    expect(component.needsRefresh()).toBe(true);
 
-  const button = fixture.nativeElement.querySelector(
-    'button[type="submit"]'
-  ) as HTMLButtonElement;
-
-  expect(button.disabled).toBe(true);
-  expect(component.needsRefresh()).toBe(true);
-});
-
-it('should preserve the amount and error after receiving refreshed campaign details', () => {
-  createPledge.mockReturnValue(
-    throwError(() => new HttpErrorResponse({
-      status: 409,
-      error: { detail: 'Reward tier is full.' },
-    }))
-  );
-
-  component.form.controls.amount.setValue(50);
-  component.form.controls.rewardTierId.setValue(10);
-  component.submit();
-
-  fixture.componentRef.setInput('campaign', {
-    ...campaign,
-    rewardTiers: campaign.rewardTiers.map(tier =>
-      tier.id === 10
-        ? { ...tier, placesLeft: 0, claimedCount: 10 }
-        : tier
-    ),
+    component.submit();
+    expect(createPledge).not.toHaveBeenCalled();
   });
 
-  fixture.detectChanges();
+  it('should reset a sold-out reward while preserving the amount', () => {
+    component.form.controls.amount.setValue(50);
+    component.form.controls.rewardTierId.setValue(10);
 
-  expect(component.needsRefresh()).toBe(false);
-  expect(component.form.controls.amount.value).toBe(50);
-  expect(component.errorMessage()).toBe('Reward tier is full.');
+    fixture.componentRef.setInput('campaign', {
+      ...campaign,
+      rewardTiers: campaign.rewardTiers.map((tier) =>
+        tier.id === 10 ? { ...tier, placesLeft: 0, claimedCount: 10 } : tier,
+      ),
+    });
 
-  component.submit();
+    fixture.detectChanges();
 
-  expect(createPledge).toHaveBeenCalledTimes(1);
-});
+    expect(component.needsRefresh()).toBe(false);
+    expect(component.form.controls.amount.value).toBe(50);
+    expect(component.form.controls.rewardTierId.value).toBeNull();
+    expect(component.errorMessage()).toContain('no longer available');
+    expect(createPledge).not.toHaveBeenCalled();
+  });
+
+  it('should preserve form values and allow retry after refresh failure', () => {
+    const refreshSpy = vi.spyOn(component.refreshRequested, 'emit');
+
+    component.form.controls.amount.setValue(75);
+    component.form.controls.rewardTierId.setValue(10);
+
+    fixture.componentRef.setInput('refreshError', 'Refresh failed.');
+    fixture.detectChanges();
+
+    expect(component.form.controls.amount.value).toBe(75);
+    expect(component.form.controls.rewardTierId.value).toBe(10);
+    expect(component.needsRefresh()).toBe(true);
+
+    component.submit();
+    expect(createPledge).not.toHaveBeenCalled();
+
+    const retryButton = fixture.nativeElement.querySelector(
+      'button[type="button"]',
+    ) as HTMLButtonElement;
+
+    expect(retryButton.disabled).toBe(false);
+    retryButton.click();
+
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+
+    fixture.componentRef.setInput('refreshError', '');
+    fixture.detectChanges();
+
+    expect(component.needsRefresh()).toBe(false);
+  });
+
+  it('should restore the form when returning from PayPal through bfcache', () => {
+    const refreshSpy = vi.spyOn(component.refreshRequested, 'emit');
+
+    component.form.controls.amount.setValue(50);
+    component.redirecting.set(true);
+    component.form.disable();
+
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+
+    expect(component.redirecting()).toBe(false);
+    expect(component.submitting()).toBe(false);
+    expect(component.form.enabled).toBe(true);
+    expect(component.form.controls.amount.value).toBe(50);
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should ignore a non-persisted pageshow event', () => {
+    component.redirecting.set(true);
+    component.form.disable();
+
+    component.onPageShow(new PageTransitionEvent('pageshow', { persisted: false }));
+
+    expect(component.redirecting()).toBe(true);
+    expect(component.form.disabled).toBe(true);
+  });
+
+  it('should associate amount validation errors with the input', () => {
+    component.form.controls.amount.setValue(-10);
+    component.form.controls.amount.markAsTouched();
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('#pledgeAmount');
+    const errors = fixture.nativeElement.querySelector('#pledgeAmountErrors');
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('pledgeAmountErrors');
+    expect(errors).not.toBeNull();
+  });
 });

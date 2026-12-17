@@ -5,17 +5,17 @@
 
 .back-panel {
   padding: 24px;
-  border: 1px solid #e2e8e4;
+  border: 1px solid var(--bs-border-color, #dee2e6);
   border-radius: 12px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  background: var(--bs-body-bg, #ffffff);
+  box-shadow: var(--bs-box-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.05));
 }
 
 .panel-title {
   margin-bottom: 20px;
   font-size: 22px;
   font-weight: 700;
-  color: #253b2e;
+  color: var(--bs-body-color, #0f172a);
 }
 
 .form-label {
@@ -33,11 +33,10 @@
 }
 
 .payment-note {
-  margin-top: 12px;
-  margin-bottom: 0;
+  margin: 12px 0 0;
   text-align: center;
   font-size: 13px;
-  color: #6c757d;
+  color: var(--bs-secondary-color, #6c757d);
 }
 
 .alert {
