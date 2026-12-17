@@ -1,0 +1,294 @@
+<!-- FE-17 · FR-08 Campaign create / edit (Concept dashboard) -->
+
+@if (loadState() === 'loading') {
+  <app-state-message
+    variant="loading"
+    title="Loading campaign"
+    message="Please wait while we load the campaign form."
+  />
+}
+
+@if (loadState() === 'not-found') {
+  <app-state-message
+    variant="empty"
+    title="Campaign not found"
+    [message]="loadError()"
+  />
+  <div class="text-center mt-3">
+    <a routerLink="/owner/dashboard" class="btn btn-outline-primary btn-sm">
+      Back to dashboard
+    </a>
+  </div>
+}
+
+@if (loadState() === 'forbidden') {
+  <app-state-message
+    variant="error"
+    title="Access denied"
+    [message]="loadError()"
+  />
+  <div class="text-center mt-3">
+    <a routerLink="/owner/dashboard" class="btn btn-outline-primary btn-sm">
+      Back to dashboard
+    </a>
+  </div>
+}
+
+@if (loadState() === 'error') {
+  <app-state-message
+    variant="error"
+    title="Could not load campaign"
+    [message]="loadError()"
+  />
+}
+
+@if (loadState() === 'ready') {
+  <div class="cf-page">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
+      <div>
+        <span class="cf-eyebrow">Campaign</span>
+        <h1 class="h3 mb-1">{{ pageTitle() }}</h1>
+        <p class="text-muted mb-0 small">
+          @if (mode() === 'create') {
+            Fill in the details below. The campaign starts as a Draft.
+          } @else {
+            @if (status(); as s) {
+              Status: <span class="fw-semibold">{{ s }}</span>
+            }
+            @if (!isEditable()) {
+              <span class="text-muted"> — read-only for this status</span>
+            }
+          }
+        </p>
+      </div>
+      <a routerLink="/owner/dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        Dashboard
+      </a>
+    </div>
+
+    @if (status() === 'Rejected' && decisionReason()) {
+      <div class="alert alert-warning" role="status">
+        <strong>Rejected:</strong> {{ decisionReason() }}
+        <div class="small mt-1">Update the campaign and resubmit when ready.</div>
+      </div>
+    }
+
+    @if (!isEditable() && mode() === 'edit') {
+      <div class="alert alert-info" role="status">
+        This campaign cannot be edited while its status is
+        <strong>{{ status() }}</strong>. Only Draft and Rejected campaigns can be changed.
+      </div>
+    }
+
+    <form class="card border-0 cf-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="card-body p-4">
+        @if (formError()) {
+          <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+        }
+
+        <div class="row g-3">
+          <!-- Title -->
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="cf-title">Title</label>
+            <input
+              id="cf-title"
+              type="text"
+              class="form-control"
+              formControlName="title"
+              maxlength="200"
+              [class.is-invalid]="controlInvalid('title')"
+              autocomplete="off"
+            />
+            @if (controlInvalid('title')) {
+              <div class="invalid-feedback">{{ controlError('title') }}</div>
+            }
+            <div class="form-text">Maximum 200 characters.</div>
+          </div>
+
+          <!-- Summary -->
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="cf-summary">Summary</label>
+            <textarea
+              id="cf-summary"
+              class="form-control"
+              formControlName="summary"
+              rows="3"
+              maxlength="500"
+              [class.is-invalid]="controlInvalid('summary')"
+            ></textarea>
+            @if (controlInvalid('summary')) {
+              <div class="invalid-feedback">{{ controlError('summary') }}</div>
+            }
+            <div class="form-text">Short pitch shown on the public list. Maximum 500 characters.</div>
+          </div>
+
+          <!-- Story -->
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="cf-story">Story</label>
+            <textarea
+              id="cf-story"
+              class="form-control"
+              formControlName="story"
+              rows="8"
+              [class.is-invalid]="controlInvalid('story')"
+            ></textarea>
+            @if (controlInvalid('story')) {
+              <div class="invalid-feedback">{{ controlError('story') }}</div>
+            }
+            <div class="form-text">Full campaign description for the details page.</div>
+          </div>
+
+          <!-- Category -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="cf-category">Category</label>
+            <select
+              id="cf-category"
+              class="form-select"
+              formControlName="categoryId"
+              [class.is-invalid]="controlInvalid('categoryId')"
+            >
+              <option [ngValue]="0" disabled>Select a category</option>
+              @for (cat of categories(); track cat.id) {
+                <option [ngValue]="cat.id">{{ cat.name }}</option>
+              }
+            </select>
+            @if (controlInvalid('categoryId')) {
+              <div class="invalid-feedback">{{ controlError('categoryId') }}</div>
+            }
+            @if (categoriesError()) {
+              <div class="form-text text-danger">{{ categoriesError() }}</div>
+            }
+          </div>
+
+          <!-- Goal -->
+          <div class="col-md-3">
+            <label class="form-label fw-semibold" for="cf-goal">Funding goal (USD)</label>
+            <input
+              id="cf-goal"
+              type="text"
+              inputmode="decimal"
+              class="form-control"
+              formControlName="goal"
+              placeholder="0.00"
+              autocomplete="off"
+              [class.is-invalid]="controlInvalid('goal')"
+            />
+            @if (controlInvalid('goal')) {
+              <div class="invalid-feedback">{{ controlError('goal') }}</div>
+            }
+            <div class="form-text">Greater than zero. Up to 16 digits and 2 decimals.</div>
+          </div>
+
+          <!-- Duration -->
+          <div class="col-md-3">
+            <label class="form-label fw-semibold" for="cf-duration">Duration (days)</label>
+            <input
+              id="cf-duration"
+              type="number"
+              class="form-control"
+              formControlName="durationDays"
+              min="7"
+              max="60"
+              step="1"
+              [class.is-invalid]="controlInvalid('durationDays')"
+            />
+            @if (controlInvalid('durationDays')) {
+              <div class="invalid-feedback">{{ controlError('durationDays') }}</div>
+            }
+            <div class="form-text">Between 7 and 60 days.</div>
+          </div>
+
+          <!-- Cover image -->
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="cf-cover">Cover image</label>
+            <div class="cf-cover-row d-flex flex-wrap gap-3 align-items-start">
+              <div class="cf-cover-preview border bg-light overflow-hidden">
+                @if (coverPreviewUrl(); as url) {
+                  <img [src]="url" alt="Cover preview" class="w-100 h-100 object-fit-cover" />
+                } @else {
+                  <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
+                    <i class="bi bi-image fs-2" aria-hidden="true"></i>
+                  </div>
+                }
+              </div>
+              <div class="flex-grow-1">
+                <input
+                  id="cf-cover"
+                  type="file"
+                  class="form-control"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  [disabled]="!isEditable() || uploading() || saving()"
+                  (change)="onCoverSelected($event)"
+                />
+                <div class="form-text">
+                  JPG, PNG or WebP. Maximum 2 MB. The image is uploaded before the campaign is saved.
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  @if (uploading()) {
+                    <span class="text-muted small">
+                      <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                      Uploading…
+                    </span>
+                  }
+                  @if (coverUrl() && isEditable()) {
+                    <button
+                      type="button"
+                      class="btn btn-link btn-sm text-danger p-0"
+                      [disabled]="uploading() || saving()"
+                      (click)="clearCover()"
+                    >
+                      Remove cover
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer bg-white border-0 px-4 pb-4 pt-0 d-flex flex-wrap gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!isEditable() || saving() || uploading() || form.invalid"
+        >
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+            Saving…
+          } @else if (mode() === 'create') {
+            Create draft
+          } @else {
+            Save changes
+          }
+        </button>
+        <a routerLink="/owner/dashboard" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+
+    <!-- FE-18 integration seam: reward tiers manager mounts here on edit -->
+    @if (mode() === 'edit' && campaignId(); as id) {
+      <section
+        id="reward-tiers-slot"
+        class="cf-tiers-slot mt-4"
+        [attr.data-campaign-id]="id"
+        [attr.data-editable]="isEditable()"
+      >
+        <div class="card border-0 cf-card">
+          <div class="card-body p-4">
+            <h2 class="h5 mb-2">Reward tiers</h2>
+            <p class="text-muted small mb-0">
+              Manage reward tiers for this campaign after FE-18 is merged.
+              Campaign id: <code>{{ id }}</code>
+              @if (!isEditable()) {
+                <span> (read-only)</span>
+              }
+            </p>
+            <!-- <app-reward-tiers-manager [campaignId]="id" [editable]="isEditable()" /> -->
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+}
