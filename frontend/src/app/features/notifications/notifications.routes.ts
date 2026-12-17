@@ -5,6 +5,6 @@ export const NOTIFICATIONS_ROUTES: Routes = [
   {
     path: '',
     component: NotificationsComponent,
-    title: 'Notifications | FundRise'
-  }
+    title: 'Notifications | FundRise',
+  },
 ];
