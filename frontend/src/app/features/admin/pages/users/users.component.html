@@ -54,7 +54,7 @@
               class="form-control"
               placeholder="Search by name or email"
               [value]="search()"
-              [disabled]="actionLocked()"
+              [readOnly]="actionLocked()"
               (input)="onSearchChange(searchInput.value)"
             />
 

@@ -305,7 +305,7 @@ describe('UsersComponent', () => {
   });
 
   // ==========================================
-  // PAGINATION — 6 TESTS
+  // PAGINATION — 7 TESTS
   // ==========================================
 
   it('should request the selected server-side page', () => {
@@ -463,6 +463,68 @@ describe('UsersComponent', () => {
 
     expect(service.getUsers)
       .toHaveBeenLastCalledWith('', 1, 10);
+  });
+
+  it('should recover the last valid page even when a confirmation dialog is locked', () => {
+    service.getUsers.mockReturnValueOnce(
+      of({
+        ...result([owner]),
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
+
+    create();
+
+    const pending =
+      new Subject<PagedResult<AdminUserResponse>>();
+
+    service.getUsers
+      .mockReturnValueOnce(pending)
+      .mockReturnValueOnce(of(result([owner])));
+
+    component.changePage(2);
+
+    // Simulate the defensive edge case: a lock appears while loading.
+    // Normally the action entry points reject actions during a list load.
+    component.selected.set({
+      type: 'deactivate',
+      user: owner,
+    });
+
+    expect(component.loading()).toBe(true);
+    expect(component.actionLocked()).toBe(true);
+
+    component.reload();
+
+    expect(service.getUsers).toHaveBeenCalledTimes(2);
+
+    component.confirmAction();
+
+    expect(service.deactivateUser).not.toHaveBeenCalled();
+
+    pending.next({
+      ...result([]),
+      page: 2,
+      totalCount: 1,
+      totalPages: 1,
+    });
+
+    pending.complete();
+
+    expect(service.getUsers).toHaveBeenCalledTimes(3);
+
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('', 1, 10);
+
+    expect(component.page()).toBe(1);
+    expect(component.rows()).toEqual([owner]);
+    expect(component.loading()).toBe(false);
+    expect(component.selected()).not.toBeNull();
+
+    component.closeDialog();
+
+    expect(component.actionLocked()).toBe(false);
   });
 
   // ==========================================
@@ -984,7 +1046,7 @@ describe('UsersComponent', () => {
   });
 
   // ==========================================
-  // VALIDATION AND ERROR HANDLING — 5 TESTS
+  // VALIDATION AND ERROR HANDLING — 6 TESTS
   // ==========================================
 
   it('should reject invalid actions and unavailable users', () => {
@@ -1050,6 +1112,59 @@ describe('UsersComponent', () => {
     expect(component.busyId()).toBeNull();
     expect(component.selected()).toBeNull();
     expect(component.actionLocked()).toBe(false);
+  });
+
+  it('should keep search focusable but read-only during confirmation and submission', () => {
+    const pending = new Subject<AdminUserResponse>();
+
+    service.deactivateUser.mockReturnValue(pending);
+
+    create();
+
+    const searchInput: HTMLInputElement =
+      fixture.nativeElement.querySelector('#user-search');
+
+    expect(searchInput.disabled).toBe(false);
+    expect(searchInput.readOnly).toBe(false);
+
+    // A read-only input can still receive restored focus after the modal closes.
+    component.openDeactivate(owner);
+    fixture.detectChanges();
+
+    expect(searchInput.disabled).toBe(false);
+    expect(searchInput.readOnly).toBe(true);
+
+    component.onSearchChange('Backer');
+
+    expect(component.search()).toBe('');
+    expect(service.getUsers).toHaveBeenCalledTimes(1);
+
+    component.confirmAction();
+    fixture.detectChanges();
+
+    expect(component.busyId()).toBe(owner.id);
+    expect(searchInput.disabled).toBe(false);
+    expect(searchInput.readOnly).toBe(true);
+
+    pending.next({
+      ...owner,
+      isActive: false,
+    });
+
+    pending.complete();
+    fixture.detectChanges();
+
+    expect(component.actionLocked()).toBe(false);
+    expect(searchInput.disabled).toBe(false);
+    expect(searchInput.readOnly).toBe(false);
+
+    searchInput.value = 'Backer';
+
+    searchInput.dispatchEvent(
+      new Event('input', { bubbles: true })
+    );
+
+    expect(component.search()).toBe('Backer');
   });
 
   it('should display role assignment errors and refresh after closing', () => {

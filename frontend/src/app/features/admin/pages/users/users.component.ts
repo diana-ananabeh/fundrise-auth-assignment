@@ -178,7 +178,11 @@ export class UsersComponent {
 
         if (result.page > lastPage) {
           this.requestedPage = lastPage;
-          this.reload();
+
+          // Continue the in-flight list load even if a dialog is locked.
+          // Manual reloads remain guarded, and actions cannot start while loading.
+          this.reload$.next(0);
+
           return;
         }
 
