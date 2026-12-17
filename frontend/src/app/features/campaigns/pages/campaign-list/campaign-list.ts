@@ -31,6 +31,7 @@ import { CampaignCardComponent } from '../../../../shared/ui/campaign-card/campa
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { HwCtaBannerComponent } from '../../../home/components/hw-cta-banner/hw-cta-banner.component';
+import { HwHeroComponent } from '../../../home/components/hw-hero/hw-hero.component';
 import { HwHowItWorksComponent } from '../../../home/components/hw-how-it-works/hw-how-it-works.component';
 import { HwStatsBandComponent } from '../../../home/components/hw-stats-band/hw-stats-band.component';
 import { CampaignService } from '../../services/campaign.service';
@@ -79,6 +80,7 @@ interface ListFilters {
     CampaignCardComponent,
     PaginationComponent,
     StateMessageComponent,
+    HwHeroComponent,
     HwStatsBandComponent,
     HwHowItWorksComponent,
     HwCtaBannerComponent,

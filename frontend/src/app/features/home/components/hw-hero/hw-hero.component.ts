@@ -1,0 +1,68 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+@Component({
+  selector: 'app-hw-hero',
+  template: `
+    <section class="py-4 py-md-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+          <span class="badge rounded-pill text-bg-success bg-opacity-10 text-success px-3 py-2 mb-3">
+            <i class="bi bi-stars me-1" aria-hidden="true"></i>
+            128,400+ LIVES TOUCHED THIS YEAR
+          </span>
+          <h1 class="display-5 fw-bold lh-sm mb-3">
+            A small pledge becomes
+            <span class="hw-highlight">someone's</span>
+            whole tomorrow.
+          </h1>
+          <p class="text-muted lead fs-6 mb-4">
+            FundRise connects everyday backers directly with verified campaigns —
+            education, healthcare, community projects, and emergency relief.
+          </p>
+          <a href="#cl-filters" class="btn btn-success rounded-pill px-4 py-2 fw-semibold">
+            Explore Campaigns
+            <i class="bi bi-arrow-down-short ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="hw-hero-card rounded-4 p-4 p-md-5 text-white position-relative">
+            <div class="hw-floating-badge bg-white text-dark rounded-3 shadow-sm p-3 d-inline-flex align-items-center gap-3 mb-4">
+              <span class="hw-badge-icon rounded-2 d-flex align-items-center justify-content-center text-white">
+                <i class="bi bi-heart-fill" aria-hidden="true"></i>
+              </span>
+              <div>
+                <div class="fw-bold lh-1">1,200+</div>
+                <small class="text-muted">Campaigns funded</small>
+              </div>
+            </div>
+            <h3 class="fw-bold mb-2">Every contribution is tracked</h3>
+            <p class="opacity-75 mb-0 small">
+              Follow campaign updates in real time and back causes with secure PayPal checkout.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  `,
+  styles: `
+    .hw-highlight {
+      color: #2e7d32;
+      text-decoration: underline;
+      text-decoration-color: #f97316;
+      text-underline-offset: 6px;
+    }
+
+    .hw-hero-card {
+      background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+    }
+
+    .hw-badge-icon {
+      width: 38px;
+      height: 38px;
+      background-color: #2e7d32;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class HwHeroComponent {}
