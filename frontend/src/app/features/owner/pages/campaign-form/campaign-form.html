@@ -46,6 +46,7 @@
   <div class="cf-page">
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
       <div>
+        <span class="cf-eyebrow">Campaign</span>
         <h1 class="h3 mb-1">{{ pageTitle() }}</h1>
         <p class="text-muted mb-0 small">
           @if (mode() === 'create') {
@@ -80,7 +81,7 @@
       </div>
     }
 
-    <form class="card border-0 shadow-sm" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <form class="card border-0 cf-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="card-body p-4">
         @if (formError()) {
           <div class="alert alert-danger" role="alert">{{ formError() }}</div>
@@ -165,17 +166,18 @@
             <label class="form-label fw-semibold" for="cf-goal">Funding goal (USD)</label>
             <input
               id="cf-goal"
-              type="number"
+              type="text"
+              inputmode="decimal"
               class="form-control"
               formControlName="goal"
-              min="0.01"
-              step="0.01"
+              placeholder="0.00"
+              autocomplete="off"
               [class.is-invalid]="controlInvalid('goal')"
             />
             @if (controlInvalid('goal')) {
               <div class="invalid-feedback">{{ controlError('goal') }}</div>
             }
-            <div class="form-text">Must be greater than zero.</div>
+            <div class="form-text">Greater than zero. Up to 16 digits and 2 decimals.</div>
           </div>
 
           <!-- Duration -->
@@ -201,7 +203,7 @@
           <div class="col-12">
             <label class="form-label fw-semibold" for="cf-cover">Cover image</label>
             <div class="cf-cover-row d-flex flex-wrap gap-3 align-items-start">
-              <div class="cf-cover-preview border rounded bg-light overflow-hidden">
+              <div class="cf-cover-preview border bg-light overflow-hidden">
                 @if (coverPreviewUrl(); as url) {
                   <img [src]="url" alt="Cover preview" class="w-100 h-100 object-fit-cover" />
                 } @else {
@@ -273,7 +275,7 @@
         [attr.data-campaign-id]="id"
         [attr.data-editable]="isEditable()"
       >
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 cf-card">
           <div class="card-body p-4">
             <h2 class="h5 mb-2">Reward tiers</h2>
             <p class="text-muted small mb-0">

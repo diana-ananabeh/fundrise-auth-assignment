@@ -121,6 +121,7 @@ describe('CampaignFormPage', () => {
 
   it('opens the create form without loading a campaign', async () => {
     await setup();
+
     expect(component.mode()).toBe('create');
     expect(component.loadState()).toBe('ready');
     expect(component.isEditable()).toBe(true);
@@ -130,11 +131,13 @@ describe('CampaignFormPage', () => {
 
   it('loads an existing Draft campaign for edit', async () => {
     await setup({ id: '42' });
+
     expect(component.mode()).toBe('edit');
     expect(component.campaignId()).toBe(42);
     expect(component.status()).toBe('Draft');
     expect(component.isEditable()).toBe(true);
     expect(component.form.controls.title.value).toBe('School Garden');
+    expect(component.form.controls.goal.value).toBe('1500');
     expect(component.coverUrl()).toBe('/uploads/campaigns/a.jpg');
   });
 
@@ -183,14 +186,16 @@ describe('CampaignFormPage', () => {
 
   it('blocks duration outside 7–60 on the client', async () => {
     await setup();
+
     component.form.patchValue({
       title: 'T',
       summary: 'S',
       story: 'Story',
       categoryId: 1,
-      goal: 100,
+      goal: '100',
       durationDays: 5,
     });
+
     component.form.markAllAsTouched();
     expect(component.form.controls.durationDays.invalid).toBe(true);
 
@@ -203,11 +208,18 @@ describe('CampaignFormPage', () => {
 
   it('requires goal greater than zero', async () => {
     await setup();
-    component.form.controls.goal.setValue(0);
+
+    component.form.controls.goal.setValue('0');
     component.form.controls.goal.markAsTouched();
     expect(component.form.controls.goal.invalid).toBe(true);
 
-    component.form.controls.goal.setValue(10);
+    component.form.controls.goal.setValue('0.00');
+    expect(component.form.controls.goal.invalid).toBe(true);
+
+    component.form.controls.goal.setValue('10');
+    expect(component.form.controls.goal.valid).toBe(true);
+
+    component.form.controls.goal.setValue('0.01');
     expect(component.form.controls.goal.valid).toBe(true);
   });
 
@@ -233,6 +245,7 @@ describe('CampaignFormPage', () => {
 
   it('rejects fractional duration values', async () => {
     await setup();
+
     component.form.controls.durationDays.setValue(14.5);
     component.form.controls.durationDays.markAsTouched();
     expect(component.form.controls.durationDays.invalid).toBe(true);
@@ -242,33 +255,41 @@ describe('CampaignFormPage', () => {
     expect(component.form.controls.durationDays.valid).toBe(true);
   });
 
-  it('rejects goals with invalid monetary precision', async () => {
+  it('validates monetary precision and the backend PrecisionScale limits', async () => {
     await setup();
 
-    // More than 2 decimal places
-    component.form.controls.goal.setValue(10.123);
-    component.form.controls.goal.markAsTouched();
+    // Valid: two decimal places.
+    component.form.controls.goal.setValue('10.12');
+    expect(component.form.controls.goal.valid).toBe(true);
+
+    // Valid: trailing zeroes do not increase effective precision.
+    component.form.controls.goal.setValue('10.1200');
+    expect(component.form.controls.goal.valid).toBe(true);
+
+    // Valid: 16 integer digits and 2 decimal places.
+    component.form.controls.goal.setValue('1234567890123456.78');
+    expect(component.form.controls.goal.valid).toBe(true);
+
+    // Invalid: more than 2 effective decimal places.
+    component.form.controls.goal.setValue('10.123');
     expect(component.form.controls.goal.invalid).toBe(true);
-    expect(component.controlError('goal')).toContain('monetary');
 
-    // Valid 2 decimal places
-    component.form.controls.goal.setValue(10.12);
-    expect(component.form.controls.goal.valid).toBe(true);
+    // Invalid: 17 integer digits.
+    component.form.controls.goal.setValue('12345678901234567.89');
+    expect(component.form.controls.goal.invalid).toBe(true);
 
-    // Valid: exactly 18 significant digits
-    component.form.controls.goal.setValue(1234567890123456.78);
-    expect(component.form.controls.goal.valid).toBe(true);
+    // Invalid: 17 integer digits without decimals.
+    component.form.controls.goal.setValue('12345678901234567');
+    expect(component.form.controls.goal.invalid).toBe(true);
 
-    // Invalid: more than 18 significant digits.
-    // Pass a string to test the validator before JavaScript Number conversion.
-    component.form.controls.goal.setValue(
-      '12345678901234567.89' as unknown as number
-    );
+    // Invalid: scientific notation is not accepted.
+    component.form.controls.goal.setValue('1e3');
     expect(component.form.controls.goal.invalid).toBe(true);
   });
 
   it('creates a campaign and redirects to the edit page', async () => {
     await setup();
+
     ownerServiceMock.create.mockReturnValue(
       of(campaign({ id: 55, status: 'Draft', coverImageUrl: null }))
     );
@@ -278,19 +299,21 @@ describe('CampaignFormPage', () => {
       summary: 'Summary text',
       story: 'A full story',
       categoryId: 1,
-      goal: 500,
+      goal: '500',
       durationDays: 14,
     });
+
     component.onSubmit();
 
     expect(ownerServiceMock.create).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'New Campaign',
-        goal: 500,
+        goal: '500',
         durationDays: 14,
         categoryId: 1,
       })
     );
+
     expect(routerMock.navigate).toHaveBeenCalledWith([
       '/owner/campaigns',
       55,
@@ -300,9 +323,11 @@ describe('CampaignFormPage', () => {
 
   it('uploads a cover and keeps the URL after a failed save', async () => {
     await setup();
+
     ownerServiceMock.uploadCover.mockReturnValue(
       of('/uploads/campaigns/kept.jpg')
     );
+
     ownerServiceMock.create.mockReturnValue(
       throwError(
         () =>
@@ -316,6 +341,7 @@ describe('CampaignFormPage', () => {
     const file = new File(['x'], 'cover.png', { type: 'image/png' });
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
+
     component.onCoverSelected({ target: input } as unknown as Event);
 
     expect(component.coverUrl()).toBe('/uploads/campaigns/kept.jpg');
@@ -325,9 +351,10 @@ describe('CampaignFormPage', () => {
       summary: 'S',
       story: 'Story',
       categoryId: 1,
-      goal: 100,
+      goal: '100',
       durationDays: 14,
     });
+
     component.onSubmit();
 
     expect(component.coverUrl()).toBe('/uploads/campaigns/kept.jpg');
@@ -336,6 +363,7 @@ describe('CampaignFormPage', () => {
 
   it('shows the API message when cover upload fails', async () => {
     await setup();
+
     ownerServiceMock.uploadCover.mockReturnValue(
       throwError(
         () =>
@@ -349,6 +377,7 @@ describe('CampaignFormPage', () => {
     const file = new File(['x'], 'cover.gif', { type: 'image/gif' });
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
+
     component.onCoverSelected({ target: input } as unknown as Event);
 
     expect(component.formError()).toContain('jpg');
@@ -357,6 +386,7 @@ describe('CampaignFormPage', () => {
 
   it('updates an editable campaign', async () => {
     await setup({ id: '42' });
+
     ownerServiceMock.update.mockReturnValue(
       of(campaign({ title: 'Updated Title' }))
     );
@@ -366,8 +396,12 @@ describe('CampaignFormPage', () => {
 
     expect(ownerServiceMock.update).toHaveBeenCalledWith(
       42,
-      expect.objectContaining({ title: 'Updated Title' })
+      expect.objectContaining({
+        title: 'Updated Title',
+        goal: '1500',
+      })
     );
+
     expect(toastMock.showSuccess).toHaveBeenCalled();
   });
 
@@ -381,22 +415,27 @@ describe('CampaignFormPage', () => {
       summary: 'S',
       story: 'Story',
       categoryId: 1,
-      goal: 100,
+      goal: '100',
       durationDays: 14,
     });
+
     component.onSubmit();
+
     expect(ownerServiceMock.update).not.toHaveBeenCalled();
     expect(ownerServiceMock.create).not.toHaveBeenCalled();
 
     const file = new File(['x'], 'cover.png', { type: 'image/png' });
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
+
     component.onCoverSelected({ target: input } as unknown as Event);
+
     expect(ownerServiceMock.uploadCover).not.toHaveBeenCalled();
   });
 
   it('blocks duplicate save requests while saving is pending', async () => {
     await setup();
+
     const create$ = new Subject<CampaignResponse>();
     ownerServiceMock.create.mockReturnValue(create$.asObservable());
 
@@ -405,16 +444,16 @@ describe('CampaignFormPage', () => {
       summary: 'Summary text',
       story: 'A full story',
       categoryId: 1,
-      goal: 500,
+      goal: '500',
       durationDays: 14,
     });
 
     component.onSubmit();
+
     expect(ownerServiceMock.create).toHaveBeenCalledTimes(1);
     expect(component.saving()).toBe(true);
     expect(component.form.disabled).toBe(true);
 
-    // Second submit while pending must be ignored.
     component.onSubmit();
     expect(ownerServiceMock.create).toHaveBeenCalledTimes(1);
 
@@ -424,6 +463,7 @@ describe('CampaignFormPage', () => {
 
   it('blocks cover upload while a save is pending', async () => {
     await setup();
+
     const create$ = new Subject<CampaignResponse>();
     ownerServiceMock.create.mockReturnValue(create$.asObservable());
 
@@ -432,23 +472,27 @@ describe('CampaignFormPage', () => {
       summary: 'Summary text',
       story: 'A full story',
       categoryId: 1,
-      goal: 500,
+      goal: '500',
       durationDays: 14,
     });
+
     component.onSubmit();
     expect(component.saving()).toBe(true);
 
     const file = new File(['x'], 'cover.png', { type: 'image/png' });
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
+
     component.onCoverSelected({ target: input } as unknown as Event);
 
     expect(ownerServiceMock.uploadCover).not.toHaveBeenCalled();
+
     create$.complete();
   });
 
   it('blocks duplicate upload requests while uploading is pending', async () => {
     await setup();
+
     const upload$ = new Subject<string>();
     ownerServiceMock.uploadCover.mockReturnValue(upload$.asObservable());
 
@@ -457,6 +501,7 @@ describe('CampaignFormPage', () => {
     Object.defineProperty(input, 'files', { value: [file] });
 
     component.onCoverSelected({ target: input } as unknown as Event);
+
     expect(ownerServiceMock.uploadCover).toHaveBeenCalledTimes(1);
     expect(component.uploading()).toBe(true);
 
@@ -472,22 +517,22 @@ describe('CampaignFormPage', () => {
 
     const update$ = new Subject<CampaignResponse>();
     ownerServiceMock.update.mockReturnValue(update$.asObservable());
+
     ownerServiceMock.getById.mockReturnValue(
       of(campaign({ id: 99, title: 'Other Campaign', status: 'Draft' }))
     );
 
     component.form.patchValue({ title: 'Stale Title' });
     component.onSubmit();
+
     expect(component.saving()).toBe(true);
 
-    // Navigate to a different campaign while the update is still in flight.
     routeParams.next(convertToParamMap({ id: '99' }));
     fixture.detectChanges();
 
     expect(component.campaignId()).toBe(99);
     expect(component.form.controls.title.value).toBe('Other Campaign');
 
-    // Late response for campaign 42 must not overwrite campaign 99.
     update$.next(campaign({ id: 42, title: 'Stale Title Applied' }));
     update$.complete();
 
@@ -500,6 +545,7 @@ describe('CampaignFormPage', () => {
 
     const upload$ = new Subject<string>();
     ownerServiceMock.uploadCover.mockReturnValue(upload$.asObservable());
+
     ownerServiceMock.getById.mockReturnValue(
       of(
         campaign({
@@ -514,6 +560,7 @@ describe('CampaignFormPage', () => {
     const file = new File(['x'], 'cover.png', { type: 'image/png' });
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
+
     component.onCoverSelected({ target: input } as unknown as Event);
     expect(component.uploading()).toBe(true);
 
@@ -530,6 +577,7 @@ describe('CampaignFormPage', () => {
 
   it('preserves form values after a failed update', async () => {
     await setup({ id: '42' });
+
     ownerServiceMock.update.mockReturnValue(
       throwError(
         () =>
@@ -545,18 +593,220 @@ describe('CampaignFormPage', () => {
       summary: 'Kept Summary',
       story: 'Kept Story',
       categoryId: 1,
-      goal: 250,
+      goal: '250',
       durationDays: 21,
     });
+
     component.onSubmit();
 
     expect(component.form.controls.title.value).toBe('Kept Title');
     expect(component.form.controls.summary.value).toBe('Kept Summary');
     expect(component.form.controls.story.value).toBe('Kept Story');
-    expect(component.form.controls.goal.value).toBe(250);
+    expect(component.form.controls.goal.value).toBe('250');
     expect(component.form.controls.durationDays.value).toBe(21);
     expect(component.formError()).toContain('Category not found');
     expect(component.form.disabled).toBe(false);
     expect(component.saving()).toBe(false);
+  });
+
+  it('re-enables the form before applying server field errors', async () => {
+    await setup({ id: '42' });
+
+    ownerServiceMock.update.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              detail: 'One or more validation errors occurred.',
+              errors: {
+                Title: ['Campaign title is required.'],
+                Goal: ['Campaign goal must have a valid monetary format.'],
+              },
+            },
+          })
+      )
+    );
+
+    component.form.patchValue({
+      title: 'Server Rejected Title',
+      summary: 'Summary text',
+      story: 'Story text',
+      categoryId: 1,
+      goal: '100',
+      durationDays: 14,
+    });
+
+    component.onSubmit();
+
+    expect(component.form.disabled).toBe(false);
+    expect(component.saving()).toBe(false);
+
+    expect(component.form.controls.title.errors?.['server']).toBe(
+      'Campaign title is required.'
+    );
+
+    expect(component.form.controls.goal.errors?.['server']).toBe(
+      'Campaign goal must have a valid monetary format.'
+    );
+
+    expect(component.controlError('title')).toBe('Campaign title is required.');
+    expect(component.controlError('goal')).toBe(
+      'Campaign goal must have a valid monetary format.'
+    );
+
+    expect(component.formError()).toContain('validation errors');
+  });
+
+  it('keeps server field errors after a failed create (form re-enabled once)', async () => {
+    await setup();
+
+    ownerServiceMock.create.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              detail: 'One or more validation errors occurred.',
+              errors: {
+                Title: ['Campaign title is required.'],
+                Goal: ['Campaign goal must have a valid monetary format.'],
+              },
+            },
+          })
+      )
+    );
+
+    component.form.patchValue({
+      title: 'Server Rejected Title',
+      summary: 'Summary text',
+      story: 'Story text',
+      categoryId: 1,
+      goal: '100',
+      durationDays: 14,
+    });
+
+    component.onSubmit();
+
+    // finalize() runs after the error handler; it must not wipe server errors.
+    expect(component.saving()).toBe(false);
+    expect(component.form.disabled).toBe(false);
+    expect(component.form.controls.title.errors?.['server']).toBe(
+      'Campaign title is required.'
+    );
+    expect(component.form.controls.goal.errors?.['server']).toBe(
+      'Campaign goal must have a valid monetary format.'
+    );
+    expect(component.controlInvalid('goal')).toBe(true);
+  });
+
+  it('clears a server error when the user edits that field', async () => {
+    await setup({ id: '42' });
+
+    ownerServiceMock.update.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: { errors: { Title: ['Campaign title is required.'] } },
+          })
+      )
+    );
+
+    component.onSubmit();
+    expect(component.form.controls.title.errors?.['server']).toBeTruthy();
+
+    component.form.controls.title.setValue('Fixed title');
+    expect(component.form.controls.title.valid).toBe(true);
+  });
+
+  it('keeps goal as an exact string from the text input to the API request', async () => {
+    await setup();
+
+    ownerServiceMock.create.mockReturnValue(
+      of(campaign({ id: 56, status: 'Draft', coverImageUrl: null }))
+    );
+
+    const goalInput = fixture.nativeElement.querySelector(
+      '#cf-goal'
+    ) as HTMLInputElement;
+
+    // A number input would coerce this to 1234567890123456.8.
+    expect(goalInput.type).toBe('text');
+
+    goalInput.value = '1234567890123456.78';
+    goalInput.dispatchEvent(new Event('input'));
+
+    expect(component.form.controls.goal.value).toBe('1234567890123456.78');
+
+    component.form.patchValue({
+      title: 'Big goal',
+      summary: 'Summary',
+      story: 'Story',
+      categoryId: 1,
+      durationDays: 30,
+    });
+
+    component.onSubmit();
+
+    expect(ownerServiceMock.create).toHaveBeenCalledWith(
+      expect.objectContaining({ goal: '1234567890123456.78' })
+    );
+  });
+
+  it('rejects malformed and non-positive goal text', async () => {
+    await setup();
+
+    const goal = component.form.controls.goal;
+
+    for (const bad of ['-5', '10.', '.5', '1,000', '1e3', '1E3', '10 0', 'abc', '   ']) {
+      goal.setValue(bad);
+      expect(goal.invalid, `"${bad}" should be invalid`).toBe(true);
+    }
+
+    for (const zero of ['0', '0.0', '000.00']) {
+      goal.setValue(zero);
+      expect(goal.invalid, `"${zero}" should be invalid`).toBe(true);
+      expect(component.controlError('goal')).toBe(
+        'Campaign goal must be greater than zero.'
+      );
+    }
+
+    for (const good of ['0.01', '10.1200', '0001.5', '9999999999999999.99']) {
+      goal.setValue(good);
+      expect(goal.valid, `"${good}" should be valid`).toBe(true);
+    }
+
+    goal.setValue('10000000000000000');
+    expect(goal.invalid).toBe(true);
+    expect(component.controlError('goal')).toBe(
+      'Campaign goal must have a valid monetary format.'
+    );
+  });
+
+  it('loads a numeric API goal into the form as plain decimal text', async () => {
+    await setup({ id: '42' }, of(campaign({ goal: 1234.5 })));
+    expect(component.form.controls.goal.value).toBe('1234.5');
+
+    ownerServiceMock.getById.mockReturnValue(
+      of(campaign({ id: 43, goal: 1e21 }))
+    );
+    routeParams.next(convertToParamMap({ id: '43' }));
+    fixture.detectChanges();
+
+    expect(component.campaignId()).toBe(43);
+    expect(component.form.controls.goal.value).not.toMatch(/e/i);
+  });
+
+  it('resets goal to an empty string when returning to the create route', async () => {
+    await setup({ id: '42' });
+    expect(component.form.controls.goal.value).toBe('1500');
+
+    routeParams.next(convertToParamMap({}));
+    fixture.detectChanges();
+
+    expect(component.mode()).toBe('create');
+    expect(component.form.controls.goal.value).toBe('');
+    expect(component.coverUrl()).toBeNull();
   });
 });
