@@ -9,9 +9,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
           SIMPLE PROCESS
         </span>
         <h2 class="fw-bold mb-5">How FundRise works</h2>
-        <div class="row g-4">
-          <div class="col-md-4">
-            <div class="hw-step-num mx-auto mb-3">1</div>
+        <div class="row g-4 position-relative hw-steps-row">
+          <div class="col-md-4 position-relative">
+            <div class="hw-step-num mx-auto mb-3 bg-white position-relative">1</div>
             <h5 class="fw-semibold">Choose a Campaign</h5>
             <p class="text-muted small mb-0">
               Browse verified campaigns and pick a cause that speaks to you.
@@ -37,8 +37,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   styles: `
     .hw-step-num {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 2px solid #2e7d32;
       color: #2e7d32;
@@ -46,6 +46,19 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 1;
+    }
+
+    @media (min-width: 768px) {
+      .hw-steps-row::before {
+        content: '';
+        position: absolute;
+        top: 24px;
+        left: 16%;
+        right: 16%;
+        border-top: 2px dashed rgba(46, 125, 50, 0.25);
+        z-index: 0;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
