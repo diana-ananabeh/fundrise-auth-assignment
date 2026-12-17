@@ -206,7 +206,6 @@ describe('CampaignListPage', () => {
     component.clearFilters();
     vi.advanceTimersByTime(300);
 
-    // Only the clear navigation should have run — not a late search=water write.
     const searchNavigations = routerMock.navigate.mock.calls.filter(
       (call) => call[1]?.queryParams?.search === 'water'
     );
@@ -217,14 +216,33 @@ describe('CampaignListPage', () => {
     );
   });
 
+  it('cancels a pending search when browser history restores URL filters', () => {
+    vi.useFakeTimers();
+    routerMock.navigate.mockClear();
+
+    // User starts typing a new search.
+    component.onSearchInput('water');
+    vi.advanceTimersByTime(100);
+
+    // Browser Back restores previous filters before the debounce fires.
+    setQuery({ status: 'Successful', sort: 'MostFunded' });
+    expect(component.searchDraft).toBe('');
+
+    vi.advanceTimersByTime(300);
+
+    // Stale search must not overwrite the restored URL state.
+    const searchNavigations = routerMock.navigate.mock.calls.filter(
+      (call) => call[1]?.queryParams?.search === 'water'
+    );
+    expect(searchNavigations).toHaveLength(0);
+  });
+
   it('allows searching the same term again after clearing filters', () => {
     vi.useFakeTimers();
-    // Simulate URL already having search=water, then clear, then type water again.
     setQuery({ search: 'water' });
     routerMock.navigate.mockClear();
 
     component.clearFilters();
-    // Simulate the URL actually clearing (router is mocked).
     setQuery({});
     routerMock.navigate.mockClear();
 
@@ -248,7 +266,7 @@ describe('CampaignListPage', () => {
       expect.objectContaining({
         queryParams: expect.objectContaining({
           status: 'Live',
-          page: null, // page 1 is omitted from the URL
+          page: null,
         }),
       })
     );
@@ -266,20 +284,93 @@ describe('CampaignListPage', () => {
     );
   });
 
-  it('corrects an out-of-range page to the last valid page', () => {
+  it('corrects an out-of-range page using an empty items response and replaceUrl', async () => {
+    // Realistic API: empty items when page is past the end, but totalPages > 0.
     campaignServiceMock.list.mockReturnValue(
-      of(paged([createItem()], 999, 3, 30))
+      of({
+        items: [],
+        totalCount: 30,
+        page: 999,
+        pageSize: 12,
+        totalPages: 3,
+      })
     );
-    routerMock.navigate.mockClear();
+    routerMock.navigate.mockClear().mockResolvedValue(true);
 
     setQuery({ page: '999' });
+
+    // Allow the navigate promise to settle.
+    await Promise.resolve();
+    await Promise.resolve();
 
     expect(routerMock.navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({
         queryParams: expect.objectContaining({ page: '3' }),
+        replaceUrl: true,
       })
     );
+    // Still loading until the corrected page is fetched.
+    expect(component.state()).toBe('loading');
+    expect(component.totalPages()).toBe(3);
+    expect(component.totalCount()).toBe(30);
+  });
+
+  it('loads the corrected page after out-of-range navigation', async () => {
+    const page3Items = [
+      createItem({ id: 10, title: 'Page 3 Campaign' }),
+    ];
+
+    campaignServiceMock.list
+      .mockReturnValueOnce(
+        of({
+          items: [],
+          totalCount: 30,
+          page: 999,
+          pageSize: 12,
+          totalPages: 3,
+        })
+      )
+      .mockReturnValueOnce(of(paged(page3Items, 3, 3, 30)));
+
+    routerMock.navigate.mockImplementation(async (_commands, extras) => {
+      // Simulate the router applying the corrected query params.
+      const page = extras?.queryParams?.page;
+      if (page) {
+        queryParams.next(convertToParamMap({ page: String(page) }));
+      }
+      return true;
+    });
+
+    setQuery({ page: '999' });
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(component.state()).toBe('ready');
+    expect(component.page()).toBe(3);
+    expect(component.items()[0]?.title).toBe('Page 3 Campaign');
+  });
+
+  it('leaves loading when out-of-range correction navigation fails', async () => {
+    campaignServiceMock.list.mockReturnValue(
+      of({
+        items: [],
+        totalCount: 12,
+        page: 5,
+        pageSize: 12,
+        totalPages: 1,
+      })
+    );
+    routerMock.navigate.mockResolvedValue(false);
+
+    setQuery({ page: '5' });
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(component.state()).toBe('empty');
+    expect(component.items()).toEqual([]);
   });
 
   it('does not redirect when the result set is empty', () => {
@@ -289,7 +380,6 @@ describe('CampaignListPage', () => {
     setQuery({ page: '5', search: 'nothing' });
 
     expect(component.state()).toBe('empty');
-    // No corrective navigation to another page.
     const pageFixes = routerMock.navigate.mock.calls.filter(
       (call) =>
         call[1]?.queryParams?.page != null &&
@@ -354,7 +444,6 @@ describe('CampaignListPage', () => {
     expect(component.state()).toBe('loading');
 
     setQuery({ search: 'two' });
-    // Late response from the first request must not overwrite the second.
     first$.next(paged([createItem({ id: 99, title: 'Stale' })]));
     first$.complete();
     fixture.detectChanges();

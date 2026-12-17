@@ -100,12 +100,6 @@ export class CampaignListPage {
   /** Cancels any in-flight debounced search without writing to the URL. */
   private readonly cancelPendingSearch$ = new Subject<void>();
 
-  /**
-   * Guards against a second navigation when we correct an out-of-range page.
-   * Prevents infinite redirect loops if totalPages is still lower than page.
-   */
-  private correctingPage = false;
-
   readonly state = signal<ListState>('loading');
   readonly items = signal<CampaignListItemResponse[]>([]);
   readonly totalCount = signal(0);
@@ -166,9 +160,12 @@ export class CampaignListPage {
       .subscribe((list) => this.categories.set(list));
 
     // Keep the search input in sync when the URL changes (back/forward, clear).
+    // Always cancel a pending debounce so a stale keystroke cannot overwrite
+    // filters restored from browser history.
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
+        this.cancelPendingSearch$.next();
         const next = this.parseQueryParams(params).search;
         if (this.searchDraft !== next) {
           this.searchDraft = next;
@@ -177,7 +174,7 @@ export class CampaignListPage {
 
     // Debounced search → write to URL (page resets to 1).
     // switchMap cancels the previous timer when a new keystroke arrives or
-    // when cancelPendingSearch$ fires (e.g. clear filters).
+    // when cancelPendingSearch$ fires (clear filters / URL restore).
     // No distinctUntilChanged: the same term must work again after clear /
     // history navigation; we compare against the URL filter instead.
     this.searchInput$
@@ -195,7 +192,7 @@ export class CampaignListPage {
         if (search === this.filters().search) {
           return;
         }
-        this.patchQuery({ search: search || null, page: 1 });
+        void this.patchQuery({ search: search || null, page: 1 });
       });
 
     // Load campaigns whenever query params change or the user retries.
@@ -211,7 +208,6 @@ export class CampaignListPage {
           const f = this.parseQueryParams(this.route.snapshot.queryParamMap);
           this.state.set('loading');
           this.errorDetail.set('');
-          this.correctingPage = false;
 
           return this.campaigns
             .list({
@@ -225,18 +221,24 @@ export class CampaignListPage {
             })
             .pipe(
               tap((result) => {
-                // Out-of-range page: campaigns exist but page is past the end.
-                // Navigate to the last valid page once; the next queryParam
-                // emission reloads the correct data.
-                if (
-                  result.totalPages > 0 &&
-                  f.page > result.totalPages &&
-                  !this.correctingPage
-                ) {
-                  this.correctingPage = true;
+                // Out-of-range page: totalPages > 0 but requested page is past
+                // the end (API typically returns an empty items array). Replace
+                // the URL with the last valid page; the next queryParam emission
+                // loads the correct data. replaceUrl avoids polluting history.
+                if (result.totalPages > 0 && f.page > result.totalPages) {
                   this.totalCount.set(result.totalCount);
                   this.totalPages.set(result.totalPages);
-                  this.patchQuery({ page: result.totalPages });
+                  void this.patchQuery(
+                    { page: result.totalPages },
+                    { replaceUrl: true }
+                  ).then((navigated) => {
+                    // Navigation failed or was skipped (same URL) — leave loading.
+                    if (navigated === false) {
+                      this.items.set([]);
+                      this.state.set('empty');
+                    }
+                  });
+                  // Stay on loading until the corrected query loads (or failure above).
                   return;
                 }
 
@@ -269,7 +271,7 @@ export class CampaignListPage {
 
   onCategoryChange(raw: string): void {
     const categoryId = raw === '' ? null : Number(raw);
-    this.patchQuery({
+    void this.patchQuery({
       categoryId:
         categoryId != null && Number.isInteger(categoryId) && categoryId > 0
           ? categoryId
@@ -283,7 +285,7 @@ export class CampaignListPage {
       raw && (PUBLIC_STATUSES as readonly string[]).includes(raw)
         ? (raw as CampaignStatus)
         : null;
-    this.patchQuery({ status, page: 1 });
+    void this.patchQuery({ status, page: 1 });
   }
 
   onSortChange(raw: string): void {
@@ -291,18 +293,18 @@ export class CampaignListPage {
       raw && (SORT_OPTIONS as readonly string[]).includes(raw)
         ? (raw as CampaignSort)
         : 'Newest';
-    this.patchQuery({ sort, page: 1 });
+    void this.patchQuery({ sort, page: 1 });
   }
 
   onEndingSoonChange(checked: boolean): void {
-    this.patchQuery({ endingSoon: checked, page: 1 });
+    void this.patchQuery({ endingSoon: checked, page: 1 });
   }
 
   onPageChange(page: number): void {
     if (page === this.filters().page) {
       return;
     }
-    this.patchQuery({ page });
+    void this.patchQuery({ page });
   }
 
   /**
@@ -312,7 +314,7 @@ export class CampaignListPage {
   clearFilters(): void {
     this.searchDraft = '';
     this.cancelPendingSearch$.next();
-    this.router.navigate([], {
+    void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {},
     });
@@ -358,6 +360,7 @@ export class CampaignListPage {
   /**
    * Merge partial filter changes into the current query string.
    * Omits default values so the URL stays clean.
+   * Returns the Router.navigate promise so callers can react to failure.
    */
   private patchQuery(
     patch: Partial<{
@@ -367,8 +370,9 @@ export class CampaignListPage {
       endingSoon: boolean;
       sort: CampaignSort;
       page: number;
-    }>
-  ): void {
+    }>,
+    options?: { replaceUrl?: boolean }
+  ): Promise<boolean> {
     const current = this.filters();
     const next: ListFilters = {
       search:
@@ -393,11 +397,11 @@ export class CampaignListPage {
       page: next.page > 1 ? String(next.page) : null,
     };
 
-    this.router.navigate([], {
+    return this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
       queryParamsHandling: '',
-      replaceUrl: false,
+      replaceUrl: options?.replaceUrl ?? false,
     });
   }
 }
