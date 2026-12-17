@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 
 @Component({
   selector: 'app-hw-hero',
@@ -37,7 +37,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
                 <i class="bi bi-heart-fill" aria-hidden="true"></i>
               </span>
               <div>
-                <div class="fw-bold lh-1">1,200+</div>
+                <div class="fw-bold lh-1">{{ fundedCount().toLocaleString() }}+</div>
                 <small class="text-muted">Campaigns funded</small>
               </div>
             </div>
@@ -67,4 +67,27 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HwHeroComponent {}
+export class HwHeroComponent implements OnInit, OnDestroy {
+  readonly fundedCount = signal(0);
+  private timerId: ReturnType<typeof setInterval> | null = null;
+
+  ngOnInit(): void {
+    const duration = 2000;
+    const start = performance.now();
+    this.timerId = setInterval(() => {
+      const progress = Math.min(1, (performance.now() - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      this.fundedCount.set(Math.round(1200 * eased));
+      if (progress >= 1 && this.timerId !== null) {
+        clearInterval(this.timerId);
+        this.timerId = null;
+      }
+    }, 30);
+  }
+
+  ngOnDestroy(): void {
+    if (this.timerId !== null) {
+      clearInterval(this.timerId);
+    }
+  }
+}
