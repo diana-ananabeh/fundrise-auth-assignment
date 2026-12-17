@@ -16,18 +16,9 @@ import { SKIP_ERROR_TOAST } from '../../../../../core/http/context-tokens';
 import { Role } from '../../../../../core/models/role';
 import { ToastService } from '../../../../../core/toast/toast.service';
 import { ConfirmDialogComponent } from '../../../../../shared/ui/confirm-dialog/confirm-dialog';
+import { CommentResponse } from '../../../models/comment.model';
 
-export interface CommentResponse {
-  id: number;
-  campaignId: number;
-  userId: number;
-  userName: string;
-  userPhotoUrl: string | null;
-  parentId: number | null;
-  text: string;
-  createdAt: string;
-  replies: CommentResponse[];
-}
+export type { CommentResponse };
 
 @Component({
   selector: 'app-comment-actions',
@@ -95,8 +86,12 @@ export class CommentActionsComponent {
         },
         error: (err: HttpErrorResponse) => {
           this.pendingReply.set(false);
+          if (err.status === 0) {
+            this.toast.showError('Failed to post reply.');
+            return;
+          }
           const parsed = parseProblemDetails(err);
-          const msg = parsed.fieldErrors['text']?.[0] || parsed.detail || 'Failed to post reply.';
+          const msg = parsed.fieldErrors['text']?.[0] || parsed.detail;
           this.toast.showError(msg);
         },
       });
@@ -142,8 +137,12 @@ export class CommentActionsComponent {
         },
         error: (err: HttpErrorResponse) => {
           this.pendingHide.set(false);
+          if (err.status === 0) {
+            this.hideError.set('Failed to hide comment.');
+            return;
+          }
           const parsed = parseProblemDetails(err);
-          this.hideError.set(parsed.detail || 'Failed to hide comment.');
+          this.hideError.set(parsed.detail);
         },
       });
   }

@@ -185,13 +185,17 @@ describe('CommentActionsComponent', () => {
     hideBtn.click();
     fixture.detectChanges();
 
-    component.confirmHide();
+    const confirmBtn = (el.querySelector('dialog button[type="submit"]') ??
+      el.querySelectorAll('dialog button')[1]) as HTMLButtonElement;
+    confirmBtn.click();
+
     const req = httpMock.expectOne(`${environment.apiUrl}/comments/42/hide`);
     req.flush({ detail: 'Forbidden' }, { status: 403, statusText: 'Forbidden' });
     fixture.detectChanges();
 
     expect(component.confirmHideOpen()).toBe(true);
-    expect(component.hideError()).toBe('Forbidden');
+    const alert = el.querySelector('dialog .alert');
+    expect(alert?.textContent).toContain('Forbidden');
     expect(hidden).toEqual([]);
   });
 
@@ -204,7 +208,10 @@ describe('CommentActionsComponent', () => {
     hideBtn.click();
     fixture.detectChanges();
 
-    component.confirmHide();
+    const confirmBtn = (el.querySelector('dialog button[type="submit"]') ??
+      el.querySelectorAll('dialog button')[1]) as HTMLButtonElement;
+    confirmBtn.click();
+
     const req = httpMock.expectOne(`${environment.apiUrl}/comments/42/hide`);
     expect(req.request.method).toBe('PATCH');
     req.flush(null);
