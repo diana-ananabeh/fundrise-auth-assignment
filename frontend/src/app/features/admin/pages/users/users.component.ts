@@ -119,12 +119,16 @@ export class UsersComponent {
     }
 
     if (action.type === 'role') {
-      return `Change ${action.user.fullName}'s role from ${
+      const message = `Change ${action.user.fullName}'s role from ${
         this.roleLabel(action.user.role)
       } to ${this.roleLabel(action.role)}?`;
+
+      return action.role === 'Admin'
+        ? `${message} This grants full admin access.`
+        : message;
     }
 
-    return `Deactivate ${action.user.fullName}'s account? The user will no longer be able to sign in while the account is inactive.`;
+    return `Deactivate ${action.user.fullName}'s account? The user will no longer be able to sign in while the account is inactive. This action cannot be undone from this page.`;
   });
 
   readonly dialogConfirmText = computed(() =>

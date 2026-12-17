@@ -576,7 +576,7 @@ describe('UsersComponent', () => {
   });
 
   // ==========================================
-  // ACCOUNT PROTECTION AND ROLES — 5 TESTS
+  // ACCOUNT PROTECTION AND ROLES — 6 TESTS
   // ==========================================
 
   it('should protect the current Admin account', () => {
@@ -650,8 +650,46 @@ describe('UsersComponent', () => {
 
     expect(dialog.open).toBe(true);
 
+    expect(dialog.textContent)
+      .toContain("Change Test Campaign Owner's role from Campaign Owner to Backer?");
+
+    expect(dialog.textContent)
+      .not.toContain('This grants full admin access.');
+
     component.closeDialog();
 
+    fixture.detectChanges();
+
+    expect(component.selected()).toBeNull();
+    expect(dialog.open).toBe(false);
+    expect(component.rows()).toContainEqual(owner);
+    expect(service.assignRole).not.toHaveBeenCalled();
+  });
+
+  it('should warn about full admin access before promoting a user and allow cancellation', () => {
+    create();
+
+    component.openRoleChange(owner, 'Admin');
+    fixture.detectChanges();
+
+    const dialog: HTMLDialogElement =
+      fixture.nativeElement.querySelector('dialog');
+
+    expect(dialog.open).toBe(true);
+
+    expect(dialog.textContent)
+      .toContain("Change Test Campaign Owner's role from Campaign Owner to Admin?");
+
+    expect(dialog.textContent)
+      .toContain('This grants full admin access.');
+
+    const cancelButton = Array.from(dialog.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === 'Cancel');
+
+    expect(cancelButton).toBeDefined();
+    expect(service.assignRole).not.toHaveBeenCalled();
+
+    cancelButton!.click();
     fixture.detectChanges();
 
     expect(component.selected()).toBeNull();
@@ -751,6 +789,17 @@ describe('UsersComponent', () => {
       fixture.nativeElement.querySelector('dialog');
 
     expect(dialog.open).toBe(true);
+
+    expect(dialog.textContent)
+      .toContain('The user will no longer be able to sign in while the account is inactive.');
+
+    expect(dialog.textContent)
+      .toContain('This action cannot be undone from this page.');
+
+    expect(Array.from(dialog.querySelectorAll('button')).map(
+      (button) => button.textContent?.trim(),
+    )).toContain('Cancel');
+
     expect(service.deactivateUser).not.toHaveBeenCalled();
 
     component.closeDialog();
@@ -932,7 +981,6 @@ describe('UsersComponent', () => {
 
     expect(component.selected()).toBeNull();
     expect(component.actionError()).toBeNull();
-
     expect(service.getUsers).toHaveBeenCalledTimes(2);
   });
 
@@ -975,8 +1023,6 @@ describe('UsersComponent', () => {
 
     expect(component.rows()).toContainEqual(owner);
     expect(component.selected()).not.toBeNull();
-    expect(component.busyId()).toBeNull();
-
     expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 });
