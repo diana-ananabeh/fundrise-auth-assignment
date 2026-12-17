@@ -142,10 +142,17 @@
 
         @if (isAdmin() || isOwner()) {
           <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
+            <a
+              class="nav-link"
+              routerLink="/reports"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
               <i class="bi bi-bar-chart" aria-hidden="true"></i>
               Reports
-            </span>
+            </a>
           </li>
         }
 

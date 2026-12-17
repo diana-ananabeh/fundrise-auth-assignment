@@ -1,0 +1,39 @@
+.reports-card {
+  max-width: 850px;
+}
+
+.format-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.format-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.format-option.selected {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 1px var(--bs-primary);
+}
+
+.format-option i {
+  font-size: 1.75rem;
+}
+
+.format-option:has(input:disabled) {
+  cursor: default;
+  opacity: 0.7;
+}
+
+@media (max-width: 576px) {
+  .format-options {
+    grid-template-columns: 1fr;
+  }
+}

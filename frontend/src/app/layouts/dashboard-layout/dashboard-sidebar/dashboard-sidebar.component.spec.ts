@@ -135,7 +135,7 @@ describe('DashboardSidebarComponent', () => {
 
     const disabledLinks = fixture.nativeElement.querySelectorAll('[aria-disabled="true"]');
 
-    expect(disabledLinks.length).toBe(2);
+    expect(disabledLinks.length).toBe(1);
     const manageUsersLink = fixture.nativeElement.querySelector('a[href="/admin/users"]');
     expect(manageUsersLink).not.toBeNull();
     expect(manageUsersLink.textContent).toContain('Manage Users');
@@ -247,6 +247,30 @@ describe('DashboardSidebarComponent', () => {
       await fixture.whenStable();
 
       expect(fixture.nativeElement.querySelector('a[href="/admin/campaigns"]')).toBeNull();
+    }
+  });
+
+  it('should display an enabled Reports link for admins and owners', async () => {
+    for (const currentRole of ['Admin', 'CampaignOwner'] as const) {
+      role.set(currentRole);
+      await fixture.whenStable();
+
+      const link = fixture.nativeElement.querySelector('a[href="/reports"]');
+
+      expect(link).not.toBeNull();
+      expect(link.textContent).toContain('Reports');
+      expect(link.hasAttribute('aria-disabled')).toBe(false);
+    }
+  });
+
+  it('should hide the Reports link from backers and guests', async () => {
+    for (const currentRole of ['Backer', null] as const) {
+      role.set(currentRole);
+      await fixture.whenStable();
+
+      expect(
+        fixture.nativeElement.querySelector('a[href="/reports"]'),
+      ).toBeNull();
     }
   });
 });

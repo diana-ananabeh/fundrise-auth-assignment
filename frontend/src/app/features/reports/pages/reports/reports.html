@@ -1,0 +1,126 @@
+<div class="container-fluid py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-2">Financial Reports</h1>
+    <p class="text-muted mb-0">
+      Export campaign financial reports in Excel or PDF format.
+    </p>
+  </div>
+
+  <div class="card reports-card">
+    <div class="card-body p-4">
+      <h2 class="h5 mb-3">Export Report</h2>
+
+      <p class="text-muted">
+        Select a UTC date range for closed campaigns.
+        Financial values represent lifetime totals as of export time.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="download()" novalidate>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input
+              id="startDate"
+              type="date"
+              class="form-control"
+              formControlName="startDate"
+              min="0001-01-01"
+              max="9999-12-30"
+              required
+              [class.is-invalid]="form.controls.startDate.touched && form.controls.startDate.invalid"
+              [attr.aria-invalid]="form.controls.startDate.touched && form.controls.startDate.invalid"
+              aria-describedby="startDateError dateRangeError"
+            />
+
+            <div id="startDateError">
+              @if (form.controls.startDate.touched && form.controls.startDate.hasError('required')) {
+                <small class="text-danger">Start date is required.</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="endDate" class="form-label">End Date</label>
+            <input
+              id="endDate"
+              type="date"
+              class="form-control"
+              formControlName="endDate"
+              min="0001-01-01"
+              max="9999-12-30"
+              required
+              [class.is-invalid]="form.controls.endDate.touched && (form.controls.endDate.invalid || form.hasError('invalidDateRange'))"
+              [attr.aria-invalid]="form.controls.endDate.touched && (form.controls.endDate.invalid || form.hasError('invalidDateRange'))"
+              aria-describedby="endDateError dateRangeError"
+            />
+
+            <div id="endDateError">
+              @if (form.controls.endDate.touched && form.controls.endDate.hasError('required')) {
+                <small class="text-danger">End date is required.</small>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div id="dateRangeError" aria-live="polite">
+          @if (form.touched && form.hasError('invalidDateRange')) {
+            <div class="alert alert-danger">
+              End date must be on or after start date.
+            </div>
+          }
+
+          @if (form.touched && form.hasError('invalidDate')) {
+            <div class="alert alert-danger">
+              Please enter valid dates within the supported range.
+            </div>
+          }
+        </div>
+
+        <fieldset class="mb-4">
+          <legend class="form-label">Report Format</legend>
+
+          <div class="format-options">
+            <label class="format-option" [class.selected]="form.controls.format.value === 'excel'">
+              <input type="radio" formControlName="format" value="excel" />
+              <i class="bi bi-file-earmark-excel text-success" aria-hidden="true"></i>
+              <span>
+                <strong>Excel</strong>
+                <small class="d-block text-muted">Spreadsheet (.xlsx)</small>
+              </span>
+            </label>
+
+            <label class="format-option" [class.selected]="form.controls.format.value === 'pdf'">
+              <input type="radio" formControlName="format" value="pdf" />
+              <i class="bi bi-file-earmark-pdf text-danger" aria-hidden="true"></i>
+              <span>
+                <strong>PDF</strong>
+                <small class="d-block text-muted">Document (.pdf)</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        @if (error()) {
+          <div class="alert alert-danger" role="alert">
+            {{ error() }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="form.invalid || downloading()"
+          [attr.aria-busy]="downloading()"
+        >
+          @if (downloading()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Downloading...
+          } @else {
+            <i class="bi bi-download me-2" aria-hidden="true"></i>
+            Download Report
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
