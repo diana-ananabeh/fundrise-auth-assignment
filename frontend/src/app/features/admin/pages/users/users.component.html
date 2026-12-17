@@ -83,7 +83,7 @@
             #pageSizeSelect
             id="page-size"
             class="form-select"
-            [value]="pageSize()"
+            [value]="requestedPageSize()"
             [disabled]="actionLocked()"
             (change)="changePageSize(pageSizeSelect.value)"
           >

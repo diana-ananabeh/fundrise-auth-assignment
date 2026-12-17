@@ -70,12 +70,19 @@ export class UsersComponent {
 
   // Search and pagination
   readonly search = signal('');
+
+  // Request parameters may change before the corresponding rows arrive.
+  private requestedPage = 1;
+  readonly requestedPageSize = signal(10);
+
+  // These values describe the most recently accepted result.
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly totalPages = signal(0);
   readonly totalCount = signal(0);
 
   readonly pageSizeOptions = [10, 20, 50];
+
   readonly roles: Role[] = [
     'Admin',
     'CampaignOwner',
@@ -153,8 +160,8 @@ export class UsersComponent {
             switchMap(() =>
               this.service.getUsers(
                 this.search().trim(),
-                this.page(),
-                this.pageSize()
+                this.requestedPage,
+                this.requestedPageSize()
               )
             ),
             catchError((err: unknown) => {
@@ -170,10 +177,13 @@ export class UsersComponent {
         const lastPage = Math.max(1, result.totalPages);
 
         if (result.page > lastPage) {
-          this.page.set(lastPage);
+          this.requestedPage = lastPage;
           this.reload();
           return;
         }
+
+        this.requestedPage = result.page;
+        this.requestedPageSize.set(result.pageSize);
 
         this.rows.set(result.items);
         this.page.set(result.page);
@@ -207,7 +217,7 @@ export class UsersComponent {
       return;
     }
 
-    this.page.set(1);
+    this.requestedPage = 1;
     this.reload$.next(300);
   }
 
@@ -229,7 +239,7 @@ export class UsersComponent {
       return;
     }
 
-    this.page.set(page);
+    this.requestedPage = page;
     this.reload();
   }
 
@@ -242,13 +252,13 @@ export class UsersComponent {
 
     if (
       !this.pageSizeOptions.includes(pageSize) ||
-      pageSize === this.pageSize()
+      pageSize === this.requestedPageSize()
     ) {
       return;
     }
 
-    this.pageSize.set(pageSize);
-    this.page.set(1);
+    this.requestedPageSize.set(pageSize);
+    this.requestedPage = 1;
     this.reload();
   }
 

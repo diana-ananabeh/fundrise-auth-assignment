@@ -305,7 +305,7 @@ describe('UsersComponent', () => {
   });
 
   // ==========================================
-  // PAGINATION — 5 TESTS
+  // PAGINATION — 6 TESTS
   // ==========================================
 
   it('should request the selected server-side page', () => {
@@ -379,6 +379,49 @@ describe('UsersComponent', () => {
       .toHaveBeenLastCalledWith('', 1, 20);
   });
 
+  it('should preserve the loaded range while a new page size is pending', () => {
+    service.getUsers.mockReturnValueOnce(
+      of({
+        ...result([owner]),
+        page: 2,
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
+
+    create();
+
+    const pending =
+      new Subject<PagedResult<AdminUserResponse>>();
+
+    service.getUsers.mockReturnValueOnce(pending);
+
+    component.changePageSize('20');
+
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('', 1, 20);
+
+    expect(component.requestedPageSize()).toBe(20);
+    expect(component.pageSize()).toBe(10);
+    expect(component.page()).toBe(2);
+    expect(component.rows()).toEqual([owner]);
+    expect(component.firstItem()).toBe(11);
+    expect(component.lastItem()).toBe(11);
+
+    pending.next({
+      ...result([admin, backer, owner]),
+      pageSize: 20,
+    });
+
+    pending.complete();
+
+    expect(component.page()).toBe(1);
+    expect(component.pageSize()).toBe(20);
+    expect(component.requestedPageSize()).toBe(20);
+    expect(component.firstItem()).toBe(1);
+    expect(component.lastItem()).toBe(3);
+  });
+
   it('should ignore unsupported and unchanged page sizes', () => {
     create();
 
@@ -423,7 +466,7 @@ describe('UsersComponent', () => {
   });
 
   // ==========================================
-  // SERVER-SIDE SEARCH — 6 TESTS
+  // SERVER-SIDE SEARCH — 7 TESTS
   // ==========================================
 
   it('should debounce search requests by 300 milliseconds', () => {
@@ -446,10 +489,10 @@ describe('UsersComponent', () => {
       .toHaveBeenLastCalledWith('Backer', 1, 10);
   });
 
-  it('should reset pagination when the search changes', () => {
+  it('should keep the displayed page consistent with its rows until the search result arrives', () => {
     service.getUsers.mockReturnValueOnce(
       of({
-        ...result([admin]),
+        ...result([owner]),
         page: 2,
         totalCount: 11,
         totalPages: 2,
@@ -459,14 +502,82 @@ describe('UsersComponent', () => {
     create();
     vi.useFakeTimers();
 
+    const pending =
+      new Subject<PagedResult<AdminUserResponse>>();
+
+    service.getUsers.mockReturnValueOnce(pending);
+
     component.onSearchChange('Backer');
 
-    expect(component.page()).toBe(1);
+    expect(component.page()).toBe(2);
+    expect(component.rows()).toEqual([owner]);
+    expect(component.firstItem()).toBe(11);
+    expect(component.lastItem()).toBe(11);
 
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(299);
+
+    expect(service.getUsers).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1);
 
     expect(service.getUsers)
       .toHaveBeenLastCalledWith('Backer', 1, 10);
+
+    expect(component.loading()).toBe(true);
+    expect(component.page()).toBe(2);
+    expect(component.firstItem()).toBe(11);
+    expect(component.lastItem()).toBe(11);
+
+    pending.next(result([backer]));
+    pending.complete();
+
+    expect(component.loading()).toBe(false);
+    expect(component.page()).toBe(1);
+    expect(component.rows()).toEqual([backer]);
+    expect(component.firstItem()).toBe(1);
+    expect(component.lastItem()).toBe(1);
+  });
+
+  it('should retry a failed search on page one without changing the previous result metadata', () => {
+    service.getUsers.mockReturnValueOnce(
+      of({
+        ...result([owner]),
+        page: 2,
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
+
+    create();
+    vi.useFakeTimers();
+
+    service.getUsers.mockReturnValueOnce(
+      throwError(
+        () => new HttpErrorResponse({ status: 0 })
+      )
+    );
+
+    component.onSearchChange('Backer');
+
+    vi.advanceTimersByTime(300);
+
+    expect(component.error()).not.toBeNull();
+    expect(component.page()).toBe(2);
+    expect(component.rows()).toEqual([owner]);
+    expect(component.firstItem()).toBe(11);
+
+    service.getUsers.mockReturnValueOnce(
+      of(result([backer]))
+    );
+
+    component.reload();
+
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('Backer', 1, 10);
+
+    expect(component.error()).toBeNull();
+    expect(component.page()).toBe(1);
+    expect(component.rows()).toEqual([backer]);
   });
 
   it('should trim search values and ignore equivalent searches', () => {
@@ -796,9 +907,11 @@ describe('UsersComponent', () => {
     expect(dialog.textContent)
       .toContain('This action cannot be undone from this page.');
 
-    expect(Array.from(dialog.querySelectorAll('button')).map(
-      (button) => button.textContent?.trim(),
-    )).toContain('Cancel');
+    expect(
+      Array.from(dialog.querySelectorAll('button')).map(
+        (button) => button.textContent?.trim(),
+      )
+    ).toContain('Cancel');
 
     expect(service.deactivateUser).not.toHaveBeenCalled();
 
