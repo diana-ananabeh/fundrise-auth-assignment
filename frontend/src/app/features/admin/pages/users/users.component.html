@@ -1,15 +1,21 @@
 <section class="admin-users container-fluid py-4">
+
+  <!-- Page heading -->
   <div class="mb-4">
     <h1 class="h3 mb-2">User Management</h1>
+
     <p class="text-muted mb-0">
       View and manage FundRise user accounts.
     </p>
   </div>
 
-  <div class="card" [attr.aria-busy]="loading()">
+  <div
+    class="card"
+    [attr.aria-busy]="loading() || busyId() !== null"
+  >
     <div class="card-body">
 
-      <!-- Section heading -->
+      <!-- Registered users heading -->
       <div
         class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"
       >
@@ -23,16 +29,22 @@
       </div>
 
       <!-- Search and page size controls -->
-      <!-- Always visible, including loading and empty states -->
       <div class="row g-3 align-items-end mb-4">
+
+        <!-- Search -->
         <div class="col-12 col-md-8">
+
           <label for="user-search" class="form-label">
             Search users
           </label>
 
           <div class="input-group">
+
             <span class="input-group-text">
-              <i class="bi bi-search" aria-hidden="true"></i>
+              <i
+                class="bi bi-search"
+                aria-hidden="true"
+              ></i>
             </span>
 
             <input
@@ -42,6 +54,7 @@
               class="form-control"
               placeholder="Search by name or email"
               [value]="search()"
+              [disabled]="actionLocked()"
               (input)="onSearchChange(searchInput.value)"
             />
 
@@ -49,15 +62,19 @@
               <button
                 type="button"
                 class="btn btn-outline-secondary"
+                [disabled]="actionLocked()"
                 (click)="clearSearch()"
               >
                 Clear
               </button>
             }
+
           </div>
         </div>
 
+        <!-- Page size -->
         <div class="col-12 col-md-4">
+
           <label for="page-size" class="form-label">
             Users per page
           </label>
@@ -67,12 +84,16 @@
             id="page-size"
             class="form-select"
             [value]="pageSize()"
+            [disabled]="actionLocked()"
             (change)="changePageSize(pageSizeSelect.value)"
           >
             @for (size of pageSizeOptions; track size) {
-              <option [value]="size">{{ size }}</option>
+              <option [value]="size">
+                {{ size }}
+              </option>
             }
           </select>
+
         </div>
       </div>
 
@@ -83,7 +104,7 @@
           title="Loading users..."
         />
 
-      <!-- Error state -->
+      <!-- API error state -->
       } @else if (error(); as message) {
         <app-state-message
           variant="error"
@@ -108,8 +129,11 @@
 
       <!-- Users table -->
       } @else {
+
         <div class="table-responsive">
+
           <table class="table table-hover align-middle mb-0">
+
             <caption class="visually-hidden">
               Registered FundRise users
             </caption>
@@ -123,18 +147,27 @@
                 <th scope="col">Role</th>
                 <th scope="col">Status</th>
                 <th scope="col">Joined</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
 
             <tbody>
               @for (row of rows(); track row.id) {
+
                 <tr>
+
                   <!-- User ID -->
                   <td>#{{ row.id }}</td>
 
                   <!-- Full name -->
                   <td class="user-name">
                     <strong>{{ row.fullName }}</strong>
+
+                    @if (isCurrentUser(row)) {
+                      <div class="small text-muted">
+                        Your account
+                      </div>
+                    }
                   </td>
 
                   <!-- Email -->
@@ -147,7 +180,7 @@
                     {{ row.phoneNumber || '—' }}
                   </td>
 
-                  <!-- User role -->
+                  <!-- Role badge -->
                   <td>
                     <span
                       class="badge role-badge"
@@ -155,11 +188,7 @@
                       [class.role-owner]="row.role === 'CampaignOwner'"
                       [class.role-backer]="row.role === 'Backer'"
                     >
-                      {{
-                        row.role === 'CampaignOwner'
-                          ? 'Campaign Owner'
-                          : row.role
-                      }}
+                      {{ roleLabel(row.role) }}
                     </span>
                   </td>
 
@@ -178,9 +207,76 @@
                   <td>
                     {{ row.createdAt | date: 'mediumDate' }}
                   </td>
+
+                  <!-- User management actions -->
+                  <td class="user-actions">
+
+                    @if (isCurrentUser(row)) {
+
+                      <!-- Protect the current Admin account -->
+                      <span class="small text-muted">
+                        <i
+                          class="bi bi-shield-lock me-1"
+                          aria-hidden="true"
+                        ></i>
+                        Protected
+                      </span>
+
+                    } @else if (canManageUser(row)) {
+
+                      <div class="d-flex flex-column gap-2">
+
+                        <!-- Corrected role assignment dropdown -->
+                        <select
+                          #roleSelect
+                          class="form-select form-select-sm"
+                          [disabled]="actionLocked()"
+                          [attr.aria-label]="'Change role for ' + row.fullName"
+                          (change)="onRoleSelection(row, roleSelect)"
+                        >
+                          @for (role of roles; track role) {
+                            <option
+                              [value]="role"
+                              [selected]="role === row.role"
+                            >
+                              {{ roleLabel(role) }}
+                            </option>
+                          }
+                        </select>
+
+                        <!-- Deactivate active accounts -->
+                        @if (row.isActive) {
+
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="actionLocked()"
+                            [attr.aria-label]="'Deactivate ' + row.fullName"
+                            (click)="openDeactivate(row)"
+                          >
+                            Deactivate
+                          </button>
+
+                        } @else {
+
+                          <!-- Prevent repeated deactivation -->
+                          <span class="small text-muted">
+                            Already inactive
+                          </span>
+
+                        }
+
+                      </div>
+
+                    }
+
+                  </td>
+
                 </tr>
+
               }
             </tbody>
+
           </table>
         </div>
 
@@ -199,7 +295,26 @@
             (pageChange)="changePage($event)"
           />
         </div>
+
       }
+
     </div>
   </div>
+
+  <!-- Shared confirmation dialog -->
+  <app-confirm-dialog
+    [open]="selected() !== null"
+    [title]="dialogTitle()"
+    [message]="dialogMessage()"
+    [confirmText]="dialogConfirmText()"
+    cancelText="Close"
+    [requireReason]="false"
+    [busy]="busyId() !== null"
+    [confirmDisabled]="actionError() !== null || loading()"
+    [errorMessage]="actionError()"
+    [closeOnConfirm]="false"
+    (confirmed)="confirmAction()"
+    (cancelled)="closeDialog()"
+  />
+
 </section>

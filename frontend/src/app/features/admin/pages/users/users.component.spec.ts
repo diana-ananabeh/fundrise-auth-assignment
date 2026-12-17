@@ -1,9 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+} from '@angular/core/testing';
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import type { AdminUserResponse } from '../../../../core/models/admin.models';
-import type { PagedResult } from '../../../../core/models/paged-result';
+
+import { AuthService } from '../../../../core/auth/auth.service';
+import { ToastService } from '../../../../core/toast/toast.service';
+
+import type {
+  AdminUserResponse,
+} from '../../../../core/models/admin.models';
+
+import type {
+  PagedResult,
+} from '../../../../core/models/paged-result';
+
 import { AdminUsersService } from '../../services/admin-users.service';
 import { UsersComponent } from './users.component';
 
@@ -11,6 +25,7 @@ describe('UsersComponent', () => {
   let fixture: ComponentFixture<UsersComponent>;
   let component: UsersComponent;
 
+  // Test data
   const admin: AdminUserResponse = {
     id: 1,
     fullName: 'FundRise Admin',
@@ -40,12 +55,35 @@ describe('UsersComponent', () => {
     role: 'CampaignOwner',
   };
 
+  // Service mocks
   const service = {
     getUsers: vi.fn(),
     assignRole: vi.fn(),
     deactivateUser: vi.fn(),
   };
 
+  const auth = {
+    session: vi.fn(),
+    role: vi.fn(),
+  };
+
+  const toast = {
+    showSuccess: vi.fn(),
+    showError: vi.fn(),
+  };
+
+  // Preserve native dialog methods
+  const originalShowModal = Object.getOwnPropertyDescriptor(
+    HTMLDialogElement.prototype,
+    'showModal'
+  );
+
+  const originalClose = Object.getOwnPropertyDescriptor(
+    HTMLDialogElement.prototype,
+    'close'
+  );
+
+  // Pagination helper
   function result(
     items: AdminUserResponse[]
   ): PagedResult<AdminUserResponse> {
@@ -58,14 +96,47 @@ describe('UsersComponent', () => {
     };
   }
 
+  // Component creation helper
   function create(): void {
     fixture = TestBed.createComponent(UsersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
 
+  // Test setup
   beforeEach(async () => {
     vi.resetAllMocks();
+
+    auth.session.mockReturnValue({
+      id: 1,
+      role: 'Admin',
+    });
+
+    auth.role.mockReturnValue('Admin');
+
+    Object.defineProperty(
+      HTMLDialogElement.prototype,
+      'showModal',
+      {
+        configurable: true,
+        writable: true,
+        value: function (this: HTMLDialogElement): void {
+          this.setAttribute('open', '');
+        },
+      }
+    );
+
+    Object.defineProperty(
+      HTMLDialogElement.prototype,
+      'close',
+      {
+        configurable: true,
+        writable: true,
+        value: function (this: HTMLDialogElement): void {
+          this.removeAttribute('open');
+        },
+      }
+    );
 
     service.getUsers.mockReturnValue(
       of(result([admin, backer, owner]))
@@ -78,19 +149,62 @@ describe('UsersComponent', () => {
           provide: AdminUsersService,
           useValue: service,
         },
+        {
+          provide: AuthService,
+          useValue: auth,
+        },
+        {
+          provide: ToastService,
+          useValue: toast,
+        },
       ],
     }).compileComponents();
   });
 
+  // Test cleanup
   afterEach(() => {
-  fixture?.destroy();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-});
+    fixture?.destroy();
+
+    if (originalShowModal) {
+      Object.defineProperty(
+        HTMLDialogElement.prototype,
+        'showModal',
+        originalShowModal
+      );
+    } else {
+      Reflect.deleteProperty(
+        HTMLDialogElement.prototype,
+        'showModal'
+      );
+    }
+
+    if (originalClose) {
+      Object.defineProperty(
+        HTMLDialogElement.prototype,
+        'close',
+        originalClose
+      );
+    } else {
+      Reflect.deleteProperty(
+        HTMLDialogElement.prototype,
+        'close'
+      );
+    }
+
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  // ==========================================
+  // USER LIST AND UI STATES — 6 TESTS
+  // ==========================================
+
   it('should load users with default pagination', () => {
     create();
 
-    expect(service.getUsers).toHaveBeenCalledWith('', 1, 10);
+    expect(service.getUsers)
+      .toHaveBeenCalledWith('', 1, 10);
+
     expect(component.rows()).toHaveLength(3);
     expect(component.totalCount()).toBe(3);
     expect(component.loading()).toBe(false);
@@ -145,6 +259,7 @@ describe('UsersComponent', () => {
     create();
 
     expect(component.loading()).toBe(true);
+
     expect(fixture.nativeElement.textContent)
       .toContain('Loading users');
 
@@ -168,7 +283,9 @@ describe('UsersComponent', () => {
 
   it('should display API errors and allow retry', () => {
     service.getUsers.mockReturnValueOnce(
-      throwError(() => new HttpErrorResponse({ status: 0 }))
+      throwError(
+        () => new HttpErrorResponse({ status: 0 })
+      )
     );
 
     create();
@@ -186,260 +303,680 @@ describe('UsersComponent', () => {
     expect(component.rows()).toHaveLength(3);
     expect(service.getUsers).toHaveBeenCalledTimes(2);
   });
-it('should request the selected server-side page', () => {
-  service.getUsers.mockReturnValueOnce(
-    of({
-      ...result([admin, backer]),
-      totalCount: 11,
-      totalPages: 2,
-    })
-  );
 
-  create();
+  // ==========================================
+  // PAGINATION — 5 TESTS
+  // ==========================================
 
-  service.getUsers.mockReturnValue(
-    of({
-      ...result([owner]),
-      page: 2,
-      totalCount: 11,
-      totalPages: 2,
-    })
-  );
-
-  component.changePage(2);
-
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('', 2, 10);
-
-  expect(component.page()).toBe(2);
-  expect(component.rows()).toEqual([owner]);
-  expect(component.firstItem()).toBe(11);
-  expect(component.lastItem()).toBe(11);
-});
-
-it('should ignore invalid and unchanged pages', () => {
-  create();
-
-  component.changePage(0);
-  component.changePage(-1);
-  component.changePage(1);
-  component.changePage(2);
-  component.changePage(1.5);
-
-  expect(service.getUsers).toHaveBeenCalledTimes(1);
-});
-
-it('should change page size and reset to page one', () => {
-  service.getUsers.mockReturnValueOnce(
-    of({
-      ...result([admin]),
-      page: 2,
-      totalCount: 11,
-      totalPages: 2,
-    })
-  );
-
-  create();
-
-  service.getUsers.mockReturnValue(
-    of({
-      ...result([admin, backer, owner]),
-      pageSize: 20,
-    })
-  );
-
-  component.changePageSize('20');
-
-  expect(component.page()).toBe(1);
-  expect(component.pageSize()).toBe(20);
-
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('', 1, 20);
-});
-
-it('should ignore unsupported and unchanged page sizes', () => {
-  create();
-
-  component.changePageSize('10');
-  component.changePageSize('0');
-  component.changePageSize('100');
-  component.changePageSize('invalid');
-
-  expect(service.getUsers).toHaveBeenCalledTimes(1);
-  expect(component.pageSize()).toBe(10);
-});
-
-it('should reload the last valid page when the requested page no longer exists', () => {
-  service.getUsers.mockReturnValueOnce(
-    of({
-      ...result([admin]),
-      totalCount: 11,
-      totalPages: 2,
-    })
-  );
-
-  create();
-
-  service.getUsers
-    .mockReturnValueOnce(
+  it('should request the selected server-side page', () => {
+    service.getUsers.mockReturnValueOnce(
       of({
-        ...result([]),
-        page: 2,
-        totalCount: 1,
-        totalPages: 1,
+        ...result([admin, backer]),
+        totalCount: 11,
+        totalPages: 2,
       })
-    )
-    .mockReturnValueOnce(of(result([admin])));
+    );
 
-  component.changePage(2);
+    create();
 
-  expect(component.page()).toBe(1);
-  expect(component.rows()).toEqual([admin]);
+    service.getUsers.mockReturnValue(
+      of({
+        ...result([owner]),
+        page: 2,
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
 
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('', 1, 10);
-});
-it('should debounce search requests by 300 milliseconds', () => {
-  create();
-  vi.useFakeTimers();
+    component.changePage(2);
 
-  component.onSearchChange('B');
-  component.onSearchChange('Ba');
-  component.onSearchChange('Backer');
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('', 2, 10);
 
-  vi.advanceTimersByTime(299);
+    expect(component.page()).toBe(2);
+    expect(component.rows()).toEqual([owner]);
+    expect(component.firstItem()).toBe(11);
+    expect(component.lastItem()).toBe(11);
+  });
 
-  expect(service.getUsers).toHaveBeenCalledTimes(1);
+  it('should ignore invalid and unchanged pages', () => {
+    create();
 
-  vi.advanceTimersByTime(1);
+    component.changePage(0);
+    component.changePage(-1);
+    component.changePage(1);
+    component.changePage(2);
+    component.changePage(1.5);
 
-  expect(service.getUsers).toHaveBeenCalledTimes(2);
+    expect(service.getUsers).toHaveBeenCalledTimes(1);
+  });
 
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('Backer', 1, 10);
-});
+  it('should change page size and reset to page one', () => {
+    service.getUsers.mockReturnValueOnce(
+      of({
+        ...result([admin]),
+        page: 2,
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
 
-it('should reset pagination when the search changes', () => {
-  service.getUsers.mockReturnValueOnce(
-    of({
-      ...result([admin]),
-      page: 2,
-      totalCount: 11,
-      totalPages: 2,
-    })
-  );
+    create();
 
-  create();
-  vi.useFakeTimers();
+    service.getUsers.mockReturnValue(
+      of({
+        ...result([admin, backer, owner]),
+        pageSize: 20,
+      })
+    );
 
-  component.onSearchChange('Backer');
+    component.changePageSize('20');
 
-  expect(component.page()).toBe(1);
+    expect(component.page()).toBe(1);
+    expect(component.pageSize()).toBe(20);
 
-  vi.advanceTimersByTime(300);
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('', 1, 20);
+  });
 
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('Backer', 1, 10);
-});
+  it('should ignore unsupported and unchanged page sizes', () => {
+    create();
 
-it('should trim search values and ignore equivalent searches', () => {
-  create();
-  vi.useFakeTimers();
+    component.changePageSize('10');
+    component.changePageSize('0');
+    component.changePageSize('100');
+    component.changePageSize('invalid');
 
-  component.onSearchChange('  Backer  ');
-  vi.advanceTimersByTime(300);
+    expect(service.getUsers).toHaveBeenCalledTimes(1);
+    expect(component.pageSize()).toBe(10);
+  });
 
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('Backer', 1, 10);
+  it('should reload the last valid page when the requested page no longer exists', () => {
+    service.getUsers.mockReturnValueOnce(
+      of({
+        ...result([admin]),
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
 
-  component.onSearchChange('Backer');
-  vi.advanceTimersByTime(300);
+    create();
 
-  expect(service.getUsers).toHaveBeenCalledTimes(2);
-});
+    service.getUsers
+      .mockReturnValueOnce(
+        of({
+          ...result([]),
+          page: 2,
+          totalCount: 1,
+          totalPages: 1,
+        })
+      )
+      .mockReturnValueOnce(of(result([admin])));
 
-it('should clear search and reload all users', () => {
-  create();
-  vi.useFakeTimers();
+    component.changePage(2);
 
-  service.getUsers.mockReturnValueOnce(
-    of(result([backer]))
-  );
+    expect(component.page()).toBe(1);
+    expect(component.rows()).toEqual([admin]);
 
-  component.onSearchChange('Backer');
-  vi.advanceTimersByTime(300);
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('', 1, 10);
+  });
 
-  expect(component.rows()).toEqual([backer]);
+  // ==========================================
+  // SERVER-SIDE SEARCH — 6 TESTS
+  // ==========================================
 
-  service.getUsers.mockReturnValue(
-    of(result([admin, backer, owner]))
-  );
+  it('should debounce search requests by 300 milliseconds', () => {
+    create();
+    vi.useFakeTimers();
 
-  component.clearSearch();
-  vi.advanceTimersByTime(300);
+    component.onSearchChange('B');
+    component.onSearchChange('Ba');
+    component.onSearchChange('Backer');
 
-  expect(component.search()).toBe('');
-  expect(component.page()).toBe(1);
-  expect(component.rows()).toHaveLength(3);
+    vi.advanceTimersByTime(299);
 
-  expect(service.getUsers)
-    .toHaveBeenLastCalledWith('', 1, 10);
-});
+    expect(service.getUsers).toHaveBeenCalledTimes(1);
 
-it('should display an empty search result and keep search controls available', () => {
-  create();
-  vi.useFakeTimers();
+    vi.advanceTimersByTime(1);
 
-  service.getUsers.mockReturnValue(
-    of(result([]))
-  );
+    expect(service.getUsers).toHaveBeenCalledTimes(2);
 
-  component.onSearchChange('xyz123');
-  vi.advanceTimersByTime(300);
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('Backer', 1, 10);
+  });
 
-  fixture.detectChanges();
+  it('should reset pagination when the search changes', () => {
+    service.getUsers.mockReturnValueOnce(
+      of({
+        ...result([admin]),
+        page: 2,
+        totalCount: 11,
+        totalPages: 2,
+      })
+    );
 
-  expect(component.rows()).toEqual([]);
-  expect(component.totalCount()).toBe(0);
+    create();
+    vi.useFakeTimers();
 
-  expect(fixture.nativeElement.textContent)
-    .toContain('No users match your search.');
+    component.onSearchChange('Backer');
 
-  expect(
-    fixture.nativeElement.querySelector('#user-search')
-  ).not.toBeNull();
+    expect(component.page()).toBe(1);
 
-  expect(
-    fixture.nativeElement.querySelector('#page-size')
-  ).not.toBeNull();
-});
+    vi.advanceTimersByTime(300);
 
-it('should ignore stale responses when a new search begins', () => {
-  const pending =
-    new Subject<PagedResult<AdminUserResponse>>();
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('Backer', 1, 10);
+  });
 
-  service.getUsers.mockReturnValueOnce(pending);
+  it('should trim search values and ignore equivalent searches', () => {
+    create();
+    vi.useFakeTimers();
 
-  create();
-  vi.useFakeTimers();
+    component.onSearchChange('  Backer  ');
 
-  service.getUsers.mockReturnValue(
-    of(result([backer]))
-  );
+    vi.advanceTimersByTime(300);
 
-  component.onSearchChange('Backer');
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('Backer', 1, 10);
 
-  pending.next(result([admin]));
+    component.onSearchChange('Backer');
 
-  expect(component.rows()).toEqual([]);
+    vi.advanceTimersByTime(300);
 
-  vi.advanceTimersByTime(300);
+    expect(service.getUsers).toHaveBeenCalledTimes(2);
+  });
 
-  expect(component.rows()).toEqual([backer]);
+  it('should clear search and reload all users', () => {
+    create();
+    vi.useFakeTimers();
 
-  pending.next(result([owner]));
-  pending.complete();
+    service.getUsers.mockReturnValueOnce(
+      of(result([backer]))
+    );
 
-  expect(component.rows()).toEqual([backer]);
-});
+    component.onSearchChange('Backer');
+
+    vi.advanceTimersByTime(300);
+
+    expect(component.rows()).toEqual([backer]);
+
+    service.getUsers.mockReturnValue(
+      of(result([admin, backer, owner]))
+    );
+
+    component.clearSearch();
+
+    vi.advanceTimersByTime(300);
+
+    expect(component.search()).toBe('');
+    expect(component.page()).toBe(1);
+    expect(component.rows()).toHaveLength(3);
+
+    expect(service.getUsers)
+      .toHaveBeenLastCalledWith('', 1, 10);
+  });
+
+  it('should display an empty search result and keep search controls available', () => {
+    create();
+    vi.useFakeTimers();
+
+    service.getUsers.mockReturnValue(
+      of(result([]))
+    );
+
+    component.onSearchChange('xyz123');
+
+    vi.advanceTimersByTime(300);
+
+    fixture.detectChanges();
+
+    expect(component.rows()).toEqual([]);
+    expect(component.totalCount()).toBe(0);
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No users match your search.');
+
+    expect(
+      fixture.nativeElement.querySelector('#user-search')
+    ).not.toBeNull();
+
+    expect(
+      fixture.nativeElement.querySelector('#page-size')
+    ).not.toBeNull();
+  });
+
+  it('should ignore stale responses when a new search begins', () => {
+    const pending =
+      new Subject<PagedResult<AdminUserResponse>>();
+
+    service.getUsers.mockReturnValueOnce(pending);
+
+    create();
+    vi.useFakeTimers();
+
+    service.getUsers.mockReturnValue(
+      of(result([backer]))
+    );
+
+    component.onSearchChange('Backer');
+
+    pending.next(result([admin]));
+
+    expect(component.rows()).toEqual([]);
+
+    vi.advanceTimersByTime(300);
+
+    expect(component.rows()).toEqual([backer]);
+
+    pending.next(result([owner]));
+    pending.complete();
+
+    expect(component.rows()).toEqual([backer]);
+  });
+
+  // ==========================================
+  // ACCOUNT PROTECTION AND ROLES — 5 TESTS
+  // ==========================================
+
+  it('should protect the current Admin account', () => {
+    create();
+
+    const adminRow = fixture.nativeElement
+      .querySelector('tbody tr');
+
+    expect(adminRow.textContent).toContain('Protected');
+    expect(adminRow.querySelector('select')).toBeNull();
+    expect(adminRow.querySelector('button')).toBeNull();
+
+    component.openRoleChange(admin, 'Backer');
+
+    expect(component.selected()).toBeNull();
+
+    component.openDeactivate(admin);
+
+    expect(component.selected()).toBeNull();
+    expect(service.assignRole).not.toHaveBeenCalled();
+    expect(service.deactivateUser).not.toHaveBeenCalled();
+  });
+
+  it('should initialize role dropdowns with the actual user roles', () => {
+    create();
+
+    const backerSelect: HTMLSelectElement =
+      fixture.nativeElement.querySelector(
+        'select[aria-label="Change role for Test Backer"]'
+      );
+
+    const ownerSelect: HTMLSelectElement =
+      fixture.nativeElement.querySelector(
+        'select[aria-label="Change role for Test Campaign Owner"]'
+      );
+
+    expect(backerSelect.value).toBe('Backer');
+    expect(ownerSelect.value).toBe('CampaignOwner');
+  });
+
+  it('should open role confirmation and allow cancellation without updating the user', () => {
+    create();
+
+    const select: HTMLSelectElement =
+      fixture.nativeElement.querySelector(
+        'select[aria-label="Change role for Test Campaign Owner"]'
+      );
+
+    select.value = 'Backer';
+
+    select.dispatchEvent(
+      new Event('change', { bubbles: true })
+    );
+
+    fixture.detectChanges();
+
+    expect(component.selected()).toEqual({
+      type: 'role',
+      user: owner,
+      role: 'Backer',
+    });
+
+    expect(component.dialogTitle())
+      .toBe('Change user role');
+
+    expect(select.value).toBe('CampaignOwner');
+    expect(service.assignRole).not.toHaveBeenCalled();
+
+    const dialog: HTMLDialogElement =
+      fixture.nativeElement.querySelector('dialog');
+
+    expect(dialog.open).toBe(true);
+
+    component.closeDialog();
+
+    fixture.detectChanges();
+
+    expect(component.selected()).toBeNull();
+    expect(dialog.open).toBe(false);
+    expect(component.rows()).toContainEqual(owner);
+    expect(service.assignRole).not.toHaveBeenCalled();
+  });
+
+  it('should update the user role immediately after confirmation', () => {
+    const updatedUser: AdminUserResponse = {
+      ...owner,
+      role: 'Backer',
+    };
+
+    service.assignRole.mockReturnValue(
+      of(updatedUser)
+    );
+
+    create();
+
+    component.openRoleChange(owner, 'Backer');
+    component.confirmAction();
+
+    fixture.detectChanges();
+
+    expect(service.assignRole)
+      .toHaveBeenCalledWith(owner.id, 'Backer');
+
+    expect(component.rows()).toContainEqual(updatedUser);
+    expect(component.selected()).toBeNull();
+    expect(component.busyId()).toBeNull();
+
+    const select: HTMLSelectElement =
+      fixture.nativeElement.querySelector(
+        'select[aria-label="Change role for Test Campaign Owner"]'
+      );
+
+    expect(select.value).toBe('Backer');
+
+    expect(toast.showSuccess).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'Role updated successfully'
+      )
+    );
+  });
+
+  it('should allow role assignment for inactive users', () => {
+    const updatedUser: AdminUserResponse = {
+      ...backer,
+      role: 'CampaignOwner',
+    };
+
+    service.assignRole.mockReturnValue(
+      of(updatedUser)
+    );
+
+    create();
+
+    component.openRoleChange(backer, 'CampaignOwner');
+    component.confirmAction();
+
+    expect(service.assignRole)
+      .toHaveBeenCalledWith(backer.id, 'CampaignOwner');
+
+    expect(component.rows()).toContainEqual(updatedUser);
+
+    expect(
+      component.rows().find(
+        (row) => row.id === backer.id
+      )?.isActive
+    ).toBe(false);
+  });
+
+  // ==========================================
+  // ACCOUNT DEACTIVATION — 3 TESTS
+  // ==========================================
+
+  it('should open deactivation confirmation and allow cancellation', () => {
+    create();
+
+    component.openDeactivate(owner);
+
+    fixture.detectChanges();
+
+    expect(component.selected()).toEqual({
+      type: 'deactivate',
+      user: owner,
+    });
+
+    expect(component.dialogTitle())
+      .toBe('Deactivate account');
+
+    expect(component.dialogMessage())
+      .toContain(owner.fullName);
+
+    const dialog: HTMLDialogElement =
+      fixture.nativeElement.querySelector('dialog');
+
+    expect(dialog.open).toBe(true);
+    expect(service.deactivateUser).not.toHaveBeenCalled();
+
+    component.closeDialog();
+
+    fixture.detectChanges();
+
+    expect(component.selected()).toBeNull();
+    expect(dialog.open).toBe(false);
+    expect(component.rows()).toContainEqual(owner);
+
+    expect(service.deactivateUser).not.toHaveBeenCalled();
+  });
+
+  it('should deactivate a user and update the account status immediately', () => {
+    const updatedUser: AdminUserResponse = {
+      ...owner,
+      isActive: false,
+    };
+
+    service.deactivateUser.mockReturnValue(
+      of(updatedUser)
+    );
+
+    create();
+
+    component.openDeactivate(owner);
+    component.confirmAction();
+
+    fixture.detectChanges();
+
+    expect(service.deactivateUser)
+      .toHaveBeenCalledWith(owner.id);
+
+    expect(component.rows()).toContainEqual(updatedUser);
+    expect(component.selected()).toBeNull();
+    expect(component.busyId()).toBeNull();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'button[aria-label="Deactivate Test Campaign Owner"]'
+      )
+    ).toBeNull();
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('Already inactive');
+
+    expect(toast.showSuccess).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'deactivated successfully'
+      )
+    );
+  });
+
+  it('should prevent deactivation of an already inactive account', () => {
+    create();
+
+    component.openDeactivate(backer);
+
+    expect(component.selected()).toBeNull();
+
+    expect(service.deactivateUser)
+      .not.toHaveBeenCalled();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'button[aria-label="Deactivate Test Backer"]'
+      )
+    ).toBeNull();
+  });
+
+  // ==========================================
+  // VALIDATION AND ERROR HANDLING — 5 TESTS
+  // ==========================================
+
+  it('should reject invalid actions and unavailable users', () => {
+    create();
+
+    component.openRoleChange(owner, 'CampaignOwner');
+
+    expect(component.selected()).toBeNull();
+
+    component.openRoleChange(owner, 'InvalidRole');
+
+    expect(component.selected()).toBeNull();
+
+    component.openDeactivate({
+      ...owner,
+      id: 999,
+    });
+
+    expect(component.selected()).toBeNull();
+
+    auth.role.mockReturnValue('Backer');
+
+    component.openRoleChange(owner, 'Admin');
+    component.openDeactivate(owner);
+
+    expect(component.selected()).toBeNull();
+    expect(service.assignRole).not.toHaveBeenCalled();
+    expect(service.deactivateUser).not.toHaveBeenCalled();
+  });
+
+  it('should prevent duplicate submissions while a request is in progress', () => {
+    const pending = new Subject<AdminUserResponse>();
+
+    service.deactivateUser.mockReturnValue(pending);
+
+    create();
+
+    component.openDeactivate(owner);
+    component.confirmAction();
+
+    expect(component.busyId()).toBe(owner.id);
+    expect(component.actionLocked()).toBe(true);
+
+    component.confirmAction();
+    component.closeDialog();
+    component.onSearchChange('Backer');
+    component.changePageSize('20');
+
+    expect(service.deactivateUser)
+      .toHaveBeenCalledTimes(1);
+
+    expect(component.selected()).not.toBeNull();
+    expect(component.search()).toBe('');
+    expect(component.pageSize()).toBe(10);
+
+    pending.next({
+      ...owner,
+      isActive: false,
+    });
+
+    pending.complete();
+
+    expect(component.busyId()).toBeNull();
+    expect(component.selected()).toBeNull();
+    expect(component.actionLocked()).toBe(false);
+  });
+
+  it('should display role assignment errors and refresh after closing', () => {
+    service.assignRole.mockReturnValue(
+      throwError(
+        () => new HttpErrorResponse({
+          status: 400,
+          error: {
+            detail: 'Role assignment failed.',
+          },
+        })
+      )
+    );
+
+    create();
+
+    component.openRoleChange(owner, 'Backer');
+    component.confirmAction();
+
+    fixture.detectChanges();
+
+    expect(component.actionError())
+      .toContain('Role assignment failed.');
+
+    expect(component.rows()).toContainEqual(owner);
+    expect(component.selected()).not.toBeNull();
+    expect(component.busyId()).toBeNull();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'dialog [role="alert"]'
+      )?.textContent
+    ).toContain('Role assignment failed.');
+
+    expect(toast.showSuccess).not.toHaveBeenCalled();
+
+    component.confirmAction();
+
+    expect(service.assignRole).toHaveBeenCalledTimes(1);
+
+    component.closeDialog();
+
+    expect(component.selected()).toBeNull();
+    expect(component.actionError()).toBeNull();
+
+    expect(service.getUsers).toHaveBeenCalledTimes(2);
+  });
+
+  it('should handle account deactivation API errors without changing the user', () => {
+    service.deactivateUser.mockReturnValue(
+      throwError(
+        () => new HttpErrorResponse({
+          status: 403,
+          error: {
+            detail: 'Admin access is no longer available.',
+          },
+        })
+      )
+    );
+
+    create();
+
+    component.openDeactivate(owner);
+    component.confirmAction();
+
+    expect(component.actionError())
+      .toContain('Admin access is no longer available.');
+
+    expect(component.rows()).toContainEqual(owner);
+    expect(component.selected()).not.toBeNull();
+    expect(component.busyId()).toBeNull();
+    expect(toast.showSuccess).not.toHaveBeenCalled();
+  });
+
+  it('should not report success when the API response does not confirm the operation', () => {
+    service.deactivateUser.mockReturnValue(of(owner));
+
+    create();
+
+    component.openDeactivate(owner);
+    component.confirmAction();
+
+    expect(component.actionError())
+      .toContain('could not be confirmed');
+
+    expect(component.rows()).toContainEqual(owner);
+    expect(component.selected()).not.toBeNull();
+    expect(component.busyId()).toBeNull();
+
+    expect(toast.showSuccess).not.toHaveBeenCalled();
+  });
 });

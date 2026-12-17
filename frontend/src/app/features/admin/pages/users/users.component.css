@@ -10,6 +10,7 @@
   vertical-align: middle;
 }
 
+/* User information */
 .admin-users .user-name {
   min-width: 150px;
   overflow-wrap: anywhere;
@@ -20,6 +21,7 @@
   overflow-wrap: anywhere;
 }
 
+/* Role badges */
 .role-badge {
   font-weight: 600;
   padding: 0.45rem 0.7rem;
@@ -40,6 +42,20 @@
   color: #1d4ed8;
 }
 
+/* Management actions */
+.admin-users .user-actions {
+  min-width: 165px;
+}
+
+.admin-users .user-actions .form-select {
+  min-width: 150px;
+}
+
+.admin-users .user-actions .btn {
+  white-space: nowrap;
+}
+
+/* Responsive layout */
 @media (max-width: 768px) {
   .admin-users .card-body {
     padding: 1rem;
