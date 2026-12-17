@@ -17,15 +17,15 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
               Browse verified campaigns and pick a cause that speaks to you.
             </p>
           </div>
-          <div class="col-md-4">
-            <div class="hw-step-num mx-auto mb-3">2</div>
+          <div class="col-md-4 position-relative">
+            <div class="hw-step-num mx-auto mb-3 bg-white position-relative">2</div>
             <h5 class="fw-semibold">Back Securely</h5>
             <p class="text-muted small mb-0">
               Pledge in seconds through our secure PayPal checkout.
             </p>
           </div>
-          <div class="col-md-4">
-            <div class="hw-step-num mx-auto mb-3">3</div>
+          <div class="col-md-4 position-relative">
+            <div class="hw-step-num mx-auto mb-3 bg-white position-relative">3</div>
             <h5 class="fw-semibold">Track Your Impact</h5>
             <p class="text-muted small mb-0">
               Follow campaign updates and real-time progress until the goal is met.
