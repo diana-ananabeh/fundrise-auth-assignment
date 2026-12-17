@@ -122,42 +122,12 @@
 
       <section class="cd-panel cause-card mt-4" aria-labelledby="updates-heading">
         <div class="cause-body">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h2 id="updates-heading" class="cd-section-heading mb-0">Updates</h2>
-
-            <!--
-              FE-23 · Post-update form seam
-              When FE-23 lands, show the owner post-update form here for
-              Live / Successful / Failed campaigns owned by the current user.
-            -->
-            <!-- FE-23: post-update form -->
-          </div>
-
-          @if (c.updates.length === 0) {
-          <p class="text-muted mb-0">No updates have been posted yet.</p>
-          } @else {
-          <ul class="cd-updates list-unstyled mb-0">
-            @for (u of c.updates; track u.id) {
-            <li class="cd-update">
-              <div class="cd-update__meta text-muted small mb-1">
-                <time [attr.datetime]="u.createdAt">
-                  {{ u.createdAt | date:'mediumDate' }}
-                </time>
-              </div>
-
-              <h3 class="cd-update__title h6 mb-2">{{ u.title }}</h3>
-              <p class="cd-update__text mb-2">{{ u.text }}</p>
-
-              @if (updateImageUrl(u); as img) {
-              <img [src]="img"
-                   [alt]="u.title"
-                   class="cd-update__img rounded"
-                   loading="lazy" />
-              }
-            </li>
-            }
-          </ul>
-          }
+          <app-campaign-updates
+            [campaignId]="c.id"
+            [ownerId]="c.ownerId"
+            [currentUserId]="currentUserId()"
+            [status]="c.status"
+          />
         </div>
       </section>
 
