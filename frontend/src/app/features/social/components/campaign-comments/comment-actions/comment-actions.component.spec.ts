@@ -185,8 +185,7 @@ describe('CommentActionsComponent', () => {
     hideBtn.click();
     fixture.detectChanges();
 
-    const confirmBtn = (el.querySelector('dialog button[type="submit"]') ??
-      el.querySelectorAll('dialog button')[1]) as HTMLButtonElement;
+    const confirmBtn = el.querySelector('dialog button.btn-danger') as HTMLButtonElement;
     confirmBtn.click();
 
     const req = httpMock.expectOne(`${environment.apiUrl}/comments/42/hide`);
@@ -208,8 +207,7 @@ describe('CommentActionsComponent', () => {
     hideBtn.click();
     fixture.detectChanges();
 
-    const confirmBtn = (el.querySelector('dialog button[type="submit"]') ??
-      el.querySelectorAll('dialog button')[1]) as HTMLButtonElement;
+    const confirmBtn = el.querySelector('dialog button.btn-danger') as HTMLButtonElement;
     confirmBtn.click();
 
     const req = httpMock.expectOne(`${environment.apiUrl}/comments/42/hide`);
