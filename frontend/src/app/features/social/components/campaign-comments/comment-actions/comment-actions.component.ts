@@ -63,13 +63,9 @@ export class CommentActionsComponent {
       this.currentUserId() === this.campaignOwnerId(),
   );
 
-  readonly canReply = computed(
-    () => this.isOwnerMatch() && this.comment().parentId === null,
-  );
+  readonly canReply = computed(() => this.isOwnerMatch() && this.comment().parentId === null);
 
-  readonly canHide = computed(
-    () => this.currentUserRole() === 'Admin' || this.isOwnerMatch(),
-  );
+  readonly canHide = computed(() => this.currentUserRole() === 'Admin' || this.isOwnerMatch());
 
   onReplyInput(event: Event): void {
     const target = event.target as HTMLTextAreaElement | null;
