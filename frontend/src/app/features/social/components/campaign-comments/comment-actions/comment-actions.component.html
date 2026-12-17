@@ -1,0 +1,57 @@
+@if (canReply() || canHide()) {
+  <div class="comment-actions mt-2 pt-2 border-top">
+    @if (canReply()) {
+      <div class="mb-2">
+        <textarea
+          class="form-control form-control-sm mb-2"
+          rows="2"
+          placeholder="Write a reply..."
+          [value]="replyText()"
+          [disabled]="pendingReply()"
+          (input)="onReplyInput($event)"
+        ></textarea>
+        <div class="d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            class="btn btn-sm btn-primary"
+            [disabled]="!replyText().trim() || pendingReply()"
+            (click)="submitReply()"
+          >
+            @if (pendingReply()) {
+              <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            }
+            Reply
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (canHide()) {
+      <div class="d-flex justify-content-end">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger"
+          [disabled]="pendingHide()"
+          (click)="openHideConfirm()"
+        >
+          @if (pendingHide()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          }
+          Hide
+        </button>
+      </div>
+    }
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmHideOpen()"
+    title="Hide this comment?"
+    message="This will hide the comment and its replies for other users."
+    confirmText="Hide"
+    cancelText="Cancel"
+    [busy]="pendingHide()"
+    [closeOnConfirm]="false"
+    (confirmed)="confirmHide()"
+    (cancelled)="closeHideConfirm()"
+  />
+}
