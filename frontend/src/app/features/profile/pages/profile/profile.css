@@ -6,11 +6,8 @@
    Main profile layout
    ========================================== */
 
-.profile-section {
-  min-height: 75vh;
-  padding: 60px 20px;
-  background-color: #f8f9fa;
-}
+/* The public layout owns the page background
+   and outer spacing. */
 
 .profile-container {
   width: 100%;
@@ -27,12 +24,12 @@
 .page-heading h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #222222;
+  color: var(--clr-text);
   margin-bottom: 8px;
 }
 
 .page-heading p {
-  color: #6b7280;
+  color: var(--clr-text-muted);
   font-size: 15px;
   margin: 0;
 }
@@ -47,11 +44,11 @@
 }
 
 .profile-card {
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  background-color: var(--clr-surface);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--radius);
   padding: 30px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-soft);
 }
 
 /* ==========================================
@@ -65,30 +62,30 @@
 .account-card h2 {
   font-size: 21px;
   font-weight: 700;
-  color: #222222;
+  color: var(--clr-text);
   overflow-wrap: anywhere;
   margin-bottom: 8px;
 }
 
 .account-email {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--clr-text-muted);
   overflow-wrap: anywhere;
 }
 
 .role-badge {
   display: inline-block;
-  background-color: #e8f5ed;
-  color: #146c43;
+  background-color: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
   font-size: 13px;
   font-weight: 600;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   padding: 7px 16px;
 }
 
 .account-card hr {
   margin: 25px 0;
-  color: #d1d5db;
+  color: var(--bs-border-color);
 }
 
 .member-info {
@@ -99,11 +96,11 @@
 }
 
 .member-info span {
-  color: #6b7280;
+  color: var(--clr-text-muted);
 }
 
 .member-info strong {
-  color: #374151;
+  color: var(--clr-text);
 }
 
 /* ==========================================
@@ -122,15 +119,15 @@
   width: 106px;
   height: 106px;
   margin: 0 auto 14px;
-  border: 3px solid #e8f5ed;
+  border: 3px solid var(--clr-primary-light);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  background-color: #e8f5ed;
-  color: #198754;
+  background-color: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
   font-size: 36px;
   font-weight: 700;
 }
@@ -148,12 +145,12 @@
   font-weight: 600;
   min-height: 38px;
   padding: 7px 16px;
-  border-radius: 6px;
+  border-radius: var(--bs-border-radius);
 }
 
 .photo-hint {
   display: block;
-  color: #6b7280;
+  color: var(--clr-text-muted);
   font-size: 11px;
   line-height: 1.5;
   margin-top: 10px;
@@ -167,16 +164,16 @@
 .photo-selection {
   width: 100%;
   padding: 12px;
-  background-color: #f8f9fa;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background-color: var(--clr-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
   margin-top: 15px;
   box-sizing: border-box;
 }
 
 .preview-label {
   display: block;
-  color: #198754;
+  color: var(--clr-primary-dark);
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 5px;
@@ -184,7 +181,7 @@
 
 .selected-file-name {
   display: block;
-  color: #6b7280;
+  color: var(--clr-text-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
   margin-bottom: 12px;
@@ -201,12 +198,12 @@
   font-size: 13px;
   font-weight: 600;
   min-height: 38px;
-  border-radius: 6px;
+  border-radius: var(--bs-border-radius);
 }
 
 .photo-error {
   display: block;
-  color: #dc3545;
+  color: var(--bs-danger-text-emphasis);
   font-size: 12px;
   line-height: 1.5;
   margin-top: 10px;
@@ -220,19 +217,19 @@
 .card-heading {
   padding-bottom: 20px;
   margin-bottom: 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--bs-border-color);
 }
 
 .card-heading h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #222222;
+  color: var(--clr-text);
   margin-bottom: 6px;
 }
 
 .card-heading p {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--clr-text-muted);
   margin: 0;
 }
 
@@ -246,7 +243,7 @@
 
 .form-group label {
   display: block;
-  color: #222222;
+  color: var(--clr-text);
   font-weight: 600;
   font-size: 14px;
   margin-bottom: 8px;
@@ -256,10 +253,14 @@
   width: 100%;
   height: 48px;
   padding: 12px 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #222222;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--clr-text-muted) 80%,
+    var(--clr-surface)
+  );
+  border-radius: var(--bs-border-radius);
+  background-color: var(--clr-surface);
+  color: var(--clr-text);
   font-size: 14px;
   box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -267,17 +268,17 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #198754;
-  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
 }
 
 .form-group input[readonly] {
-  background-color: #f8f9fa;
-  color: #6b7280;
+  background-color: var(--clr-bg);
+  color: var(--clr-text-muted);
 }
 
 .form-group input.ng-invalid.ng-touched {
-  border-color: #dc3545;
+  border-color: var(--bs-danger);
 }
 
 .form-group input:disabled {
@@ -286,19 +287,19 @@
 }
 
 .required {
-  color: #dc3545;
+  color: var(--bs-danger-text-emphasis);
 }
 
 .field-hint {
   display: block;
-  color: #6b7280;
+  color: var(--clr-text-muted);
   font-size: 12px;
   margin-top: 6px;
 }
 
 .field-error {
   display: block;
-  color: #dc3545;
+  color: var(--bs-danger-text-emphasis);
   font-size: 13px;
   margin-top: 6px;
 }
@@ -316,7 +317,7 @@ fieldset {
   justify-content: flex-end;
   gap: 12px;
   padding-top: 22px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--bs-border-color);
 }
 
 .form-actions .btn {
@@ -324,11 +325,62 @@ fieldset {
   min-height: 44px;
   font-size: 14px;
   font-weight: 600;
-  border-radius: 6px;
+  border-radius: var(--bs-border-radius);
 }
 
 .btn:disabled {
   cursor: not-allowed;
+}
+
+/* ==========================================
+   Profile-scoped Bootstrap button theme
+   ========================================== */
+
+/* Use the darker brand shade for readable
+   white button labels. */
+
+.btn-success {
+  --bs-btn-color: var(--clr-surface);
+  --bs-btn-bg: var(--clr-primary-dark);
+  --bs-btn-border-color: var(--clr-primary-dark);
+
+  --bs-btn-hover-color: var(--clr-surface);
+
+  --bs-btn-hover-bg: color-mix(
+    in srgb,
+    var(--clr-primary-dark) 85%,
+    var(--clr-text)
+  );
+
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+
+  --bs-btn-active-color: var(--clr-surface);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-bg);
+
+  --bs-btn-disabled-color: var(--clr-surface);
+  --bs-btn-disabled-bg: var(--clr-primary-dark);
+  --bs-btn-disabled-border-color: var(--clr-primary-dark);
+
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--clr-primary-dark);
+  --bs-btn-border-color: var(--clr-primary);
+
+  --bs-btn-hover-color: var(--clr-primary-dark);
+  --bs-btn-hover-bg: var(--clr-primary-light);
+  --bs-btn-hover-border-color: var(--clr-primary-dark);
+
+  --bs-btn-active-color: var(--clr-surface);
+  --bs-btn-active-bg: var(--clr-primary-dark);
+  --bs-btn-active-border-color: var(--clr-primary-dark);
+
+  --bs-btn-disabled-color: var(--clr-primary-dark);
+  --bs-btn-disabled-border-color: var(--clr-primary);
+
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
 }
 
 /* ==========================================
@@ -340,17 +392,24 @@ fieldset {
   padding: 50px 25px;
 }
 
+/* Bootstrap's text-success utility otherwise
+   uses its default green. */
+
+.state-card .text-success {
+  color: var(--clr-primary-dark) !important;
+}
+
 .state-card p {
   margin: 15px 0;
-  color: #6b7280;
+  color: var(--clr-text-muted);
 }
 
 /* ==========================================
-   NEW: Campaign Owner role request
+   Campaign Owner role request
    ========================================== */
 
 .owner-request-section {
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--bs-border-color);
   margin-top: 24px;
   padding-top: 24px;
 }
@@ -358,12 +417,12 @@ fieldset {
 .owner-request-section h3 {
   font-size: 16px;
   font-weight: 700;
-  color: #222222;
+  color: var(--clr-text);
   margin: 0 0 8px;
 }
 
 .owner-request-section p {
-  color: #6b7280;
+  color: var(--clr-text-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -377,10 +436,10 @@ fieldset {
 }
 
 .owner-confirmation {
-  background-color: #f8f9fa;
-  border: 1px solid #e5e7eb;
+  background-color: var(--clr-bg);
+  border: 1px solid var(--bs-border-color);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--bs-border-radius-lg);
 }
 
 .owner-actions {
@@ -389,7 +448,7 @@ fieldset {
 }
 
 .owner-error {
-  color: #dc3545;
+  color: var(--bs-danger-text-emphasis);
   font-size: 13px;
   margin: 12px 0 0;
   overflow-wrap: anywhere;
@@ -400,10 +459,6 @@ fieldset {
    ========================================== */
 
 @media (max-width: 768px) {
-
-  .profile-section {
-    padding: 35px 15px;
-  }
 
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);
