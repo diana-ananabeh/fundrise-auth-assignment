@@ -5,8 +5,17 @@ import {
   DestroyRef
 } from '@angular/core';
 
-import { HttpClient, HttpContext } from '@angular/common/http';
-import { Observable, Subject, tap } from 'rxjs';
+import {
+  HttpClient,
+  HttpContext
+} from '@angular/common/http';
+
+import {
+  defer,
+  Observable,
+  Subject,
+  tap
+} from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
@@ -21,6 +30,19 @@ import type {
 import type { Role } from '../models/role';
 
 import { SKIP_ERROR_TOAST } from '../http/context-tokens';
+
+/**
+ * An owner upgrade could not be safely applied
+ * to the active session.
+ */
+export class OwnerUpgradeSessionError extends Error {
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'OwnerUpgradeSessionError';
+  }
+
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -188,7 +210,10 @@ export class AuthService {
     return this.role();
   }
 
-  // Login through the backend API.
+  // ==========================================
+  // Login
+  // ==========================================
+
   login(
     request: LoginRequest
   ): Observable<LoginResponse> {
@@ -208,7 +233,10 @@ export class AuthService {
 
   }
 
-  // Registration does not create a login session.
+  // ==========================================
+  // Registration
+  // ==========================================
+
   register(
     request: RegisterRequest
   ): Observable<RegisterResponse> {
@@ -226,6 +254,116 @@ export class AuthService {
 
   }
 
+  // ==========================================
+  // Request Campaign Owner role
+  // ==========================================
+
+  /**
+   * Requests the Owner role and applies the new
+   * credentials before emitting success.
+   *
+   * Capture the active session at subscription time.
+   */
+  requestOwner(): Observable<OwnerUpgradeResponse> {
+
+    return defer(() => {
+
+      this.checkExpiry();
+
+      const current = this.session();
+
+      if (!current || this.role() !== 'Backer') {
+
+        throw new OwnerUpgradeSessionError(
+          'Only a signed-in Backer can request the Campaign Owner role.',
+        );
+
+      }
+
+      return this.http.post<OwnerUpgradeResponse>(
+        `${environment.apiUrl}/auth/request-owner`,
+        null,
+        {
+          context: new HttpContext().set(
+            SKIP_ERROR_TOAST,
+            true
+          ),
+        },
+      ).pipe(
+
+        tap(response => {
+
+          // Never apply a delayed response to
+          // a different or expired session.
+
+          this.checkExpiry();
+
+          if (
+            this.token() !== current.token ||
+            this.session()?.id !== current.id ||
+            this.role() !== 'Backer'
+          ) {
+
+            throw new OwnerUpgradeSessionError(
+              'Your session changed. Please sign in again to check your account role.',
+            );
+
+          }
+
+          // Validate the expected user and role.
+
+          if (
+            !response ||
+            response.id !== current.id ||
+            response.role !== 'CampaignOwner'
+          ) {
+
+            throw new OwnerUpgradeSessionError(
+              'The server did not return a valid Owner session. Please sign in again to check your account role.',
+            );
+
+          }
+
+          // Pass only upgrade fields so unexpected
+          // identity fields cannot turn this response
+          // into a full login.
+          //
+          // saveSession validates the merged token,
+          // expiry and identity.
+
+          if (!this.saveSession({
+
+            id: response.id,
+
+            role: response.role,
+
+            ownerRoleGrantedAt:
+              response.ownerRoleGrantedAt,
+
+            token: response.token,
+
+            expiresAt: response.expiresAt,
+
+          })) {
+
+            throw new OwnerUpgradeSessionError(
+              'Unable to update your session. Please sign in again to check your account role.',
+            );
+
+          }
+
+        }),
+
+      );
+
+    });
+
+  }
+
+  // ==========================================
+  // Save authentication session
+  // ==========================================
+
   /**
    * Saves a complete login response or merges an
    * OwnerUpgradeResponse into the active session.
@@ -240,19 +378,28 @@ export class AuthService {
 
     let updated: LoginResponse;
 
-    // Full login response.
-    if (
+    const isLoginResponse =
       'fullName' in response &&
-      'email' in response
-    ) {
+      'email' in response;
+
+    // Full login response.
+
+    if (isLoginResponse) {
 
       updated = {
+
         id: response.id,
+
         fullName: response.fullName,
+
         email: response.email,
+
         role: response.role,
+
         token: response.token,
+
         expiresAt: response.expiresAt
+
       };
 
     } else {
@@ -267,6 +414,7 @@ export class AuthService {
         );
 
         return false;
+
       }
 
       if (current.id !== response.id) {
@@ -277,6 +425,7 @@ export class AuthService {
         );
 
         return false;
+
       }
 
       updated = {
@@ -299,9 +448,15 @@ export class AuthService {
 
     if (!this.isValidSession(updated)) {
 
-      this.logout();
+      // A malformed upgrade must not destroy
+      // a valid existing session.
+
+      if (isLoginResponse) {
+        this.logout();
+      }
 
       return false;
+
     }
 
     this.applySession(updated, true);
@@ -328,6 +483,7 @@ export class AuthService {
 
     // Reject missing sessions, different users
     // and invalid names.
+
     if (
       !current ||
       current.id !== userId ||
@@ -336,9 +492,11 @@ export class AuthService {
     ) {
 
       return false;
+
     }
 
     // Avoid unnecessary session and storage updates.
+
     if (current.fullName !== fullName) {
 
       const updated: LoginResponse = {
@@ -459,7 +617,9 @@ export class AuthService {
     try {
 
       if (typeof window === 'undefined') {
+
         return;
+
       }
 
       const stored =
@@ -472,6 +632,7 @@ export class AuthService {
         this.clearLocalSession();
 
         return;
+
       }
 
       const parsed: unknown =
@@ -482,6 +643,7 @@ export class AuthService {
         this.logout();
 
         return;
+
       }
 
       const current = this.session();
@@ -492,6 +654,7 @@ export class AuthService {
       ) {
 
         return;
+
       }
 
       this.applySession(parsed, false);
@@ -505,6 +668,7 @@ export class AuthService {
   }
 
   // Check whether two sessions contain the same values.
+
   private isSameSession(
     a: LoginResponse,
     b: LoginResponse
@@ -529,6 +693,7 @@ export class AuthService {
   }
 
   // Validate authentication session structure.
+
   private isValidSession(
     value: unknown
   ): value is LoginResponse {
@@ -539,6 +704,7 @@ export class AuthService {
     ) {
 
       return false;
+
     }
 
     const session =
@@ -583,6 +749,7 @@ export class AuthService {
   }
 
   // Schedule automatic session expiry.
+
   private scheduleExpiry(): void {
 
     this.clearExpiryTimer();
@@ -590,7 +757,9 @@ export class AuthService {
     const session = this.session();
 
     if (!session) {
+
       return;
+
     }
 
     const remaining =
@@ -601,6 +770,7 @@ export class AuthService {
       this.logout();
 
       return;
+
     }
 
     this.expiryTimer = setTimeout(() => {
@@ -622,6 +792,7 @@ export class AuthService {
   }
 
   // Cancel the existing expiry timer.
+
   private clearExpiryTimer(): void {
 
     if (this.expiryTimer !== null) {

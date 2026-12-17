@@ -1,4 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import {
+  Injectable,
+  inject
+} from '@angular/core';
+
 import {
   HttpClient,
   HttpContext
@@ -15,10 +19,6 @@ import type {
   UpdateProfileRequest
 } from '../../../core/models/profile.models';
 
-import type {
-  OwnerUpgradeResponse
-} from '../../../core/models/auth.models';
-
 @Injectable({
   providedIn: 'root'
 })
@@ -34,12 +34,14 @@ export class ProfileService {
   // ==========================================
 
   getProfile(): Observable<ProfileResponse> {
+
     return this.http.get<ProfileResponse>(
       this.profileUrl,
       {
         context: this.requestContext()
       }
     );
+
   }
 
   // ==========================================
@@ -57,6 +59,7 @@ export class ProfileService {
         context: this.requestContext()
       }
     );
+
   }
 
   // ==========================================
@@ -69,7 +72,11 @@ export class ProfileService {
 
     const formData = new FormData();
 
-    formData.append('file', file, file.name);
+    formData.append(
+      'file',
+      file,
+      file.name
+    );
 
     return this.http.post<ProfileResponse>(
       `${this.profileUrl}/photo`,
@@ -78,21 +85,7 @@ export class ProfileService {
         context: this.requestContext()
       }
     );
-  }
 
-  // ==========================================
-  // Request Campaign Owner role
-  // ==========================================
-
-  requestOwnerRole(): Observable<OwnerUpgradeResponse> {
-
-    return this.http.post<OwnerUpgradeResponse>(
-      `${environment.apiUrl}/auth/request-owner`,
-      null,
-      {
-        context: this.requestContext()
-      }
-    );
   }
 
   // ==========================================
@@ -100,7 +93,10 @@ export class ProfileService {
   // ==========================================
 
   private requestContext(): HttpContext {
+
     return new HttpContext()
       .set(SKIP_ERROR_TOAST, true);
+
   }
+
 }

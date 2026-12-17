@@ -1,10 +1,12 @@
-
 <div class="dashboard-header">
+
   <nav
     class="navbar navbar-expand fixed-top"
     aria-label="Main navigation"
   >
+
     <div class="container-fluid">
+
       <button
         class="navbar-toggler sidebar-toggler me-3 d-lg-none"
         type="button"
@@ -13,21 +15,35 @@
         [attr.aria-expanded]="sidebarOpen()"
         (click)="toggleSidebar()"
       >
-        <i class="bi bi-list" aria-hidden="true"></i>
+
+        <i
+          class="bi bi-list"
+          aria-hidden="true"
+        ></i>
+
       </button>
 
-      <a class="navbar-brand" [routerLink]="dashboardLink()">
+      <a
+        class="navbar-brand"
+        [routerLink]="dashboardLink()"
+      >
         FundRise
       </a>
 
       <ul class="navbar-nav ms-auto navbar-right-top">
+
         @if (isLoggedIn()) {
+
           <li class="nav-item d-flex align-items-center">
+
             <app-notification-bell />
+
           </li>
+
         }
 
         <li class="nav-item dropdown nav-user">
+
           <button
             type="button"
             class="nav-link nav-icons"
@@ -36,7 +52,12 @@
             [attr.aria-expanded]="userMenuOpen()"
             (click)="toggleUserMenu()"
           >
-            <i class="bi bi-person" aria-hidden="true"></i>
+
+            <i
+              class="bi bi-person"
+              aria-hidden="true"
+            ></i>
+
           </button>
 
           <div
@@ -45,34 +66,69 @@
             data-bs-popper="static"
             [class.show]="userMenuOpen()"
           >
+
             <div class="px-3 py-2">
-              <h6 class="mb-1">{{ userName() }}</h6>
+
+              <h6 class="mb-1">
+                {{ userName() }}
+              </h6>
 
               @if (userEmail()) {
+
                 <small class="text-muted d-block text-break">
                   {{ userEmail() }}
                 </small>
+
               }
 
               @if (userRole(); as role) {
+
                 <span class="badge bg-primary mt-2">
-                  {{ role === 'CampaignOwner' ? 'Campaign Owner' : role }}
+
+                  {{ role === 'CampaignOwner'
+                    ? 'Campaign Owner'
+                    : role }}
+
                 </span>
+
               }
+
             </div>
 
             <div class="dropdown-divider"></div>
+
+            @if (isLoggedIn()) {
+
+              <a
+                class="dropdown-item"
+                routerLink="/profile"
+                (click)="closeUserMenu()"
+              >
+
+                <i
+                  class="bi bi-person-circle me-2"
+                  aria-hidden="true"
+                ></i>
+
+                Profile
+
+              </a>
+
+            }
 
             <a
               class="dropdown-item"
               routerLink="/campaigns"
               (click)="closeUserMenu()"
             >
+
               <i
                 class="bi bi-box-arrow-up-right me-2"
                 aria-hidden="true"
               ></i>
+
               Public site
+
             </a>
 
             <button
@@ -80,15 +136,24 @@
               class="dropdown-item text-danger"
               (click)="logout()"
             >
+
               <i
                 class="bi bi-box-arrow-right me-2"
                 aria-hidden="true"
               ></i>
+
               Logout
+
             </button>
+
           </div>
+
         </li>
+
       </ul>
+
     </div>
+
   </nav>
+
 </div>
