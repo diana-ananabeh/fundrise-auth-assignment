@@ -1,3 +1,46 @@
+/* Align with Concept card / integrations list patterns under .concept-dashboard */
+:host-context(.concept-dashboard) .jobs-page .card {
+  border: 1px solid #e6e6f2;
+  border-radius: 4px;
+  box-shadow: 0 0 4px 0 rgba(82, 63, 105, 0.05);
+  margin-bottom: 1.5rem;
+}
+
+:host-context(.concept-dashboard) .jobs-page .card-header {
+  background-color: #fff;
+  border-bottom: 1px solid #e6e6f2;
+  padding: 1.25rem 1.5rem;
+  font-weight: 700;
+  color: #3d405c;
+}
+
+:host-context(.concept-dashboard) .jobs-page .card-body {
+  padding: 1.5rem;
+}
+
+.jobs-page .icon-circle {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.jobs-page .bg-primary-light {
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.jobs-page .bg-warning-light {
+  background-color: rgba(255, 193, 7, 0.15);
+}
+
+.jobs-page .bg-success-light {
+  background-color: rgba(25, 135, 84, 0.1);
+}
+
 .jobs-page .list-group-item:last-child {
   border-bottom: 0;
 }
