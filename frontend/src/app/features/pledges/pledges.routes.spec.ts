@@ -98,3 +98,86 @@ describe('PLEDGES_ROUTES', () => {
     );
   });
 });
+
+describe.each(['paypal/return', 'paypal/cancel'])(
+  'PayPal route: %s',
+  (path) => {
+    const auth = {
+      checkExpiry: vi.fn(),
+      isLoggedIn: vi.fn(),
+      getRole: vi.fn(),
+    };
+
+    const toast = {
+      showError: vi.fn(),
+    };
+
+    const route = PLEDGES_ROUTES.find((r) => r.path === path)!;
+
+    const state = {
+      url: `/${path}?token=ORDER123&PayerID=PAYER456`,
+    } as RouterStateSnapshot;
+
+    let router: Router;
+
+    beforeEach(() => {
+      vi.resetAllMocks();
+      auth.isLoggedIn.mockReturnValue(true);
+
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          { provide: AuthService, useValue: auth },
+          { provide: ToastService, useValue: toast },
+        ],
+      });
+
+      router = TestBed.inject(Router);
+    });
+
+    function runGuard(index: number) {
+      const guard = route.canActivate![index] as CanActivateFn;
+
+      return TestBed.runInInjectionContext(() =>
+        guard(new ActivatedRouteSnapshot(), state),
+      );
+    }
+
+    it('should register a protected lazy-loaded route', () => {
+      expect(route).toBeDefined();
+      expect(route.canActivate).toHaveLength(2);
+      expect(route.canActivate![0]).toBe(authGuard);
+      expect(route.loadComponent).toBeDefined();
+    });
+
+    it.each(['Backer', 'CampaignOwner'])(
+      'should allow %s',
+      (role) => {
+        auth.getRole.mockReturnValue(role);
+
+        expect(runGuard(0)).toBe(true);
+        expect(runGuard(1)).toBe(true);
+      },
+    );
+
+    it('should deny Admin', () => {
+      auth.getRole.mockReturnValue('Admin');
+
+      expect(runGuard(1)).toEqual(
+        router.createUrlTree(['/campaigns']),
+      );
+    });
+
+    it('should preserve PayPal parameters when redirecting to login', () => {
+      auth.isLoggedIn.mockReturnValue(false);
+
+      const expected = router.createUrlTree(['/login'], {
+        queryParams: { returnUrl: state.url },
+      });
+
+      expect(runGuard(0)).toEqual(expected);
+      expect(runGuard(1)).toEqual(expected);
+      expect(auth.checkExpiry).toHaveBeenCalled();
+    });
+  },
+);

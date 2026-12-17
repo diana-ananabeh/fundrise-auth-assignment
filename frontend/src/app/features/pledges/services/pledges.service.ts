@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import type {
+  CapturePaymentResponse,
   CreatePledgeRequest,
   CreatePledgeResponse,
   MyPledgeResponse,
@@ -19,6 +20,16 @@ export class PledgesService {
     return this.http.post<CreatePledgeResponse>(this.apiUrl, request, {
       context: new HttpContext().set(SKIP_ERROR_TOAST, true),
     });
+  }
+
+  capturePayment(orderId: string): Observable<CapturePaymentResponse> {
+    return this.http.post<CapturePaymentResponse>(
+      `${environment.apiUrl}/payments/${encodeURIComponent(orderId)}/capture`,
+      {},
+      {
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      },
+    );
   }
 
   getMyPledges(): Observable<MyPledgeResponse[]> {

@@ -25,6 +25,31 @@ describe('PledgesService', () => {
     httpMock.verify();
   });
 
+  it('should capture a payment using an encoded order ID', () => {
+    const response = {
+      pledgeId: 1,
+      gatewayReference: 'ORDER/123',
+      captureId: 'CAPTURE123',
+      amount: 50,
+      status: 'Paid',
+      paidAt: '2026-12-17T10:00:00Z',
+    };
+
+    service.capturePayment('ORDER/123').subscribe((result) => {
+      expect(result).toEqual(response);
+    });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/payments/ORDER%2F123/capture`,
+    );
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    expect(req.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+
+    req.flush(response);
+  });
+
   it('should request current user pledges', () => {
     service.getMyPledges().subscribe((response) => {
       expect(response).toEqual([]);
