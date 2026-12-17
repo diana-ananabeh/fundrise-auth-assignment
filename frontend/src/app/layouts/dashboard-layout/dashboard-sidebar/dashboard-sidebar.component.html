@@ -51,11 +51,16 @@
 
         @if (isAdmin()) {
           <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
-              <i class="bi bi-people" aria-hidden="true"></i>
-              Manage Users
-            </span>
-          </li>
+  <a
+    class="nav-link"
+    routerLink="/admin/users"
+    routerLinkActive="active"
+    (click)="closeSidebar()"
+  >
+    <i class="bi bi-people" aria-hidden="true"></i>
+    Manage Users
+  </a>
+</li>
 
           <li class="nav-item">
             <a

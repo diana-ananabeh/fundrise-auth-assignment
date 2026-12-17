@@ -15,104 +15,117 @@ import { ADMIN_ROUTES } from './admin.routes';
 })
 class TestPage {}
 
-describe('Admin Live Campaigns route guards', () => {
-  let auth: AuthService;
-  let router: Router;
+describe.each(['campaigns', 'users'])(
+  'Admin %s route guards',
+  (routePath) => {
+    let auth: AuthService;
+    let router: Router;
 
-  beforeEach(async () => {
-    localStorage.removeItem('fundrise_session');
+    const targetUrl = `/admin/${routePath}`;
 
-    const adminRoute = routes
-      .flatMap((route) => route.children ?? [])
-      .find((route) => route.path === 'admin');
+    beforeEach(async () => {
+      localStorage.removeItem('fundrise_session');
 
-    const campaignsRoute = ADMIN_ROUTES.find((route) => route.path === 'campaigns');
+      const adminRoute = routes
+        .flatMap((route) => route.children ?? [])
+        .find((route) => route.path === 'admin');
 
-    if (!adminRoute || !campaignsRoute) {
-      throw new Error('The real admin campaigns route is missing.');
+      const featureRoute = ADMIN_ROUTES.find(
+        (route) => route.path === routePath
+      );
+
+      if (!adminRoute || !featureRoute) {
+        throw new Error(
+          `The real admin ${routePath} route is missing.`
+        );
+      }
+
+      const testRoutes: Routes = [
+        {
+          path: 'login',
+          component: TestPage,
+        },
+        {
+          path: 'campaigns',
+          component: TestPage,
+        },
+        {
+          ...adminRoute,
+          loadChildren: undefined,
+          children: [
+            {
+              ...featureRoute,
+              loadComponent: undefined,
+              component: TestPage,
+            },
+          ],
+        },
+      ];
+
+      await TestBed.configureTestingModule({
+        providers: [provideRouter(testRoutes)],
+      }).compileComponents();
+
+      auth = TestBed.inject(AuthService);
+      router = TestBed.inject(Router);
+    });
+
+    afterEach(() => {
+      auth.logout();
+      localStorage.removeItem('fundrise_session');
+    });
+
+    function createSession(role: Role): void {
+      auth.saveSession({
+        id: 1,
+        fullName: 'Test User',
+        email: 'test@example.com',
+        role,
+        token: 'test-jwt-token',
+        expiresAt: new Date(
+          Date.now() + 60000
+        ).toISOString(),
+      });
     }
 
-    const testRoutes: Routes = [
-      {
-        path: 'login',
-        component: TestPage,
-      },
-      {
-        path: 'campaigns',
-        component: TestPage,
-      },
-      {
-        ...adminRoute,
-        loadChildren: undefined,
-        children: [
-          {
-            ...campaignsRoute,
-            loadComponent: undefined,
-            component: TestPage,
-          },
-        ],
-      },
-    ];
+    it('should redirect guests to login with the correct return URL', async () => {
+      const harness = await RouterTestingHarness.create();
 
-    await TestBed.configureTestingModule({
-      providers: [provideRouter(testRoutes)],
-    }).compileComponents();
+      await harness.navigateByUrl(targetUrl);
 
-    auth = TestBed.inject(AuthService);
-    router = TestBed.inject(Router);
-  });
+      expect(router.url).toBe(
+        `/login?returnUrl=${encodeURIComponent(targetUrl)}`
+      );
+    });
 
-  afterEach(() => {
-    auth.logout();
-    localStorage.removeItem('fundrise_session');
-  });
+    it('should deny access to Backers', async () => {
+      createSession('Backer');
 
-  function createSession(role: Role): void {
-    auth.saveSession({
-      id: 1,
-      fullName: 'Test User',
-      email: 'test@example.com',
-      role,
-      token: 'test-jwt-token',
-      expiresAt: new Date(Date.now() + 60000).toISOString(),
+      const harness = await RouterTestingHarness.create();
+
+      await harness.navigateByUrl(targetUrl);
+
+      expect(router.url).toBe('/campaigns');
+    });
+
+    it('should deny access to Campaign Owners', async () => {
+      createSession('CampaignOwner');
+
+      const harness = await RouterTestingHarness.create();
+
+      await harness.navigateByUrl(targetUrl);
+
+      expect(router.url).toBe('/campaigns');
+    });
+
+    it('should allow Admin users to access the page', async () => {
+      createSession('Admin');
+
+      const harness = await RouterTestingHarness.create();
+
+      await harness.navigateByUrl(targetUrl);
+
+      expect(router.url).toBe(targetUrl);
     });
   }
-
-  it('should redirect guests to login with the correct return URL', async () => {
-    const harness = await RouterTestingHarness.create();
-
-    await harness.navigateByUrl('/admin/campaigns');
-
-    expect(router.url).toBe('/login?returnUrl=%2Fadmin%2Fcampaigns');
-  });
-
-  it('should deny access to Backers', async () => {
-    createSession('Backer');
-
-    const harness = await RouterTestingHarness.create();
-
-    await harness.navigateByUrl('/admin/campaigns');
-
-    expect(router.url).toBe('/campaigns');
-  });
-
-  it('should deny access to Campaign Owners', async () => {
-    createSession('CampaignOwner');
-
-    const harness = await RouterTestingHarness.create();
-
-    await harness.navigateByUrl('/admin/campaigns');
-
-    expect(router.url).toBe('/campaigns');
-  });
-
-  it('should allow Admin users to access Live Campaigns', async () => {
-    createSession('Admin');
-
-    const harness = await RouterTestingHarness.create();
-
-    await harness.navigateByUrl('/admin/campaigns');
-
-    expect(router.url).toBe('/admin/campaigns');
-  });
-});
+);

@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.admin-users th {
+  white-space: nowrap;
+}
+
+.admin-users td {
+  vertical-align: middle;
+}
+
+.admin-users .user-name {
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.admin-users .user-email {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+
+.role-badge {
+  font-weight: 600;
+  padding: 0.45rem 0.7rem;
+}
+
+.role-admin {
+  background-color: #eee7ff;
+  color: #5925a5;
+}
+
+.role-owner {
+  background-color: #d1e7dd;
+  color: #146c43;
+}
+
+.role-backer {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .admin-users .card-body {
+    padding: 1rem;
+  }
+}
