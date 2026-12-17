@@ -364,4 +364,56 @@ describe('BackCampaignPanel', () => {
     expect(component.redirecting()).toBe(false);
     expect(component.submitting()).toBe(false);
   });
+  it('should disable the payment button while refreshing', () => {
+  createPledge.mockReturnValue(
+    throwError(() => new HttpErrorResponse({
+      status: 409,
+      error: { detail: 'Reward tier is full.' },
+    }))
+  );
+
+  component.form.controls.amount.setValue(50);
+  component.submit();
+
+  fixture.detectChanges();
+
+  const button = fixture.nativeElement.querySelector(
+    'button[type="submit"]'
+  ) as HTMLButtonElement;
+
+  expect(button.disabled).toBe(true);
+  expect(component.needsRefresh()).toBe(true);
+});
+
+it('should preserve the amount and error after receiving refreshed campaign details', () => {
+  createPledge.mockReturnValue(
+    throwError(() => new HttpErrorResponse({
+      status: 409,
+      error: { detail: 'Reward tier is full.' },
+    }))
+  );
+
+  component.form.controls.amount.setValue(50);
+  component.form.controls.rewardTierId.setValue(10);
+  component.submit();
+
+  fixture.componentRef.setInput('campaign', {
+    ...campaign,
+    rewardTiers: campaign.rewardTiers.map(tier =>
+      tier.id === 10
+        ? { ...tier, placesLeft: 0, claimedCount: 10 }
+        : tier
+    ),
+  });
+
+  fixture.detectChanges();
+
+  expect(component.needsRefresh()).toBe(false);
+  expect(component.form.controls.amount.value).toBe(50);
+  expect(component.errorMessage()).toBe('Reward tier is full.');
+
+  component.submit();
+
+  expect(createPledge).toHaveBeenCalledTimes(1);
+});
 });

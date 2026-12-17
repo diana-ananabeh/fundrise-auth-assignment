@@ -1,5 +1,4 @@
-
-import { CurrencyPipe } from '@angular/common';
+﻿import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -36,6 +35,7 @@ import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progres
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
 import { CampaignUpdatesComponent } from '../../../social/components/campaign-updates/campaign-updates.component';
+import { BackCampaignPanel } from '../../../pledges/components/back-campaign-panel/back-campaign-panel';
 import { CampaignService } from '../../services/campaign.service';
 
 type PageState =
@@ -56,7 +56,7 @@ type PageState =
  * - Public visitors can view public campaign statuses.
  * - Owners and Admins can view non-public campaign details.
  *
- * Integration seams:
+ * Integrations:
  * - FE-25 / FR-16: Back / pledge panel.
  * - FE-22: Follow campaign integration.
  * - FE-23: Post-update form.
@@ -71,6 +71,7 @@ type PageState =
     StateMessageComponent,
     StatusBadgeComponent,
     CampaignUpdatesComponent,
+    BackCampaignPanel,
   ],
   templateUrl: './campaign-details.html',
   styleUrl: './campaign-details.css',
@@ -199,18 +200,27 @@ export class CampaignDetailsPage {
         switchMap((raw) => {
           const id = raw ? Number(raw) : NaN;
 
-          // Clear the previous campaign state before loading another one.
-          this.campaign.set(null);
-          this.decisionReason.set(null);
+          // Preserve the current panel when refreshing the same campaign.
+          const preserveCampaign =
+            this.state() === 'ready' &&
+            this.campaign()?.id === id;
+
+          if (!preserveCampaign) {
+            this.campaign.set(null);
+            this.decisionReason.set(null);
+            this.coverImageFailed.set(false);
+          }
+
           this.errorDetail.set('');
-          this.coverImageFailed.set(false);
 
           if (!Number.isInteger(id) || id <= 0) {
             this.state.set('not-found');
             return EMPTY;
           }
 
-          this.state.set('loading');
+          if (!preserveCampaign) {
+            this.state.set('loading');
+          }
 
           return this.campaigns.getDetails(id).pipe(
             switchMap((details) => {

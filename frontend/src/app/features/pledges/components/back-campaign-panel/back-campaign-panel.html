@@ -27,7 +27,6 @@
     </div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="submit()">
-
       <div class="mb-3">
         <label for="rewardTier" class="form-label">
           Reward tier (optional)
@@ -120,13 +119,20 @@
         </div>
       }
 
+      @if (needsRefresh()) {
+        <div class="alert alert-info" role="status">
+          Refreshing campaign availability...
+        </div>
+      }
+
       <button
         type="submit"
         class="btn btn-success w-100"
         [disabled]="
           form.invalid ||
           submitting() ||
-          redirecting()
+          redirecting() ||
+          needsRefresh()
         "
       >
         @if (submitting() || redirecting()) {

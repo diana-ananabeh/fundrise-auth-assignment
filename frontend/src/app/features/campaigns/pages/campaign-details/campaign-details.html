@@ -174,12 +174,14 @@
               </div>
             </div>
 
-            <!--
-              FE-25 / FR-16 · Back / pledge panel seam
-              When FE-25 / FR-16 lands, mount the back/pledge panel here.
-              Hide for the campaign owner; require login for visitors.
-            -->
-            <!-- FE-25 / FR-16: back panel -->
+            <!-- FE-25 / FR-16: Back campaign panel -->
+            <div class="mt-4">
+              <app-back-campaign-panel
+                [campaign]="c"
+                (refreshRequested)="retry()"
+              />
+            </div>
+
           </div>
         </section>
 

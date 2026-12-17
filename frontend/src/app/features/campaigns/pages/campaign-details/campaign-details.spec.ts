@@ -1,3 +1,4 @@
+import { PledgesService } from '../../../pledges/services/pledges.service';
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -122,6 +123,12 @@ describe('CampaignDetailsPage', () => {
       imports: [CampaignDetailsPage],
       providers: [
         provideRouter([]),
+        {
+          provide: PledgesService,
+          useValue: {
+            createPledge: vi.fn(),
+          },
+        },
         {
           provide: CampaignService,
           useValue: campaignServiceMock,
@@ -472,4 +479,59 @@ describe('CampaignDetailsPage', () => {
 
     expect(component.coverImageFailed()).toBe(true);
   });
+  it('should preserve campaign details while refreshing', () => {
+  const pendingRequest = new Subject<CampaignDetailsResponse>();
+  const previousCampaign = component.campaign();
+
+  campaignServiceMock.getDetails.mockReturnValue(
+    pendingRequest.asObservable(),
+  );
+
+  component.retry();
+
+  expect(component.state()).toBe('ready');
+  expect(component.campaign()).toBe(previousCampaign);
+
+  pendingRequest.next(
+    createCampaign({ raisedAmount: 750 }),
+  );
+
+  expect(component.campaign()?.raisedAmount).toBe(750);
+  expect(component.state()).toBe('ready');
+});
+
+it('should cancel a pending refresh when navigating away', () => {
+  const pendingRequest = new Subject<CampaignDetailsResponse>();
+
+  campaignServiceMock.getDetails.mockReturnValue(
+    pendingRequest.asObservable(),
+  );
+
+  component.retry();
+
+  expect(pendingRequest.observed).toBe(true);
+
+  campaignServiceMock.getDetails.mockReturnValue(
+    of(createCampaign({ id: 2 })),
+  );
+
+  routeParams.next(convertToParamMap({ id: '2' }));
+
+  expect(pendingRequest.observed).toBe(false);
+  expect(component.campaign()?.id).toBe(2);
+});
+it('should handle a failed campaign refresh safely', () => {
+  campaignServiceMock.getDetails.mockReturnValue(
+    throwError(() => new HttpErrorResponse({
+      status: 500,
+      error: { detail: 'Refresh failed.' },
+    })),
+  );
+
+  component.retry();
+
+  expect(component.state()).toBe('error');
+  expect(component.campaign()).toBeNull();
+  expect(component.errorDetail()).toBe('Refresh failed.');
+});
 });
