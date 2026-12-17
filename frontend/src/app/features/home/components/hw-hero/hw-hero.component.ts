@@ -26,8 +26,13 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         </div>
 
         <div class="col-lg-6">
-          <div class="hw-hero-card rounded-4 p-4 p-md-5 text-white position-relative">
-            <div class="hw-floating-badge bg-white text-dark rounded-3 shadow-sm p-3 d-inline-flex align-items-center gap-3 mb-4">
+          <div class="hw-hero-media rounded-4 overflow-hidden position-relative shadow-sm">
+            <img
+              src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
+              alt="Community fundraising impact"
+              class="w-100 h-100 object-fit-cover"
+            />
+            <div class="hw-floating-badge bg-white text-dark rounded-3 shadow p-3 d-inline-flex align-items-center gap-3 position-absolute top-0 start-0 m-3">
               <span class="hw-badge-icon rounded-2 d-flex align-items-center justify-content-center text-white">
                 <i class="bi bi-heart-fill" aria-hidden="true"></i>
               </span>
@@ -36,10 +41,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
                 <small class="text-muted">Campaigns funded</small>
               </div>
             </div>
-            <h3 class="fw-bold mb-2">Every contribution is tracked</h3>
-            <p class="opacity-75 mb-0 small">
-              Follow campaign updates in real time and back causes with secure PayPal checkout.
-            </p>
           </div>
         </div>
       </div>
@@ -53,8 +54,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       text-underline-offset: 6px;
     }
 
-    .hw-hero-card {
-      background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+    .hw-hero-media {
+      height: 320px;
+      background-color: #e8f5e9;
     }
 
     .hw-badge-icon {
