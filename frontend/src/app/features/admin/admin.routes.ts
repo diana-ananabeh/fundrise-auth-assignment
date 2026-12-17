@@ -39,4 +39,13 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/jobs/jobs.component').then((m) => m.JobsComponent),
   },
+  {
+    path: 'categories',
+    pathMatch: 'full',
+    title: 'Categories | FundRise',
+    loadComponent: () =>
+      import('./pages/categories/categories.component').then(
+        (m) => m.CategoriesComponent,
+      ),
+  },
 ];

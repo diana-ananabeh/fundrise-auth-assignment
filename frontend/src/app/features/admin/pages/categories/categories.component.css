@@ -1,0 +1,15 @@
+:host-context(.concept-dashboard) .categories th {
+  white-space: nowrap;
+}
+
+:host-context(.concept-dashboard) .categories td {
+  vertical-align: middle;
+}
+
+:host-context(.concept-dashboard) .categories .form-control-sm {
+  max-width: 280px;
+}
+
+.categories .invalid-feedback {
+  font-size: 0.875rem;
+}

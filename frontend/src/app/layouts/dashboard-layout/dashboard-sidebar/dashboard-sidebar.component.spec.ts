@@ -135,7 +135,7 @@ describe('DashboardSidebarComponent', () => {
 
     const disabledLinks = fixture.nativeElement.querySelectorAll('[aria-disabled="true"]');
 
-    expect(disabledLinks.length).toBe(4);
+    expect(disabledLinks.length).toBe(3);
 
     for (const link of disabledLinks) {
       expect(link.hasAttribute('href')).toBe(false);
