@@ -1,4 +1,3 @@
-
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -11,17 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import {
-  EMPTY,
-  Observable,
-  Subject,
-  catchError,
-  map,
-  merge,
-  of,
-  switchMap,
-  tap,
-} from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, map, merge, of, switchMap, tap } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
 import { FollowButtonComponent } from '../../../social/components/follow-button/follow-button.component';
@@ -36,16 +25,11 @@ import type { CampaignStatus } from '../../../../core/models/campaign-status';
 import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
+import { BackCampaignPanel } from '../../../pledges/components/back-campaign-panel/back-campaign-panel';
 import { CampaignUpdatesComponent } from '../../../social/components/campaign-updates/campaign-updates.component';
 import { CampaignService } from '../../services/campaign.service';
 
-type PageState =
-  | 'loading'
-  | 'ready'
-  | 'not-found'
-  | 'unauthorized'
-  | 'forbidden'
-  | 'error';
+type PageState = 'loading' | 'ready' | 'not-found' | 'unauthorized' | 'forbidden' | 'error';
 
 /**
  * FE-16 / FR-12 — Campaign Details Page
@@ -57,14 +41,13 @@ type PageState =
  * - Public visitors can view public campaign statuses.
  * - Owners and Admins can view non-public campaign details.
  *
- * Integration seams:
+ * Integrations:
  * - FE-25 / FR-16: Back / pledge panel.
  * - FE-22: Follow campaign integration.
  * - FE-23: Post-update form.
  */
 @Component({
   selector: 'app-campaign-details',
-  standalone: true,
   imports: [
     CurrencyPipe,
     RouterLink,
@@ -73,6 +56,7 @@ type PageState =
     StatusBadgeComponent,
     FollowButtonComponent,
     CampaignUpdatesComponent,
+    BackCampaignPanel,
   ],
   templateUrl: './campaign-details.html',
   styleUrl: './campaign-details.css',
@@ -82,8 +66,9 @@ export class CampaignDetailsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly campaigns = inject(CampaignService);
   private readonly auth = inject(AuthService);
-  readonly currentUserId = computed(() => this.auth.session()?.id ?? null);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly currentUserId = computed(() => this.auth.session()?.id ?? null);
 
   // Retry requests are merged with route changes so switchMap
   // can cancel any previous in-flight request.
@@ -95,10 +80,12 @@ export class CampaignDetailsPage {
   readonly errorDetail = signal<string>('');
   readonly coverImageFailed = signal(false);
 
+  // Keep refresh state separate from the initial page loading state.
+  readonly refreshing = signal(false);
+  readonly refreshError = signal('');
+
   // Resolve relative API image paths into browser-safe URLs.
-  readonly coverUrl = computed(() =>
-    resolveApiAssetUrl(this.campaign()?.coverImageUrl ?? null)
-  );
+  readonly coverUrl = computed(() => resolveApiAssetUrl(this.campaign()?.coverImageUrl ?? null));
 
   // Ownership is checked against the authenticated session.
   readonly isOwner = computed(() => {
@@ -114,9 +101,7 @@ export class CampaignDetailsPage {
 
   readonly isAdmin = computed(() => this.auth.role() === 'Admin');
 
-  readonly isOwnerOrAdmin = computed(
-    () => this.isOwner() || this.isAdmin()
-  );
+  readonly isOwnerOrAdmin = computed(() => this.isOwner() || this.isAdmin());
 
   readonly showStatusBanner = computed(() => {
     const status = this.campaign()?.status;
@@ -190,49 +175,74 @@ export class CampaignDetailsPage {
     // Listen to both route changes and retry requests.
     // switchMap ensures that stale requests cannot update the page.
     merge(
-      this.route.paramMap.pipe(
-        map((params) => params.get('id'))
-      ),
-      this.retryRequests.pipe(
-        map(() => this.route.snapshot.paramMap.get('id'))
-      )
+      this.route.paramMap.pipe(map((params) => params.get('id'))),
+      this.retryRequests.pipe(map(() => this.route.snapshot.paramMap.get('id'))),
     )
       .pipe(
         switchMap((raw) => {
           const id = raw ? Number(raw) : NaN;
 
-          // Clear the previous campaign state before loading another one.
-          this.campaign.set(null);
-          this.decisionReason.set(null);
+          // Preserve the current panel and its form when refreshing
+          // the same campaign.
+          const preserveCampaign = this.state() === 'ready' && this.campaign()?.id === id;
+
+          this.refreshing.set(preserveCampaign);
+          this.refreshError.set('');
+
+          if (!preserveCampaign) {
+            this.campaign.set(null);
+            this.decisionReason.set(null);
+            this.coverImageFailed.set(false);
+          }
+
           this.errorDetail.set('');
-          this.coverImageFailed.set(false);
 
           if (!Number.isInteger(id) || id <= 0) {
             this.state.set('not-found');
+            this.refreshing.set(false);
             return EMPTY;
           }
 
-          this.state.set('loading');
+          if (!preserveCampaign) {
+            this.state.set('loading');
+          }
 
           return this.campaigns.getDetails(id).pipe(
             switchMap((details) => {
               this.campaign.set(details);
               this.state.set('ready');
+              this.refreshing.set(false);
+              this.refreshError.set('');
 
               // Load the private decision reason only when permitted.
               return this.loadDecisionReason(details).pipe(
                 tap((reason) => {
                   this.decisionReason.set(reason);
-                })
+                }),
               );
             }),
             catchError((err: unknown) => {
+              this.refreshing.set(false);
+
+              const transientError =
+                !(err instanceof HttpErrorResponse) || err.status === 0 || err.status >= 500;
+
+              // A temporary refresh failure must not destroy the
+              // existing campaign panel or wipe the user's form.
+              if (preserveCampaign && transientError) {
+                this.refreshError.set('Unable to refresh campaign availability. Please try again.');
+
+                return EMPTY;
+              }
+
+              // Preserve the original access and not-found handling
+              // when the campaign is no longer accessible.
               this.handleDetailsError(err);
               return EMPTY;
-            })
+            }),
           );
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }
@@ -262,10 +272,7 @@ export class CampaignDetailsPage {
   }
 
   isTierFull(tier: CampaignDetailsTierResponse): boolean {
-    return (
-      tier.limit != null &&
-      (tier.placesLeft == null || tier.placesLeft <= 0)
-    );
+    return tier.limit != null && (tier.placesLeft == null || tier.placesLeft <= 0);
   }
 
   updateImageUrl(update: CampaignUpdateResponse): string | null {
@@ -285,7 +292,7 @@ export class CampaignDetailsPage {
       if (err.status === 401) {
         this.state.set('unauthorized');
         this.errorDetail.set(
-          'This campaign is not public. Please sign in if you are the owner or an administrator.'
+          'This campaign is not public. Please sign in if you are the owner or an administrator.',
         );
         return;
       }
@@ -293,17 +300,16 @@ export class CampaignDetailsPage {
       if (err.status === 403) {
         this.state.set('forbidden');
         this.errorDetail.set(
-          'You do not have permission to view this campaign. Only the owner and administrators can open non-public campaigns.'
+          'You do not have permission to view this campaign. Only the owner and administrators can open non-public campaigns.',
         );
         return;
       }
     }
 
     const parsed = parseProblemDetails(err);
+
     this.state.set('error');
-    this.errorDetail.set(
-      parsed.detail || 'We could not load this campaign.'
-    );
+    this.errorDetail.set(parsed.detail || 'We could not load this campaign.');
   }
 
   /**
@@ -311,12 +317,8 @@ export class CampaignDetailsPage {
    * The request is part of the route loading flow, so switchMap cancels it
    * when the route changes or retry is triggered.
    */
-  private loadDecisionReason(
-    details: CampaignDetailsResponse
-  ): Observable<string | null> {
-    const needsReason =
-      details.status === 'Rejected' ||
-      details.status === 'Cancelled';
+  private loadDecisionReason(details: CampaignDetailsResponse): Observable<string | null> {
+    const needsReason = details.status === 'Rejected' || details.status === 'Cancelled';
 
     if (!needsReason) {
       return of(null);
@@ -337,7 +339,7 @@ export class CampaignDetailsPage {
 
     return this.campaigns.getById(details.id).pipe(
       map((entity) => entity?.decisionReason ?? null),
-      catchError(() => of(null))
+      catchError(() => of(null)),
     );
   }
 }
