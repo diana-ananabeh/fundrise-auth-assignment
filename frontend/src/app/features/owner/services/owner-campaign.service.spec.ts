@@ -71,4 +71,54 @@ describe('OwnerCampaignService', () => {
 
     req.flush({});
   });
+
+  describe('FE-19 my campaigns, submit and resubmit', () => {
+    it('GETs /campaigns/mine with the page and page size', () => {
+      let result: unknown;
+      service.getMine(2, 10).subscribe((r) => (result = r));
+
+      const req = httpMock.expectOne(
+        (r) => r.url === `${apiUrl}/mine` && r.method === 'GET'
+      );
+
+      expect(req.request.params.get('page')).toBe('2');
+      expect(req.request.params.get('pageSize')).toBe('10');
+      expect(req.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+
+      req.flush({ items: [], totalCount: 0, page: 2, pageSize: 10, totalPages: 0 });
+      expect(result).toEqual({ items: [], totalCount: 0, page: 2, pageSize: 10, totalPages: 0 });
+    });
+
+    it('defaults to page 1 with 10 items', () => {
+      service.getMine().subscribe();
+
+      const req = httpMock.expectOne((r) => r.url === `${apiUrl}/mine`);
+
+      expect(req.request.params.get('page')).toBe('1');
+      expect(req.request.params.get('pageSize')).toBe('10');
+      req.flush({ items: [] });
+    });
+
+    it('POSTs /campaigns/{id}/submit without a body', () => {
+      service.submit(42).subscribe();
+
+      const req = httpMock.expectOne(`${apiUrl}/42/submit`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toBeNull();
+      expect(req.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+      req.flush({ id: 42, status: 'PendingReview' });
+    });
+
+    it('POSTs /campaigns/{id}/resubmit without a body', () => {
+      service.resubmit(42).subscribe();
+
+      const req = httpMock.expectOne(`${apiUrl}/42/resubmit`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toBeNull();
+      expect(req.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+      req.flush({ id: 42, status: 'PendingReview' });
+    });
+  });
 });
