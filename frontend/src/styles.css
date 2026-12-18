@@ -136,3 +136,9 @@
   color: #f3f4f6 !important;
   border-color: #334155 !important;
 }
+
+[data-bs-theme='dark'] .hw-public label,
+[data-bs-theme='dark'] .login-card label,
+[data-bs-theme='dark'] .register-card label {
+  color: #e2e8f0 !important;
+}
