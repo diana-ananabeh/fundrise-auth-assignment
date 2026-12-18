@@ -61,7 +61,7 @@
               id="cl-search"
               type="search"
               class="form-control border-start-0"
-              placeholder="e.g. water, school…"
+              [placeholder]="i18n.lang() === 'ar' ? 'مثال: مياه، مدرسة…' : 'e.g. water, school…'"
               [ngModel]="searchDraft"
               (ngModelChange)="onSearchInput($event)"
               autocomplete="off"
@@ -80,7 +80,7 @@
             [ngModel]="status() ?? ''"
             (ngModelChange)="onStatusChange($event)"
           >
-            <option value="">All statuses</option>
+            <option value="">{{ i18n.lang() === 'ar' ? 'كل الحالات' : 'All statuses' }}</option>
             @for (s of statusOptions; track s) {
               <option [value]="s">{{ s }}</option>
             }
@@ -90,7 +90,7 @@
         <!-- Sort -->
         <div class="col-6 col-md-4 col-lg-2">
           <label class="form-label small fw-semibold mb-1" for="cl-sort">
-            Sort by
+            {{ i18n.lang() === 'ar' ? 'ترتيب حسب' : 'Sort by' }}
           </label>
           <select
             id="cl-sort"
