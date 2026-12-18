@@ -99,7 +99,9 @@
             (ngModelChange)="onSortChange($event)"
           >
             @for (s of sortOptions; track s) {
-              <option [value]="s">{{ sortLabels[s] }}</option>
+              <option [value]="s">
+                {{ i18n.lang() === 'ar' ? (s === 'newest' ? 'الأحدث' : s === 'mostFunded' ? 'الأكثر تمويلاً' : s === 'endingSoon' ? 'تنتهي قريباً' : sortLabels[s]) : sortLabels[s] }}
+              </option>
             }
           </select>
         </div>
