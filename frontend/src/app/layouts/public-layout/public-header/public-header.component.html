@@ -83,10 +83,10 @@
         </li>
       } @else {
         <li class="nav-item">
-          <a class="nav-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Login</a>
+          <a class="nav-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('login') }}</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/register" routerLinkActive="active" (click)="closeMenu()">Register</a>
+          <a class="nav-link" routerLink="/register" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('register') }}</a>
         </li>
         <li class="nav-item ms-2">
           <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">

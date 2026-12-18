@@ -142,3 +142,8 @@
 [data-bs-theme='dark'] .register-card label {
   color: #e2e8f0 !important;
 }
+
+[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link.active {
+  background-color: transparent !important;
+  color: #4caf50 !important;
+}
