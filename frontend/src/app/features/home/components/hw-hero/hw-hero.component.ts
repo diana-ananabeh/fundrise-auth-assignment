@@ -34,7 +34,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal } 
             />
             <div class="hw-floating-badge bg-white text-dark rounded-3 shadow p-3 d-inline-flex align-items-center gap-3 position-absolute top-0 start-0 m-3">
               <span class="hw-badge-icon rounded-2 d-flex align-items-center justify-content-center text-white">
-                <i class="bi bi-heart-fill" aria-hidden="true"></i>
+                <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
               </span>
               <div>
                 <div class="fw-bold lh-1">{{ fundedCount().toLocaleString() }}</div>
@@ -63,6 +63,20 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal } 
       width: 38px;
       height: 38px;
       background-color: #2e7d32;
+    }
+
+    .hw-floating-badge {
+      animation: hwFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes hwFloat {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
