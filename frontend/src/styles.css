@@ -89,3 +89,21 @@
   background-color: #1e293b;
   color: #f3f4f6;
 }
+
+[data-bs-theme='dark'] .hw-public .navbar-hw {
+  background-color: #0f172a !important;
+  border-bottom: 1px solid #334155;
+}
+
+[data-bs-theme='dark'] .hw-public .navbar-hw .hw-logo,
+[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link {
+  color: #f3f4f6 !important;
+}
+
+[data-bs-theme='dark'] .hw-public .table,
+[data-bs-theme='dark'] .hw-public .table thead th,
+[data-bs-theme='dark'] .hw-public .table tbody td {
+  background-color: #1e293b !important;
+  color: #f3f4f6 !important;
+  border-color: #334155 !important;
+}
