@@ -11,17 +11,25 @@ import {
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CampaignResponse } from '../../../../core/models/campaign.models';
+import type {
+  CampaignDetailsResponse,
+  CampaignResponse,
+} from '../../../../core/models/campaign.models';
 import type { CategoryResponse } from '../../../../core/models/category.models';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { CampaignService } from '../../../campaigns/services/campaign.service';
 import { CategoryService } from '../../../campaigns/services/category.service';
 import { OwnerCampaignService } from '../../services/owner-campaign.service';
+import { OwnerRewardTierService } from '../../services/owner-reward-tier.service';
 import { CampaignFormPage } from './campaign-form';
 
 describe('CampaignFormPage', () => {
   let fixture: ComponentFixture<CampaignFormPage>;
   let component: CampaignFormPage;
   let routeParams: BehaviorSubject<ParamMap>;
+
+  const campaignServiceMock = { getDetails: vi.fn() };
+  const tierServiceMock = { create: vi.fn(), update: vi.fn(), delete: vi.fn() };
 
   const ownerServiceMock = {
     getById: vi.fn(),
@@ -70,6 +78,14 @@ describe('CampaignFormPage', () => {
     params: Record<string, string> = {},
     getByIdResult?: Observable<CampaignResponse>
   ): Promise<void> {
+    campaignServiceMock.getDetails.mockReset();
+    campaignServiceMock.getDetails.mockReturnValue(
+      of({
+        id: 42,
+        status: 'Draft',
+        rewardTiers: [],
+      } as unknown as CampaignDetailsResponse)
+    );
     routeParams = new BehaviorSubject<ParamMap>(convertToParamMap(params));
     ownerServiceMock.getById.mockReset();
     ownerServiceMock.create.mockReset();
@@ -111,6 +127,9 @@ describe('CampaignFormPage', () => {
         { provide: OwnerCampaignService, useValue: ownerServiceMock },
         { provide: CategoryService, useValue: categoryServiceMock },
         { provide: ToastService, useValue: toastMock },
+        // FE-18 reward tiers manager mounted on the edit page
+        { provide: CampaignService, useValue: campaignServiceMock },
+        { provide: OwnerRewardTierService, useValue: tierServiceMock },
       ],
     }).compileComponents();
 
@@ -808,5 +827,41 @@ describe('CampaignFormPage', () => {
     expect(component.mode()).toBe('create');
     expect(component.form.controls.goal.value).toBe('');
     expect(component.coverUrl()).toBeNull();
+  });
+
+  describe('FE-18 reward tiers manager integration', () => {
+    it('mounts the reward tiers manager on edit with the campaign id', async () => {
+      await setup({ id: '42' });
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const slot = host.querySelector('#reward-tiers-slot');
+
+      expect(slot).not.toBeNull();
+      expect(slot?.getAttribute('data-campaign-id')).toBe('42');
+      expect(slot?.querySelector('app-reward-tiers-manager')).not.toBeNull();
+      expect(campaignServiceMock.getDetails).toHaveBeenCalledWith(42, {
+        skipErrorToast: true,
+      });
+    });
+
+    it('does not mount the manager on the create form', async () => {
+      await setup();
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('app-reward-tiers-manager')).toBeNull();
+      expect(campaignServiceMock.getDetails).not.toHaveBeenCalled();
+    });
+
+    it('still mounts the manager (read-only is decided by the API status) for a non-editable campaign', async () => {
+      await setup({ id: '42' }, of(campaign({ id: 42, status: 'Live' })));
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('app-reward-tiers-manager')).not.toBeNull();
+    });
   });
 });
