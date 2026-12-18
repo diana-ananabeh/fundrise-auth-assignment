@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.owner-dashboard {
+  min-width: 0;
+}
+
+.campaign-selector {
+  width: 100%;
+  max-width: 480px;
+}
+
+.campaign-selector .form-select {
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.campaign-title {
+  overflow-wrap: anywhere;
+}
+
+.card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.card-body {
+  min-width: 0;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+  .campaign-selector {
+    max-width: 100%;
+  }
+}
