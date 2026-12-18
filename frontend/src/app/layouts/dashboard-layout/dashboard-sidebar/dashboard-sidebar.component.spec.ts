@@ -135,7 +135,7 @@ describe('DashboardSidebarComponent', () => {
 
     const disabledLinks = fixture.nativeElement.querySelectorAll('[aria-disabled="true"]');
 
-    expect(disabledLinks.length).toBe(2);
+    expect(disabledLinks.length).toBe(1);
     const manageUsersLink = fixture.nativeElement.querySelector('a[href="/admin/users"]');
     expect(manageUsersLink).not.toBeNull();
     expect(manageUsersLink.textContent).toContain('Manage Users');
@@ -247,6 +247,29 @@ describe('DashboardSidebarComponent', () => {
       await fixture.whenStable();
 
       expect(fixture.nativeElement.querySelector('a[href="/admin/campaigns"]')).toBeNull();
+    }
+  });
+  it('should display the Audit Log link for admins', async () => {
+    role.set('Admin');
+    await fixture.whenStable();
+
+    const link = fixture.nativeElement.querySelector(
+      'a[href="/admin/audit-logs"]',
+    );
+
+    expect(link).not.toBeNull();
+    expect(link.textContent).toContain('Audit Log');
+    expect(link.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('should hide the Audit Log link from non-admin users', async () => {
+    for (const currentRole of ['Backer', 'CampaignOwner', null] as const) {
+      role.set(currentRole);
+      await fixture.whenStable();
+
+      expect(
+        fixture.nativeElement.querySelector('a[href="/admin/audit-logs"]'),
+      ).toBeNull();
     }
   });
 });

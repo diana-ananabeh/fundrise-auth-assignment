@@ -55,4 +55,13 @@ export const ADMIN_ROUTES: Routes = [
         (m) => m.CategoriesComponent,
       ),
   },
+  {
+    path: 'audit-logs',
+    pathMatch: 'full',
+    title: 'Audit Log | FundRise',
+    loadComponent: () =>
+      import('./pages/audit-logs/audit-logs').then(
+        (m) => m.AuditLogs,
+      ),
+  },
 ];
