@@ -15,7 +15,7 @@ import { ADMIN_ROUTES } from './admin.routes';
 })
 class TestPage {}
 
-describe.each(['campaigns', 'users', 'jobs', 'dashboard'])(
+describe.each(['campaigns', 'users', 'jobs', 'dashboard', 'audit-logs'])(
   'Admin %s route guards',
   (routePath) => {
     let auth: AuthService;
