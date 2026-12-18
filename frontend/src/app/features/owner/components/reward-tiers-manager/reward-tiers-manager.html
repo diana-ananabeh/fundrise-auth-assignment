@@ -1,0 +1,278 @@
+<!-- FE-18 · FR-09 Reward tiers manager (Hopewell look, shown under the FE-17 form) -->
+
+@if (loadState() === 'loading') {
+  <app-state-message
+    variant="loading"
+    title="Loading reward tiers"
+    message="Please wait while we load the reward tiers."
+  />
+}
+
+@if (loadState() === 'not-found') {
+  <app-state-message
+    variant="empty"
+    title="Campaign not found"
+    [message]="loadError()"
+  />
+}
+
+@if (loadState() === 'forbidden') {
+  <app-state-message
+    variant="error"
+    title="Access denied"
+    [message]="loadError()"
+  />
+}
+
+@if (loadState() === 'error') {
+  <app-state-message
+    variant="error"
+    title="Could not load reward tiers"
+    [message]="loadError()"
+    [showRetry]="true"
+    (retry)="retryLoad()"
+  />
+}
+
+@if (loadState() === 'ready') {
+  <section class="rt-card" aria-labelledby="rt-heading">
+    <div class="p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h2 id="rt-heading" class="h5 mb-0">Reward tiers</h2>
+          <span
+            class="rt-count"
+            [class.rt-count--full]="atLimit()"
+            role="status"
+            data-testid="tier-count"
+            >{{ tierCount() }}/{{ maxTiers }}</span
+          >
+          @if (refreshing()) {
+            <span class="spinner-border spinner-border-sm text-secondary" role="status">
+              <span class="visually-hidden">Refreshing reward tiers</span>
+            </span>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          data-testid="add-tier"
+          [disabled]="!canAdd()"
+          (click)="openCreate()"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+          Add reward tier
+        </button>
+      </div>
+
+      @if (!editable()) {
+        <div class="alert alert-info" role="status" data-testid="read-only-note">
+          Reward tiers cannot be changed while the campaign status is
+          <strong>{{ campaignStatus() }}</strong>. Only Draft and Rejected campaigns can be edited.
+        </div>
+      } @else if (atLimit()) {
+        <p class="text-muted small mb-3" data-testid="limit-note">
+          A campaign can have at most {{ maxTiers }} reward tiers. Delete a tier to add another.
+        </p>
+      }
+
+      @if (listError(); as message) {
+        <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert" data-testid="list-error">
+          <span class="flex-grow-1">{{ message }}</span>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryRefresh()">
+            Retry
+          </button>
+        </div>
+      }
+
+      @if (editor()?.kind === 'create') {
+        <ng-container *ngTemplateOutlet="editorForm" />
+      }
+
+      @if (tiers().length === 0 && editor() === null) {
+        <app-state-message
+          variant="empty"
+          title="No reward tiers yet"
+          message="Reward tiers give backers something in return for a pledge. Add your first tier to get started."
+        />
+      }
+
+      <ul class="rt-list" aria-label="Reward tiers">
+        @for (tier of tiers(); track tier.id) {
+          <li class="rt-item" [attr.data-tier-id]="tier.id">
+            @if (isEditing(tier)) {
+              <ng-container *ngTemplateOutlet="editorForm" />
+            } @else {
+              <div class="d-flex flex-wrap justify-content-between gap-2">
+                <div class="flex-grow-1">
+                  <h3 class="rt-item__title">{{ tier.title }}</h3>
+                  @if (tier.description) {
+                    <p class="rt-item__description">{{ tier.description }}</p>
+                  }
+                  <ul class="rt-meta">
+                    <li>
+                      Minimum amount:
+                      <strong data-testid="tier-min-amount">{{ tier.minAmount | currency: 'USD' }}</strong>
+                    </li>
+                    <li>
+                      <span class="rt-claimed" data-testid="tier-claimed">{{ tier.claimedCount }} claimed</span>
+                    </li>
+                    <li data-testid="tier-limit">
+                      @if (tier.limit === null) {
+                        Maximum claims: <strong>Unlimited</strong>
+                      } @else {
+                        Maximum claims: <strong>{{ tier.limit }}</strong>
+                        @if (tier.placesLeft !== null) {
+                          ({{ tier.placesLeft }} left)
+                        }
+                      }
+                    </li>
+                  </ul>
+                </div>
+
+                @if (editable()) {
+                  <div class="rt-item__actions d-flex align-items-start gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      data-testid="edit-tier"
+                      [attr.aria-label]="'Edit ' + tier.title"
+                      [disabled]="busy() || editor() !== null"
+                      (click)="openEdit(tier)"
+                    >
+                      <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      data-testid="delete-tier"
+                      [attr.aria-label]="'Delete ' + tier.title"
+                      [disabled]="busy()"
+                      (click)="requestDelete(tier)"
+                    >
+                      <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                      Delete
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <app-confirm-dialog
+    [open]="deleteTarget() !== null"
+    title="Delete reward tier"
+    [message]="deleteMessage()"
+    confirmText="Delete tier"
+    [busy]="deleting()"
+    [errorMessage]="deleteError() || null"
+    [closeOnConfirm]="false"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}
+
+<ng-template #editorForm>
+  <form class="rt-editor mb-3" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <h3 class="h6 mb-3">{{ editorTitle() }}</h3>
+
+    @if (formError()) {
+      <div class="alert alert-danger" role="alert" data-testid="form-error">{{ formError() }}</div>
+    }
+
+    <fieldset [disabled]="saving()">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="rt-title">Title</label>
+          <input
+            id="rt-title"
+            type="text"
+            class="form-control"
+            formControlName="title"
+            maxlength="150"
+            autocomplete="off"
+            [class.is-invalid]="controlInvalid('title')"
+          />
+          @if (controlInvalid('title')) {
+            <div class="invalid-feedback">{{ controlError('title') }}</div>
+          }
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="rt-description">
+            Description <span class="text-muted fw-normal">(optional)</span>
+          </label>
+          <textarea
+            id="rt-description"
+            class="form-control"
+            formControlName="description"
+            rows="3"
+            maxlength="1000"
+            [class.is-invalid]="controlInvalid('description')"
+          ></textarea>
+          @if (controlInvalid('description')) {
+            <div class="invalid-feedback">{{ controlError('description') }}</div>
+          }
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="rt-min-amount">Minimum amount (USD)</label>
+          <input
+            id="rt-min-amount"
+            type="text"
+            inputmode="decimal"
+            class="form-control"
+            formControlName="minAmount"
+            placeholder="0.00"
+            autocomplete="off"
+            [class.is-invalid]="controlInvalid('minAmount')"
+          />
+          @if (controlInvalid('minAmount')) {
+            <div class="invalid-feedback">{{ controlError('minAmount') }}</div>
+          }
+          <div class="form-text">Greater than zero. Up to 2 decimals.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="rt-limit">
+            Maximum claims <span class="text-muted fw-normal">(optional)</span>
+          </label>
+          <input
+            id="rt-limit"
+            type="text"
+            inputmode="numeric"
+            class="form-control"
+            formControlName="limit"
+            placeholder="Unlimited"
+            autocomplete="off"
+            [class.is-invalid]="controlInvalid('limit')"
+          />
+          @if (controlInvalid('limit')) {
+            <div class="invalid-feedback">{{ controlError('limit') }}</div>
+          }
+          <div class="form-text">Leave blank for unlimited, or enter a whole number of 1 or more.</div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="submit" class="btn btn-primary btn-sm" data-testid="save-tier" [disabled]="saving() || form.invalid">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+            Saving…
+          } @else {
+            Save tier
+          }
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-testid="cancel-tier" (click)="cancelEditor()">
+          Cancel
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</ng-template>
