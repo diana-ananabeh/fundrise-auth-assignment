@@ -1,0 +1,315 @@
+<!-- FE-19 / FR-10 · My campaigns (Concept dashboard) -->
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="h5 mb-0">My campaigns</h3>
+  <div class="d-flex gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      data-testid="refresh"
+      [disabled]="table() === 'loading' || refreshing() || busyId() !== null"
+      (click)="load('refresh')"
+    >
+      <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+      Refresh
+    </button>
+    <a routerLink="/owner/campaigns/new" class="btn btn-primary btn-sm" data-testid="new-campaign">
+      <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+      New campaign
+    </a>
+  </div>
+</div>
+
+@if (feedback(); as note) {
+  <div
+    class="alert alert-dismissible"
+    role="alert"
+    data-testid="feedback"
+    [class.alert-warning]="note.kind === 'warning'"
+    [class.alert-danger]="note.kind === 'danger'"
+  >
+    <strong class="d-block">{{ note.title }}</strong>
+    <span data-testid="feedback-message">{{ note.message }}</span>
+    @if (note.details.length > 0) {
+      <ul class="mb-0 mt-2" data-testid="feedback-details">
+        @for (detail of note.details; track $index) {
+          <li>{{ detail }}</li>
+        }
+      </ul>
+    }
+    @if (note.kind === 'warning') {
+      <span class="d-block small mt-1">The list was refreshed with the latest status.</span>
+    }
+    <button type="button" class="btn-close" aria-label="Dismiss" data-testid="dismiss-feedback" (click)="dismissFeedback()"></button>
+  </div>
+}
+
+@switch (table()) {
+  @case ('loading') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <app-state-message
+        variant="loading"
+        title="Loading your campaigns"
+        message="Please wait while we load your campaigns."
+      />
+    </div>
+  }
+
+  @case ('error') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <app-state-message
+        variant="error"
+        title="Could not load your campaigns"
+        [message]="error() ?? ''"
+        [showRetry]="true"
+        retryText="Try again"
+        (retry)="load('initial')"
+      />
+    </div>
+  }
+
+  @case ('empty') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <app-state-message
+        variant="empty"
+        title="No campaigns yet"
+        message="You have not created a campaign. Create your first one to start raising funds."
+      />
+      <div class="text-center pb-4">
+        <a routerLink="/owner/campaigns/new" class="btn btn-primary btn-sm" data-testid="empty-create">
+          <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+          Create a campaign
+        </a>
+      </div>
+    </div>
+  }
+
+  @case ('ready') {
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" aria-label="My campaigns">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Campaign</th>
+              <th scope="col">Status</th>
+              <th scope="col">Goal</th>
+              <th scope="col">Dates</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of items(); track c.id) {
+              <tr
+                class="mc-row"
+                [class.mc-row--busy]="isLocked(c)"
+                [attr.data-campaign-id]="c.id"
+                [attr.aria-busy]="isLocked(c) ? 'true' : null"
+              >
+                <td>
+                  <a [routerLink]="['/campaigns', c.id]" class="mc-title" data-testid="campaign-title">{{ c.title }}</a>
+                  @if (c.summary) {
+                    <p class="mc-summary">{{ c.summary }}</p>
+                  }
+                </td>
+
+                <td>
+                  <app-status-badge [status]="c.status" />
+
+                  @switch (c.status) {
+                    @case ('Rejected') {
+                      <div class="mc-reason" data-testid="decision-reason">
+                        <span class="mc-reason__label">Rejection reason</span>
+                        @if (c.decisionReason) {
+                          {{ c.decisionReason }}
+                        } @else {
+                          <span class="mc-reason--empty">No reason was provided.</span>
+                        }
+                      </div>
+                    }
+                    @case ('Cancelled') {
+                      <div class="mc-reason mc-reason--cancelled" data-testid="decision-reason">
+                        <span class="mc-reason__label">Cancellation reason</span>
+                        @if (c.decisionReason) {
+                          {{ c.decisionReason }}
+                        } @else {
+                          <span class="mc-reason--empty">No reason was provided.</span>
+                        }
+                      </div>
+                    }
+                  }
+                </td>
+
+                <td class="fw-medium">{{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}</td>
+
+                <td class="small text-muted">
+                  <div>Created {{ c.createdAt | date: 'mediumDate' }}</div>
+                  @if (c.submittedAt) {
+                    <div>Submitted {{ c.submittedAt | date: 'mediumDate' }}</div>
+                  }
+                  @if (c.endDate) {
+                    <div>Ends {{ c.endDate | date: 'mediumDate' }}</div>
+                  }
+                </td>
+
+                <td class="text-end">
+                  <div class="mc-actions d-inline-flex flex-wrap justify-content-end gap-2" role="group" [attr.aria-label]="'Actions for ' + c.title">
+                    @switch (c.status) {
+                      @case ('Draft') {
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="edit"
+                          [routerLink]="['/owner/campaigns', c.id, 'edit']"
+                          [class.disabled]="isLocked(c)"
+                          [attr.aria-disabled]="isLocked(c) ? 'true' : null"
+                          [attr.tabindex]="isLocked(c) ? -1 : null"
+                        >
+                          <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit
+                        </a>
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="tiers"
+                          [routerLink]="['/owner/campaigns', c.id, 'edit']"
+                          fragment="reward-tiers-slot"
+                          [class.disabled]="isLocked(c)"
+                          [attr.aria-disabled]="isLocked(c) ? 'true' : null"
+                          [attr.tabindex]="isLocked(c) ? -1 : null"
+                        >
+                          <i class="bi bi-gift me-1" aria-hidden="true"></i> Tiers
+                        </a>
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          data-action="submit"
+                          [disabled]="!canSubmit(c)"
+                          (click)="askConfirmation(c)"
+                        >
+                          @if (isLocked(c)) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Submitting…
+                          } @else {
+                            <i class="bi bi-send me-1" aria-hidden="true"></i> Submit
+                          }
+                        </button>
+                      }
+
+                      @case ('PendingReview') {
+                        <a class="btn btn-outline-secondary btn-sm" data-action="view" [routerLink]="['/campaigns', c.id]">
+                          <i class="bi bi-eye me-1" aria-hidden="true"></i> View
+                        </a>
+                      }
+
+                      @case ('Rejected') {
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="edit"
+                          [routerLink]="['/owner/campaigns', c.id, 'edit']"
+                          [class.disabled]="isLocked(c)"
+                          [attr.aria-disabled]="isLocked(c) ? 'true' : null"
+                          [attr.tabindex]="isLocked(c) ? -1 : null"
+                        >
+                          <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit
+                        </a>
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          data-action="resubmit"
+                          [disabled]="!canSubmit(c)"
+                          (click)="askConfirmation(c)"
+                        >
+                          @if (isLocked(c)) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Resubmitting…
+                          } @else {
+                            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Resubmit
+                          }
+                        </button>
+                      }
+
+                      @case ('Live') {
+                        <a class="btn btn-outline-secondary btn-sm" data-action="view" [routerLink]="['/campaigns', c.id]">
+                          <i class="bi bi-eye me-1" aria-hidden="true"></i> View
+                        </a>
+                        <a class="btn btn-outline-primary btn-sm" data-action="update" [routerLink]="['/campaigns', c.id]" fragment="updates-heading">
+                          <i class="bi bi-megaphone me-1" aria-hidden="true"></i> Update
+                        </a>
+                      }
+
+                      @case ('Successful') {
+                        <a class="btn btn-outline-secondary btn-sm" data-action="view" [routerLink]="['/campaigns', c.id]">
+                          <i class="bi bi-eye me-1" aria-hidden="true"></i> View
+                        </a>
+                        <a class="btn btn-outline-primary btn-sm" data-action="update" [routerLink]="['/campaigns', c.id]" fragment="updates-heading">
+                          <i class="bi bi-megaphone me-1" aria-hidden="true"></i> Update
+                        </a>
+                        <a class="btn btn-outline-secondary btn-sm" data-action="report" routerLink="/reports" [queryParams]="{ campaignId: c.id }">
+                          <i class="bi bi-bar-chart me-1" aria-hidden="true"></i> Report
+                        </a>
+                      }
+
+                      @case ('Failed') {
+                        <a class="btn btn-outline-secondary btn-sm" data-action="view" [routerLink]="['/campaigns', c.id]">
+                          <i class="bi bi-eye me-1" aria-hidden="true"></i> View
+                        </a>
+                        <a class="btn btn-outline-primary btn-sm" data-action="update" [routerLink]="['/campaigns', c.id]" fragment="updates-heading">
+                          <i class="bi bi-megaphone me-1" aria-hidden="true"></i> Update
+                        </a>
+                        <a class="btn btn-outline-secondary btn-sm" data-action="report" routerLink="/reports" [queryParams]="{ campaignId: c.id }">
+                          <i class="bi bi-bar-chart me-1" aria-hidden="true"></i> Report
+                        </a>
+                      }
+
+                      @case ('Cancelled') {
+                        <span class="small text-muted" data-testid="no-actions">No actions available</span>
+                      }
+                    }
+                  </div>
+
+                  @if (c.status === 'Draft' || c.status === 'Rejected') {
+                    @switch (tierInfo(c)) {
+                      @case ('loading') {
+                        <div class="mc-hint" data-testid="tier-hint">
+                          <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                          Checking reward tiers…
+                        </div>
+                      }
+                      @case ('error') {
+                        <div class="mc-hint" data-testid="tier-hint">
+                          Could not check the reward tiers.
+                          <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-testid="recheck-tiers" [disabled]="busyId() !== null" (click)="recheckTiers(c)">
+                            Check again
+                          </button>
+                        </div>
+                      }
+                      @case (0) {
+                        <div class="mc-hint" data-testid="tier-hint">
+                          Add at least one reward tier before {{ c.status === 'Draft' ? 'submitting' : 'resubmitting' }}.
+                        </div>
+                      }
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="mt-3">
+        <app-pagination [page]="page()" [totalPages]="totalPages()" [disabled]="busyId() !== null || refreshing()" (pageChange)="goToPage($event)" />
+      </div>
+    }
+  }
+}
+
+<app-confirm-dialog
+  [open]="confirm() !== null"
+  [title]="confirmTitle()"
+  [message]="confirmMessage()"
+  [confirmText]="confirmText()"
+  [busy]="busyId() !== null"
+  [closeOnConfirm]="false"
+  (confirmed)="confirmAction()"
+  (cancelled)="cancelConfirmation()"
+/>

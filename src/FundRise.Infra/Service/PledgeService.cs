@@ -133,20 +133,10 @@ public class PledgeService(
                 "PayPal Order ID is required.");
         }
 
-        var existingPledge = await pledgeRepository
-            .GetPledgeByGatewayReferenceAsync(orderId);
-
-        if (existingPledge is null)
-        {
-            throw new NotFoundException("Pledge not found.");
-        }
+        var existingPledge = await GetRequiredPledgeAsync(orderId);
 
         // Ensure the pledge belongs to the current user.
-        if (existingPledge.BackerId != backerId)
-        {
-            throw new ForbiddenException(
-                "You cannot capture another user's pledge.");
-        }
+        EnsureCaptureOwnership(existingPledge, backerId);
 
         // Idempotency: return existing result.
         if (existingPledge.Status != PledgeStatus.Pending)
@@ -161,16 +151,9 @@ public class PledgeService(
                 async () =>
                 {
                     // Reload pledge after acquiring campaign lock.
-                    var pledge = await pledgeRepository
-                        .GetPledgeByGatewayReferenceAsync(orderId)
-                        ?? throw new NotFoundException(
-                            "Pledge not found.");
+                    var pledge = await GetRequiredPledgeAsync(orderId);
 
-                    if (pledge.BackerId != backerId)
-                    {
-                        throw new ForbiddenException(
-                            "You cannot capture another user's pledge.");
-                    }
+                    EnsureCaptureOwnership(pledge, backerId);
 
                     // Prevent duplicate processing.
                     if (pledge.Status != PledgeStatus.Pending)
@@ -201,10 +184,7 @@ public class PledgeService(
                         await pledgeRepository
                             .MarkCaptureFailedAsync(pledge.Id);
 
-                        var failedPledge = await pledgeRepository
-                            .GetPledgeByGatewayReferenceAsync(orderId)
-                            ?? throw new NotFoundException(
-                                "Pledge not found.");
+                        var failedPledge = await GetRequiredPledgeAsync(orderId);
 
                         return ToCaptureResponse(failedPledge);
                     }
@@ -262,10 +242,7 @@ public class PledgeService(
                         capture.CaptureId);
 
                     // Return the updated pledge.
-                    var paidPledge = await pledgeRepository
-                        .GetPledgeByGatewayReferenceAsync(orderId)
-                        ?? throw new NotFoundException(
-                            "Pledge not found.");
+                    var paidPledge = await GetRequiredPledgeAsync(orderId);
 
                     return ToCaptureResponse(paidPledge);
                 });
@@ -325,4 +302,21 @@ public class PledgeService(
 
         return pdfReceiptService.GenerateReceipt(pledge);
     }
+
+    private async Task<Pledge> GetRequiredPledgeAsync(string orderId)
+    {
+        return await pledgeRepository
+            .GetPledgeByGatewayReferenceAsync(orderId)
+            ?? throw new NotFoundException("Pledge not found.");
+    }
+
+    private static void EnsureCaptureOwnership(Pledge pledge, int backerId)
+    {
+        if (pledge.BackerId != backerId)
+        {
+            throw new ForbiddenException(
+                "You cannot capture another user's pledge.");
+        }
+    }
+
 }
