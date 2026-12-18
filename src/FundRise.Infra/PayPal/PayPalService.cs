@@ -13,6 +13,22 @@ public class PayPalService(
     HttpClient httpClient,
     IConfiguration configuration) : IPayPalService
 {
+    private string BaseUrl =>
+        (configuration["PayPal:BaseUrl"]
+            ?? "https://api-m.sandbox.paypal.com").TrimEnd('/');
+
+    private static HttpRequestMessage CreateAuthorizedRequest(
+        HttpMethod method,
+        string url,
+        string accessToken)
+    {
+        var request = new HttpRequestMessage(method, url);
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        return request;
+    }
+
     // Get PayPal access token
     public async Task<string> GetAccessTokenAsync()
     {
@@ -22,16 +38,13 @@ public class PayPalService(
         string clientSecret = configuration["PayPal:ClientSecret"]
             ?? throw new Exception("PayPal Client Secret is missing.");
 
-        string baseUrl = configuration["PayPal:BaseUrl"]
-            ?? "https://api-m.sandbox.paypal.com";
-
         string credentials = Convert.ToBase64String(
             Encoding.UTF8.GetBytes($"{clientId}:{clientSecret}")
         );
 
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
-            $"{baseUrl.TrimEnd('/')}/v1/oauth2/token"
+            $"{BaseUrl}/v1/oauth2/token"
         );
 
         request.Headers.Authorization =
@@ -84,9 +97,6 @@ public class PayPalService(
                 "Unable to obtain a PayPal access token.");
         }
 
-        string baseUrl = configuration["PayPal:BaseUrl"]
-            ?? "https://api-m.sandbox.paypal.com";
-
         var order = new
         {
             intent = "CAPTURE",
@@ -119,13 +129,7 @@ public class PayPalService(
 
         string json = JsonSerializer.Serialize(order);
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"{baseUrl.TrimEnd('/')}/v2/checkout/orders"
-        );
-
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", accessToken);
+        using var request = CreateAuthorizedRequest(HttpMethod.Post, $"{BaseUrl}/v2/checkout/orders", accessToken);
 
         request.Content = new StringContent(
             json,
@@ -235,16 +239,7 @@ public class PayPalService(
     {
         string accessToken = await GetAccessTokenAsync();
 
-        string baseUrl = configuration["PayPal:BaseUrl"]
-            ?? "https://api-m.sandbox.paypal.com";
-
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{orderId}"
-        );
-
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", accessToken);
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, $"{BaseUrl}/v2/checkout/orders/{orderId}", accessToken);
 
         using var response = await httpClient.SendAsync(request);
 
@@ -266,16 +261,7 @@ public class PayPalService(
     {
         string accessToken = await GetAccessTokenAsync();
 
-        string baseUrl = configuration["PayPal:BaseUrl"]
-            ?? "https://api-m.sandbox.paypal.com";
-
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{orderId}/capture"
-        );
-
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", accessToken);
+        using var request = CreateAuthorizedRequest(HttpMethod.Post, $"{BaseUrl}/v2/checkout/orders/{orderId}/capture", accessToken);
 
         request.Content = new StringContent(
             "",
@@ -308,18 +294,7 @@ public class PayPalService(
         {
             string accessToken = await GetAccessTokenAsync();
 
-            string baseUrl = configuration["PayPal:BaseUrl"]
-                ?? "https://api-m.sandbox.paypal.com";
-
-            using var request = new HttpRequestMessage(
-                HttpMethod.Post,
-                $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{Uri.EscapeDataString(orderId)}/capture"
-            );
-
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue(
-                    "Bearer",
-                    accessToken);
+            using var request = CreateAuthorizedRequest(HttpMethod.Post, $"{BaseUrl}/v2/checkout/orders/{Uri.EscapeDataString(orderId)}/capture", accessToken);
 
             // Use a stable idempotency key for capture retries.
             request.Headers.Add(
@@ -401,32 +376,7 @@ public class PayPalService(
                     "PayPal Capture ID was not returned.");
             }
 
-            // FR-17: Extract captured amount and currency.
-            var amountElement = capture.GetProperty("amount");
-
-            string? amountValue = amountElement
-                .GetProperty("value")
-                .GetString();
-
-            string? currency = amountElement
-                .GetProperty("currency_code")
-                .GetString();
-
-            if (!decimal.TryParse(
-                    amountValue,
-                    NumberStyles.Number,
-                    CultureInfo.InvariantCulture,
-                    out decimal amount))
-            {
-                throw new ExternalServiceException(
-                    "Invalid PayPal capture amount.");
-            }
-
-            return new PayPalCaptureResponse(
-                captureStatus,
-                captureId,
-                amount,
-                currency);
+            return ParseCaptureAmount(capture, captureStatus, captureId);
         }
         catch (Exception ex) when (
             ex is HttpRequestException ||
@@ -450,18 +400,7 @@ public class PayPalService(
         {
             string accessToken = await GetAccessTokenAsync();
 
-            string baseUrl = configuration["PayPal:BaseUrl"]
-                ?? "https://api-m.sandbox.paypal.com";
-
-            using var request = new HttpRequestMessage(
-                HttpMethod.Post,
-                $"{baseUrl.TrimEnd('/')}/v2/payments/captures/{Uri.EscapeDataString(captureId)}/refund"
-            );
-
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue(
-                    "Bearer",
-                    accessToken);
+            using var request = CreateAuthorizedRequest(HttpMethod.Post, $"{BaseUrl}/v2/payments/captures/{Uri.EscapeDataString(captureId)}/refund", accessToken);
 
             // The pledge id is the idempotency key: if Hangfire retries the job,
             // PayPal sees the same key and never refunds the same pledge twice.
@@ -524,18 +463,7 @@ public class PayPalService(
         {
             string accessToken = await GetAccessTokenAsync();
 
-            string baseUrl = configuration["PayPal:BaseUrl"]
-                ?? "https://api-m.sandbox.paypal.com";
-
-            using var request = new HttpRequestMessage(
-                HttpMethod.Get,
-                $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{Uri.EscapeDataString(orderId)}"
-            );
-
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue(
-                    "Bearer",
-                    accessToken);
+            using var request = CreateAuthorizedRequest(HttpMethod.Get, $"{BaseUrl}/v2/checkout/orders/{Uri.EscapeDataString(orderId)}", accessToken);
 
             using var response =
                 await httpClient.SendAsync(request);
@@ -609,32 +537,7 @@ public class PayPalService(
                     "PayPal Capture ID was not returned.");
             }
 
-            // FR-17: Extract recovered amount and currency.
-            var amountElement = capture.GetProperty("amount");
-
-            string? amountValue = amountElement
-                .GetProperty("value")
-                .GetString();
-
-            string? currency = amountElement
-                .GetProperty("currency_code")
-                .GetString();
-
-            if (!decimal.TryParse(
-                    amountValue,
-                    NumberStyles.Number,
-                    CultureInfo.InvariantCulture,
-                    out decimal amount))
-            {
-                throw new ExternalServiceException(
-                    "Invalid PayPal capture amount.");
-            }
-
-            return new PayPalCaptureResponse(
-                captureStatus,
-                captureId,
-                amount,
-                currency);
+            return ParseCaptureAmount(capture, captureStatus, captureId);
         }
         catch (Exception ex) when (
             ex is HttpRequestException ||
@@ -654,16 +557,7 @@ public class PayPalService(
     {
         string accessToken = await GetAccessTokenAsync();
 
-        string baseUrl = configuration["PayPal:BaseUrl"]
-            ?? "https://api-m.sandbox.paypal.com";
-
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            $"{baseUrl.TrimEnd('/')}/v2/checkout/orders/{orderId}"
-        );
-
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", accessToken);
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, $"{BaseUrl}/v2/checkout/orders/{orderId}", accessToken);
 
         using var response = await httpClient.SendAsync(request);
 
@@ -689,16 +583,7 @@ public class PayPalService(
     {
         string accessToken = await GetAccessTokenAsync();
 
-        string baseUrl = configuration["PayPal:BaseUrl"]
-            ?? "https://api-m.sandbox.paypal.com";
-
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            $"{baseUrl.TrimEnd('/')}/v2/payments/captures/{captureId}/refund"
-        );
-
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", accessToken);
+        using var request = CreateAuthorizedRequest(HttpMethod.Post, $"{BaseUrl}/v2/payments/captures/{captureId}/refund", accessToken);
 
         request.Content = new StringContent(
             "{}",
@@ -719,5 +604,32 @@ public class PayPalService(
             .GetString() ?? "UNKNOWN";
 
         return status;
+    }
+
+    private static PayPalCaptureResponse ParseCaptureAmount(
+        JsonElement capture,
+        string captureStatus,
+        string captureId)
+    {
+        var amountElement = capture.GetProperty("amount");
+
+        string? amountValue = amountElement.GetProperty("value").GetString();
+        string? currency = amountElement.GetProperty("currency_code").GetString();
+
+        if (!decimal.TryParse(
+                amountValue,
+                NumberStyles.Number,
+                CultureInfo.InvariantCulture,
+                out decimal amount))
+        {
+            throw new ExternalServiceException(
+                "Invalid PayPal capture amount.");
+        }
+
+        return new PayPalCaptureResponse(
+            captureStatus,
+            captureId,
+            amount,
+            currency);
     }
 }

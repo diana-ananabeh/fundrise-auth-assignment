@@ -67,11 +67,7 @@ export class BackCampaignPanel implements OnChanges {
   readonly needsRefresh = computed(() => this.refreshing() || !!this.refreshError());
 
   readonly form = new FormGroup({
-    amount: new FormControl<number | null>(null, [
-      Validators.required,
-      Validators.min(0.01),
-      Validators.pattern(/^\d+(\.\d{1,2})?$/),
-    ]),
+    amount: new FormControl<number | null>(null, this.amountValidators(0.01)),
     rewardTierId: new FormControl<number | null>(null),
   });
 
@@ -83,9 +79,7 @@ export class BackCampaignPanel implements OnChanges {
     const tierId = this.form.controls.rewardTierId.value;
 
     if (tierId !== null) {
-      const tier = this.campaign().rewardTiers.find((item) => item.id === tierId);
-
-      if (!tier || (tier.placesLeft !== null && tier.placesLeft <= 0)) {
+      if (!this.isRewardAvailable(tierId)) {
         this.form.controls.rewardTierId.setValue(null);
 
         this.errorMessage.set(
@@ -114,6 +108,20 @@ export class BackCampaignPanel implements OnChanges {
     this.updateAmountValidators();
   }
 
+  private isRewardAvailable(tierId: number): boolean {
+    const tier = this.campaign().rewardTiers.find((item) => item.id === tierId);
+
+    return !!tier && (tier.placesLeft === null || tier.placesLeft > 0);
+  }
+
+  private amountValidators(minimum: number) {
+    return [
+      Validators.required,
+      Validators.min(minimum),
+      Validators.pattern(/^\d+(\.\d{1,2})?$/),
+    ];
+  }
+
   private updateAmountValidators(): void {
     const tierId = this.form.controls.rewardTierId.value;
 
@@ -122,11 +130,7 @@ export class BackCampaignPanel implements OnChanges {
     const minimum = Math.max(0.01, tier?.minAmount ?? 0.01);
     const amountControl = this.form.controls.amount;
 
-    amountControl.setValidators([
-      Validators.required,
-      Validators.min(minimum),
-      Validators.pattern(/^\d+(\.\d{1,2})?$/),
-    ]);
+    amountControl.setValidators(this.amountValidators(minimum));
 
     amountControl.updateValueAndValidity();
   }
@@ -149,9 +153,7 @@ export class BackCampaignPanel implements OnChanges {
     }
 
     if (rewardTierId !== null) {
-      const tier = this.campaign().rewardTiers.find((item) => item.id === rewardTierId);
-
-      if (!tier || (tier.placesLeft !== null && tier.placesLeft <= 0)) {
+      if (!this.isRewardAvailable(rewardTierId)) {
         this.errorMessage.set('This reward tier is no longer available.');
 
         this.requestRefresh();
