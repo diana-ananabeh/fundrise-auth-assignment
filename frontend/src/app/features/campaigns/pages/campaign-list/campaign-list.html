@@ -118,7 +118,7 @@
                 (ngModelChange)="onEndingSoonChange($event)"
               />
               <label class="form-check-label small" for="cl-ending-soon">
-                Ending soon
+                {{ i18n.lang() === 'ar' ? 'تنتهي قريباً' : 'Ending soon' }}
               </label>
             </div>
             @if (hasActiveFilters()) {
