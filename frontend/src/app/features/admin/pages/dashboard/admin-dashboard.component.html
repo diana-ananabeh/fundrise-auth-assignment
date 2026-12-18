@@ -1,27 +1,34 @@
-<section class="admin-dashboard modernize-dashboard"
-         aria-labelledby="platform-overview-title">
-
+<section
+  class="admin-dashboard modernize-dashboard"
+  aria-labelledby="platform-overview-title"
+>
   <div class="mb-4">
     <h2 class="h4 mb-1" id="platform-overview-title">
       Platform overview
     </h2>
+
     <p class="text-muted mb-0">
       Campaign performance and funding activity.
     </p>
   </div>
 
+  <!-- KPI cards section -->
   <section
     aria-label="Platform key performance indicators"
     [attr.aria-busy]="kpisLoading()"
   >
+
     @if (kpisLoading()) {
+
       <div class="card modernize-card dashboard-state">
         <app-state-message
           variant="loading"
           title="Loading platform statistics"
         />
       </div>
+
     } @else if (kpisError(); as error) {
+
       <div class="card modernize-card dashboard-state">
         <app-state-message
           variant="error"
@@ -31,13 +38,16 @@
           (retry)="loadKpis()"
         />
       </div>
+
     } @else if (kpis(); as data) {
+
       <div class="row g-3">
 
         <!-- Live campaigns -->
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
+
               <div class="kpi-icon round-48 rounded-circle bg-light-primary">
                 <i class="bi bi-megaphone" aria-hidden="true"></i>
               </div>
@@ -46,10 +56,13 @@
                 Live campaigns
               </h3>
 
-              <p class="fw-semibold kpi-value"
-                 data-testid="live-campaigns">
+              <p
+                class="fw-semibold kpi-value"
+                data-testid="live-campaigns"
+              >
                 {{ data.liveCampaigns | number: '1.0-0' }}
               </p>
+
             </div>
           </article>
         </div>
@@ -58,6 +71,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
+
               <div class="kpi-icon round-48 rounded-circle bg-light-success">
                 <i class="bi bi-cash-stack" aria-hidden="true"></i>
               </div>
@@ -66,10 +80,16 @@
                 Raised this month (USD)
               </h3>
 
-              <p class="fw-semibold kpi-value"
-                 data-testid="raised-this-month">
-                {{ data.raisedThisMonth | currency: 'USD' : 'symbol' : '1.2-2' }}
+              <p
+                class="fw-semibold kpi-value"
+                data-testid="raised-this-month"
+              >
+                {{
+                  data.raisedThisMonth
+                    | currency: 'USD' : 'symbol' : '1.2-2'
+                }}
               </p>
+
             </div>
           </article>
         </div>
@@ -78,6 +98,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
+
               <div class="kpi-icon round-48 rounded-circle bg-light-warning">
                 <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
               </div>
@@ -86,10 +107,13 @@
                 Success rate (last 90 days)
               </h3>
 
-              <p class="fw-semibold kpi-value"
-                 data-testid="success-rate">
+              <p
+                class="fw-semibold kpi-value"
+                data-testid="success-rate"
+              >
                 {{ data.successRate | number: '1.0-2' }}%
               </p>
+
             </div>
           </article>
         </div>
@@ -98,6 +122,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
+
               <div class="kpi-icon round-48 rounded-circle bg-light-info">
                 <i class="bi bi-people" aria-hidden="true"></i>
               </div>
@@ -106,15 +131,21 @@
                 Backers this month
               </h3>
 
-              <p class="fw-semibold kpi-value"
-                 data-testid="backers-this-month">
+              <p
+                class="fw-semibold kpi-value"
+                data-testid="backers-this-month"
+              >
                 {{ data.backersThisMonth | number: '1.0-0' }}
               </p>
+
             </div>
           </article>
         </div>
+
       </div>
+
     } @else {
+
       <div class="card modernize-card dashboard-state">
         <app-state-message
           variant="error"
@@ -124,6 +155,12 @@
           (retry)="loadKpis()"
         />
       </div>
+
     }
+
   </section>
+
+  <!-- Dashboard charts section -->
+  <app-admin-dashboard-charts />
+
 </section>

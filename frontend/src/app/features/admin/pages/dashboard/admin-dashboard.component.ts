@@ -14,11 +14,17 @@ import { parseProblemDetails } from '../../../../core/errors';
 import type { AdminDashboardKpiResponse } from '../../../../core/models/dashboard.models';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { AdminDashboardService } from '../../services/admin-dashboard.service';
+import { AdminDashboardChartsComponent } from './admin-dashboard-charts.component';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CurrencyPipe, DecimalPipe, StateMessageComponent],
+  imports: [
+    CurrencyPipe,
+    DecimalPipe,
+    StateMessageComponent,
+    AdminDashboardChartsComponent,
+  ],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,8 +60,11 @@ export class AdminDashboardComponent implements OnInit {
         next: (response) => {
           this.kpis.set(response);
         },
+
         error: (error: unknown) => {
-          this.kpisError.set(parseProblemDetails(error).detail);
+          this.kpisError.set(
+            parseProblemDetails(error).detail,
+          );
         },
       });
   }

@@ -3,19 +3,29 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import type { AdminDashboardKpiResponse } from '../../../../core/models/dashboard.models';
 import { AdminDashboardComponent } from './admin-dashboard.component';
+import { AdminDashboardChartsComponent } from './admin-dashboard-charts.component';
+
+@Component({
+  selector: 'app-admin-dashboard-charts',
+  standalone: true,
+  template: '',
+})
+class DashboardChartsStubComponent {}
 
 describe('AdminDashboardComponent', () => {
   let fixture: ComponentFixture<AdminDashboardComponent>;
   let component: AdminDashboardComponent;
   let httpMock: HttpTestingController;
 
-  const apiUrl = `${environment.apiUrl}/admin/dashboard/kpis`;
+  const apiUrl =
+    `${environment.apiUrl}/admin/dashboard/kpis`;
 
   const kpis: AdminDashboardKpiResponse = {
     liveCampaigns: 12,
@@ -37,7 +47,16 @@ describe('AdminDashboardComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(AdminDashboardComponent, {
+        remove: {
+          imports: [AdminDashboardChartsComponent],
+        },
+        add: {
+          imports: [DashboardChartsStubComponent],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(AdminDashboardComponent);
     component = fixture.componentInstance;
@@ -54,8 +73,9 @@ describe('AdminDashboardComponent', () => {
     expect(req.request.method).toBe('GET');
     expect(component.kpisLoading()).toBe(true);
 
-    expect(fixture.nativeElement.textContent)
-      .toContain('Loading platform statistics');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Loading platform statistics',
+    );
 
     expect(
       fixture.nativeElement.querySelectorAll('.kpi-card').length,
@@ -66,6 +86,7 @@ describe('AdminDashboardComponent', () => {
 
   it('should display all four KPI values with USD and correct percentage formatting', () => {
     httpMock.expectOne(apiUrl).flush(kpis);
+
     fixture.detectChanges();
 
     expect(component.kpisLoading()).toBe(false);
@@ -82,6 +103,7 @@ describe('AdminDashboardComponent', () => {
 
   it('should render the KPI cards inside the scoped Modernize theme', () => {
     httpMock.expectOne(apiUrl).flush(kpis);
+
     fixture.detectChanges();
 
     const dashboard = fixture.nativeElement.querySelector(
@@ -99,6 +121,18 @@ describe('AdminDashboardComponent', () => {
     ).toBe(4);
   });
 
+  it('should include the charts inside the Modernize dashboard', () => {
+    httpMock.expectOne(apiUrl).flush(kpis);
+
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '.modernize-dashboard app-admin-dashboard-charts',
+      ),
+    ).not.toBeNull();
+  });
+
   it('should display valid zero values without an empty or error state', () => {
     httpMock.expectOne(apiUrl).flush({
       liveCampaigns: 0,
@@ -113,6 +147,7 @@ describe('AdminDashboardComponent', () => {
     expect(valueFor('raised-this-month')).toBe('$0.00');
     expect(valueFor('success-rate')).toBe('0%');
     expect(valueFor('backers-this-month')).toBe('0');
+
     expect(component.kpisError()).toBeNull();
 
     expect(
@@ -122,8 +157,13 @@ describe('AdminDashboardComponent', () => {
 
   it('should display a request error and retry successfully', () => {
     httpMock.expectOne(apiUrl).flush(
-      { detail: 'Dashboard statistics could not be loaded.' },
-      { status: 500, statusText: 'Server Error' },
+      {
+        detail: 'Dashboard statistics could not be loaded.',
+      },
+      {
+        status: 500,
+        statusText: 'Server Error',
+      },
     );
 
     fixture.detectChanges();
@@ -143,12 +183,14 @@ describe('AdminDashboardComponent', () => {
     ) as HTMLButtonElement;
 
     retry.click();
+
     fixture.detectChanges();
 
     expect(component.kpisError()).toBeNull();
     expect(component.kpisLoading()).toBe(true);
 
     httpMock.expectOne(apiUrl).flush(kpis);
+
     fixture.detectChanges();
 
     expect(component.kpisLoading()).toBe(false);
