@@ -1,0 +1,60 @@
+/* FE-19 My campaigns — scoped under the Concept dashboard layout. */
+
+.concept-dashboard .mc-title {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.concept-dashboard .mc-title:hover {
+  text-decoration: underline;
+}
+
+.concept-dashboard .mc-summary {
+  max-width: 28rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.concept-dashboard .mc-reason {
+  max-width: 24rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  white-space: pre-line;
+  border-left: 3px solid var(--bs-danger, #dc3545);
+  background: var(--bs-danger-bg-subtle, #f8d7da);
+  border-radius: 0.375rem;
+}
+
+.concept-dashboard .mc-reason--cancelled {
+  border-left-color: var(--bs-secondary, #6c757d);
+  background: var(--bs-light, #f8f9fa);
+}
+
+.concept-dashboard .mc-reason__label {
+  display: block;
+  font-weight: 600;
+}
+
+.concept-dashboard .mc-reason--empty {
+  color: var(--bs-secondary-color, #6c757d);
+  font-style: italic;
+}
+
+.concept-dashboard .mc-row--busy {
+  opacity: 0.75;
+}
+
+.concept-dashboard .mc-hint {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+  text-align: right;
+}
+
+.concept-dashboard .mc-actions a.disabled {
+  pointer-events: none;
+  opacity: 0.55;
+}
