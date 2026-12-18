@@ -33,6 +33,7 @@ import { ToastService } from '../../../../core/toast/toast.service';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { CategoryService } from '../../../campaigns/services/category.service';
 import { RewardTiersManagerComponent } from '../../components/reward-tiers-manager/reward-tiers-manager';
+import { noWhitespaceOnly } from '../../validators/text.validators';
 import {
   OwnerCampaignService,
   type CampaignWriteRequest,
@@ -42,22 +43,6 @@ type PageMode = 'create' | 'edit';
 type LoadState = 'loading' | 'ready' | 'error' | 'forbidden' | 'not-found';
 
 const EDITABLE_STATUSES: readonly CampaignStatus[] = ['Draft', 'Rejected'];
-
-function noWhitespaceOnly(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value;
-
-    if (value == null) {
-      return { required: true };
-    }
-
-    if (typeof value === 'string' && value.trim().length === 0) {
-      return { required: true };
-    }
-
-    return null;
-  };
-}
 
 function integerValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {

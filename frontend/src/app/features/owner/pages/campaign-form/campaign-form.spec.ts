@@ -842,6 +842,7 @@ describe('CampaignFormPage', () => {
       expect(slot?.querySelector('app-reward-tiers-manager')).not.toBeNull();
       expect(campaignServiceMock.getDetails).toHaveBeenCalledWith(42, {
         skipErrorToast: true,
+        exactMoney: true,
       });
     });
 

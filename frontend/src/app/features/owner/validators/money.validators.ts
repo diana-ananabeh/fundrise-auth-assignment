@@ -89,3 +89,23 @@ export function moneyToString(amount: number | string | null | undefined): strin
       })
     : text;
 }
+
+/**
+ * Format decimal text as US dollars without converting it to a JavaScript
+ * number, so 16-digit amounts keep every digit: "1234.5" -> "$1,234.50".
+ * Returns an empty string for text that is not a plain decimal.
+ */
+export function formatMoneyUsd(amount: string): string {
+  const raw = amount.trim();
+
+  if (!MONEY_PATTERN.test(raw)) {
+    return '';
+  }
+
+  const [intPart, fracPart = ''] = raw.split('.');
+  const integer = intPart.replace(/^0+(?=\d)/, '');
+  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fraction = fracPart.replace(/0+$/, '').padEnd(2, '0');
+
+  return `$${grouped}.${fraction}`;
+}

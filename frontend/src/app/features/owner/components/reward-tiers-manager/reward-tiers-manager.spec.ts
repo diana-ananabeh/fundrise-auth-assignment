@@ -180,7 +180,7 @@ describe('RewardTiersManagerComponent', () => {
       expect(campaignServiceMock.getDetails).toHaveBeenCalledTimes(1);
       expect(campaignServiceMock.getDetails).toHaveBeenCalledWith(
         CAMPAIGN_ID,
-        { skipErrorToast: true }
+        { skipErrorToast: true, exactMoney: true }
       );
       expect(component.loadState()).toBe('ready');
       expect(component.tiers().length).toBe(3);
@@ -903,8 +903,13 @@ describe('RewardTiersManagerComponent', () => {
       component.confirmDelete();
       settle();
 
-      expect(component.deleteError()).toContain('Only Draft or Rejected');
+      // The refresh shows the campaign is no longer editable, so the dialog
+      // closes and the backend's own message is shown as a toast instead.
       expect(component.editable()).toBe(false);
+      expect(component.deleteTarget()).toBeNull();
+      expect(toastMock.showError).toHaveBeenCalledWith(
+        expect.stringContaining('Only Draft or Rejected')
+      );
     });
 
     it('blocks duplicate delete requests while one is pending', async () => {
@@ -971,6 +976,7 @@ describe('RewardTiersManagerComponent', () => {
 
       expect(campaignServiceMock.getDetails).toHaveBeenLastCalledWith(99, {
         skipErrorToast: true,
+        exactMoney: true,
       });
       expect(component.editor()).toBeNull();
       expect(component.form.controls.title.value).toBe('');
@@ -1013,6 +1019,375 @@ describe('RewardTiersManagerComponent', () => {
 
       expect(toastMock.showSuccess).not.toHaveBeenCalled();
       expect(component.tiers().map((t) => t.id)).toEqual([7]);
+    });
+  });
+
+  describe('five-tier limit is re-checked on submit', () => {
+    it('blocks the create request when a refresh shows 5 tiers while the form is open', async () => {
+      await setup(of(details([tier(1), tier(2), tier(3), tier(4)])));
+
+      component.openCreate();
+      settle();
+
+      // Another tab added a fifth tier; a refresh now reports 5.
+      campaignServiceMock.getDetails.mockReturnValue(
+        of(details([tier(1), tier(2), tier(3), tier(4), tier(5)]))
+      );
+      component.retryRefresh();
+      settle();
+
+      expect(component.editor()?.kind).toBe('create');
+      expect(component.createBlocked()).toBe(true);
+      expect(q('[data-testid="create-blocked"]')).not.toBeNull();
+      expect(
+        q<HTMLButtonElement>('[data-testid="save-tier"]')?.disabled
+      ).toBe(true);
+
+      fillForm({ title: 'Sixth', minAmount: '10' });
+      component.onSubmit();
+
+      expect(tierServiceMock.create).not.toHaveBeenCalled();
+      expect(component.formError()).toContain('at most 5 reward tiers');
+      expect(component.saving()).toBe(false);
+    });
+
+    it('does not apply the cap check to edits of an existing tier', async () => {
+      await setup(
+        of(details([tier(1), tier(2), tier(3), tier(4), tier(5)]))
+      );
+      tierServiceMock.update.mockReturnValue(of({ id: 1 }));
+
+      component.openEdit(component.tiers()[0]);
+      settle();
+      fillForm({ title: 'Renamed' });
+      component.onSubmit();
+
+      expect(tierServiceMock.update).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('editor reset when the edited tier disappears', () => {
+    it('closes the editor after a refresh no longer contains the tier', async () => {
+      await setup(of(details([tier(1), tier(2)])));
+
+      component.openEdit(component.tiers()[1]);
+      settle();
+      fillForm({ title: 'Half edited' });
+
+      campaignServiceMock.getDetails.mockReturnValue(of(details([tier(1)])));
+      component.retryRefresh();
+      settle();
+
+      expect(component.editor()).toBeNull();
+      expect(component.form.controls.title.value).toBe('');
+      expect(q('form.rt-editor')).toBeNull();
+      expect(toastMock.showError).toHaveBeenCalledWith(
+        'The reward tier you were editing no longer exists.'
+      );
+    });
+
+    it('keeps the editor when the tier is still there', async () => {
+      await setup(of(details([tier(1), tier(2)])));
+
+      component.openEdit(component.tiers()[1]);
+      settle();
+
+      campaignServiceMock.getDetails.mockReturnValue(
+        of(details([tier(1), tier(2, { title: 'Changed elsewhere' })]))
+      );
+      component.retryRefresh();
+      settle();
+
+      expect(component.editor()).toEqual({ kind: 'edit', tierId: 2 });
+      expect(toastMock.showError).not.toHaveBeenCalled();
+    });
+
+    it('closes the editor and shows the backend message when a save finds the tier gone', async () => {
+      await setup(of(details([tier(1), tier(2)])));
+
+      tierServiceMock.update.mockReturnValue(
+        throwError(() => problem(404, 'Reward tier not found.'))
+      );
+      campaignServiceMock.getDetails.mockReturnValue(of(details([tier(1)])));
+
+      component.openEdit(component.tiers()[1]);
+      settle();
+      fillForm({ title: 'Renamed' });
+      component.onSubmit();
+      settle();
+
+      expect(component.editor()).toBeNull();
+      expect(toastMock.showError).toHaveBeenCalledWith('Reward tier not found.');
+      expect(component.tiers().map((t) => t.id)).toEqual([1]);
+    });
+
+    it('closes the delete dialog and reports the backend message when the tier is already gone', async () => {
+      await setup(of(details([tier(1), tier(2)])));
+
+      tierServiceMock.delete.mockReturnValue(
+        throwError(() => problem(404, 'Reward tier not found.'))
+      );
+      campaignServiceMock.getDetails.mockReturnValue(of(details([tier(2)])));
+
+      component.requestDelete(component.tiers()[0]);
+      component.confirmDelete();
+      settle();
+
+      expect(component.deleteTarget()).toBeNull();
+      expect(toastMock.showError).toHaveBeenCalledWith('Reward tier not found.');
+    });
+  });
+
+  describe('changes are disabled while the list is out of date', () => {
+    async function setupStale(): Promise<void> {
+      await setup(of(details([tier(1), tier(2)])));
+
+      campaignServiceMock.getDetails.mockReturnValue(
+        throwError(() => problem(500, 'Could not refresh.'))
+      );
+      component.retryRefresh();
+      settle();
+    }
+
+    it('disables add, edit and delete after a failed refresh but keeps the list readable', async () => {
+      await setupStale();
+
+      expect(component.stale()).toBe(true);
+      expect(qa('.rt-item').length).toBe(2);
+      expect(q('[data-testid="stale-note"]')).not.toBeNull();
+      expect(
+        q<HTMLButtonElement>('[data-testid="add-tier"]')?.disabled
+      ).toBe(true);
+      expect(
+        qa<HTMLButtonElement>('[data-testid="edit-tier"]').every((b) => b.disabled)
+      ).toBe(true);
+      expect(
+        qa<HTMLButtonElement>('[data-testid="delete-tier"]').every((b) => b.disabled)
+      ).toBe(true);
+
+      component.openCreate();
+      component.openEdit(component.tiers()[0]);
+      component.requestDelete(component.tiers()[0]);
+
+      expect(component.editor()).toBeNull();
+      expect(component.deleteTarget()).toBeNull();
+    });
+
+    it('re-enables everything once a retry succeeds', async () => {
+      await setupStale();
+
+      campaignServiceMock.getDetails.mockReturnValue(
+        of(details([tier(1), tier(2), tier(3)]))
+      );
+      component.retryRefresh();
+      settle();
+
+      expect(component.stale()).toBe(false);
+      expect(q('[data-testid="stale-note"]')).toBeNull();
+      expect(
+        q<HTMLButtonElement>('[data-testid="add-tier"]')?.disabled
+      ).toBe(false);
+      expect(
+        qa<HTMLButtonElement>('[data-testid="edit-tier"]').every((b) => !b.disabled)
+      ).toBe(true);
+    });
+
+    it('blocks saving from an open editor and never calls the API', async () => {
+      await setup(of(details([tier(1)])));
+
+      component.openCreate();
+      settle();
+      fillForm({ title: 'New', minAmount: '10' });
+
+      campaignServiceMock.getDetails.mockReturnValue(
+        throwError(() => problem(500, 'Could not refresh.'))
+      );
+      component.retryRefresh();
+      settle();
+
+      expect(
+        q<HTMLButtonElement>('[data-testid="save-tier"]')?.disabled
+      ).toBe(true);
+
+      component.onSubmit();
+
+      expect(tierServiceMock.create).not.toHaveBeenCalled();
+      expect(component.formError()).toContain('out of date');
+      // Typed values survive so nothing is lost while the owner retries.
+      expect(component.form.controls.title.value).toBe('New');
+    });
+
+    it('blocks a pending delete confirmation while stale', async () => {
+      await setup(of(details([tier(1)])));
+
+      component.requestDelete(component.tiers()[0]);
+
+      campaignServiceMock.getDetails.mockReturnValue(
+        throwError(() => problem(500, 'Could not refresh.'))
+      );
+      component.retryRefresh();
+      settle();
+
+      component.confirmDelete();
+
+      expect(tierServiceMock.delete).not.toHaveBeenCalled();
+      expect(component.deleteError()).toContain('out of date');
+    });
+
+    it('goes stale when the refresh after a successful save fails', async () => {
+      await setup(of(details([tier(1)])));
+      tierServiceMock.create.mockReturnValue(of({ id: 9 }));
+      campaignServiceMock.getDetails.mockReturnValue(
+        throwError(() => problem(500, 'Could not refresh.'))
+      );
+
+      component.openCreate();
+      settle();
+      submitValid();
+
+      expect(component.stale()).toBe(true);
+      expect(
+        q<HTMLButtonElement>('[data-testid="add-tier"]')?.disabled
+      ).toBe(true);
+    });
+
+    it('clears the stale lock when the campaignId changes', async () => {
+      await setupStale();
+
+      campaignServiceMock.getDetails.mockReturnValue(of(details([tier(7)])));
+      fixture.componentRef.setInput('campaignId', 99);
+      settle();
+
+      expect(component.stale()).toBe(false);
+      expect(component.tiers().map((t) => t.id)).toEqual([7]);
+    });
+  });
+
+  describe('claimed tiers UX', () => {
+    it('shows a progress bar and a hint for a claimed, limited tier', async () => {
+      await setup(
+        of(details([tier(1, { claimedCount: 4, limit: 10, placesLeft: 6 })]))
+      );
+
+      const bar = q('[data-testid="tier-progress"]');
+
+      expect(bar?.getAttribute('aria-valuenow')).toBe('40');
+      expect(bar?.getAttribute('aria-label')).toBe('Claimed 4 of 10');
+      expect(q('[data-testid="tier-claimed-note"]')?.textContent).toContain(
+        'deleting it may be refused'
+      );
+    });
+
+    it('shows the hint but no progress bar for a claimed unlimited tier', async () => {
+      await setup(of(details([tier(1, { claimedCount: 3, limit: null })])));
+
+      expect(q('[data-testid="tier-progress"]')).toBeNull();
+      expect(q('[data-testid="tier-claimed-note"]')).not.toBeNull();
+    });
+
+    it('shows neither for an unclaimed tier', async () => {
+      await setup(of(details([tier(1, { claimedCount: 0, limit: 10, placesLeft: 10 })])));
+
+      expect(q('[data-testid="tier-progress"]')).toBeNull();
+      expect(q('[data-testid="tier-claimed-note"]')).toBeNull();
+    });
+
+    it('caps the progress at 100% when claims exceed the limit', async () => {
+      await setup(of(details([tier(1, { claimedCount: 12, limit: 10, placesLeft: 0 })])));
+
+      expect(
+        q('[data-testid="tier-progress"]')?.getAttribute('aria-valuenow')
+      ).toBe('100');
+    });
+
+    it('explains in the delete dialog that a claimed tier may be refused', async () => {
+      await setup(of(details([tier(1, { claimedCount: 2 }), tier(2)])));
+
+      component.requestDelete(component.tiers()[0]);
+      expect(component.deleteMessage()).toContain('2 claimed');
+      expect(component.deleteMessage()).toContain('may refuse');
+
+      component.cancelDelete();
+      component.requestDelete(component.tiers()[1]);
+      expect(component.deleteMessage()).not.toContain('claimed');
+    });
+
+    it('notes the claims in the editor and warns when the new limit is lower', async () => {
+      await setup(
+        of(details([tier(1, { claimedCount: 5, limit: 10, placesLeft: 5 })]))
+      );
+
+      component.openEdit(component.tiers()[0]);
+      settle();
+
+      expect(q('[data-testid="claimed-edit-note"]')?.textContent).toContain(
+        '5 already claimed'
+      );
+      expect(q('[data-testid="limit-below-claimed"]')).toBeNull();
+
+      component.form.controls.limit.setValue('3');
+      settle();
+
+      expect(q('[data-testid="limit-below-claimed"]')?.textContent).toContain(
+        'lower than the 5 already claimed'
+      );
+      // A hint only: the form is still valid and the backend decides.
+      expect(component.form.controls.limit.valid).toBe(true);
+
+      component.form.controls.limit.setValue('5');
+      settle();
+      expect(q('[data-testid="limit-below-claimed"]')).toBeNull();
+    });
+
+    it('shows no claimed notice in the editor for an unclaimed tier', async () => {
+      await setup(of(details([tier(1, { claimedCount: 0 })])));
+
+      component.openEdit(component.tiers()[0]);
+      settle();
+
+      expect(q('[data-testid="claimed-edit-note"]')).toBeNull();
+    });
+  });
+
+  describe('exact monetary amounts from the API', () => {
+    it('displays and edits the exact amount instead of a rounded JS number', async () => {
+      await setup(
+        of(
+          details([
+            tier(1, {
+              minAmount: 1234567890123456.8,
+              minAmountExact: '1234567890123456.78',
+            }),
+          ])
+        )
+      );
+
+      expect(q('[data-testid="tier-min-amount"]')?.textContent?.trim()).toBe(
+        '$1,234,567,890,123,456.78'
+      );
+
+      component.openEdit(component.tiers()[0]);
+      expect(component.form.controls.minAmount.value).toBe('1234567890123456.78');
+
+      tierServiceMock.update.mockReturnValue(of({ id: 1 }));
+      component.onSubmit();
+
+      expect(tierServiceMock.update).toHaveBeenCalledWith(
+        CAMPAIGN_ID,
+        1,
+        expect.objectContaining({ minAmount: '1234567890123456.78' })
+      );
+    });
+
+    it('falls back to the numeric amount when no exact text is present', async () => {
+      await setup(of(details([tier(1, { minAmount: 99.5 })])));
+
+      expect(q('[data-testid="tier-min-amount"]')?.textContent?.trim()).toBe(
+        '$99.50'
+      );
+
+      component.openEdit(component.tiers()[0]);
+      expect(component.form.controls.minAmount.value).toBe('99.5');
     });
   });
 });

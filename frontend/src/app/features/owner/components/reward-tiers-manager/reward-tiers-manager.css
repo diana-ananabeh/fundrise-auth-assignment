@@ -100,6 +100,21 @@
   border-radius: var(--rt-radius-pill);
 }
 
+.rt-progress {
+  height: 8px;
+  background: var(--rt-primary-light);
+  border-radius: var(--rt-radius-pill);
+}
+
+.rt-progress .progress-bar {
+  background: var(--rt-primary);
+  border-radius: var(--rt-radius-pill);
+}
+
+.rt-claimed-note {
+  color: var(--rt-muted);
+}
+
 .rt-editor {
   padding: 1.1rem;
   background: #f8fafc;

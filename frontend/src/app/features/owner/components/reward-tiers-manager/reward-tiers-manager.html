@@ -79,7 +79,14 @@
 
       @if (listError(); as message) {
         <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert" data-testid="list-error">
-          <span class="flex-grow-1">{{ message }}</span>
+          <span class="flex-grow-1">
+            {{ message }}
+            @if (stale()) {
+              <span class="d-block small" data-testid="stale-note">
+                The list may be out of date, so adding, editing and deleting are disabled until it refreshes.
+              </span>
+            }
+          </span>
           <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryRefresh()">
             Retry
           </button>
@@ -113,7 +120,7 @@
                   <ul class="rt-meta">
                     <li>
                       Minimum amount:
-                      <strong data-testid="tier-min-amount">{{ tier.minAmount | currency: 'USD' }}</strong>
+                      <strong data-testid="tier-min-amount">{{ displayAmount(tier) }}</strong>
                     </li>
                     <li>
                       <span class="rt-claimed" data-testid="tier-claimed">{{ tier.claimedCount }} claimed</span>
@@ -129,6 +136,26 @@
                       }
                     </li>
                   </ul>
+
+                  @if (tier.claimedCount > 0) {
+                    @if (tier.limit !== null) {
+                      <div
+                        class="progress rt-progress mt-2"
+                        role="progressbar"
+                        [attr.aria-label]="'Claimed ' + tier.claimedCount + ' of ' + tier.limit"
+                        [attr.aria-valuenow]="claimedPercent(tier)"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        data-testid="tier-progress"
+                      >
+                        <div class="progress-bar" [style.width.%]="claimedPercent(tier)"></div>
+                      </div>
+                    }
+                    <p class="rt-claimed-note small mb-0 mt-2" data-testid="tier-claimed-note">
+                      <i class="bi bi-lock me-1" aria-hidden="true"></i>
+                      Backers have claimed this tier, so deleting it may be refused.
+                    </p>
+                  }
                 </div>
 
                 @if (editable()) {
@@ -138,7 +165,7 @@
                       class="btn btn-outline-secondary btn-sm"
                       data-testid="edit-tier"
                       [attr.aria-label]="'Edit ' + tier.title"
-                      [disabled]="busy() || editor() !== null"
+                      [disabled]="!canMutate() || editor() !== null"
                       (click)="openEdit(tier)"
                     >
                       <i class="bi bi-pencil me-1" aria-hidden="true"></i>
@@ -149,7 +176,7 @@
                       class="btn btn-outline-danger btn-sm"
                       data-testid="delete-tier"
                       [attr.aria-label]="'Delete ' + tier.title"
-                      [disabled]="busy()"
+                      [disabled]="!canMutate()"
                       (click)="requestDelete(tier)"
                     >
                       <i class="bi bi-trash me-1" aria-hidden="true"></i>
@@ -184,6 +211,21 @@
 
     @if (formError()) {
       <div class="alert alert-danger" role="alert" data-testid="form-error">{{ formError() }}</div>
+    }
+
+    @if (createBlocked()) {
+      <div class="alert alert-warning" role="status" data-testid="create-blocked">
+        This campaign now has {{ maxTiers }} reward tiers, the maximum. Delete a tier before adding another.
+      </div>
+    }
+
+    @if (editingTier(); as editing) {
+      @if (editing.claimedCount > 0) {
+        <div class="alert alert-info" role="status" data-testid="claimed-edit-note">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          {{ editing.claimedCount }} already claimed. Changes apply to this tier as it stands now; the server decides whether they are allowed.
+        </div>
+      }
     }
 
     <fieldset [disabled]="saving()">
@@ -257,11 +299,17 @@
             <div class="invalid-feedback">{{ controlError('limit') }}</div>
           }
           <div class="form-text">Leave blank for unlimited, or enter a whole number of 1 or more.</div>
+          @if (limitBelowClaimed()) {
+            <div class="form-text text-warning-emphasis" data-testid="limit-below-claimed">
+              <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+              This is lower than the {{ editingTier()?.claimedCount }} already claimed.
+            </div>
+          }
         </div>
       </div>
 
       <div class="d-flex flex-wrap gap-2 mt-3">
-        <button type="submit" class="btn btn-primary btn-sm" data-testid="save-tier" [disabled]="saving() || form.invalid">
+        <button type="submit" class="btn btn-primary btn-sm" data-testid="save-tier" [disabled]="saving() || form.invalid || stale() || createBlocked()">
           @if (saving()) {
             <span class="spinner-border spinner-border-sm me-1" role="status"></span>
             Saving…

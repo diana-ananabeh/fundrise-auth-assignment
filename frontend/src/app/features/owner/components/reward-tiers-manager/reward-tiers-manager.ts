@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -10,7 +10,11 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import {
+  takeUntilDestroyed,
+  toObservable,
+  toSignal,
+} from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -36,10 +40,12 @@ import {
   type RewardTierWriteRequest,
 } from '../../services/owner-reward-tier.service';
 import {
+  formatMoneyUsd,
   monetaryPrecisionValidator,
   moneyToString,
   positiveMoneyValidator,
 } from '../../validators/money.validators';
+import { noWhitespaceOnly } from '../../validators/text.validators';
 
 /** Backend rule (RewardTierService.CreateAsync): at most 5 tiers per campaign. */
 export const MAX_REWARD_TIERS = 5;
@@ -54,28 +60,17 @@ const EDITABLE_STATUSES: readonly CampaignStatus[] = ['Draft', 'Rejected'];
 /** RewardTier.Limit is a 32-bit int on the backend. */
 const MAX_CLAIM_LIMIT = 2_147_483_647;
 
+const LIMIT_MESSAGE = `A campaign can have at most ${MAX_REWARD_TIERS} reward tiers. Delete a tier to add another.`;
+
+const STALE_MESSAGE =
+  'The reward tiers could not be refreshed, so they may be out of date. Retry the refresh before making changes.';
+
 type LoadState = 'loading' | 'ready' | 'error' | 'forbidden' | 'not-found';
 
 type EditorState =
   | { readonly kind: 'create' }
   | { readonly kind: 'edit'; readonly tierId: number }
   | null;
-
-function noWhitespaceOnly(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value;
-
-    if (value == null) {
-      return { required: true };
-    }
-
-    if (typeof value === 'string' && value.trim().length === 0) {
-      return { required: true };
-    }
-
-    return null;
-  };
-}
 
 /**
  * Maximum claims: blank means unlimited, otherwise a positive whole number.
@@ -131,7 +126,6 @@ function claimLimitValidator(): ValidatorFn {
   selector: 'app-reward-tiers-manager',
   standalone: true,
   imports: [
-    CurrencyPipe,
     NgTemplateOutlet,
     ReactiveFormsModule,
     StateMessageComponent,
@@ -162,6 +156,11 @@ export class RewardTiersManagerComponent {
   readonly refreshing = signal(false);
   /** Error from a background reload or a refused delete outside the dialog. */
   readonly listError = signal('');
+  /**
+   * The last background reload failed, so the list may be outdated. Add, edit
+   * and delete stay disabled until a reload succeeds.
+   */
+  readonly stale = signal(false);
 
   readonly tiers = signal<readonly CampaignDetailsTierResponse[]>([]);
   readonly campaignStatus = signal<CampaignStatus | null>(null);
@@ -192,10 +191,30 @@ export class RewardTiersManagerComponent {
     () =>
       this.loadState() === 'ready' &&
       this.editable() &&
+      !this.stale() &&
       !this.atLimit() &&
       this.editor() === null &&
       !this.busy()
   );
+
+  /** Row actions (edit / delete) are available. */
+  readonly canMutate = computed(
+    () => this.editable() && !this.stale() && !this.busy()
+  );
+
+  /** The creation form is open but the tier cap was reached meanwhile. */
+  readonly createBlocked = computed(
+    () => this.editor()?.kind === 'create' && this.atLimit()
+  );
+
+  /** The tier currently being edited, from the latest loaded list. */
+  readonly editingTier = computed(() => {
+    const state = this.editor();
+
+    return state?.kind === 'edit'
+      ? (this.tiers().find((t) => t.id === state.tierId) ?? null)
+      : null;
+  });
 
   readonly editorTitle = computed(() =>
     this.editor()?.kind === 'edit' ? 'Edit reward tier' : 'New reward tier'
@@ -204,9 +223,15 @@ export class RewardTiersManagerComponent {
   readonly deleteMessage = computed(() => {
     const target = this.deleteTarget();
 
-    return target
-      ? `Delete the reward tier "${target.title}"? This cannot be undone.`
-      : '';
+    if (!target) {
+      return '';
+    }
+
+    const base = `Delete the reward tier "${target.title}"? This cannot be undone.`;
+
+    return target.claimedCount > 0
+      ? `${base} It already has ${target.claimedCount} claimed, so the server may refuse to delete it.`
+      : base;
   });
 
   readonly form = this.fb.nonNullable.group({
@@ -223,6 +248,23 @@ export class RewardTiersManagerComponent {
     limit: ['', [claimLimitValidator()]],
   });
 
+  private readonly limitText = toSignal(this.form.controls.limit.valueChanges, {
+    initialValue: '',
+  });
+
+  /** Non-blocking hint: the new limit is below what backers already claimed. */
+  readonly limitBelowClaimed = computed(() => {
+    const tier = this.editingTier();
+    const raw = this.limitText().trim();
+
+    return (
+      tier !== null &&
+      tier.claimedCount > 0 &&
+      /^\d+$/.test(raw) &&
+      Number(raw) < tier.claimedCount
+    );
+  });
+
   private loadGeneration = 0;
   private saveGeneration = 0;
   private deleteGeneration = 0;
@@ -234,6 +276,20 @@ export class RewardTiersManagerComponent {
       .subscribe((id) => this.onCampaignChanged(id));
 
     this.destroyRef.onDestroy(() => this.loadSub?.unsubscribe());
+  }
+
+  /** Exact minimum amount as US dollars (no rounding through JS numbers). */
+  displayAmount(tier: CampaignDetailsTierResponse): string {
+    return formatMoneyUsd(tier.minAmountExact ?? moneyToString(tier.minAmount));
+  }
+
+  /** Share of a limited tier that backers already claimed, 0-100. */
+  claimedPercent(tier: CampaignDetailsTierResponse): number {
+    if (tier.limit === null || tier.limit <= 0) {
+      return 0;
+    }
+
+    return Math.min(100, Math.round((tier.claimedCount / tier.limit) * 100));
   }
 
   /** Re-run the initial load (used by the error state's retry button). */
@@ -256,14 +312,14 @@ export class RewardTiersManagerComponent {
   }
 
   openEdit(tier: CampaignDetailsTierResponse): void {
-    if (!this.editable() || this.busy() || this.editor() !== null) {
+    if (!this.canMutate() || this.editor() !== null) {
       return;
     }
 
     this.resetForm({
       title: tier.title,
       description: tier.description,
-      minAmount: moneyToString(tier.minAmount),
+      minAmount: tier.minAmountExact ?? moneyToString(tier.minAmount),
       limit: tier.limit === null ? '' : String(tier.limit),
     });
 
@@ -288,6 +344,18 @@ export class RewardTiersManagerComponent {
     const state = this.editor();
 
     if (!state || this.saving() || !this.editable()) {
+      return;
+    }
+
+    if (this.stale()) {
+      this.formError.set(STALE_MESSAGE);
+      return;
+    }
+
+    // Re-check the cap on submit, not only when the form was opened: a reload
+    // may have shown more tiers since. The backend still has the final say.
+    if (state.kind === 'create' && this.atLimit()) {
+      this.formError.set(LIMIT_MESSAGE);
       return;
     }
 
@@ -355,7 +423,7 @@ export class RewardTiersManagerComponent {
   }
 
   requestDelete(tier: CampaignDetailsTierResponse): void {
-    if (!this.editable() || this.busy()) {
+    if (!this.canMutate()) {
       return;
     }
 
@@ -377,6 +445,11 @@ export class RewardTiersManagerComponent {
     const target = this.deleteTarget();
 
     if (!target || this.deleting() || !this.editable()) {
+      return;
+    }
+
+    if (this.stale()) {
+      this.deleteError.set(STALE_MESSAGE);
       return;
     }
 
@@ -421,6 +494,10 @@ export class RewardTiersManagerComponent {
           // Keep the dialog open and show the backend's own message, e.g.
           // "A reward tier with claimed pledges cannot be deleted."
           this.deleteError.set(parseProblemDetails(err).detail);
+
+          // finalize() runs after this handler; clear the flag now so a
+          // reload that finishes immediately can see the request is over.
+          this.deleting.set(false);
 
           if (this.shouldResync(err)) {
             this.startLoad(campaignId, false);
@@ -484,6 +561,7 @@ export class RewardTiersManagerComponent {
     this.deleteTarget.set(null);
     this.deleteError.set('');
     this.listError.set('');
+    this.stale.set(false);
     this.tiers.set([]);
     this.campaignStatus.set(null);
     this.closeEditor();
@@ -508,7 +586,7 @@ export class RewardTiersManagerComponent {
 
     // GET /api/campaigns/{id}/details stays the single source of tier data.
     this.loadSub = this.campaigns
-      .getDetails(campaignId, { skipErrorToast: true })
+      .getDetails(campaignId, { skipErrorToast: true, exactMoney: true })
       .subscribe({
         next: (details) => {
           if (generation !== this.loadGeneration) {
@@ -527,6 +605,9 @@ export class RewardTiersManagerComponent {
           if (initial || this.loadState() !== 'ready') {
             this.handleLoadError(err);
           } else {
+            // Keep the last list for reading, but stop all changes: it may be
+            // out of date until a reload succeeds.
+            this.stale.set(true);
             this.listError.set(
               parseProblemDetails(err).detail ||
                 'Could not refresh the reward tiers.'
@@ -539,13 +620,16 @@ export class RewardTiersManagerComponent {
   private applyDetails(details: CampaignDetailsResponse): void {
     this.refreshing.set(false);
     this.listError.set('');
+    this.stale.set(false);
     this.campaignStatus.set(details.status);
     this.tiers.set([...details.rewardTiers]);
     this.loadState.set('ready');
     this.tiersChanged.emit(this.tiers());
 
-    // The campaign left Draft/Rejected while the editor was open.
-    if (!this.editable() && this.editor() !== null) {
+    const editor = this.editor();
+
+    if (!this.editable() && editor !== null) {
+      // The campaign left Draft/Rejected while the editor was open.
       const message = this.formError();
 
       this.closeEditor();
@@ -553,10 +637,34 @@ export class RewardTiersManagerComponent {
       if (message) {
         this.toast.showError(message);
       }
+    } else if (
+      editor?.kind === 'edit' &&
+      !this.tiers().some((t) => t.id === editor.tierId)
+    ) {
+      // The tier being edited no longer exists (deleted elsewhere or by an
+      // earlier request): drop the editor and say why.
+      const message =
+        this.formError() || 'The reward tier you were editing no longer exists.';
+
+      this.closeEditor();
+      this.toast.showError(message);
     }
 
-    if (!this.editable() && this.deleteTarget() !== null && !this.deleting()) {
+    const target = this.deleteTarget();
+
+    if (
+      target !== null &&
+      !this.deleting() &&
+      (!this.editable() || !this.tiers().some((t) => t.id === target.id))
+    ) {
+      const message = this.deleteError();
+
       this.deleteTarget.set(null);
+      this.deleteError.set('');
+
+      if (message) {
+        this.toast.showError(message);
+      }
     }
   }
 

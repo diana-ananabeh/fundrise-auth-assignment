@@ -40,6 +40,12 @@ export interface CampaignDetailsTierResponse {
   title: string;
   description: string;
   minAmount: number;
+  /**
+   * Exact decimal text of minAmount. Only present when the details were loaded
+   * with getDetails(id, { exactMoney: true }); prefer it over minAmount, which
+   * is a JavaScript number and can round large values.
+   */
+  minAmountExact?: string;
   limit: number | null;
   claimedCount: number;
   placesLeft: number | null;
