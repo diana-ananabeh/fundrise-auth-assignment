@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -11,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, finalize, from, tap, ignoreElements } from 'rxjs';
 
+import { LanguageService } from '../../../../core/i18n/language.service';
 import type { MyPledgeResponse } from '../../../../core/models/pledge.models';
 import { parseProblemDetails, parseBlobProblemDetails } from '../../../../core/errors';
 import { ToastService } from '../../../../core/toast/toast.service';
@@ -28,8 +30,21 @@ export class MyPledges implements OnInit {
   private readonly pledgesService = inject(PledgesService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly i18n = inject(LanguageService);
 
   readonly pledges = signal<MyPledgeResponse[]>([]);
+
+  readonly totalPledgedAmount = computed(() =>
+    this.pledges().reduce((sum, p) => sum + (p.amount ?? 0), 0),
+  );
+
+  readonly supportedCampaignsCount = computed(
+    () => new Set(this.pledges().map((p) => p.campaignId)).size,
+  );
+
+  readonly successfulPledgesCount = computed(
+    () => this.pledges().filter((p) => p.status === 'Paid').length,
+  );
   readonly loading = signal(false);
   readonly error = signal('');
   readonly downloadingId = signal<number | null>(null);
