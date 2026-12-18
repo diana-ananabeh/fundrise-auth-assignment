@@ -1,6 +1,14 @@
 <!-- FE-15 · FR-11 Public Campaign List (Hopewell visual language)
      Parent PublicLayout already provides .container.py-4 — do not nest another container. -->
 <section class="cl-page">
+  <app-hw-hero [targetCount]="totalCount()" />
+  <app-hw-stats-band
+    [targetCampaigns]="totalCount()"
+    [targetBackers]="totalBackers()"
+    [targetAvgFunded]="avgFunded()"
+    [targetRaised]="totalRaised()"
+  />
+
   <!-- Header -->
   <header class="cl-header mb-4">
     <span class="eyebrow mb-2">Discover</span>
@@ -12,7 +20,7 @@
   </header>
 
   <!-- Filters -->
-  <div class="cl-filters card border-0 shadow-sm mb-4">
+  <div id="cl-filters" class="cl-filters card border-0 shadow-sm mb-4">
     <div class="card-body p-3 p-md-4">
       <div class="row g-3 align-items-end">
         <!-- Search -->
@@ -193,3 +201,6 @@
     }
   }
 </section>
+
+<app-hw-how-it-works />
+<app-hw-cta-banner />

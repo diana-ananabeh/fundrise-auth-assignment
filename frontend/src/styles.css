@@ -1,1 +1,40 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Hopewell public theme polish (scoped to .hw-public) */
+.hw-public {
+  --clr-bg: #f8faf7;
+  --clr-primary: #2e7d32;
+  --clr-primary-dark: #1b5e20;
+  --clr-accent: #f97316;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--clr-bg);
+}
+
+.hw-public .campaign-card-link {
+  border-radius: 1rem;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.hw-public .campaign-card-link:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(27, 94, 32, 0.12) !important;
+}
+
+.hw-public .progress-bar {
+  background-color: var(--clr-primary);
+}
+
+.hw-public .campaign-card-link .campaign-cover .badge {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.hw-public .campaign-card-link .progress {
+  height: 6px;
+  border-radius: 999px;
+  background-color: #e5e7eb;
+}
