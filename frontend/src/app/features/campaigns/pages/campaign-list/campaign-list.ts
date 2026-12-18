@@ -112,6 +112,21 @@ export class CampaignListPage {
   readonly items = signal<CampaignListItemResponse[]>([]);
   readonly totalCount = signal(0);
   readonly totalPages = signal(0);
+
+  readonly totalBackers = computed(() =>
+    this.items().reduce((sum, c) => sum + (c.backersCount ?? 0), 0),
+  );
+
+  readonly totalRaised = computed(() =>
+    this.items().reduce((sum, c) => sum + (c.raisedAmount ?? 0), 0),
+  );
+
+  readonly avgFunded = computed(() => {
+    const list = this.items();
+    if (!list.length) return 0;
+    const total = list.reduce((sum, c) => sum + (c.percentFunded ?? 0), 0);
+    return Math.round(total / list.length);
+  });
   readonly errorDetail = signal('');
   readonly categories = signal<CategoryResponse[]>([]);
   readonly categoriesError = signal('');
