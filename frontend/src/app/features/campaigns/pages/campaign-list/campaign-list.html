@@ -12,12 +12,38 @@
   <!-- Header -->
   <header class="cl-header mb-4">
     <span class="eyebrow mb-2">Discover</span>
-    <h1 class="section-title display-6 mb-2">Campaigns</h1>
+    <h1 class="section-title display-6 mb-2">{{ i18n.t('campaigns') }}</h1>
     <p class="section-sub mb-0">
       Browse live and closed campaigns. Search by title, filter by category or
       status, and sort the results.
     </p>
   </header>
+
+  <app-hw-featured-campaign [campaign]="featuredCampaign()" />
+
+  <!-- Category Chips -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button
+      type="button"
+      class="btn btn-sm rounded-pill px-3"
+      [class.btn-success]="categoryId() === null"
+      [class.btn-outline-secondary]="categoryId() !== null"
+      (click)="onCategoryChange('')"
+    >
+      {{ i18n.t('all') }}
+    </button>
+    @for (cat of categories(); track cat.id) {
+      <button
+        type="button"
+        class="btn btn-sm rounded-pill px-3"
+        [class.btn-success]="categoryId() === cat.id"
+        [class.btn-outline-secondary]="categoryId() !== cat.id"
+        (click)="onCategoryChange('' + cat.id)"
+      >
+        {{ cat.name }}
+      </button>
+    }
+  </div>
 
   <!-- Filters -->
   <div id="cl-filters" class="cl-filters card border-0 shadow-sm mb-4">

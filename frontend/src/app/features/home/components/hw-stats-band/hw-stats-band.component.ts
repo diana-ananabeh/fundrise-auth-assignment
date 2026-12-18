@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, effect, inject, input, signal } from '@angular/core';
+import { LanguageService } from '../../../../core/i18n/language.service';
 
 @Component({
   selector: 'app-hw-stats-band',
@@ -8,19 +9,19 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal } 
         <div class="hw-stats-card row g-3 text-center text-white rounded-4 p-4">
           <div class="col-6 col-md-3">
             <div class="fs-2 fw-bold">{{ campaigns().toLocaleString() }}</div>
-            <div class="small opacity-75">Total Campaigns</div>
+            <div class="small opacity-75">{{ i18n.t('totalCampaigns') }}</div>
           </div>
           <div class="col-6 col-md-3">
             <div class="fs-2 fw-bold">{{ backers().toLocaleString() }}</div>
-            <div class="small opacity-75">Total Backers</div>
+            <div class="small opacity-75">{{ i18n.t('totalBackers') }}</div>
           </div>
           <div class="col-6 col-md-3">
             <div class="fs-2 fw-bold">{{ delivery() }}%</div>
-            <div class="small opacity-75">Avg. Funded</div>
+            <div class="small opacity-75">{{ i18n.t('avgFunded') }}</div>
           </div>
           <div class="col-6 col-md-3">
             <div class="fs-2 fw-bold">\${{ raised().toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }}</div>
-            <div class="small opacity-75">Funds Raised</div>
+            <div class="small opacity-75">{{ i18n.t('fundsRaised') }}</div>
           </div>
         </div>
       </div>
@@ -34,6 +35,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal } 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HwStatsBandComponent implements OnDestroy {
+  protected readonly i18n = inject(LanguageService);
   readonly targetCampaigns = input(0);
   readonly targetBackers = input(0);
   readonly targetAvgFunded = input(0);

@@ -30,7 +30,9 @@ import type { CategoryResponse } from '../../../../core/models/category.models';
 import { CampaignCardComponent } from '../../../../shared/ui/campaign-card/campaign-card';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { HwCtaBannerComponent } from '../../../home/components/hw-cta-banner/hw-cta-banner.component';
+import { HwFeaturedCampaignComponent } from '../../../home/components/hw-featured-campaign/hw-featured-campaign.component';
 import { HwHeroComponent } from '../../../home/components/hw-hero/hw-hero.component';
 import { HwHowItWorksComponent } from '../../../home/components/hw-how-it-works/hw-how-it-works.component';
 import { HwStatsBandComponent } from '../../../home/components/hw-stats-band/hw-stats-band.component';
@@ -81,6 +83,7 @@ interface ListFilters {
     PaginationComponent,
     StateMessageComponent,
     HwHeroComponent,
+    HwFeaturedCampaignComponent,
     HwStatsBandComponent,
     HwHowItWorksComponent,
     HwCtaBannerComponent,
@@ -112,6 +115,14 @@ export class CampaignListPage {
   readonly items = signal<CampaignListItemResponse[]>([]);
   readonly totalCount = signal(0);
   readonly totalPages = signal(0);
+
+  protected readonly i18n = inject(LanguageService);
+
+  readonly featuredCampaign = computed(() => {
+    const live = this.items().filter((c) => c.status === 'Live');
+    if (!live.length) return null;
+    return [...live].sort((a, b) => (b.percentFunded ?? 0) - (a.percentFunded ?? 0))[0];
+  });
 
   readonly totalBackers = computed(() =>
     this.items().reduce((sum, c) => sum + (c.backersCount ?? 0), 0),
