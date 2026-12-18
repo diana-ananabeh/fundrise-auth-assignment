@@ -267,27 +267,14 @@
       </div>
     </form>
 
-    <!-- FE-18 integration seam: reward tiers manager mounts here on edit -->
+    <!-- FE-18: reward tiers manager (status rules come from the campaign details API) -->
     @if (mode() === 'edit' && campaignId(); as id) {
       <section
         id="reward-tiers-slot"
         class="cf-tiers-slot mt-4"
         [attr.data-campaign-id]="id"
-        [attr.data-editable]="isEditable()"
       >
-        <div class="card border-0 cf-card">
-          <div class="card-body p-4">
-            <h2 class="h5 mb-2">Reward tiers</h2>
-            <p class="text-muted small mb-0">
-              Manage reward tiers for this campaign after FE-18 is merged.
-              Campaign id: <code>{{ id }}</code>
-              @if (!isEditable()) {
-                <span> (read-only)</span>
-              }
-            </p>
-            <!-- <app-reward-tiers-manager [campaignId]="id" [editable]="isEditable()" /> -->
-          </div>
-        </div>
+        <app-reward-tiers-manager [campaignId]="id" />
       </section>
     }
   </div>
