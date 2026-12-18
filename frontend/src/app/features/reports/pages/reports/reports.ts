@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -88,18 +87,10 @@ export class Reports {
       .downloadReport(format, { startDate, endDate })
       .pipe(
         catchError((error: unknown) =>
-          from(parseBlobProblemDetails(error)).pipe(
-            tap((parsed) => {
-              const detail = parsed.detail;
-
-              this.error.set(
-                error instanceof HttpErrorResponse &&
-                error.status === 400 &&
-                detail === 'The receipt is not available.'
-                  ? 'Invalid report request. Check the selected dates.'
-                  : detail,
-              );
-            }),
+          from(parseBlobProblemDetails(error, {
+            400: 'Invalid report request. Check the selected dates.',
+          })).pipe(
+            tap((parsed) => this.error.set(parsed.detail)),
             ignoreElements(),
           ),
         ),
@@ -159,7 +150,7 @@ export class Reports {
       link.click();
     } finally {
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
     }
   }
 
@@ -190,7 +181,7 @@ export class Reports {
       fileName = regular?.[1] ?? regular?.[2] ?? '';
     }
 
-    fileName = Array.from(fileName)
+    fileName = Array.from(fileName.replace(/[\u202A-\u202E\u2066-\u2069]/g, ''))
       .map((char) => {
         const code = char.charCodeAt(0);
         return code < 32 || code === 127 ? '_' : char;

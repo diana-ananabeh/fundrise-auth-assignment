@@ -43,7 +43,10 @@ export function applyFieldErrors(form: FormGroup, fieldErrors: Record<string, st
     }
   }
 }
-export async function parseBlobProblemDetails(error: unknown): Promise<ParsedApiError> {
+export async function parseBlobProblemDetails(
+  error: unknown,
+  fallbackOverrides: Partial<Record<number, string>> = {},
+): Promise<ParsedApiError> {
   if (!(error instanceof HttpErrorResponse)) {
     return parseProblemDetails(error);
   }
@@ -68,7 +71,7 @@ export async function parseBlobProblemDetails(error: unknown): Promise<ParsedApi
   };
 
   const fallback: ParsedApiError = {
-    detail: fallbackMessages[error.status] ?? 'Failed to download file.',
+    detail: fallbackOverrides[error.status] ?? fallbackMessages[error.status] ?? 'Failed to download file.',
     fieldErrors: {},
   };
 
