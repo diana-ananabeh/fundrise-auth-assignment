@@ -71,7 +71,7 @@ describe('AuditLogs', () => {
       'Entity',
       'Details',
       'admin@example.com',
-      'CategoryCreated',
+      'Category Created',
       'Category created: Education',
     ]) {
       expect(text).toContain(value);
@@ -79,7 +79,7 @@ describe('AuditLogs', () => {
   });
 
   it('should expose all supported actions', () => {
-    expect(component.actions).toEqual([
+    expect(component.actions.map(item => item.value)).toEqual([
       'UserRoleChanged',
       'UserDeactivated',
       'CampaignApproved',
@@ -244,7 +244,7 @@ describe('AuditLogs', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('System');
-    expect(fixture.nativeElement.textContent).toContain('PledgeRefunded');
+    expect(fixture.nativeElement.textContent).toContain('Pledge Refunded');
   });
 
   it('should display details as text instead of HTML', () => {
@@ -330,4 +330,122 @@ describe('AuditLogs', () => {
 
     expect(pending.observed).toBe(false);
   });
+
+  it('should indicate unapplied filter changes until applied', () => {
+    const select = fixture.nativeElement.querySelector('#audit-action');
+    select.value = 'CategoryCreated';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.form.dirty).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain(
+      'You have unapplied filter changes',
+    );
+    expect(service.getAuditLogs).toHaveBeenCalledTimes(1);
+
+    component.applyFilters();
+    fixture.detectChanges();
+
+    expect(component.form.pristine).toBe(true);
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'You have unapplied filter changes',
+    );
+    expect(service.getAuditLogs).toHaveBeenLastCalledWith(
+      expect.objectContaining({ action: 'CategoryCreated' }),
+    );
+  });
+
+  it('should remove the unapplied filter warning when clearing filters', () => {
+    component.form.controls.action.setValue('CategoryDeleted');
+    component.form.controls.action.markAsDirty();
+
+    expect(component.form.dirty).toBe(true);
+
+    component.clearFilters();
+    fixture.detectChanges();
+
+    expect(component.form.pristine).toBe(true);
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'You have unapplied filter changes',
+    );
+  });
+
+  it('should preserve unapplied filter changes during pagination', () => {
+    component.form.controls.action.setValue('CategoryCreated');
+    component.applyFilters();
+
+    component.form.controls.action.setValue('CategoryDeleted');
+    component.form.controls.action.markAsDirty();
+
+    service.getAuditLogs.mockReturnValue(of({ ...result, page: 2 }));
+    component.changePage(2);
+    fixture.detectChanges();
+
+    expect(component.form.dirty).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain(
+      'You have unapplied filter changes',
+    );
+    expect(service.getAuditLogs).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        action: 'CategoryCreated',
+        page: 2,
+      }),
+    );
+  });
+
+  it('should support seconds in date filters', () => {
+    const from = fixture.nativeElement.querySelector('#audit-from');
+    const to = fixture.nativeElement.querySelector('#audit-to');
+
+    expect(from.getAttribute('step')).toBe('1');
+    expect(to.getAttribute('step')).toBe('1');
+
+    component.form.patchValue({
+      from: '2026-12-18T08:00:15',
+      to: '2026-12-18T10:30:59',
+    });
+
+    component.applyFilters();
+
+    expect(service.getAuditLogs).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: new Date('2026-12-18T08:00:15').toISOString(),
+        to: new Date('2026-12-18T10:30:59').toISOString(),
+      }),
+    );
+  });
+
+  it.each([
+    [403, 'Access denied. You do not have permission to view audit logs.'],
+    [401, 'Your session has expired. Please sign in again.'],
+  ])('should hide retry for HTTP %s', (status, message) => {
+    service.getAuditLogs.mockReturnValue(throwError(() =>
+      new HttpErrorResponse({ status }),
+    ));
+
+    component.clearFilters();
+    fixture.detectChanges();
+
+    expect(component.error()).toBe(message);
+    expect(component.canRetry()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain(message);
+    expect(
+      fixture.nativeElement.querySelector('app-state-message button'),
+    ).toBeNull();
+
+    component.retry();
+
+    expect(service.getAuditLogs).toHaveBeenCalledTimes(2);
+  });
+
+  it('should display readable action labels and preserve API values', () => {
+    const option = fixture.nativeElement.querySelector(
+      '#audit-action option[value="UserRoleChanged"]',
+    );
+
+    expect(option.textContent).toContain('User Role Changed');
+    expect(component.actionLabel('PledgeRefunded')).toBe('Pledge Refunded');
+    expect(component.actionLabel('UnknownAction')).toBe('UnknownAction');
+  });
+
 });

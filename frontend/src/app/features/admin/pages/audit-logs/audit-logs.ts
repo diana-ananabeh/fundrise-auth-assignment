@@ -39,20 +39,21 @@ export class AuditLogs implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly actions = [
-    'UserRoleChanged',
-    'UserDeactivated',
-    'CampaignApproved',
-    'CampaignRejected',
-    'CampaignCancelled',
-    'CategoryCreated',
-    'CategoryUpdated',
-    'CategoryDeleted',
-    'PledgeRefunded',
+    { value: 'UserRoleChanged', label: 'User Role Changed' },
+    { value: 'UserDeactivated', label: 'User Deactivated' },
+    { value: 'CampaignApproved', label: 'Campaign Approved' },
+    { value: 'CampaignRejected', label: 'Campaign Rejected' },
+    { value: 'CampaignCancelled', label: 'Campaign Cancelled' },
+    { value: 'CategoryCreated', label: 'Category Created' },
+    { value: 'CategoryUpdated', label: 'Category Updated' },
+    { value: 'CategoryDeleted', label: 'Category Deleted' },
+    { value: 'PledgeRefunded', label: 'Pledge Refunded' },
   ] as const;
 
   readonly logs = signal<AuditLogResponse[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly canRetry = signal(true);
   readonly filterError = signal('');
   readonly page = signal(1);
   readonly totalPages = signal(0);
@@ -72,6 +73,10 @@ export class AuditLogs implements OnInit {
 
   private appliedFilters: AuditLogFilter = {};
 
+  actionLabel(action: string): string {
+    return this.actions.find(item => item.value === action)?.label ?? action;
+  }
+
   ngOnInit(): void {
     this.load(1);
   }
@@ -89,7 +94,7 @@ export class AuditLogs implements OnInit {
 
     const { userId, action, from, to } = this.form.getRawValue();
 
-    if (action && !this.actions.some(value => value === action)) {
+    if (action && !this.actions.some(item => item.value === action)) {
       this.filterError.set('Select a valid action.');
       return;
     }
@@ -109,6 +114,8 @@ export class AuditLogs implements OnInit {
       this.filterError.set('From date must be earlier than or equal to To date.');
       return;
     }
+
+    this.form.markAsPristine();
 
     this.appliedFilters = {
       userId,
@@ -131,6 +138,8 @@ export class AuditLogs implements OnInit {
     });
 
     this.filterError.set('');
+    this.form.markAsPristine();
+
     this.appliedFilters = {};
     this.load(1);
   }
@@ -150,6 +159,8 @@ export class AuditLogs implements OnInit {
   }
 
   retry(): void {
+    if (!this.canRetry()) return;
+
     this.load(this.page());
   }
 
@@ -158,6 +169,7 @@ export class AuditLogs implements OnInit {
 
     this.loading.set(true);
     this.error.set('');
+    this.canRetry.set(true);
     this.page.set(page);
     this.form.disable();
 
@@ -185,7 +197,13 @@ export class AuditLogs implements OnInit {
           this.totalPages.set(0);
           this.totalCount.set(0);
 
-          if (error instanceof HttpErrorResponse && error.status === 0) {
+          if (error instanceof HttpErrorResponse && error.status === 403) {
+            this.canRetry.set(false);
+            this.error.set('Access denied. You do not have permission to view audit logs.');
+          } else if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.canRetry.set(false);
+            this.error.set('Your session has expired. Please sign in again.');
+          } else if (error instanceof HttpErrorResponse && error.status === 0) {
             this.error.set('Unable to connect to the server.');
           } else {
             this.error.set(parseProblemDetails(error).detail);
