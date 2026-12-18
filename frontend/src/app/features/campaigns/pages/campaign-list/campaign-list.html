@@ -11,11 +11,10 @@
 
   <!-- Header -->
   <header class="cl-header mb-4">
-    <span class="eyebrow mb-2">Discover</span>
+    <span class="eyebrow mb-2">{{ i18n.lang() === 'ar' ? 'اكتشف' : 'Discover' }}</span>
     <h1 class="section-title display-6 mb-2">{{ i18n.t('campaigns') }}</h1>
     <p class="section-sub mb-0">
-      Browse live and closed campaigns. Search by title, filter by category or
-      status, and sort the results.
+      {{ i18n.lang() === 'ar' ? 'تصفح الحملات النشطة والمغلقة. ابحث بالعنوان، صفّ حسب التصنيف أو الحالة، ورتّب النتائج.' : 'Browse live and closed campaigns. Search by title, filter by category or status, and sort the results.' }}
     </p>
   </header>
 
@@ -52,7 +51,7 @@
         <!-- Search -->
         <div class="col-12 col-lg-4">
           <label class="form-label small fw-semibold mb-1" for="cl-search">
-            Search by title
+            {{ i18n.lang() === 'ar' ? 'ابحث بالعنوان' : 'Search by title' }}
           </label>
           <div class="input-group">
             <span class="input-group-text bg-white border-end-0">
@@ -73,7 +72,7 @@
         <!-- Status -->
         <div class="col-6 col-md-4 col-lg-2">
           <label class="form-label small fw-semibold mb-1" for="cl-status">
-            Status
+            {{ i18n.lang() === 'ar' ? 'الحالة' : 'Status' }}
           </label>
           <select
             id="cl-status"
