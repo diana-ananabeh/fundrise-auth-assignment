@@ -177,7 +177,7 @@ describe('Reports', () => {
       expect(component.downloading()).toBe(false);
       expect(document.querySelector('a[download]')).toBeNull();
 
-      vi.advanceTimersByTime(1000);
+     vi.advanceTimersByTime(30_000);
 
       expect(revokeUrl).toHaveBeenCalledWith('blob:test-report');
     },

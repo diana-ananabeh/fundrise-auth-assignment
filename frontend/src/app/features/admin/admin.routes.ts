@@ -15,11 +15,14 @@ export const ADMIN_ROUTES: Routes = [
       ),
   },
   {
-    path: 'dashboard',
-    pathMatch: 'full',
-    title: 'Admin Dashboard | FundRise',
-    children: [],
-  },
+  path: 'dashboard',
+  pathMatch: 'full',
+  title: 'Admin Dashboard | FundRise',
+  loadComponent: () =>
+    import('./pages/dashboard/admin-dashboard.component').then(
+      (m) => m.AdminDashboardComponent,
+    ),
+},
   {
     path: 'review',
     title: 'Admin Review Queue | FundRise',
