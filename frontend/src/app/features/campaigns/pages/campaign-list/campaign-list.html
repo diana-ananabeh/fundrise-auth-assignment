@@ -100,7 +100,7 @@
           >
             @for (s of sortOptions; track s) {
               <option [value]="s">
-                {{ i18n.lang() === 'ar' ? (s === 'newest' ? 'الأحدث' : s === 'mostFunded' ? 'الأكثر تمويلاً' : s === 'endingSoon' ? 'تنتهي قريباً' : sortLabels[s]) : sortLabels[s] }}
+                {{ i18n.lang() === 'ar' ? (s === 'Newest' ? 'الأحدث' : s === 'MostFunded' ? 'الأكثر تمويلاً' : s === 'EndingSoon' ? 'تنتهي قريباً' : sortLabels[s]) : sortLabels[s] }}
               </option>
             }
           </select>
