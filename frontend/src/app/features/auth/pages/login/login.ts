@@ -23,6 +23,7 @@ import {
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import type { ProblemDetails } from '../../../../core/models/problem-details';
 
 @Component({
@@ -38,6 +39,7 @@ import type { ProblemDetails } from '../../../../core/models/problem-details';
 export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  protected readonly i18n = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);

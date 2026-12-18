@@ -7,8 +7,8 @@
           <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
           <span>Fund<span class="dot" style="color: #2e7d32;">Rise</span></span>
         </div>
-        <h1>Welcome Back</h1>
-        <p>Sign in to your FundRise account.</p>
+        <h1>{{ i18n.lang() === 'ar' ? 'مرحباً بعودتك' : 'Welcome Back' }}</h1>
+        <p>{{ i18n.lang() === 'ar' ? 'سجّل الدخول إلى حسابك في FundRise.' : 'Sign in to your FundRise account.' }}</p>
       </div>
 
       @if (errorMessage()) {
@@ -24,7 +24,7 @@
       >
 
         <div class="form-group">
-          <label for="email">Email Address</label>
+          <label for="email">{{ i18n.lang() === 'ar' ? 'البريد الإلكتروني' : 'Email Address' }}</label>
 
           <input
             id="email"
@@ -52,7 +52,7 @@
         </div>
 
         <div class="form-group">
-          <label for="password">Password</label>
+          <label for="password">{{ i18n.lang() === 'ar' ? 'كلمة المرور' : 'Password' }}</label>
 
           <div class="password-wrapper">
             <input
