@@ -52,6 +52,16 @@
       <li class="nav-item me-2">
         <button
           type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill px-2"
+          aria-label="Toggle theme"
+          (click)="theme.toggle()"
+        >
+          <i class="bi" [class.bi-moon-stars]="theme.theme() === 'light'" [class.bi-sun]="theme.theme() === 'dark'" aria-hidden="true"></i>
+        </button>
+      </li>
+      <li class="nav-item me-2">
+        <button
+          type="button"
           class="btn btn-sm btn-outline-success rounded-pill px-2"
           aria-label="Toggle language"
           (click)="i18n.toggle()"
