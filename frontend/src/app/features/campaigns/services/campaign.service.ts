@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { SKIP_ERROR_TOAST } from '../../../core/http/context-tokens';
 import type {
   CampaignDetailsResponse,
   CampaignListItemResponse,
@@ -44,8 +45,19 @@ export class CampaignService {
    * AllowAnonymous on the API: visitors see public campaigns; owner/Admin
    * see private ones when authenticated. 401 / 403 / 404 as documented.
    */
-  getDetails(id: number): Observable<CampaignDetailsResponse> {
-    return this.http.get<CampaignDetailsResponse>(`${this.baseUrl}/${id}/details`);
+  getDetails(
+    id: number,
+    options: { skipErrorToast?: boolean } = {}
+  ): Observable<CampaignDetailsResponse> {
+    const url = `${this.baseUrl}/${id}/details`;
+
+    // Callers that render the error inline (e.g. the owner reward tiers
+    // manager) opt out of the global error toast.
+    return options.skipErrorToast
+      ? this.http.get<CampaignDetailsResponse>(url, {
+          context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+        })
+      : this.http.get<CampaignDetailsResponse>(url);
   }
 
   /**
