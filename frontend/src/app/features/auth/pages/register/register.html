@@ -96,7 +96,7 @@
 
         <!-- Phone Number -->
         <div class="form-group">
-          <label for="phoneNumber">Phone Number</label>
+          <label for="phoneNumber">{{ i18n.lang() === 'ar' ? 'رقم الهاتف' : 'Phone Number' }}</label>
 
           <input
             id="phoneNumber"
@@ -183,7 +183,7 @@
         <!-- Confirm Password -->
         <div class="form-group">
           <label for="confirmPassword">
-            Confirm Password
+            {{ i18n.lang() === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm Password' }}
           </label>
 
           <div class="password-wrapper">
@@ -252,7 +252,7 @@
 
             Creating Account...
           } @else {
-            Create Account
+            {{ i18n.lang() === 'ar' ? 'إنشاء الحساب' : 'Create Account' }}
           }
         </button>
 
