@@ -127,3 +127,12 @@
 [data-bs-theme='dark'] .register-heading p {
   color: #f3f4f6 !important;
 }
+
+[data-bs-theme='dark'] .login-card input,
+[data-bs-theme='dark'] .login-card select,
+[data-bs-theme='dark'] .register-card input,
+[data-bs-theme='dark'] .register-card select {
+  background-color: #0f172a !important;
+  color: #f3f4f6 !important;
+  border-color: #334155 !important;
+}
