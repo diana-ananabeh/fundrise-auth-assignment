@@ -250,6 +250,28 @@ describe('DashboardSidebarComponent', () => {
     }
   });
 
+  it('should link My Campaigns to the owner campaigns page for owners', async () => {
+    role.set('CampaignOwner');
+
+    await fixture.whenStable();
+
+    const link = fixture.nativeElement.querySelector('a[href="/owner/campaigns"]');
+
+    expect(link).not.toBeNull();
+    expect(link.textContent).toContain('My Campaigns');
+    expect(link.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('should not show the My Campaigns link to admins or backers', async () => {
+    for (const currentRole of ['Admin', 'Backer', null] as const) {
+      role.set(currentRole);
+
+      await fixture.whenStable();
+
+      expect(fixture.nativeElement.querySelector('a[href="/owner/campaigns"]')).toBeNull();
+    }
+  });
+
   it('should display an enabled Reports link for admins and owners', async () => {
     for (const currentRole of ['Admin', 'CampaignOwner'] as const) {
       role.set(currentRole);

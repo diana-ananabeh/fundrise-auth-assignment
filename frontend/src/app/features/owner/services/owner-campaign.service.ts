@@ -1,4 +1,9 @@
-import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpContext,
+  HttpHeaders,
+  HttpParams,
+} from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -7,6 +12,7 @@ import type {
   CampaignResponse,
   CreateCampaignRequest,
 } from '../../../core/models/campaign.models';
+import type { PagedResult } from '../../../core/models/paged-result';
 
 /** Response body of POST /api/campaigns/upload-cover */
 export interface CoverUploadResponse {
@@ -22,8 +28,9 @@ export type CampaignWriteRequest = Omit<CreateCampaignRequest, 'goal'> & {
 };
 
 /**
- * Owner-facing campaign API (FE-17 / FR-08).
- * Create, update, load own campaign, upload cover image.
+ * Owner-facing campaign API (FE-17 / FR-08, FE-19 / FR-10).
+ * Create, update, load own campaign, upload cover image, list my campaigns,
+ * submit and resubmit for review.
  *
  * All calls set SKIP_ERROR_TOAST so the form can render inline errors
  * without a duplicate global toast from the HTTP interceptor.
@@ -34,6 +41,36 @@ export class OwnerCampaignService {
   private readonly baseUrl = `${environment.apiUrl}/campaigns`;
 
   private readonly skipToast = new HttpContext().set(SKIP_ERROR_TOAST, true);
+
+  /** GET /api/campaigns/mine — my campaigns, newest first (CampaignOwner). */
+  getMine(page = 1, pageSize = 10): Observable<PagedResult<CampaignResponse>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('pageSize', pageSize);
+
+    return this.http.get<PagedResult<CampaignResponse>>(`${this.baseUrl}/mine`, {
+      params,
+      context: this.skipToast,
+    });
+  }
+
+  /** POST /api/campaigns/{id}/submit — Draft -> PendingReview (needs a reward tier). */
+  submit(id: number): Observable<CampaignResponse> {
+    return this.http.post<CampaignResponse>(
+      `${this.baseUrl}/${id}/submit`,
+      null,
+      { context: this.skipToast }
+    );
+  }
+
+  /** POST /api/campaigns/{id}/resubmit — Rejected -> PendingReview (needs a reward tier). */
+  resubmit(id: number): Observable<CampaignResponse> {
+    return this.http.post<CampaignResponse>(
+      `${this.baseUrl}/${id}/resubmit`,
+      null,
+      { context: this.skipToast }
+    );
+  }
 
   /** GET /api/campaigns/{id} — owner or Admin. */
   getById(id: number): Observable<CampaignResponse> {
