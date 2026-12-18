@@ -107,3 +107,23 @@
   color: #f3f4f6 !important;
   border-color: #334155 !important;
 }
+
+[data-bs-theme='dark'] .login-section,
+[data-bs-theme='dark'] .register-section {
+  background-color: #111827 !important;
+  color: #f3f4f6 !important;
+}
+
+[data-bs-theme='dark'] .login-card,
+[data-bs-theme='dark'] .register-card {
+  background-color: #1e293b !important;
+  color: #f3f4f6 !important;
+  border: 1px solid #334155 !important;
+}
+
+[data-bs-theme='dark'] .login-heading h1,
+[data-bs-theme='dark'] .login-heading p,
+[data-bs-theme='dark'] .register-heading h1,
+[data-bs-theme='dark'] .register-heading p {
+  color: #f3f4f6 !important;
+}
