@@ -94,7 +94,7 @@ export class PostUpdateFormComponent {
       .createUpdate(this.campaignId(), body)
       .pipe(
         finalize(() => this.isSubmitting.set(false)),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: () => {

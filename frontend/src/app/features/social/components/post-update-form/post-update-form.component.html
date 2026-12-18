@@ -1,5 +1,8 @@
 @if (canPost()) {
-  <section class="post-update-card card border-0 shadow-sm mb-4" aria-labelledby="post-update-heading">
+  <section
+    class="post-update-card card border-0 shadow-sm mb-4"
+    aria-labelledby="post-update-heading"
+  >
     <div class="card-body p-4">
       <h3 id="post-update-heading" class="h5 fw-semibold mb-1">Post a Campaign Update</h3>
       <p class="text-muted small mb-3">
@@ -67,7 +70,9 @@
           />
           @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('maxlength')) {
             <div class="invalid-feedback">Image URL cannot exceed 500 characters.</div>
-          } @else if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')) {
+          } @else if (
+            form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')
+          ) {
             <div class="invalid-feedback">Please enter a valid http:// or https:// URL.</div>
           } @else if (form.controls.imageUrl.hasError('server')) {
             <div class="invalid-feedback">{{ form.controls.imageUrl.errors?.['server'] }}</div>

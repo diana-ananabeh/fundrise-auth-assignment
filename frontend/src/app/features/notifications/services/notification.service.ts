@@ -2,7 +2,10 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { NotificationResponse, UnreadCountResponse } from '../../../core/models/notification.models';
+import {
+  NotificationResponse,
+  UnreadCountResponse,
+} from '../../../core/models/notification.models';
 import { PagedResult } from '../../../core/models/paged-result';
 
 @Injectable({ providedIn: 'root' })
@@ -15,7 +18,7 @@ export class NotificationService {
   getNotifications(
     page = 1,
     pageSize = 10,
-    unreadOnly = false
+    unreadOnly = false,
   ): Observable<PagedResult<NotificationResponse>> {
     const params = new HttpParams()
       .set('page', page)
@@ -35,7 +38,7 @@ export class NotificationService {
     return this.http.patch<void>(`${this.baseUrl}/${id}/read`, {}).pipe(
       tap(() => {
         this.unreadCount.update((c) => Math.max(0, c - 1));
-      })
+      }),
     );
   }
 
@@ -43,7 +46,7 @@ export class NotificationService {
     return this.http.patch<void>(`${this.baseUrl}/read-all`, {}).pipe(
       tap(() => {
         this.unreadCount.set(0);
-      })
+      }),
     );
   }
 }

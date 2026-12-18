@@ -16,22 +16,19 @@ export class CampaignUpdatesService {
   getUpdates(
     campaignId: number,
     page = 1,
-    pageSize = 10
+    pageSize = 10,
   ): Observable<PagedResult<CampaignUpdateResponse>> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize);
     return this.http.get<PagedResult<CampaignUpdateResponse>>(
       `${this.baseUrl}/${campaignId}/updates`,
-      { params }
+      { params },
     );
   }
 
   createUpdate(
     campaignId: number,
-    body: CreateCampaignUpdateRequest
+    body: CreateCampaignUpdateRequest,
   ): Observable<CampaignUpdateResponse> {
-    return this.http.post<CampaignUpdateResponse>(
-      `${this.baseUrl}/${campaignId}/updates`,
-      body
-    );
+    return this.http.post<CampaignUpdateResponse>(`${this.baseUrl}/${campaignId}/updates`, body);
   }
 }
