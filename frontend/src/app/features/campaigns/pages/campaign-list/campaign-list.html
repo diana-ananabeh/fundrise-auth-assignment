@@ -70,27 +70,6 @@
           </div>
         </div>
 
-        <!-- Category -->
-        <div class="col-6 col-md-4 col-lg-2">
-          <label class="form-label small fw-semibold mb-1" for="cl-category">
-            Category
-          </label>
-          <select
-            id="cl-category"
-            class="form-select"
-            [ngModel]="categoryId() ?? ''"
-            (ngModelChange)="onCategoryChange($event)"
-          >
-            <option value="">All categories</option>
-            @for (cat of categories(); track cat.id) {
-              <option [value]="cat.id">{{ cat.name }}</option>
-            }
-          </select>
-          @if (categoriesError()) {
-            <div class="form-text text-danger">{{ categoriesError() }}</div>
-          }
-        </div>
-
         <!-- Status -->
         <div class="col-6 col-md-4 col-lg-2">
           <label class="form-label small fw-semibold mb-1" for="cl-status">
