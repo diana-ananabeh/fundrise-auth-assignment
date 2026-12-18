@@ -35,11 +35,18 @@ export class MyPledges implements OnInit {
   readonly pledges = signal<MyPledgeResponse[]>([]);
 
   readonly totalPledgedAmount = computed(() =>
-    this.pledges().reduce((sum, p) => sum + (p.amount ?? 0), 0),
+    this.pledges()
+      .filter((p) => p.status === 'Paid')
+      .reduce((sum, p) => sum + (p.amount ?? 0), 0),
   );
 
   readonly supportedCampaignsCount = computed(
-    () => new Set(this.pledges().map((p) => p.campaignId)).size,
+    () =>
+      new Set(
+        this.pledges()
+          .filter((p) => p.status === 'Paid')
+          .map((p) => p.campaignId),
+      ).size,
   );
 
   readonly successfulPledgesCount = computed(
