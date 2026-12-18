@@ -163,7 +163,7 @@
                   : 'Show password'
               "
             >
-              {{ showPassword() ? 'Hide' : 'Show' }}
+              {{ showPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
             </button>
           </div>
 
@@ -220,7 +220,7 @@
                   : 'Show confirmation password'
               "
             >
-              {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+              {{ showConfirmPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
             </button>
           </div>
 
@@ -272,8 +272,8 @@
       </form>
 
       <div class="login-link">
-        Already have an account?
-        <a routerLink="/login">Sign In</a>
+        {{ i18n.lang() === 'ar' ? 'عندك حساب بالفعل؟' : 'Already have an account?' }}
+        <a routerLink="/login">{{ i18n.lang() === 'ar' ? 'تسجيل الدخول' : 'Sign In' }}</a>
       </div>
 
     </div>
