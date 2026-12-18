@@ -184,10 +184,7 @@ export class LiveCampaignsComponent {
             return;
           }
 
-          this.selected.set(null);
-          this.cancelError.set(null);
-
-          this.rows.update((rows) => rows.filter((item) => item.id !== row.id));
+          this.removeCancelledCampaign(row.id);
           this.toast.showSuccess(
             `Campaign "${row.title}" cancelled. Refunds are processed separately in the background.`,
           );
@@ -200,10 +197,7 @@ export class LiveCampaignsComponent {
             // The backend saves the Cancelled status before queueing refunds.
             // Only treat this specific response as a confirmed cancellation.
             if (err.error?.code === 'CAMPAIGN_CANCELLED_REFUND_QUEUE_FAILED') {
-              this.selected.set(null);
-              this.cancelError.set(null);
-
-              this.rows.update((rows) => rows.filter((item) => item.id !== row.id));
+              this.removeCancelledCampaign(row.id);
               this.toast.showError(
                 `Campaign "${row.title}" was cancelled, but refunds could not be queued. Contact engineering.`,
               );
@@ -221,6 +215,12 @@ export class LiveCampaignsComponent {
           this.reload$.next();
         },
       });
+  }
+
+  private removeCancelledCampaign(campaignId: number): void {
+    this.selected.set(null);
+    this.cancelError.set(null);
+    this.rows.update((rows) => rows.filter((item) => item.id !== campaignId));
   }
 
   private errorMessage(err: unknown): string {

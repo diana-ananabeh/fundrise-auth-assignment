@@ -100,17 +100,7 @@ public class PledgeRepository(AppDbContext context)
         if (updatedRows == 0)
             return;
 
-        if (pledge.RewardTierId.HasValue)
-        {
-            await context.RewardTiers
-                .Where(x =>
-                    x.Id == pledge.RewardTierId.Value &&
-                    x.ClaimedCount > 0)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(
-                        x => x.ClaimedCount,
-                        x => x.ClaimedCount - 1));
-        }
+        await ReleaseRewardTierAsync(pledge.RewardTierId);
 
         await transaction.CommitAsync();
     }
@@ -128,20 +118,9 @@ public class PledgeRepository(AppDbContext context)
     // FR-17: Mark pledge as failed and release reward tier
     public async Task MarkCaptureFailedAsync(int pledgeId)
     {
-        if (context.Database.CurrentTransaction is null)
-        {
-            throw new InvalidOperationException(
-                "A capture transaction is required.");
-        }
+        EnsureCaptureTransaction();
 
-        var pledge = await context.Pledges
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == pledgeId);
-
-        if (pledge is null)
-        {
-            throw new NotFoundException("Pledge not found.");
-        }
+        var pledge = await GetRequiredPledgeAsync(pledgeId);
 
         var updatedRows = await context.Pledges
             .Where(x =>
@@ -155,17 +134,7 @@ public class PledgeRepository(AppDbContext context)
         if (updatedRows == 0)
             return;
 
-        if (pledge.RewardTierId.HasValue)
-        {
-            await context.RewardTiers
-                .Where(x =>
-                    x.Id == pledge.RewardTierId.Value &&
-                    x.ClaimedCount > 0)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(
-                        x => x.ClaimedCount,
-                        x => x.ClaimedCount - 1));
-        }
+        await ReleaseRewardTierAsync(pledge.RewardTierId);
     }
 
     // FR-17: Mark pledge as paid and update campaign totals
@@ -173,20 +142,9 @@ public class PledgeRepository(AppDbContext context)
         int pledgeId,
         string captureId)
     {
-        if (context.Database.CurrentTransaction is null)
-        {
-            throw new InvalidOperationException(
-                "A capture transaction is required.");
-        }
+        EnsureCaptureTransaction();
 
-        var pledge = await context.Pledges
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == pledgeId);
-
-        if (pledge is null)
-        {
-            throw new NotFoundException("Pledge not found.");
-        }
+        var pledge = await GetRequiredPledgeAsync(pledgeId);
 
         var alreadyBacked = await context.Pledges
             .AnyAsync(x =>
@@ -295,6 +253,39 @@ public class PledgeRepository(AppDbContext context)
                 x.Id == pledgeId &&
                 x.BackerId == backerId);
     }
+
+    private async Task ReleaseRewardTierAsync(int? rewardTierId)
+    {
+        if (rewardTierId.HasValue)
+        {
+            await context.RewardTiers
+                .Where(x =>
+                    x.Id == rewardTierId.Value &&
+                    x.ClaimedCount > 0)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        x => x.ClaimedCount,
+                        x => x.ClaimedCount - 1));
+        }
+    }
+
+    private void EnsureCaptureTransaction()
+    {
+        if (context.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException(
+                "A capture transaction is required.");
+        }
+    }
+
+    private async Task<Pledge> GetRequiredPledgeAsync(int pledgeId)
+    {
+        return await context.Pledges
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == pledgeId)
+            ?? throw new NotFoundException("Pledge not found.");
+    }
+
     // FR-21: Get every Paid pledge of a campaign
     public async Task<List<Pledge>> GetPaidPledgesByCampaignAsync(
         int campaignId)

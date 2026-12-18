@@ -1,0 +1,191 @@
+<section class="row g-3 mt-3" aria-label="Platform funding charts">
+
+  <!-- Monthly funding chart -->
+  <div class="col-12 col-xl-6">
+    <article
+      class="card modernize-card h-100"
+      [attr.aria-busy]="monthly().loading"
+    >
+      <div class="card-body">
+
+        <h3 class="card-title fw-semibold">
+          Raised per month (USD)
+        </h3>
+
+        <p class="text-muted">Last six months</p>
+
+        @if (monthly().loading) {
+
+          <app-state-message
+            variant="loading"
+            title="Loading monthly funding"
+          />
+
+        } @else if (monthly().error; as error) {
+
+          <app-state-message
+            variant="error"
+            title="Unable to load monthly funding"
+            [message]="error"
+            [showRetry]="true"
+            (retry)="loadMonthly()"
+          />
+
+        } @else if (monthly().data.length === 0) {
+
+          <app-state-message
+            variant="empty"
+            title="No monthly funding data"
+          />
+
+        } @else {
+
+          <div class="chart-container">
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="monthlyData()"
+              [options]="monthlyOptions"
+              role="img"
+              aria-label="Bar chart of USD raised per month"
+              data-testid="monthly-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>View monthly funding data</summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">Raised (USD)</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (item of monthly().data; track item.month) {
+                    <tr>
+                      <th scope="row">{{ item.month }}</th>
+                      <td>
+                        {{ item.amountRaised | currency: 'USD' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+
+              </table>
+            </div>
+          </details>
+
+        }
+
+      </div>
+    </article>
+  </div>
+
+  <!-- Campaign funding chart -->
+  <div class="col-12 col-xl-6">
+    <article
+      class="card modernize-card h-100"
+      [attr.aria-busy]="funding().loading"
+    >
+      <div class="card-body">
+
+        <h3 class="card-title fw-semibold">
+          Campaign funding progress
+        </h3>
+
+        <p class="text-muted">
+          Live campaigns by upcoming end date
+        </p>
+
+        @if (funding().loading) {
+
+          <app-state-message
+            variant="loading"
+            title="Loading campaign funding"
+          />
+
+        } @else if (funding().error; as error) {
+
+          <app-state-message
+            variant="error"
+            title="Unable to load campaign funding"
+            [message]="error"
+            [showRetry]="true"
+            (retry)="loadFunding()"
+          />
+
+        } @else if (funding().data.length === 0) {
+
+          <app-state-message
+            variant="empty"
+            title="No live campaign funding data"
+          />
+
+        } @else {
+
+          <div
+            class="chart-container"
+            [style.height.px]="fundingHeight()"
+          >
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="fundingData()"
+              [options]="fundingOptions"
+              role="img"
+              aria-label="Horizontal bar chart of campaign funding percentages"
+              data-testid="funding-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>View campaign funding data</summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+
+                <thead>
+                  <tr>
+                    <th scope="col">Campaign</th>
+                    <th scope="col">Raised (USD)</th>
+                    <th scope="col">Goal (USD)</th>
+                    <th scope="col">Funded</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (item of funding().data; track item.campaignId) {
+                    <tr>
+                      <th scope="row">{{ item.title }}</th>
+
+                      <td>
+                        {{ item.raisedAmount | currency: 'USD' }}
+                      </td>
+
+                      <td>
+                        {{ item.goal | currency: 'USD' }}
+                      </td>
+
+                      <td>
+                        {{ item.percentFunded | number: '1.0-2' }}%
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+
+              </table>
+            </div>
+          </details>
+
+        }
+
+      </div>
+    </article>
+  </div>
+
+</section>

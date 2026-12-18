@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+}
+
+summary {
+  color: var(--modernize-dark);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+th[scope='row'] {
+  overflow-wrap: anywhere;
+}
