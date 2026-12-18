@@ -30,17 +30,14 @@ describe('CampaignUpdatesComponent', () => {
           page: 1,
           pageSize: 10,
           totalPages: 1,
-        })
+        }),
       ),
       createUpdate: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [CampaignUpdatesComponent],
-      providers: [
-        { provide: CampaignUpdatesService, useValue: serviceMock },
-        ToastService,
-      ],
+      providers: [{ provide: CampaignUpdatesService, useValue: serviceMock }, ToastService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CampaignUpdatesComponent);
@@ -58,7 +55,7 @@ describe('CampaignUpdatesComponent', () => {
 
   it('should render empty state when no updates exist', () => {
     serviceMock.getUpdates.mockReturnValueOnce(
-      of({ items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 1 })
+      of({ items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 1 }),
     );
     (fixture.componentInstance as any).loadUpdates();
     fixture.detectChanges();
@@ -67,28 +64,39 @@ describe('CampaignUpdatesComponent', () => {
 
   it('should render error state with Retry on failure', () => {
     serviceMock.getUpdates.mockReturnValueOnce(
-      throwError(() => new HttpErrorResponse({ status: 403 }))
+      throwError(() => new HttpErrorResponse({ status: 403 })),
     );
     (fixture.componentInstance as any).loadUpdates();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Updates for this campaign are not publicly visible.');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Updates for this campaign are not publicly visible.',
+    );
   });
 
   it('should render pagination when totalPages > 1 and load page 2', () => {
     serviceMock.getUpdates.mockReturnValue(
       of({
-        items: [{ id: 1, campaignId: 5, title: 'U1', text: 'T1', imageUrl: null, createdAt: '2026-12-01T00:00:00Z' }],
+        items: [
+          {
+            id: 1,
+            campaignId: 5,
+            title: 'U1',
+            text: 'T1',
+            imageUrl: null,
+            createdAt: '2026-12-01T00:00:00Z',
+          },
+        ],
         totalCount: 15,
         page: 1,
         pageSize: 10,
         totalPages: 2,
-      })
+      }),
     );
     (fixture.componentInstance as any).loadUpdates();
     fixture.detectChanges();
 
     const nextBtn = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
     ).find((b) => b.textContent?.includes('Next'));
     expect(nextBtn).toBeTruthy();
     nextBtn!.click();

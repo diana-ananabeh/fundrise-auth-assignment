@@ -10,7 +10,7 @@ import { NotificationService } from '../../services/notification.service';
   imports: [RouterLink],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationsComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
@@ -48,7 +48,7 @@ export class NotificationsComponent implements OnInit {
       },
       error: () => {
         this.toast.showError('Failed to mark all notifications as read.');
-      }
+      },
     });
   }
 
@@ -79,14 +79,14 @@ export class NotificationsComponent implements OnInit {
       next: () => {
         this.markingIds.delete(item.id);
         this.items.update((list) =>
-          list.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
+          list.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)),
         );
         this.navigateSafely(item.link);
       },
       error: () => {
         this.markingIds.delete(item.id);
         this.toast.showError('Failed to mark notification as read.');
-      }
+      },
     });
   }
 
@@ -114,7 +114,7 @@ export class NotificationsComponent implements OnInit {
         error: () => {
           this.error.set('Failed to load notifications. Please try again.');
           this.loading.set(false);
-        }
+        },
       });
   }
 

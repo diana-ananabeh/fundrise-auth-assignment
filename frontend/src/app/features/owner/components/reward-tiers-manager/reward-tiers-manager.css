@@ -1,0 +1,182 @@
+/* FE-18 Reward tiers manager — scoped to this component.
+   Visual language follows the approved Hopewell template (green primary,
+   rounded 20px cards, soft shadow, pill buttons, Poppins / Nunito Sans),
+   the same tokens as the FE-17 campaign form it sits under. */
+
+:host {
+  display: block;
+}
+
+.rt-card {
+  --rt-primary: #16a34a;
+  --rt-primary-dark: #0f7a37;
+  --rt-primary-light: #dcfce7;
+  --rt-text: #0f172a;
+  --rt-muted: #5b6b7c;
+  --rt-border: #e2e8f0;
+  --rt-radius: 20px;
+  --rt-radius-pill: 999px;
+  --rt-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+
+  font-family: 'Nunito Sans', sans-serif;
+  color: var(--rt-text);
+  background: #fff;
+  border-radius: var(--rt-radius);
+  box-shadow: var(--rt-shadow);
+}
+
+.rt-card h2,
+.rt-card h3 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+}
+
+.rt-count {
+  display: inline-block;
+  padding: 0.25rem 0.85rem;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rt-primary-dark);
+  background: var(--rt-primary-light);
+  border-radius: var(--rt-radius-pill);
+}
+
+.rt-count--full {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.rt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rt-item {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--rt-border);
+  border-radius: 14px;
+}
+
+.rt-item + .rt-item {
+  margin-top: 0.75rem;
+}
+
+.rt-item__title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.rt-item__description {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--rt-muted);
+  white-space: pre-line;
+}
+
+.rt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--rt-muted);
+}
+
+.rt-meta strong {
+  color: var(--rt-text);
+}
+
+.rt-claimed {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  font-weight: 600;
+  color: var(--rt-primary-dark);
+  background: var(--rt-primary-light);
+  border-radius: var(--rt-radius-pill);
+}
+
+.rt-progress {
+  height: 8px;
+  background: var(--rt-primary-light);
+  border-radius: var(--rt-radius-pill);
+}
+
+.rt-progress .progress-bar {
+  background: var(--rt-primary);
+  border-radius: var(--rt-radius-pill);
+}
+
+.rt-claimed-note {
+  color: var(--rt-muted);
+}
+
+.rt-editor {
+  padding: 1.1rem;
+  background: #f8fafc;
+  border: 1px solid var(--rt-border);
+  border-radius: 14px;
+}
+
+.rt-editor fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rt-card .form-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.875rem;
+}
+
+.rt-card .form-control {
+  border-color: var(--rt-border);
+  border-radius: 12px;
+  padding: 0.55rem 0.85rem;
+}
+
+.rt-card .form-control:focus {
+  border-color: var(--rt-primary);
+  box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.2);
+}
+
+.rt-card .form-text {
+  color: var(--rt-muted);
+}
+
+/* Hopewell pill buttons (Bootstrap's .btn-primary hard-codes blue). */
+.rt-card .btn {
+  border-radius: var(--rt-radius-pill);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+.rt-card .btn-primary {
+  --bs-btn-bg: var(--rt-primary);
+  --bs-btn-border-color: var(--rt-primary);
+  --bs-btn-hover-bg: var(--rt-primary-dark);
+  --bs-btn-hover-border-color: var(--rt-primary-dark);
+  --bs-btn-active-bg: var(--rt-primary-dark);
+  --bs-btn-active-border-color: var(--rt-primary-dark);
+  --bs-btn-disabled-bg: var(--rt-primary);
+  --bs-btn-disabled-border-color: var(--rt-primary);
+  --bs-btn-focus-shadow-rgb: 22, 163, 74;
+  padding-inline: 1.25rem;
+}
+
+.rt-card .btn-outline-secondary {
+  --bs-btn-hover-bg: var(--rt-primary-light);
+  --bs-btn-hover-color: var(--rt-primary-dark);
+  --bs-btn-hover-border-color: var(--rt-primary);
+}
+
+@media (max-width: 575.98px) {
+  .rt-item__actions {
+    width: 100%;
+  }
+}

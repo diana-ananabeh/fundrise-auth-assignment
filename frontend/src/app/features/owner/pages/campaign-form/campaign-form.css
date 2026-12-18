@@ -1,0 +1,124 @@
+/* FE-17 Campaign form — scoped to this component.
+   Visual language follows the approved Hopewell template (green primary,
+   rounded 20px cards, soft shadow, pill buttons, Poppins / Nunito Sans).
+   Tokens are local to .cf-page so nothing leaks into the dashboard layout. */
+
+:host {
+  display: block;
+}
+
+.cf-page {
+  --cf-primary: #16a34a;
+  --cf-primary-dark: #0f7a37;
+  --cf-primary-light: #dcfce7;
+  --cf-text: #0f172a;
+  --cf-muted: #5b6b7c;
+  --cf-border: #e2e8f0;
+  --cf-radius: 20px;
+  --cf-radius-pill: 999px;
+  --cf-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+
+  font-family: 'Nunito Sans', sans-serif;
+  color: var(--cf-text);
+}
+
+.cf-page h1,
+.cf-page h2 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+}
+
+.cf-eyebrow {
+  display: inline-block;
+  padding: 0.25rem 0.85rem;
+  margin-bottom: 0.5rem;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cf-primary-dark);
+  background: var(--cf-primary-light);
+  border-radius: var(--cf-radius-pill);
+}
+
+.cf-card {
+  border-radius: var(--cf-radius);
+  box-shadow: var(--cf-shadow);
+  background: #fff;
+}
+
+.cf-page .form-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.875rem;
+}
+
+.cf-page .form-control,
+.cf-page .form-select {
+  border-color: var(--cf-border);
+  border-radius: 12px;
+  padding: 0.6rem 0.85rem;
+}
+
+.cf-page .form-control:focus,
+.cf-page .form-select:focus {
+  border-color: var(--cf-primary);
+  box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.2);
+}
+
+.cf-page .form-control.is-invalid,
+.cf-page .form-select.is-invalid {
+  border-color: var(--bs-danger, #dc3545);
+}
+
+.cf-page .form-text {
+  color: var(--cf-muted);
+}
+
+.cf-cover-preview {
+  width: 180px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: 14px;
+}
+
+.cf-cover-preview img {
+  object-fit: cover;
+}
+
+/* Hopewell pill buttons (Bootstrap's .btn-primary hard-codes blue). */
+.cf-page .btn {
+  border-radius: var(--cf-radius-pill);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+.cf-page .btn-primary {
+  --bs-btn-bg: var(--cf-primary);
+  --bs-btn-border-color: var(--cf-primary);
+  --bs-btn-hover-bg: var(--cf-primary-dark);
+  --bs-btn-hover-border-color: var(--cf-primary-dark);
+  --bs-btn-active-bg: var(--cf-primary-dark);
+  --bs-btn-active-border-color: var(--cf-primary-dark);
+  --bs-btn-disabled-bg: var(--cf-primary);
+  --bs-btn-disabled-border-color: var(--cf-primary);
+  --bs-btn-focus-shadow-rgb: 22, 163, 74;
+  padding-inline: 1.5rem;
+}
+
+.cf-page .btn-outline-secondary {
+  --bs-btn-hover-bg: var(--cf-primary-light);
+  --bs-btn-hover-color: var(--cf-primary-dark);
+  --bs-btn-hover-border-color: var(--cf-primary);
+}
+
+.cf-tiers-slot code {
+  font-size: 0.85em;
+}
+
+@media (max-width: 575.98px) {
+  .cf-cover-preview {
+    width: 100%;
+    height: 160px;
+  }
+}

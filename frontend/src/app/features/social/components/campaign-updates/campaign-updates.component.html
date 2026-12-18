@@ -18,7 +18,9 @@
 } @else if (error()) {
   <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
     <span>{{ error() }}</span>
-    <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadUpdates()">Retry</button>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadUpdates()">
+      Retry
+    </button>
   </div>
 } @else if (items().length === 0) {
   <p class="text-muted mb-0">No updates have been posted yet.</p>
@@ -27,7 +29,7 @@
     @for (u of items(); track u.id) {
       <li class="cd-update">
         <div class="cd-update__meta text-muted small mb-1">
-          <time [attr.datetime]="u.createdAt">{{ u.createdAt | date:'mediumDate' }}</time>
+          <time [attr.datetime]="u.createdAt">{{ u.createdAt | date: 'mediumDate' }}</time>
         </div>
         <h3 class="h6 fw-bold mb-1">{{ u.title }}</h3>
         <p class="mb-2">{{ u.text }}</p>

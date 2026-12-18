@@ -30,6 +30,10 @@ import type { CategoryResponse } from '../../../../core/models/category.models';
 import { CampaignCardComponent } from '../../../../shared/ui/campaign-card/campaign-card';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+import { HwCtaBannerComponent } from '../../../home/components/hw-cta-banner/hw-cta-banner.component';
+import { HwHeroComponent } from '../../../home/components/hw-hero/hw-hero.component';
+import { HwHowItWorksComponent } from '../../../home/components/hw-how-it-works/hw-how-it-works.component';
+import { HwStatsBandComponent } from '../../../home/components/hw-stats-band/hw-stats-band.component';
 import { CampaignService } from '../../services/campaign.service';
 import { CategoryService } from '../../services/category.service';
 
@@ -76,6 +80,10 @@ interface ListFilters {
     CampaignCardComponent,
     PaginationComponent,
     StateMessageComponent,
+    HwHeroComponent,
+    HwStatsBandComponent,
+    HwHowItWorksComponent,
+    HwCtaBannerComponent,
   ],
   templateUrl: './campaign-list.html',
   styleUrl: './campaign-list.css',
@@ -104,6 +112,21 @@ export class CampaignListPage {
   readonly items = signal<CampaignListItemResponse[]>([]);
   readonly totalCount = signal(0);
   readonly totalPages = signal(0);
+
+  readonly totalBackers = computed(() =>
+    this.items().reduce((sum, c) => sum + (c.backersCount ?? 0), 0),
+  );
+
+  readonly totalRaised = computed(() =>
+    this.items().reduce((sum, c) => sum + (c.raisedAmount ?? 0), 0),
+  );
+
+  readonly avgFunded = computed(() => {
+    const list = this.items();
+    if (!list.length) return 0;
+    const total = list.reduce((sum, c) => sum + (c.percentFunded ?? 0), 0);
+    return Math.round(total / list.length);
+  });
   readonly errorDetail = signal('');
   readonly categories = signal<CategoryResponse[]>([]);
   readonly categoriesError = signal('');

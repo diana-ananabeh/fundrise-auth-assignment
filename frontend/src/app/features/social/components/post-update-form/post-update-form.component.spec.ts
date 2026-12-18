@@ -12,17 +12,23 @@ describe('PostUpdateFormComponent', () => {
 
   function setup(ownerId: number, currentUserId: number | null, status: string) {
     serviceMock = {
-      createUpdate: vi.fn().mockReturnValue(
-        of({ id: 1, campaignId: 5, title: 'T', text: 'B', imageUrl: null, createdAt: '2026-12-01T00:00:00Z' })
-      ),
+      createUpdate: vi
+        .fn()
+        .mockReturnValue(
+          of({
+            id: 1,
+            campaignId: 5,
+            title: 'T',
+            text: 'B',
+            imageUrl: null,
+            createdAt: '2026-12-01T00:00:00Z',
+          }),
+        ),
     };
 
     TestBed.configureTestingModule({
       imports: [PostUpdateFormComponent],
-      providers: [
-        { provide: CampaignUpdatesService, useValue: serviceMock },
-        ToastService,
-      ],
+      providers: [{ provide: CampaignUpdatesService, useValue: serviceMock }, ToastService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PostUpdateFormComponent);
@@ -87,7 +93,7 @@ describe('PostUpdateFormComponent', () => {
   it('should surface 400/403/404 error in alert', () => {
     setup(10, 10, 'Live');
     serviceMock.createUpdate.mockReturnValueOnce(
-      throwError(() => new HttpErrorResponse({ status: 403, error: { detail: 'Forbidden' } }))
+      throwError(() => new HttpErrorResponse({ status: 403, error: { detail: 'Forbidden' } })),
     );
 
     component.form.setValue({ title: 'News', text: 'Body', imageUrl: '' });
