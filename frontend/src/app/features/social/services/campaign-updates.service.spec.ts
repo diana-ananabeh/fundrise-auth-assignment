@@ -23,9 +23,7 @@ describe('CampaignUpdatesService', () => {
   it('should call GET /api/campaigns/{id}/updates with page and pageSize', () => {
     service.getUpdates(7, 2, 10).subscribe();
 
-    const req = httpMock.expectOne(
-      `${environment.apiUrl}/campaigns/7/updates?page=2&pageSize=10`
-    );
+    const req = httpMock.expectOne(`${environment.apiUrl}/campaigns/7/updates?page=2&pageSize=10`);
     expect(req.request.method).toBe('GET');
     req.flush({ items: [], totalCount: 0, page: 2, pageSize: 10, totalPages: 1 });
   });

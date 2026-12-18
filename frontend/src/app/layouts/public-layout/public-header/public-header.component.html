@@ -19,28 +19,28 @@
     <div class="collapse navbar-collapse" id="hwNavMenu" [class.show]="menuOpen()">
       <ul class="navbar-nav nav-hw mx-auto mt-3 mt-lg-0">
         <li class="nav-item">
-          <a class="nav-link" routerLink="/campaigns" routerLinkActive="active" (click)="closeMenu()">Campaigns</a>
+          <a class="nav-link" routerLink="/campaigns" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('campaigns') }}</a>
         </li>
 
         <!-- Backer & CampaignOwner see Back/Follow links; Admin NEVER sees them -->
         @if (auth.isLoggedIn() && (auth.role() === 'Backer' || auth.role() === 'CampaignOwner')) {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/my-pledges" routerLinkActive="active" (click)="closeMenu()">My pledges</a>
+            <a class="nav-link" routerLink="/my-pledges" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('myPledges') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/followed" routerLinkActive="active" (click)="closeMenu()">Followed</a>
+            <a class="nav-link" routerLink="/followed" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('followed') }}</a>
           </li>
         }
 
         <!-- CampaignOwner & Admin Dashboard -->
         @if (auth.isLoggedIn() && auth.role() === 'CampaignOwner') {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/owner/dashboard" (click)="closeMenu()">Dashboard</a>
+            <a class="nav-link" routerLink="/owner/dashboard" (click)="closeMenu()">{{ i18n.t('dashboard') }}</a>
           </li>
         }
         @if (auth.isLoggedIn() && auth.role() === 'Admin') {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/dashboard" (click)="closeMenu()">Admin dashboard</a>
+            <a class="nav-link" routerLink="/admin/dashboard" (click)="closeMenu()">{{ i18n.t('adminDashboard') }}</a>
           </li>
         }
       </ul>
@@ -49,6 +49,26 @@
     <!-- Right-hand actions live in a .navbar-nav.nav-hw list so they get the same
          Bootstrap nav-link variables, padding and underline animation as the left links. -->
     <ul class="navbar-nav nav-hw flex-row align-items-center ms-auto">
+      <li class="nav-item me-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill px-2"
+          aria-label="Toggle theme"
+          (click)="theme.toggle()"
+        >
+          <i class="bi" [class.bi-moon-stars]="theme.theme() === 'light'" [class.bi-sun]="theme.theme() === 'dark'" aria-hidden="true"></i>
+        </button>
+      </li>
+      <li class="nav-item me-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-success rounded-pill px-2"
+          aria-label="Toggle language"
+          (click)="i18n.toggle()"
+        >
+          {{ i18n.lang() === 'en' ? 'عربي' : 'EN' }}
+        </button>
+      </li>
       @if (auth.isLoggedIn()) {
         <li class="nav-item d-flex align-items-center">
           <div class="bell-slot" aria-label="Notification bell">

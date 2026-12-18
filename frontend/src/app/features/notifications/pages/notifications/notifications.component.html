@@ -17,7 +17,8 @@
       class="btn"
       [class.btn-hw-outline]="!unreadOnly()"
       [class.btn-hw-primary]="unreadOnly()"
-      (click)="toggleUnreadOnly()">
+      (click)="toggleUnreadOnly()"
+    >
       <i class="bi bi-funnel me-1"></i>
       Unread only
     </button>
@@ -26,7 +27,8 @@
       type="button"
       class="btn-hw-primary"
       [disabled]="items().length === 0"
-      (click)="markAllAsRead()">
+      (click)="markAllAsRead()"
+    >
       <i class="bi bi-check2-all me-1"></i>
       Mark all as read
     </button>
@@ -62,7 +64,8 @@
           (click)="onNotificationClick(item)"
           role="button"
           tabindex="0"
-          (keydown.enter)="onNotificationClick(item)">
+          (keydown.enter)="onNotificationClick(item)"
+        >
           <div class="hw-notif-icon">
             <i class="bi" [class.bi-bell-fill]="!item.isRead" [class.bi-bell]="item.isRead"></i>
           </div>
@@ -83,11 +86,7 @@
     </div>
 
     <div class="hw-pagination mt-4">
-      <button
-        type="button"
-        class="btn-hw-outline"
-        [disabled]="page() <= 1"
-        (click)="prevPage()">
+      <button type="button" class="btn-hw-outline" [disabled]="page() <= 1" (click)="prevPage()">
         Previous
       </button>
       <span class="hw-page-info">Page {{ page() }} of {{ totalPages() }}</span>
@@ -95,7 +94,8 @@
         type="button"
         class="btn-hw-outline"
         [disabled]="page() >= totalPages()"
-        (click)="nextPage()">
+        (click)="nextPage()"
+      >
         Next
       </button>
     </div>

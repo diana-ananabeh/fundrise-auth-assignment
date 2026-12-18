@@ -48,23 +48,21 @@ export class CampaignUpdatesComponent implements OnInit {
         switchMap(() => {
           this.loading.set(true);
           this.error.set(null);
-          return this.updatesService
-            .getUpdates(this.campaignId(), this.page(), this.pageSize)
-            .pipe(
-              catchError((err: HttpErrorResponse) => {
-                if (err.status === 401 || err.status === 403) {
-                  this.error.set('Updates for this campaign are not publicly visible.');
-                } else if (err.status === 404) {
-                  this.error.set('Campaign updates were not found.');
-                } else {
-                  this.error.set(parseProblemDetails(err).detail || 'Failed to load updates.');
-                }
-                this.loading.set(false);
-                return of(null);
-              })
-            );
+          return this.updatesService.getUpdates(this.campaignId(), this.page(), this.pageSize).pipe(
+            catchError((err: HttpErrorResponse) => {
+              if (err.status === 401 || err.status === 403) {
+                this.error.set('Updates for this campaign are not publicly visible.');
+              } else if (err.status === 404) {
+                this.error.set('Campaign updates were not found.');
+              } else {
+                this.error.set(parseProblemDetails(err).detail || 'Failed to load updates.');
+              }
+              this.loading.set(false);
+              return of(null);
+            }),
+          );
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((res) => {
         if (res) {

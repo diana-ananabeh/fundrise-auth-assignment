@@ -9,7 +9,7 @@ import { NotificationService } from '../../services/notification.service';
   standalone: true,
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationBellComponent implements OnDestroy {
   protected readonly auth = inject(AuthService);
@@ -59,7 +59,7 @@ export class NotificationBellComponent implements OnDestroy {
     this.activeSub = this.notificationService.getUnreadCount().subscribe({
       error: () => {
         // Handled by global authInterceptor
-      }
+      },
     });
   }
 
