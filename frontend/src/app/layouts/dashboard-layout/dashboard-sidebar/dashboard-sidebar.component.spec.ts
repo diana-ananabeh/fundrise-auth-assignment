@@ -249,4 +249,26 @@ describe('DashboardSidebarComponent', () => {
       expect(fixture.nativeElement.querySelector('a[href="/admin/campaigns"]')).toBeNull();
     }
   });
+
+  it('should link My Campaigns to the owner campaigns page for owners', async () => {
+    role.set('CampaignOwner');
+
+    await fixture.whenStable();
+
+    const link = fixture.nativeElement.querySelector('a[href="/owner/campaigns"]');
+
+    expect(link).not.toBeNull();
+    expect(link.textContent).toContain('My Campaigns');
+    expect(link.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('should not show the My Campaigns link to admins or backers', async () => {
+    for (const currentRole of ['Admin', 'Backer', null] as const) {
+      role.set(currentRole);
+
+      await fixture.whenStable();
+
+      expect(fixture.nativeElement.querySelector('a[href="/owner/campaigns"]')).toBeNull();
+    }
+  });
 });

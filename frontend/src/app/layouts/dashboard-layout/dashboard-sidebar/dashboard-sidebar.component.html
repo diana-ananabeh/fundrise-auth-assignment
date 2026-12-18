@@ -126,10 +126,16 @@
 
         @if (isOwner()) {
           <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
+            <a
+              class="nav-link"
+              routerLink="/owner/campaigns"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeSidebar()"
+            >
               <i class="bi bi-folder" aria-hidden="true"></i>
               My Campaigns
-            </span>
+            </a>
           </li>
 
           <li class="nav-item">
