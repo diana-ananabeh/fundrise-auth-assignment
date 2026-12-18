@@ -4,9 +4,13 @@
     <div class="register-card">
 
       <div class="register-heading">
-        <h1>Create Your Account</h1>
+        <div class="d-inline-flex align-items-center gap-2 mb-3 fw-bold fs-4">
+          <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
+          <span>Fund<span class="dot" style="color: #2e7d32;">Rise</span></span>
+        </div>
+        <h1>{{ i18n.lang() === 'ar' ? 'إنشاء حساب جديد' : 'Create Your Account' }}</h1>
         <p>
-          Join FundRise and support causes that matter.
+          {{ i18n.lang() === 'ar' ? 'انضم إلى FundRise وادعم القضايا التي تهمك.' : 'Join FundRise and support causes that matter.' }}
         </p>
       </div>
 
@@ -33,7 +37,7 @@
 
         <!-- Full Name -->
         <div class="form-group">
-          <label for="fullName">Full Name</label>
+          <label for="fullName">{{ i18n.lang() === 'ar' ? 'الاسم الكامل' : 'Full Name' }}</label>
 
           <input
             id="fullName"
@@ -62,7 +66,7 @@
 
         <!-- Email Address -->
         <div class="form-group">
-          <label for="email">Email Address</label>
+          <label for="email">{{ i18n.lang() === 'ar' ? 'البريد الإلكتروني' : 'Email Address' }}</label>
 
           <input
             id="email"
@@ -92,7 +96,7 @@
 
         <!-- Phone Number -->
         <div class="form-group">
-          <label for="phoneNumber">Phone Number</label>
+          <label for="phoneNumber">{{ i18n.lang() === 'ar' ? 'رقم الهاتف' : 'Phone Number' }}</label>
 
           <input
             id="phoneNumber"
@@ -127,7 +131,7 @@
 
         <!-- Password -->
         <div class="form-group">
-          <label for="password">Password</label>
+          <label for="password">{{ i18n.lang() === 'ar' ? 'كلمة المرور' : 'Password' }}</label>
 
           <div class="password-wrapper">
             <input
@@ -159,7 +163,7 @@
                   : 'Show password'
               "
             >
-              {{ showPassword() ? 'Hide' : 'Show' }}
+              {{ showPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
             </button>
           </div>
 
@@ -179,7 +183,7 @@
         <!-- Confirm Password -->
         <div class="form-group">
           <label for="confirmPassword">
-            Confirm Password
+            {{ i18n.lang() === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm Password' }}
           </label>
 
           <div class="password-wrapper">
@@ -216,7 +220,7 @@
                   : 'Show confirmation password'
               "
             >
-              {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+              {{ showConfirmPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
             </button>
           </div>
 
@@ -248,7 +252,7 @@
 
             Creating Account...
           } @else {
-            Create Account
+            {{ i18n.lang() === 'ar' ? 'إنشاء الحساب' : 'Create Account' }}
           }
         </button>
 
@@ -268,8 +272,8 @@
       </form>
 
       <div class="login-link">
-        Already have an account?
-        <a routerLink="/login">Sign In</a>
+        {{ i18n.lang() === 'ar' ? 'عندك حساب بالفعل؟' : 'Already have an account?' }}
+        <a routerLink="/login">{{ i18n.lang() === 'ar' ? 'تسجيل الدخول' : 'Sign In' }}</a>
       </div>
 
     </div>

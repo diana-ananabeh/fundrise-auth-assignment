@@ -59,3 +59,91 @@
   color: #64748b;
   border-bottom-width: 1px;
 }
+/* Dark mode override for .hw-public */
+[data-bs-theme='dark'] .hw-public {
+  background-color: #111827;
+  color: #f3f4f6;
+}
+
+/* Sticky footer for .hw-public */
+.hw-public {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.hw-public main {
+  flex: 1 0 auto;
+}
+
+[data-bs-theme='dark'] .hw-public .card,
+[data-bs-theme='dark'] .hw-public .form-control,
+[data-bs-theme='dark'] .hw-public .form-select,
+[data-bs-theme='dark'] .hw-public .input-group-text {
+  background-color: #1e293b !important;
+  color: #f3f4f6 !important;
+  border-color: #334155 !important;
+}
+
+[data-bs-theme='dark'] .hw-public .form-select option {
+  background-color: #1e293b;
+  color: #f3f4f6;
+}
+
+[data-bs-theme='dark'] .hw-public .navbar-hw {
+  background-color: #0f172a !important;
+  border-bottom: 1px solid #334155;
+}
+
+[data-bs-theme='dark'] .hw-public .navbar-hw .hw-logo,
+[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link {
+  color: #f3f4f6 !important;
+}
+
+[data-bs-theme='dark'] .hw-public .table,
+[data-bs-theme='dark'] .hw-public .table thead th,
+[data-bs-theme='dark'] .hw-public .table tbody td {
+  background-color: #1e293b !important;
+  color: #f3f4f6 !important;
+  border-color: #334155 !important;
+}
+
+[data-bs-theme='dark'] .login-section,
+[data-bs-theme='dark'] .register-section {
+  background-color: #111827 !important;
+  color: #f3f4f6 !important;
+}
+
+[data-bs-theme='dark'] .login-card,
+[data-bs-theme='dark'] .register-card {
+  background-color: #1e293b !important;
+  color: #f3f4f6 !important;
+  border: 1px solid #334155 !important;
+}
+
+[data-bs-theme='dark'] .login-heading h1,
+[data-bs-theme='dark'] .login-heading p,
+[data-bs-theme='dark'] .register-heading h1,
+[data-bs-theme='dark'] .register-heading p {
+  color: #f3f4f6 !important;
+}
+
+[data-bs-theme='dark'] .login-card input,
+[data-bs-theme='dark'] .login-card select,
+[data-bs-theme='dark'] .register-card input,
+[data-bs-theme='dark'] .register-card select {
+  background-color: #0f172a !important;
+  color: #f3f4f6 !important;
+  border-color: #334155 !important;
+}
+
+[data-bs-theme='dark'] .hw-public label,
+[data-bs-theme='dark'] .login-card label,
+[data-bs-theme='dark'] .register-card label {
+  color: #e2e8f0 !important;
+}
+
+[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link.active {
+  background-color: transparent !important;
+  color: #4caf50 !important;
+}

@@ -1,16 +1,10 @@
-<section class="hw-page-banner">
-  <div class="container">
-    <h1 class="hw-banner-title">Campaigns I Follow</h1>
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb hw-breadcrumb mb-0">
-        <li class="breadcrumb-item"><a routerLink="/campaigns">Campaigns</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Followed</li>
-      </ol>
-    </nav>
+<section class="container py-5">
+  <div class="mb-4">
+    <h1 class="page-title">{{ i18n.lang() === 'ar' ? 'الحملات المتابَعة' : 'Campaigns I Follow' }}</h1>
+    <p class="text-muted">
+      {{ i18n.lang() === 'ar' ? 'تابع آخر مستجدات الحملات التي تهمك.' : 'Stay updated on the campaigns you care about.' }}
+    </p>
   </div>
-</section>
-
-<section class="container py-4">
   @if (loading()) {
     <app-state-message variant="loading" message="Loading followed campaigns..." />
   } @else if (error()) {
@@ -33,7 +27,7 @@
     <div class="row g-4">
       @for (c of items(); track c.campaignId) {
         <div class="col-md-6 col-lg-4">
-          <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden">
+          <div class="card border shadow-sm rounded-4 h-100 overflow-hidden bg-body">
             @if (coverUrl(c); as img) {
               <img [src]="img" [alt]="c.title" class="card-img-top hw-follow-img" loading="lazy" />
             }
@@ -42,14 +36,17 @@
                 <app-status-badge [status]="c.status" />
               </div>
               <h5 class="fw-bold mb-2">
-                <a [routerLink]="['/campaigns', c.campaignId]" class="text-decoration-none text-dark">
+                <a [routerLink]="['/campaigns', c.campaignId]" class="text-decoration-none text-body">
                   {{ c.title }}
                 </a>
               </h5>
-              <p class="text-muted small mb-3">
+              <p class="text-muted small mb-2">
                 <strong class="text-success">${{ c.raisedAmount | number:'1.0-0' }}</strong>
-                raised of ${{ c.goal | number:'1.0-0' }}
+                {{ i18n.t('raised') }} {{ i18n.t('of') }} ${{ c.goal | number:'1.0-0' }}
               </p>
+              <div class="mb-3">
+                <app-progress-bar [percent]="c.goal > 0 ? (c.raisedAmount / c.goal) * 100 : 0" />
+              </div>
               <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
                 <a [routerLink]="['/campaigns', c.campaignId]" class="btn btn-outline-success btn-sm">
                   View Campaign

@@ -12,8 +12,10 @@ import { RouterLink } from '@angular/router';
 import { Subject, catchError, of, switchMap } from 'rxjs';
 import { parseProblemDetails } from '../../../../core/errors';
 import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
+import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
 import { FollowService, FollowedCampaignDto } from '../../services/follow.service';
@@ -24,6 +26,7 @@ import { FollowService, FollowedCampaignDto } from '../../services/follow.servic
     RouterLink,
     DecimalPipe,
     PaginationComponent,
+    ProgressBarComponent,
     StateMessageComponent,
     StatusBadgeComponent,
   ],
@@ -35,6 +38,7 @@ export class FollowedCampaignsComponent implements OnInit {
   private readonly followService = inject(FollowService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly i18n = inject(LanguageService);
   private readonly loadTrigger$ = new Subject<boolean>();
 
   protected readonly items = signal<FollowedCampaignDto[]>([]);

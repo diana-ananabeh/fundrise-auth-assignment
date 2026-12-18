@@ -11,13 +11,38 @@
 
   <!-- Header -->
   <header class="cl-header mb-4">
-    <span class="eyebrow mb-2">Discover</span>
-    <h1 class="section-title display-6 mb-2">Campaigns</h1>
+    <span class="eyebrow mb-2">{{ i18n.lang() === 'ar' ? 'اكتشف' : 'Discover' }}</span>
+    <h1 class="section-title display-6 mb-2">{{ i18n.t('campaigns') }}</h1>
     <p class="section-sub mb-0">
-      Browse live and closed campaigns. Search by title, filter by category or
-      status, and sort the results.
+      {{ i18n.lang() === 'ar' ? 'تصفح الحملات النشطة والمغلقة. ابحث بالعنوان، صفّ حسب التصنيف أو الحالة، ورتّب النتائج.' : 'Browse live and closed campaigns. Search by title, filter by category or status, and sort the results.' }}
     </p>
   </header>
+
+  <app-hw-featured-campaign [campaign]="featuredCampaign()" />
+
+  <!-- Category Chips -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button
+      type="button"
+      class="btn btn-sm rounded-pill px-3"
+      [class.btn-success]="categoryId() === null"
+      [class.btn-outline-secondary]="categoryId() !== null"
+      (click)="onCategoryChange('')"
+    >
+      {{ i18n.t('all') }}
+    </button>
+    @for (cat of categories(); track cat.id) {
+      <button
+        type="button"
+        class="btn btn-sm rounded-pill px-3"
+        [class.btn-success]="categoryId() === cat.id"
+        [class.btn-outline-secondary]="categoryId() !== cat.id"
+        (click)="onCategoryChange('' + cat.id)"
+      >
+        {{ cat.name }}
+      </button>
+    }
+  </div>
 
   <!-- Filters -->
   <div id="cl-filters" class="cl-filters card border-0 shadow-sm mb-4">
@@ -26,7 +51,7 @@
         <!-- Search -->
         <div class="col-12 col-lg-4">
           <label class="form-label small fw-semibold mb-1" for="cl-search">
-            Search by title
+            {{ i18n.lang() === 'ar' ? 'ابحث بالعنوان' : 'Search by title' }}
           </label>
           <div class="input-group">
             <span class="input-group-text bg-white border-end-0">
@@ -36,7 +61,7 @@
               id="cl-search"
               type="search"
               class="form-control border-start-0"
-              placeholder="e.g. water, school…"
+              [placeholder]="i18n.lang() === 'ar' ? 'مثال: مياه، مدرسة…' : 'e.g. water, school…'"
               [ngModel]="searchDraft"
               (ngModelChange)="onSearchInput($event)"
               autocomplete="off"
@@ -44,31 +69,10 @@
           </div>
         </div>
 
-        <!-- Category -->
-        <div class="col-6 col-md-4 col-lg-2">
-          <label class="form-label small fw-semibold mb-1" for="cl-category">
-            Category
-          </label>
-          <select
-            id="cl-category"
-            class="form-select"
-            [ngModel]="categoryId() ?? ''"
-            (ngModelChange)="onCategoryChange($event)"
-          >
-            <option value="">All categories</option>
-            @for (cat of categories(); track cat.id) {
-              <option [value]="cat.id">{{ cat.name }}</option>
-            }
-          </select>
-          @if (categoriesError()) {
-            <div class="form-text text-danger">{{ categoriesError() }}</div>
-          }
-        </div>
-
         <!-- Status -->
         <div class="col-6 col-md-4 col-lg-2">
           <label class="form-label small fw-semibold mb-1" for="cl-status">
-            Status
+            {{ i18n.lang() === 'ar' ? 'الحالة' : 'Status' }}
           </label>
           <select
             id="cl-status"
@@ -76,7 +80,7 @@
             [ngModel]="status() ?? ''"
             (ngModelChange)="onStatusChange($event)"
           >
-            <option value="">All statuses</option>
+            <option value="">{{ i18n.lang() === 'ar' ? 'كل الحالات' : 'All statuses' }}</option>
             @for (s of statusOptions; track s) {
               <option [value]="s">{{ s }}</option>
             }
@@ -86,7 +90,7 @@
         <!-- Sort -->
         <div class="col-6 col-md-4 col-lg-2">
           <label class="form-label small fw-semibold mb-1" for="cl-sort">
-            Sort by
+            {{ i18n.lang() === 'ar' ? 'ترتيب حسب' : 'Sort by' }}
           </label>
           <select
             id="cl-sort"
@@ -95,7 +99,9 @@
             (ngModelChange)="onSortChange($event)"
           >
             @for (s of sortOptions; track s) {
-              <option [value]="s">{{ sortLabels[s] }}</option>
+              <option [value]="s">
+                {{ i18n.lang() === 'ar' ? (s === 'Newest' ? 'الأحدث' : s === 'MostFunded' ? 'الأكثر تمويلاً' : s === 'EndingSoon' ? 'تنتهي قريباً' : sortLabels[s]) : sortLabels[s] }}
+              </option>
             }
           </select>
         </div>
@@ -112,7 +118,7 @@
                 (ngModelChange)="onEndingSoonChange($event)"
               />
               <label class="form-check-label small" for="cl-ending-soon">
-                Ending soon
+                {{ i18n.lang() === 'ar' ? 'تنتهي قريباً' : 'Ending soon' }}
               </label>
             </div>
             @if (hasActiveFilters()) {
@@ -139,7 +145,7 @@
       } @else if (totalCount() === 1) {
         1 campaign found
       } @else {
-        {{ totalCount() }} campaigns found
+        {{ totalCount() }} {{ i18n.lang() === 'ar' ? 'حملة' : 'campaigns found' }}
       }
     </p>
   }

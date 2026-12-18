@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LanguageService } from '../../../core/i18n/language.service';
 
 @Component({
   selector: 'app-public-footer',
@@ -9,4 +10,6 @@ import { RouterLink } from '@angular/router';
   styleUrl: './public-footer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PublicFooterComponent {}
+export class PublicFooterComponent {
+  protected readonly i18n = inject(LanguageService);
+}

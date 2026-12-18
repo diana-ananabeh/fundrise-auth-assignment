@@ -3,8 +3,12 @@
     <div class="login-card">
 
       <div class="login-heading">
-        <h1>Welcome Back</h1>
-        <p>Sign in to your FundRise account.</p>
+        <div class="d-inline-flex align-items-center gap-2 mb-3 fw-bold fs-4">
+          <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
+          <span>Fund<span class="dot" style="color: #2e7d32;">Rise</span></span>
+        </div>
+        <h1>{{ i18n.lang() === 'ar' ? 'مرحباً بعودتك' : 'Welcome Back' }}</h1>
+        <p>{{ i18n.lang() === 'ar' ? 'سجّل الدخول إلى حسابك في FundRise.' : 'Sign in to your FundRise account.' }}</p>
       </div>
 
       @if (errorMessage()) {
@@ -20,7 +24,7 @@
       >
 
         <div class="form-group">
-          <label for="email">Email Address</label>
+          <label for="email">{{ i18n.lang() === 'ar' ? 'البريد الإلكتروني' : 'Email Address' }}</label>
 
           <input
             id="email"
@@ -48,7 +52,7 @@
         </div>
 
         <div class="form-group">
-          <label for="password">Password</label>
+          <label for="password">{{ i18n.lang() === 'ar' ? 'كلمة المرور' : 'Password' }}</label>
 
           <div class="password-wrapper">
             <input
@@ -65,7 +69,7 @@
               (click)="togglePassword()"
               [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
             >
-              {{ showPassword() ? 'Hide' : 'Show' }}
+              {{ showPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
             </button>
           </div>
 
@@ -91,15 +95,15 @@
             <span class="login-spinner" aria-hidden="true"></span>
             Signing in...
           } @else {
-            Sign In
+            {{ i18n.lang() === 'ar' ? 'تسجيل الدخول' : 'Sign In' }}
           }
         </button>
 
       </form>
 
       <div class="register-link">
-        Don't have an account?
-        <a routerLink="/register">Create an account</a>
+        {{ i18n.lang() === 'ar' ? 'ما عندك حساب؟' : "Don't have an account?" }}
+        <a routerLink="/register">{{ i18n.lang() === 'ar' ? 'إنشاء حساب' : 'Create an account' }}</a>
       </div>
 
     </div>

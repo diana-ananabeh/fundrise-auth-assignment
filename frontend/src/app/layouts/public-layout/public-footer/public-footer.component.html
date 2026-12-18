@@ -2,13 +2,17 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-md-6">
-        <h6>Fundrise</h6>
-        <p class="mb-0">Transparent crowdfunding for causes that matter.</p>
+        <h6 class="d-flex align-items-center gap-2 text-transform-none" style="text-transform: none; font-size: 1.15rem;">
+          <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
+          <span>Fund<span class="dot" style="color: #4caf50;">Rise</span></span>
+        </h6>
+        <p class="mb-0">{{ i18n.lang() === 'ar' ? 'تمويل جماعي شفاف للقضايا التي تهمك.' : 'Transparent crowdfunding for causes that matter.' }}</p>
       </div>
       <div class="col-md-6">
-        <h6>Links</h6>
-        <div class="footer-bottom-links">
-          <a routerLink="/campaigns">Campaigns</a>
+        <h6>{{ i18n.lang() === 'ar' ? 'روابط' : 'Links' }}</h6>
+        <div class="footer-bottom-links d-flex gap-3">
+          <a routerLink="/campaigns">{{ i18n.t('campaigns') }}</a>
+          <a routerLink="/login">{{ i18n.t('login') }}</a>
         </div>
       </div>
     </div>
