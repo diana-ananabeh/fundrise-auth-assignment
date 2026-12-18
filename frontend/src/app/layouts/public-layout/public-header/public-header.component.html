@@ -66,7 +66,7 @@
           aria-label="Toggle language"
           (click)="i18n.toggle()"
         >
-          {{ i18n.lang() === 'en' ? 'عربي' : 'EN' }}
+          {{ i18n.lang() === 'en' ? 'EN' : 'عربي' }}
         </button>
       </li>
       @if (auth.isLoggedIn()) {
