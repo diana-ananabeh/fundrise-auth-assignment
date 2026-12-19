@@ -1,0 +1,142 @@
+<section
+  class="row g-3"
+  aria-label="Campaign funding charts"
+>
+  <!-- Daily funding line chart -->
+
+  <div class="col-12 col-xl-6">
+    <article class="card modernize-card h-100">
+      <div class="card-body">
+
+        <h4 class="card-title fw-semibold">
+          Raised per day (USD)
+        </h4>
+
+        @if (orderedDays().length === 0) {
+          <app-state-message
+            variant="empty"
+            title="No funding activity"
+            message="Daily funding statistics are not available yet."
+          />
+        } @else {
+          <div class="chart-container">
+            <canvas
+              baseChart
+              [type]="'line'"
+              [data]="dailyChartData()"
+              [options]="dailyChartOptions"
+              role="img"
+              aria-label="Line chart of amounts raised per day in USD"
+              data-testid="daily-funding-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>View daily funding data</summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Raised (USD)</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (day of orderedDays(); track $index) {
+                    <tr>
+                      <th scope="row">
+                        {{ day.date }}
+                      </th>
+
+                      <td>
+                        {{ day.amountRaised | currency: 'USD' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+
+      </div>
+    </article>
+  </div>
+
+  <!-- Reward-tier pledges bar chart -->
+
+  <div class="col-12 col-xl-6">
+    <article class="card modernize-card h-100">
+      <div class="card-body">
+
+        <h4 class="card-title fw-semibold">
+          Pledges per reward tier
+        </h4>
+
+        @if (rewardTierPledges().length === 0) {
+          <app-state-message
+            variant="empty"
+            title="No reward-tier statistics"
+            message="Reward-tier statistics are not available yet."
+          />
+        } @else {
+          @if (allTierCountsZero()) {
+            <p class="text-muted mb-2">
+              All reward tiers have zero pledges.
+            </p>
+          }
+
+          <div
+            class="chart-container"
+            [style.height.px]="tierChartHeight()"
+          >
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="tierChartData()"
+              [options]="tierChartOptions"
+              role="img"
+              aria-label="Bar chart of pledge counts per reward tier"
+              data-testid="reward-tier-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>View reward-tier data</summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+                <thead>
+                  <tr>
+                    <th scope="col">Reward tier</th>
+                    <th scope="col">Pledges</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (
+                    tier of rewardTierPledges();
+                    track tier.rewardTierId
+                  ) {
+                    <tr>
+                      <th scope="row">
+                        {{ tier.title }}
+                      </th>
+
+                      <td>
+                        {{ tier.pledgesCount }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+
+      </div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,262 @@
+import { CurrencyPipe } from '@angular/common';
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
+
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+  type ChartData,
+  type ChartOptions,
+} from 'chart.js';
+
+import {
+  BaseChartDirective,
+  provideCharts,
+} from 'ng2-charts';
+
+import type {
+  DailyRaisedPointResponse,
+  TierPledgesCountResponse,
+} from '../../../../core/models/dashboard.models';
+
+import {
+  DASHBOARD_CHART_COLORS,
+  DASHBOARD_CHART_OPTIONS,
+  dashboardUsd,
+} from '../../../../shared/charts/dashboard-chart.config';
+
+import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+
+@Component({
+  selector: 'app-owner-dashboard-charts',
+  standalone: true,
+  imports: [
+    BaseChartDirective,
+    CurrencyPipe,
+    StateMessageComponent,
+  ],
+  providers: [
+    provideCharts({
+      registerables: [
+        BarController,
+        BarElement,
+        CategoryScale,
+        LinearScale,
+        LineController,
+        LineElement,
+        PointElement,
+        Tooltip,
+      ],
+    }),
+  ],
+  templateUrl: './owner-dashboard-charts.component.html',
+  styleUrl: './owner-dashboard-charts.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class OwnerDashboardChartsComponent {
+  // Receive filtered data from the parent dashboard.
+
+  readonly dailyFunding =
+    input.required<DailyRaisedPointResponse[]>();
+
+  readonly rewardTierPledges =
+    input.required<TierPledgesCountResponse[]>();
+
+  // Sort daily funding without modifying the original data.
+
+  readonly orderedDays = computed(() =>
+    [...this.dailyFunding()].sort(
+      (a, b) => a.date.localeCompare(b.date)
+    )
+  );
+
+  // Daily funding line chart.
+
+  readonly dailyChartData = computed<ChartData<'line'>>(
+    () => ({
+      labels: this.orderedDays().map(
+        (day) => day.date
+      ),
+
+      datasets: [
+        {
+          label: 'Raised (USD)',
+
+          data: this.orderedDays().map(
+            (day) => day.amountRaised
+          ),
+
+          borderColor: DASHBOARD_CHART_COLORS.primary,
+
+          backgroundColor: DASHBOARD_CHART_COLORS.primary,
+
+          borderWidth: 2,
+
+          pointRadius: 2,
+
+          pointHoverRadius: 5,
+
+          tension: 0,
+
+          fill: false,
+        },
+      ],
+    })
+  );
+
+  // Reward-tier pledges bar chart.
+
+  readonly tierChartData = computed<ChartData<'bar'>>(
+    () => ({
+      labels: this.rewardTierPledges().map(
+        (tier) => tier.title
+      ),
+
+      datasets: [
+        {
+          label: 'Pledges',
+
+          data: this.rewardTierPledges().map(
+            (tier) => tier.pledgesCount
+          ),
+
+          backgroundColor: DASHBOARD_CHART_COLORS.success,
+
+          borderRadius: 6,
+
+          maxBarThickness: 32,
+        },
+      ],
+    })
+  );
+
+  // Preserve reward tiers even when all counts are zero.
+
+  readonly allTierCountsZero = computed(() =>
+    this.rewardTierPledges().length > 0 &&
+    this.rewardTierPledges().every(
+      (tier) => tier.pledgesCount === 0
+    )
+  );
+
+  // Adjust chart height according to the number of tiers.
+
+  readonly tierChartHeight = computed(() =>
+    Math.max(
+      280,
+      this.rewardTierPledges().length * 44 + 50
+    )
+  );
+
+  // Daily funding chart configuration.
+
+  readonly dailyChartOptions: ChartOptions<'line'> = {
+    ...DASHBOARD_CHART_OPTIONS,
+
+    plugins: {
+      legend: {
+        display: false,
+      },
+
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            dashboardUsd.format(
+              context.parsed.y ?? 0
+            ),
+        },
+      },
+    },
+
+    scales: {
+      x: {
+        grid: {
+          display: false,
+        },
+
+        ticks: {
+          autoSkip: true,
+
+          maxTicksLimit: 6,
+
+          minRotation: 0,
+
+          maxRotation: 45,
+        },
+      },
+
+      y: {
+        beginAtZero: true,
+
+        ticks: {
+          callback: (value) =>
+            dashboardUsd.format(Number(value)),
+        },
+      },
+    },
+  };
+
+  // Reward-tier chart configuration.
+
+  readonly tierChartOptions: ChartOptions<'bar'> = {
+    ...DASHBOARD_CHART_OPTIONS,
+
+    indexAxis: 'y',
+
+    plugins: {
+      legend: {
+        display: false,
+      },
+
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            `Pledges: ${context.parsed.x ?? 0}`,
+        },
+      },
+    },
+
+    scales: {
+      x: {
+        beginAtZero: true,
+
+        suggestedMax: 1,
+
+        ticks: {
+          precision: 0,
+        },
+      },
+
+      y: {
+        grid: {
+          display: false,
+        },
+
+        ticks: {
+          autoSkip: false,
+
+          callback: function (value) {
+            const label = this.getLabelForValue(
+              Number(value)
+            );
+
+            return label.length > 22
+              ? `${label.slice(0, 21)}…`
+              : label;
+          },
+        },
+      },
+    },
+  };
+}
