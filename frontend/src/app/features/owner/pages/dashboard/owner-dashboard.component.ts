@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,51 +35,70 @@ import { StateMessageComponent } from '../../../../shared/ui/state-message/state
 import { OwnerCampaignService } from '../../services/owner-campaign.service';
 import { OwnerDashboardService } from '../../services/owner-dashboard.service';
 
+import { OwnerDashboardChartsComponent } from './owner-dashboard-charts.component';
+
 @Component({
   selector: 'app-owner-dashboard',
   standalone: true,
   imports: [
-    CurrencyPipe,
     StateMessageComponent,
+    OwnerDashboardChartsComponent,
   ],
   templateUrl: './owner-dashboard.component.html',
   styleUrl: './owner-dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OwnerDashboardComponent implements OnInit {
-  private readonly campaignService = inject(OwnerCampaignService);
-  private readonly dashboardService = inject(OwnerDashboardService);
+  private readonly campaignService =
+    inject(OwnerCampaignService);
+
+  private readonly dashboardService =
+    inject(OwnerDashboardService);
+
   private readonly destroyRef = inject(DestroyRef);
 
   readonly campaigns = signal<CampaignResponse[]>([]);
 
   readonly selectedCampaignId = signal<number | null>(null);
 
-  readonly raisedPerDay = signal<OwnerRaisedPerDayResponse[]>([]);
-  readonly pledgesPerTier = signal<OwnerPledgesPerTierResponse[]>([]);
+  readonly raisedPerDay =
+    signal<OwnerRaisedPerDayResponse[]>([]);
+
+  readonly pledgesPerTier =
+    signal<OwnerPledgesPerTierResponse[]>([]);
 
   readonly loading = signal(false);
+
   readonly error = signal<string | null>(null);
+
+  // Find the selected campaign.
 
   readonly selectedCampaign = computed(() =>
     this.campaigns().find(
-      (campaign) => campaign.id === this.selectedCampaignId()
+      (campaign) =>
+        campaign.id === this.selectedCampaignId()
     ) ?? null
   );
+
+  // Filter daily funding locally.
 
   readonly dailyFunding = computed(() =>
     this.selectedCampaign() === null
       ? []
       : this.raisedPerDay().find(
-          (item) => item.campaignId === this.selectedCampaignId()
+          (item) =>
+            item.campaignId === this.selectedCampaignId()
         )?.days ?? []
   );
+
+  // Filter reward-tier pledges locally.
 
   readonly rewardTierPledges = computed(() =>
     this.selectedCampaign() === null
       ? []
       : this.pledgesPerTier().find(
-          (item) => item.campaignId === this.selectedCampaignId()
+          (item) =>
+            item.campaignId === this.selectedCampaignId()
         )?.tiers ?? []
   );
 
@@ -117,21 +135,28 @@ export class OwnerDashboardComponent implements OnInit {
           this.campaigns.set(campaigns);
 
           this.raisedPerDay.set(raised);
+
           this.pledgesPerTier.set(pledges);
 
           const selectedId = campaigns.some(
-            (campaign) => campaign.id === previousSelection
+            (campaign) =>
+              campaign.id === previousSelection
           )
             ? previousSelection
             : campaigns[0]?.id ?? null;
 
           this.selectedCampaignId.set(selectedId);
         },
+
         error: (error: unknown) => {
-          this.error.set(parseProblemDetails(error).detail);
+          this.error.set(
+            parseProblemDetails(error).detail
+          );
         },
       });
   }
+
+  // Change campaign without additional API requests.
 
   selectCampaign(value: string): void {
     if (this.loading() || this.error() !== null) {
@@ -152,6 +177,8 @@ export class OwnerDashboardComponent implements OnInit {
     this.selectedCampaignId.set(campaignId);
   }
 
+  // Retrieve all pages of the owner's campaigns.
+
   private loadAllCampaigns(): Observable<CampaignResponse[]> {
     const pageSize = 50;
 
@@ -164,6 +191,7 @@ export class OwnerDashboardComponent implements OnInit {
             )
           : EMPTY
       ),
+
       reduce(
         (campaigns, response) => [
           ...campaigns,

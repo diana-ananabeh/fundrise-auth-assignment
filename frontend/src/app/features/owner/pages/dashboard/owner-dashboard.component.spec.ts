@@ -1,13 +1,26 @@
 import { provideHttpClient } from '@angular/common/http';
+
 import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 
 import {
+  Directive,
+  input,
+} from '@angular/core';
+
+import {
   ComponentFixture,
   TestBed,
 } from '@angular/core/testing';
+
+import type {
+  ChartData,
+  ChartOptions,
+} from 'chart.js';
+
+import { BaseChartDirective } from 'ng2-charts';
 
 import {
   afterEach,
@@ -30,9 +43,27 @@ import type {
 
 import { OwnerDashboardComponent } from './owner-dashboard.component';
 
+import { OwnerDashboardChartsComponent } from './owner-dashboard-charts.component';
+
+// Stub Chart.js canvas rendering during unit tests.
+
+@Directive({
+  selector: 'canvas[baseChart]',
+  standalone: true,
+})
+class ChartStubDirective {
+  readonly type = input<string>();
+
+  readonly data = input<ChartData<'line' | 'bar'>>();
+
+  readonly options = input<ChartOptions<'line' | 'bar'>>();
+}
+
 describe('OwnerDashboardComponent', () => {
   let fixture: ComponentFixture<OwnerDashboardComponent>;
+
   let component: OwnerDashboardComponent;
+
   let httpMock: HttpTestingController;
 
   const campaignsUrl =
@@ -150,12 +181,26 @@ describe('OwnerDashboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OwnerDashboardComponent],
+      imports: [
+        OwnerDashboardComponent,
+      ],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(
+        OwnerDashboardChartsComponent,
+        {
+          remove: {
+            imports: [BaseChartDirective],
+          },
+          add: {
+            imports: [ChartStubDirective],
+          },
+        }
+      )
+      .compileComponents();
 
     fixture = TestBed.createComponent(
       OwnerDashboardComponent
@@ -225,8 +270,9 @@ describe('OwnerDashboardComponent', () => {
     expect(component.rewardTierPledges())
       .toEqual(pledges[1].tiers);
 
-    expect(component.rewardTierPledges()[0].pledgesCount)
-      .toBe(0);
+    expect(
+      component.rewardTierPledges()[0].pledgesCount
+    ).toBe(0);
 
     httpMock.expectNone(() => true);
   });

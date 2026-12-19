@@ -20,6 +20,7 @@
         title="Loading campaign statistics"
       />
     </div>
+
   } @else if (error(); as message) {
     <div class="card modernize-card dashboard-state">
       <app-state-message
@@ -30,6 +31,7 @@
         (retry)="loadDashboard()"
       />
     </div>
+
   } @else if (campaigns().length === 0) {
     <div class="card modernize-card dashboard-state">
       <app-state-message
@@ -38,6 +40,7 @@
         message="Create a campaign to view its funding statistics."
       />
     </div>
+
   } @else {
     <div class="card modernize-card mb-4">
       <div class="card-body">
@@ -71,88 +74,10 @@
         {{ campaign.title }}
       </h3>
 
-      <div class="row g-3">
-        <div class="col-12 col-xl-6">
-          <article class="card modernize-card h-100">
-            <div class="card-body">
-              <h4 class="card-title">
-                Raised per day (USD)
-              </h4>
-
-              @if (dailyFunding().length === 0) {
-                <app-state-message
-                  variant="empty"
-                  title="No funding activity"
-                  message="Daily funding statistics are not available yet."
-                />
-              } @else {
-                <div class="table-responsive">
-                  <table class="table mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Raised (USD)</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      @for (day of dailyFunding(); track $index) {
-                        <tr>
-                          <th scope="row">{{ day.date }}</th>
-                          <td>
-                            {{ day.amountRaised | currency: 'USD' }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            </div>
-          </article>
-        </div>
-
-        <div class="col-12 col-xl-6">
-          <article class="card modernize-card h-100">
-            <div class="card-body">
-              <h4 class="card-title">
-                Pledges per reward tier
-              </h4>
-
-              @if (rewardTierPledges().length === 0) {
-                <app-state-message
-                  variant="empty"
-                  title="No reward-tier statistics"
-                  message="Reward-tier statistics are not available yet."
-                />
-              } @else {
-                <div class="table-responsive">
-                  <table class="table mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">Reward tier</th>
-                        <th scope="col">Pledges</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      @for (
-                        tier of rewardTierPledges();
-                        track tier.rewardTierId
-                      ) {
-                        <tr>
-                          <th scope="row">{{ tier.title }}</th>
-                          <td>{{ tier.pledgesCount }}</td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            </div>
-          </article>
-        </div>
-      </div>
+      <app-owner-dashboard-charts
+        [dailyFunding]="dailyFunding()"
+        [rewardTierPledges]="rewardTierPledges()"
+      />
     }
   }
 </section>

@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card-body {
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+}
+
+summary {
+  color: var(--modernize-dark);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+th[scope='row'] {
+  overflow-wrap: anywhere;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+  .chart-container {
+    height: 260px;
+  }
+}
