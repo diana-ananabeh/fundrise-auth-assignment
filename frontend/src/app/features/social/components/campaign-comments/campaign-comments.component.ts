@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   input,
@@ -29,6 +30,10 @@ import type {
   CampaignStatus,
 } from '../../../../core/models/campaign-status';
 
+import type {
+  Role,
+} from '../../../../core/models/role';
+
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
@@ -41,6 +46,8 @@ import { CampaignCommentsService } from '../../services/campaign-comments.servic
 
 import { PostCommentFormComponent } from '../post-comment-form/post-comment-form.component';
 
+import { CommentActionsComponent } from './comment-actions/comment-actions.component';
+
 interface CommentsPageRequest {
   campaignId: number;
   page: number;
@@ -49,8 +56,12 @@ interface CommentsPageRequest {
 /**
  * BONUS-12 — Campaign comments and nested replies.
  *
- * Displays paginated top-level comments and their visible replies.
- * Allows authenticated users to submit questions.
+ * Displays paginated top-level comments and visible replies.
+ * Supports authenticated question submission.
+ *
+ * BONUS-13 integration:
+ * Reuses CommentActionsComponent for owner replies
+ * and owner/admin moderation.
  */
 @Component({
   selector: 'app-campaign-comments',
@@ -60,6 +71,7 @@ interface CommentsPageRequest {
     PaginationComponent,
     StateMessageComponent,
     PostCommentFormComponent,
+    CommentActionsComponent,
   ],
   templateUrl: './campaign-comments.component.html',
   styleUrl: './campaign-comments.component.css',
@@ -85,6 +97,8 @@ export class CampaignCommentsComponent {
 
   readonly currentUserId = input<number | null>(null);
 
+  readonly currentUserRole = input<Role | null>(null);
+
   // Comment list state.
 
   readonly comments = signal<CommentResponse[]>([]);
@@ -103,12 +117,57 @@ export class CampaignCommentsComponent {
 
   readonly totalPages = signal(0);
 
+  // BONUS-13 integration permissions.
+
+  readonly isPublicCampaign = computed(() => {
+    const status = this.campaignStatus();
+
+    return (
+      status === 'Live' ||
+      status === 'Successful' ||
+      status === 'Failed'
+    );
+  });
+
+  /**
+   * Only authenticated administrators or the actual
+   * campaign owner can access comment actions.
+   *
+   * Owner actions are limited to public campaigns
+   * because CommentActionsComponent does not
+   * currently accept a campaign-status input.
+   */
+  readonly canManageComments = computed(() => {
+    const userId = this.currentUserId();
+
+    const role = this.currentUserRole();
+
+    if (
+      userId === null ||
+      userId <= 0
+    ) {
+      return false;
+    }
+
+    if (role === 'Admin') {
+      return true;
+    }
+
+    return (
+      role === 'CampaignOwner' &&
+      userId === this.campaignOwnerId() &&
+      this.isPublicCampaign()
+    );
+  });
+
   constructor() {
     this.loadRequests
       .pipe(
         switchMap((request) => {
           this.loading.set(true);
+
           this.error.set(null);
+
           this.comments.set([]);
 
           return this.commentsService
@@ -153,7 +212,8 @@ export class CampaignCommentsComponent {
 
         this.totalPages.set(response.totalPages);
 
-        // Recover if the requested page no longer exists.
+        // Recover if moderation removes the last
+        // comment from the current page.
 
         if (
           response.totalPages > 0 &&
@@ -176,7 +236,7 @@ export class CampaignCommentsComponent {
       });
 
     // Reload whenever the campaign input changes.
-    // switchMap cancels the previous pending request.
+    // switchMap cancels previous pending requests.
 
     effect(() => {
       const campaignId = this.campaignId();
@@ -214,18 +274,16 @@ export class CampaignCommentsComponent {
   }
 
   /**
-   * Public refresh method for BONUS-13
-   * reply and moderation actions.
+   * Reload the current page.
+   *
+   * Used by BONUS-13 reply and moderation actions.
    */
   refreshComments(): void {
     this.loadPage(this.page());
   }
 
   /**
-   * Reload page one after posting a question
-   * so the newest question is visible.
-   *
-   * Ignore events belonging to a different campaign.
+   * Reload page one after posting a new question.
    */
   onCommentCreated(comment: CommentResponse): void {
     if (comment.campaignId !== this.campaignId()) {
@@ -233,6 +291,39 @@ export class CampaignCommentsComponent {
     }
 
     this.loadPage(1);
+  }
+
+  /**
+   * BONUS-13 — Refresh the current page when
+   * an owner reply is successfully created.
+   */
+  onReplyCreated(reply: CommentResponse): void {
+    if (reply.campaignId !== this.campaignId()) {
+      return;
+    }
+
+    this.refreshComments();
+  }
+
+  /**
+   * BONUS-13 — Refresh visible comments after
+   * successful moderation.
+   */
+  onCommentHidden(commentId: number): void {
+    const belongsToCurrentPage =
+      this.comments().some(
+        (comment) =>
+          comment.id === commentId ||
+          comment.replies.some(
+            (reply) => reply.id === commentId
+          )
+      );
+
+    if (!belongsToCurrentPage) {
+      return;
+    }
+
+    this.refreshComments();
   }
 
   /**

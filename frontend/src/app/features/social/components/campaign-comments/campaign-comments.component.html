@@ -16,9 +16,7 @@
     }
   </div>
 
-  <!-- Question submission form -->
-
-  <!-- Keep the form mounted while the comments list reloads. -->
+  <!-- BONUS-12: Question submission form -->
 
   <div class="mb-4">
     <app-post-comment-form
@@ -108,6 +106,19 @@
             >
               {{ comment.text }}
             </p>
+
+            <!-- BONUS-13: Top-level comment actions -->
+
+            @if (canManageComments()) {
+              <app-comment-actions
+                [comment]="comment"
+                [currentUserId]="currentUserId()"
+                [currentUserRole]="currentUserRole()"
+                [campaignOwnerId]="campaignOwnerId()"
+                (replyCreated)="onReplyCreated($event)"
+                (commentHidden)="onCommentHidden($event)"
+              />
+            }
           </article>
 
           <!-- Nested owner replies -->
@@ -159,6 +170,18 @@
                     >
                       {{ reply.text }}
                     </p>
+
+                    <!-- BONUS-13: Nested reply moderation -->
+
+                    @if (canManageComments()) {
+                      <app-comment-actions
+                        [comment]="reply"
+                        [currentUserId]="currentUserId()"
+                        [currentUserRole]="currentUserRole()"
+                        [campaignOwnerId]="campaignOwnerId()"
+                        (commentHidden)="onCommentHidden($event)"
+                      />
+                    }
                   </article>
                 </li>
               }
