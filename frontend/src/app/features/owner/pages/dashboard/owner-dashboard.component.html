@@ -1,0 +1,83 @@
+<section
+  class="owner-dashboard modernize-dashboard"
+  aria-labelledby="owner-dashboard-title"
+  [attr.aria-busy]="loading()"
+>
+  <div class="mb-4">
+    <h2 class="h4 mb-1" id="owner-dashboard-title">
+      Campaign overview
+    </h2>
+
+    <p class="text-muted mb-0">
+      Monitor funding activity and reward-tier performance.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="card modernize-card dashboard-state">
+      <app-state-message
+        variant="loading"
+        title="Loading campaign statistics"
+      />
+    </div>
+
+  } @else if (error(); as message) {
+    <div class="card modernize-card dashboard-state">
+      <app-state-message
+        variant="error"
+        title="Unable to load campaign statistics"
+        [message]="message"
+        [showRetry]="true"
+        (retry)="loadDashboard()"
+      />
+    </div>
+
+  } @else if (campaigns().length === 0) {
+    <div class="card modernize-card dashboard-state">
+      <app-state-message
+        variant="empty"
+        title="No campaigns yet"
+        message="Create a campaign to view its funding statistics."
+      />
+    </div>
+
+  } @else {
+    <div class="card modernize-card mb-4">
+      <div class="card-body">
+        <div class="campaign-selector">
+          <label
+            for="campaign-select"
+            class="form-label fw-semibold"
+          >
+            Select campaign
+          </label>
+
+          <select
+            #campaignSelect
+            id="campaign-select"
+            class="form-select"
+            [value]="selectedCampaignId()"
+            (change)="selectCampaign(campaignSelect.value)"
+          >
+            @for (campaign of campaigns(); track campaign.id) {
+              <option [value]="campaign.id">
+                {{ campaign.title }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    @if (selectedCampaign(); as campaign) {
+      <h3 class="h5 mb-3 campaign-title">
+        {{ campaign.title }}
+      </h3>
+
+      <app-owner-dashboard-charts
+        [dailyFunding]="dailyFunding()"
+        [rewardTierPledges]="rewardTierPledges()"
+      />
+    }
+  }
+</section>

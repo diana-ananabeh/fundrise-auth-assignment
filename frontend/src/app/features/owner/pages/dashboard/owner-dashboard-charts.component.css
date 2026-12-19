@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card-body {
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+}
+
+summary {
+  color: var(--modernize-dark);
+  cursor: pointer;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+th[scope='row'] {
+  overflow-wrap: anywhere;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.table-responsive {
+  max-width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .modernize-card .card-body {
+    padding: 1rem;
+  }
+
+  .chart-container {
+    height: 260px;
+  }
+
+  .card-title {
+    font-size: 1rem;
+  }
+}

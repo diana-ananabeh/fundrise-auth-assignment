@@ -4,14 +4,17 @@ import { Routes } from '@angular/router';
  * Campaign Owner routes (dashboard layout, roleGuard in app.routes.ts).
  * FE-17: create / edit campaign form
  * FE-19: my campaigns list, submit and resubmit
- * FE-29: owner dashboard (later)
+ * FE-29: owner dashboard
  */
 export const OWNER_ROUTES: Routes = [
   {
     path: 'dashboard',
     pathMatch: 'full',
     title: 'Campaign Owner Dashboard | FundRise',
-    children: [],
+    loadComponent: () =>
+      import('./pages/dashboard/owner-dashboard.component').then(
+        (m) => m.OwnerDashboardComponent
+      ),
   },
   {
     path: 'campaigns',
