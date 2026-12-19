@@ -406,4 +406,111 @@ describe('OwnerDashboardComponent', () => {
 
     expect(pledgesRequest.cancelled).toBe(true);
   });
+
+  // Commit 4: Additional dashboard integration tests.
+
+  it('should not display statistics for campaigns outside the owner campaign list', () => {
+    flushCampaigns([firstCampaign]);
+
+    httpMock.expectOne(raisedUrl).flush([
+      {
+        campaignId: 999,
+        campaignTitle: 'Another Campaign',
+        days: [
+          {
+            date: '2026-12-18',
+            amountRaised: 9000,
+          },
+        ],
+      },
+    ]);
+
+    httpMock.expectOne(pledgesUrl).flush([
+      {
+        campaignId: 999,
+        campaignTitle: 'Another Campaign',
+        tiers: [
+          {
+            rewardTierId: 999,
+            title: 'Another Reward Tier',
+            pledgesCount: 100,
+          },
+        ],
+      },
+    ]);
+
+    fixture.detectChanges();
+
+    expect(component.campaigns())
+      .toEqual([firstCampaign]);
+
+    expect(component.selectedCampaignId()).toBe(1);
+
+    expect(component.dailyFunding()).toEqual([]);
+
+    expect(component.rewardTierPledges()).toEqual([]);
+
+    const selector: HTMLSelectElement =
+      fixture.nativeElement.querySelector('#campaign-select');
+
+    expect(selector.options.length).toBe(1);
+
+    expect(selector.value).toBe('1');
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('Another Campaign');
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('Another Reward Tier');
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No funding activity');
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No reward-tier statistics');
+
+    httpMock.expectNone(() => true);
+  });
+
+  it('should display reward-tier statistics when daily funding is unavailable', () => {
+    flushCampaigns([firstCampaign]);
+
+    httpMock.expectOne(raisedUrl).flush([]);
+
+    httpMock.expectOne(pledgesUrl).flush([
+      pledges[0],
+    ]);
+
+    fixture.detectChanges();
+
+    expect(component.selectedCampaignId()).toBe(1);
+
+    expect(component.dailyFunding()).toEqual([]);
+
+    expect(component.rewardTierPledges())
+      .toEqual(pledges[0].tiers);
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No funding activity');
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('No reward-tier statistics');
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="daily-funding-chart"]'
+      )
+    ).toBeNull();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="reward-tier-chart"]'
+      )
+    ).not.toBeNull();
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('Gold');
+
+    httpMock.expectNone(() => true);
+  });
 });

@@ -103,7 +103,7 @@ export class OwnerDashboardChartsComponent {
 
           borderWidth: 2,
 
-          pointRadius: 3,
+          pointRadius: 2,
 
           pointHoverRadius: 5,
 
@@ -186,6 +186,12 @@ export class OwnerDashboardChartsComponent {
         },
 
         ticks: {
+          autoSkip: true,
+
+          maxTicksLimit: 6,
+
+          minRotation: 0,
+
           maxRotation: 45,
         },
       },

@@ -307,4 +307,147 @@ describe('OwnerDashboardChartsComponent', () => {
     expect(component.tierChartOptions.indexAxis)
       .toBe('y');
   });
+
+  // Commit 4: Additional chart edge-case tests.
+
+  it('should display a line chart for a single funding day', () => {
+    fixture.componentRef.setInput(
+      'dailyFunding',
+      [
+        {
+          date: '2026-12-18',
+          amountRaised: 125.5,
+        },
+      ]
+    );
+
+    fixture.detectChanges();
+
+    expect(component.dailyChartData().labels)
+      .toEqual(['2026-12-18']);
+
+    expect(
+      component.dailyChartData().datasets[0].data
+    ).toEqual([125.5]);
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="daily-funding-chart"]'
+      )
+    ).not.toBeNull();
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('$125.50');
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('No funding activity');
+  });
+
+  it('should preserve daily funding points when all amounts are zero', () => {
+    fixture.componentRef.setInput(
+      'dailyFunding',
+      [
+        {
+          date: '2026-12-17',
+          amountRaised: 0,
+        },
+        {
+          date: '2026-12-18',
+          amountRaised: 0,
+        },
+      ]
+    );
+
+    fixture.detectChanges();
+
+    expect(component.dailyChartData().labels)
+      .toEqual([
+        '2026-12-17',
+        '2026-12-18',
+      ]);
+
+    expect(
+      component.dailyChartData().datasets[0].data
+    ).toEqual([0, 0]);
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="daily-funding-chart"]'
+      )
+    ).not.toBeNull();
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('No funding activity');
+  });
+
+  it('should display both empty states when both datasets are empty', () => {
+    fixture.componentRef.setInput(
+      'dailyFunding',
+      []
+    );
+
+    fixture.componentRef.setInput(
+      'rewardTierPledges',
+      []
+    );
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No funding activity');
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No reward-tier statistics');
+
+    expect(
+      fixture.nativeElement.querySelectorAll('canvas').length
+    ).toBe(0);
+
+    expect(
+      fixture.nativeElement.querySelectorAll('details').length
+    ).toBe(0);
+
+    expect(component.allTierCountsZero())
+      .toBe(false);
+  });
+
+  it('should preserve long reward-tier names and large pledge counts', () => {
+    const longTitle =
+      'Premium Community Development Supporter';
+
+    fixture.componentRef.setInput(
+      'rewardTierPledges',
+      [
+        {
+          rewardTierId: 10,
+          title: longTitle,
+          pledgesCount: 1500,
+        },
+      ]
+    );
+
+    fixture.detectChanges();
+
+    expect(component.tierChartData().labels)
+      .toEqual([longTitle]);
+
+    expect(
+      component.tierChartData().datasets[0].data
+    ).toEqual([1500]);
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="reward-tier-chart"]'
+      )
+    ).not.toBeNull();
+
+    const details =
+      fixture.nativeElement.querySelectorAll('details');
+
+    expect(details[1].textContent)
+      .toContain(longTitle);
+
+    expect(details[1].textContent)
+      .toContain('1500');
+  });
 });

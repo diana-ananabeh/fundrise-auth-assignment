@@ -9,7 +9,6 @@
 
 .card-title {
   font-size: 1.125rem;
-  font-weight: 600;
   line-height: 1.5;
   overflow-wrap: anywhere;
   margin-bottom: 1rem;
@@ -26,23 +25,31 @@ summary {
   color: var(--modernize-dark);
   cursor: pointer;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 th[scope='row'] {
   overflow-wrap: anywhere;
 }
 
-.table th,
-.table td {
-  vertical-align: middle;
-}
-
 .table td {
   font-variant-numeric: tabular-nums;
 }
 
+.table-responsive {
+  max-width: 100%;
+}
+
 @media (max-width: 575.98px) {
+  .modernize-card .card-body {
+    padding: 1rem;
+  }
+
   .chart-container {
     height: 260px;
+  }
+
+  .card-title {
+    font-size: 1rem;
   }
 }
