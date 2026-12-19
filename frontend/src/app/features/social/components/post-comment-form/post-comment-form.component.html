@@ -1,0 +1,167 @@
+<section class="post-comment-form">
+
+  <!-- Comments cannot be posted on non-public campaigns. -->
+
+  @if (!isPublicCampaign()) {
+    <div class="comment-notice" role="status">
+      <i
+        class="bi bi-info-circle"
+        aria-hidden="true"
+      ></i>
+
+      <span>
+        Questions are not available for this campaign.
+      </span>
+    </div>
+  }
+
+  <!-- Guests can read comments but cannot post. -->
+
+  @else if (!isAuthenticated()) {
+    <div
+      class="comment-login-prompt"
+      data-testid="comment-login-prompt"
+    >
+      <i
+        class="bi bi-chat-dots"
+        aria-hidden="true"
+      ></i>
+
+      <div>
+        <h3 class="h6 fw-semibold mb-1">
+          Have a question?
+        </h3>
+
+        <p class="mb-2">
+          Log in to ask the campaign owner a question.
+        </p>
+
+        <a
+          routerLink="/login"
+          [queryParams]="{
+            returnUrl: '/campaigns/' + campaignId()
+          }"
+          class="btn btn-outline-success btn-sm"
+        >
+          Log in
+        </a>
+      </div>
+    </div>
+  }
+
+  <!-- Authenticated question form. -->
+
+  @else {
+    <form
+      novalidate
+      (submit)="submitQuestion($event)"
+      data-testid="question-form"
+    >
+      <label
+        [for]="questionId()"
+        class="form-label fw-semibold"
+      >
+        Ask a question
+      </label>
+
+      <textarea
+        [id]="questionId()"
+        class="form-control question-input"
+        [class.is-invalid]="
+          (submitted() && !!validationError()) ||
+          characterCount() > maxLength
+        "
+        [value]="questionText()"
+        [attr.maxlength]="maxLength"
+        [attr.aria-invalid]="
+          (submitted() && !!validationError()) ||
+          characterCount() > maxLength
+        "
+        [attr.aria-describedby]="questionId() + '-help'"
+        [disabled]="isSubmitting()"
+        rows="4"
+        placeholder="Write your question about this campaign..."
+        required
+        (input)="onQuestionInput($event)"
+        data-testid="question-text"
+      ></textarea>
+
+      <div
+        [id]="questionId() + '-help'"
+        class="question-help"
+      >
+        <small class="text-muted">
+          Maximum {{ maxLength }} characters.
+        </small>
+
+        <small
+          [class.text-danger]="characterCount() > maxLength"
+          data-testid="character-counter"
+        >
+          {{ characterCount() }}/{{ maxLength }}
+        </small>
+      </div>
+
+      <!-- Validation message -->
+
+      @if (submitted() && validationError()) {
+        <p
+          class="text-danger small mt-2 mb-0"
+          role="alert"
+          data-testid="question-validation-error"
+        >
+          {{ validationError() }}
+        </p>
+      }
+
+      <!-- API error -->
+
+      @if (error()) {
+        <div
+          class="alert alert-danger mt-3 mb-0"
+          role="alert"
+          data-testid="question-api-error"
+        >
+          {{ error() }}
+        </div>
+      }
+
+      <!-- Successful submission -->
+
+      @if (success()) {
+        <div
+          class="alert alert-success mt-3 mb-0"
+          role="status"
+          data-testid="question-success"
+        >
+          {{ success() }}
+        </div>
+      }
+
+      <div class="question-actions">
+        <button
+          type="submit"
+          class="btn btn-success"
+          [disabled]="isSubmitting()"
+          data-testid="post-question-button"
+        >
+          @if (isSubmitting()) {
+            <span
+              class="spinner-border spinner-border-sm me-2"
+              aria-hidden="true"
+            ></span>
+
+            Posting...
+          } @else {
+            <i
+              class="bi bi-send me-1"
+              aria-hidden="true"
+            ></i>
+
+            Post question
+          }
+        </button>
+      </div>
+    </form>
+  }
+</section>

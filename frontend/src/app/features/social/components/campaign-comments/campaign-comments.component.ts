@@ -1,3 +1,4 @@
+
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -24,6 +25,10 @@ import {
 
 import { parseProblemDetails } from '../../../../core/errors';
 
+import type {
+  CampaignStatus,
+} from '../../../../core/models/campaign-status';
+
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
@@ -34,6 +39,8 @@ import type {
 
 import { CampaignCommentsService } from '../../services/campaign-comments.service';
 
+import { PostCommentFormComponent } from '../post-comment-form/post-comment-form.component';
+
 interface CommentsPageRequest {
   campaignId: number;
   page: number;
@@ -43,6 +50,7 @@ interface CommentsPageRequest {
  * BONUS-12 — Campaign comments and nested replies.
  *
  * Displays paginated top-level comments and their visible replies.
+ * Allows authenticated users to submit questions.
  */
 @Component({
   selector: 'app-campaign-comments',
@@ -51,6 +59,7 @@ interface CommentsPageRequest {
     DatePipe,
     PaginationComponent,
     StateMessageComponent,
+    PostCommentFormComponent,
   ],
   templateUrl: './campaign-comments.component.html',
   styleUrl: './campaign-comments.component.css',
@@ -71,6 +80,10 @@ export class CampaignCommentsComponent {
   readonly campaignId = input.required<number>();
 
   readonly campaignOwnerId = input.required<number>();
+
+  readonly campaignStatus = input.required<CampaignStatus>();
+
+  readonly currentUserId = input<number | null>(null);
 
   // Comment list state.
 
@@ -95,9 +108,7 @@ export class CampaignCommentsComponent {
       .pipe(
         switchMap((request) => {
           this.loading.set(true);
-
           this.error.set(null);
-
           this.comments.set([]);
 
           return this.commentsService
@@ -203,11 +214,25 @@ export class CampaignCommentsComponent {
   }
 
   /**
-   * Public refresh method for future integration
-   * with question submission and BONUS-13.
+   * Public refresh method for BONUS-13
+   * reply and moderation actions.
    */
   refreshComments(): void {
     this.loadPage(this.page());
+  }
+
+  /**
+   * Reload page one after posting a question
+   * so the newest question is visible.
+   *
+   * Ignore events belonging to a different campaign.
+   */
+  onCommentCreated(comment: CommentResponse): void {
+    if (comment.campaignId !== this.campaignId()) {
+      return;
+    }
+
+    this.loadPage(1);
   }
 
   /**

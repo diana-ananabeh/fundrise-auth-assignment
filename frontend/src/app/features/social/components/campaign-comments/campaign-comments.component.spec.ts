@@ -1,3 +1,4 @@
+
 import { provideHttpClient } from '@angular/common/http';
 
 import {
@@ -9,6 +10,8 @@ import {
   ComponentFixture,
   TestBed,
 } from '@angular/core/testing';
+
+import { provideRouter } from '@angular/router';
 
 import {
   afterEach,
@@ -99,6 +102,44 @@ describe('CampaignCommentsComponent', () => {
     fixture.detectChanges();
   }
 
+  function submitQuestion(
+    text: string
+  ): HTMLTextAreaElement {
+    const element: HTMLElement =
+      fixture.nativeElement;
+
+    const textarea =
+      element.querySelector<HTMLTextAreaElement>(
+        '[data-testid="question-text"]'
+      )!;
+
+    const form =
+      element.querySelector<HTMLFormElement>(
+        '[data-testid="question-form"]'
+      )!;
+
+    textarea.value = text;
+
+    textarea.dispatchEvent(
+      new Event('input', {
+        bubbles: true,
+      })
+    );
+
+    fixture.detectChanges();
+
+    form.dispatchEvent(
+      new Event('submit', {
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+
+    fixture.detectChanges();
+
+    return textarea;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -108,6 +149,7 @@ describe('CampaignCommentsComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
       ],
     }).compileComponents();
 
@@ -131,12 +173,19 @@ describe('CampaignCommentsComponent', () => {
       campaignOwnerId
     );
 
+    fixture.componentRef.setInput(
+      'campaignStatus',
+      'Live'
+    );
+
     fixture.detectChanges();
   });
 
   afterEach(() => {
     httpMock.verify();
   });
+
+  // Test 1: Loading state.
 
   it('should display a loading state while retrieving comments', () => {
     expect(component.loading()).toBe(true);
@@ -148,6 +197,8 @@ describe('CampaignCommentsComponent', () => {
 
     expect(component.loading()).toBe(false);
   });
+
+  // Test 2: Author names and creation dates.
 
   it('should display visible comments with author names and dates', () => {
     flushComments([
@@ -178,6 +229,8 @@ describe('CampaignCommentsComponent', () => {
     expect(comments[1].textContent)
       .toContain(secondComment.text);
   });
+
+  // Test 3: Nested owner replies.
 
   it('should display owner replies beneath their original comments', () => {
     flushComments([
@@ -213,6 +266,8 @@ describe('CampaignCommentsComponent', () => {
         .textContent
     ).toContain('Campaign Owner');
   });
+
+  // Test 4: Top-level pagination.
 
   it('should paginate top-level comments without counting nested replies', () => {
     flushComments(
@@ -253,6 +308,8 @@ describe('CampaignCommentsComponent', () => {
       .not.toContain(ownerReply.text);
   });
 
+  // Test 5: Invalid page navigation.
+
   it('should reject invalid page navigation', () => {
     flushComments(
       [firstComment],
@@ -276,6 +333,8 @@ describe('CampaignCommentsComponent', () => {
     httpMock.expectNone(() => true);
   });
 
+  // Test 6: Empty state.
+
   it('should display an empty state when no questions exist', () => {
     flushComments([]);
 
@@ -290,6 +349,8 @@ describe('CampaignCommentsComponent', () => {
       )
     ).toBeNull();
   });
+
+  // Test 7: Error and retry.
 
   it('should display API errors and allow retry', () => {
     expectCommentsRequest().flush(
@@ -330,6 +391,8 @@ describe('CampaignCommentsComponent', () => {
     expect(component.comments())
       .toEqual([firstComment]);
   });
+
+  // Test 8: Cancel outdated campaign requests.
 
   it('should cancel outdated requests when the campaign changes', () => {
     const previousRequest =
@@ -373,6 +436,8 @@ describe('CampaignCommentsComponent', () => {
       .not.toContain(firstComment.text);
   });
 
+  // Test 9: Public refresh integration method.
+
   it('should refresh the current page on demand', () => {
     flushComments();
 
@@ -391,6 +456,8 @@ describe('CampaignCommentsComponent', () => {
 
     expect(component.totalCount()).toBe(2);
   });
+
+  // Test 10: Safe text rendering.
 
   it('should render comment and reply text safely without HTML injection', () => {
     const unsafeComment =
@@ -437,6 +504,8 @@ describe('CampaignCommentsComponent', () => {
     ).toBeNull();
   });
 
+  // Test 11: Component destruction.
+
   it('should cancel pending requests when the component is destroyed', () => {
     const request =
       expectCommentsRequest();
@@ -444,5 +513,240 @@ describe('CampaignCommentsComponent', () => {
     fixture.destroy();
 
     expect(request.cancelled).toBe(true);
+  });
+
+  // Test 12: Visitor access.
+
+  it('should allow visitors to read questions and show the login prompt', () => {
+    flushComments();
+
+    const element: HTMLElement =
+      fixture.nativeElement;
+
+    expect(
+      element.querySelector(
+        '[data-testid="comment-login-prompt"]'
+      )
+    ).not.toBeNull();
+
+    expect(
+      element.querySelector(
+        '[data-testid="question-form"]'
+      )
+    ).toBeNull();
+
+    expect(element.textContent)
+      .toContain(firstComment.text);
+
+    httpMock.expectNone(
+      (request) => request.method === 'POST'
+    );
+  });
+
+  // Test 13: Successful question submission.
+
+  it('should return to page one and display the newly posted question', () => {
+    fixture.componentRef.setInput(
+      'currentUserId',
+      10
+    );
+
+    fixture.detectChanges();
+
+    flushComments(
+      [firstComment],
+      11
+    );
+
+    component.onPageChange(2);
+
+    fixture.detectChanges();
+
+    flushComments(
+      [secondComment],
+      11,
+      2
+    );
+
+    const text =
+      'Is international shipping available?';
+
+    const createdComment: CommentResponse = {
+      ...firstComment,
+      id: 99,
+      text,
+      createdAt: '2026-12-20T00:00:00Z',
+      replies: [],
+    };
+
+    submitQuestion('  ' + text + '  ');
+
+    const request = httpMock.expectOne({
+      method: 'POST',
+      url: `${environment.apiUrl}/campaigns/${campaignId}/comments`,
+    });
+
+    expect(request.request.body)
+      .toEqual({ text });
+
+    request.flush(
+      createdComment,
+      {
+        status: 201,
+        statusText: 'Created',
+      }
+    );
+
+    fixture.detectChanges();
+
+    expect(component.page()).toBe(1);
+
+    expect(component.loading()).toBe(true);
+
+    flushComments(
+      [createdComment, firstComment],
+      12,
+      1
+    );
+
+    expect(component.totalCount()).toBe(12);
+
+    expect(component.comments()[0])
+      .toEqual(createdComment);
+
+    const element: HTMLElement =
+      fixture.nativeElement;
+
+    expect(
+      element.querySelector(
+        '[data-testid="comment-text"]'
+      )?.textContent
+    ).toContain(text);
+
+    expect(element.textContent)
+      .toContain(
+        'Your question was posted successfully.'
+      );
+
+    expect(
+      element.querySelector<HTMLTextAreaElement>(
+        '[data-testid="question-text"]'
+      )?.value
+    ).toBe('');
+  });
+
+  // Test 14: Failed submission preserves form state.
+
+  it('should preserve the question and current page when posting fails', () => {
+    fixture.componentRef.setInput(
+      'currentUserId',
+      10
+    );
+
+    fixture.detectChanges();
+
+    flushComments(
+      [firstComment],
+      11
+    );
+
+    component.onPageChange(2);
+
+    fixture.detectChanges();
+
+    flushComments(
+      [secondComment],
+      11,
+      2
+    );
+
+    const text =
+      'Can I change my reward tier?';
+
+    const textarea =
+      submitQuestion(text);
+
+    httpMock.expectOne({
+      method: 'POST',
+      url: `${environment.apiUrl}/campaigns/${campaignId}/comments`,
+    }).flush(
+      {
+        detail: 'The question could not be posted.',
+      },
+      {
+        status: 400,
+        statusText: 'Bad Request',
+      }
+    );
+
+    fixture.detectChanges();
+
+    expect(component.page()).toBe(2);
+
+    expect(component.comments())
+      .toEqual([secondComment]);
+
+    expect(textarea.value).toBe(text);
+
+    expect(fixture.nativeElement.textContent)
+      .toContain(
+        'The question could not be posted.'
+      );
+
+    httpMock.expectNone(
+      (request) => request.method === 'GET'
+    );
+  });
+
+  // Test 15: Non-public campaign restrictions.
+
+  it('should not display the posting form for a non-public campaign', () => {
+    fixture.componentRef.setInput(
+      'currentUserId',
+      10
+    );
+
+    fixture.componentRef.setInput(
+      'campaignStatus',
+      'Draft'
+    );
+
+    fixture.detectChanges();
+
+    flushComments();
+
+    const element: HTMLElement =
+      fixture.nativeElement;
+
+    expect(
+      element.querySelector(
+        '[data-testid="question-form"]'
+      )
+    ).toBeNull();
+
+    expect(element.textContent)
+      .toContain(
+        'Questions are not available for this campaign.'
+      );
+
+    httpMock.expectNone(
+      (request) => request.method === 'POST'
+    );
+  });
+
+  // Test 16: Ignore outdated creation events.
+
+  it('should ignore a created comment from another campaign', () => {
+    flushComments();
+
+    component.onCommentCreated({
+      ...firstComment,
+      campaignId: 99,
+    });
+
+    expect(component.comments())
+      .toEqual([firstComment]);
+
+    httpMock.expectNone(() => true);
   });
 });

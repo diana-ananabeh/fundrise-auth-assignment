@@ -1,3 +1,4 @@
+
 <section
   class="campaign-comments"
   aria-label="Campaign questions and answers"
@@ -13,6 +14,19 @@
         {{ totalCount() === 1 ? 'question' : 'questions' }}
       </span>
     }
+  </div>
+
+  <!-- Question submission form -->
+
+  <!-- Keep the form mounted while the comments list reloads. -->
+
+  <div class="mb-4">
+    <app-post-comment-form
+      [campaignId]="campaignId()"
+      [campaignStatus]="campaignStatus()"
+      [currentUserId]="currentUserId()"
+      (commentCreated)="onCommentCreated($event)"
+    />
   </div>
 
   <!-- Loading state -->
