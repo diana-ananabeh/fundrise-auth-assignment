@@ -10,7 +10,7 @@
 }
 
 .hw-breadcrumb a {
-  color: #327166;
+  color: var(--clr-primary-ink, #047857);
   text-decoration: none;
 }
 
@@ -73,7 +73,7 @@
 
 .hw-notif-icon {
   font-size: 1.25rem;
-  color: #327166;
+  color: var(--clr-primary, #059669);
   padding-top: 2px;
 }
 

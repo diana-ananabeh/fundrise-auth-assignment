@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  background-color: #EFF5F2;
+  background-color: #F1F5F9;
 }
 
 .register-container {
@@ -78,8 +78,8 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #327166;
-  box-shadow: 0 0 0 3px rgba(50, 113, 102, 0.18);
+  border-color: var(--clr-primary, #059669);
+  box-shadow: 0 0 0 3px rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
 }
 
 .form-group input.is-invalid {
@@ -92,7 +92,7 @@
 }
 
 .form-group input[readonly] {
-  background-color: #EFF5F2;
+  background-color: #F1F5F9;
   cursor: wait;
 }
 
@@ -124,7 +124,7 @@
   border: none;
   border-radius: 4px;
   background-color: transparent;
-  color: #327166;
+  color: var(--clr-primary-ink, #047857);
 
   font-size: 13px;
   font-weight: 600;
@@ -137,8 +137,8 @@
 }
 
 .password-toggle:hover:not(:disabled) {
-  color: #24574F;
-  background-color: rgba(50, 113, 102, 0.10);
+  color: var(--clr-primary-ink, #047857);
+  background-color: rgba(var(--clr-primary-rgb, 5, 150, 105), 0.10);
 }
 
 .password-toggle:disabled {
@@ -203,7 +203,7 @@
 
   border: none;
   border-radius: 6px;
-  background-color: #327166;
+  background-color: var(--clr-primary-dark, #047857);
   color: #ffffff;
 
   font-size: 16px;
@@ -214,7 +214,7 @@
 }
 
 .register-button:hover:not(:disabled) {
-  background-color: #24574F;
+  background-color: var(--clr-primary-darker, #065F46);
 }
 
 .register-button:disabled {
@@ -251,7 +251,7 @@
 }
 
 .login-link a {
-  color: #327166;
+  color: var(--clr-primary-ink, #047857);
   font-weight: 600;
   text-decoration: none;
 }
@@ -265,7 +265,7 @@
 .password-toggle:focus-visible,
 .register-button:focus-visible,
 .login-link a:focus-visible {
-  outline: 2px solid #327166;
+  outline: 2px solid var(--clr-primary, #059669);
   outline-offset: 3px;
 }
 

@@ -10,7 +10,7 @@
 }
 
 .hw-breadcrumb a {
-  color: #327166;
+  color: var(--clr-primary-ink, #047857);
   text-decoration: none;
 }
 
