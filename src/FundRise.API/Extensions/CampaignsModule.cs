@@ -36,6 +36,10 @@ public static class CampaignsModule
         services.AddScoped<ICommentRepository, EfCommentRepository>();
         services.AddScoped<ICommentService, CommentService>();
 
+        // POLISH-02: Public platform statistics
+        services.AddScoped<IPublicStatsRepository, PublicStatsRepository>();
+        services.AddScoped<IPublicStatsService, PublicStatsService>();
+
         return services;
     }
 }
