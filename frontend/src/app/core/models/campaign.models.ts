@@ -104,6 +104,10 @@ export interface CampaignResponse {
   launchedAt: string | null;
   endDate: string | null;
   decisionReason: string | null;
+  raisedAmount?: number;
+  backersCount?: number;
+  categoryName?: string | null;
+  percentFunded?: number;
 }
 
 /** FundRise.Core.DTOs.Campaigns.CreateCampaignRequest */
