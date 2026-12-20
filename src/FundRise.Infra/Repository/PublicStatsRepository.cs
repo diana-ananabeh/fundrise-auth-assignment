@@ -46,11 +46,11 @@ public class PublicStatsRepository(AppDbContext db) : IPublicStatsRepository
             .CountAsync(cancellationToken);
 
         // Unrounded average; service applies Math.Round(..., 1).
-        var averageFundedPercent = await publicCampaignsQuery
-            .Where(c => c.Goal > 0)
-            .Select(c => c.RaisedAmount / c.Goal * 100m)
-            .DefaultIfEmpty(0m)
-            .AverageAsync(cancellationToken);
+        var averageFundedPercent = await db.Campaigns
+            .AsNoTracking()
+            .Where(c => publicStatuses.Contains(c.Status) && c.Goal > 0)
+            .AverageAsync(c => (decimal?)(c.RaisedAmount / c.Goal * 100m), cancellationToken) ?? 0m;
+
 
         return new PublicStatsResponse(
             publicCampaigns,
