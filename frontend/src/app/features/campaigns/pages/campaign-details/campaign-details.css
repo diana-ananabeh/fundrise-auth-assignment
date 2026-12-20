@@ -17,7 +17,7 @@
 }
 
 .cd-status-banner--success {
-  border-left-color: #16a34a;
+  border-left-color: #327166;
   background: #f0fdf4;
 }
 
@@ -128,7 +128,7 @@
 
 /* ---------- Stats ---------- */
 .cd-stat {
-  background: #f8fafc;
+  background: #EFF5F2;
   border-radius: 14px;
   padding: 0.85rem 1rem;
   text-align: center;
@@ -139,7 +139,7 @@
   font-family: var(--font-display, "Poppins", sans-serif);
   font-weight: 700;
   font-size: 1rem;
-  color: var(--clr-primary-dark, #0f7a37);
+  color: var(--clr-primary-dark, #24574F);
 }
 
 .cd-stat__label {
@@ -167,13 +167,13 @@
 }
 
 .cd-tier:hover {
-  border-color: #bbf7d0;
-  box-shadow: 0 8px 20px -12px rgba(22, 163, 74, 0.35);
+  border-color: #A8D5C8;
+  box-shadow: 0 8px 20px -12px rgba(50, 113, 102, 0.30);
 }
 
 .cd-tier--full {
   opacity: 0.72;
-  background: #f8fafc;
+  background: #EFF5F2;
 }
 
 .cd-tier__title {
@@ -185,7 +185,7 @@
 .cd-tier__amount {
   font-family: var(--font-display, "Poppins", sans-serif);
   font-weight: 700;
-  color: var(--clr-primary-dark, #0f7a37);
+  color: var(--clr-primary-dark, #24574F);
   font-size: 1.05rem;
 }
 
@@ -257,8 +257,8 @@
 :host .btn-hw-primary {
   color: #fff;
   border: none;
-  background: linear-gradient(135deg, #16a34a, #0f7a37);
-  box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.5);
+  background: linear-gradient(135deg, #327166, #24574F);
+  box-shadow: 0 10px 22px -8px rgba(50, 113, 102, 0.40);
 }
 
 :host .btn-hw-primary:hover {
@@ -272,6 +272,6 @@
 }
 
 :host .btn-hw-outline:hover {
-  color: #0f7a37;
-  border-color: #16a34a;
+  color: #24574F;
+  border-color: #327166;
 }

@@ -21,8 +21,8 @@
 }
 
 :host-context(.hw-public) .hw-bell-btn:hover {
-  color: #16a34a;
-  background-color: rgba(22, 163, 74, 0.08);
+  color: #327166;
+  background-color: rgba(50, 113, 102, 0.12);
 }
 
 :host-context(.concept-dashboard) .hw-bell-btn {
