@@ -21,7 +21,7 @@
   font-size: clamp(90px, 18vw, 150px);
   font-weight: 800;
   line-height: 1;
-  color: #198754;
+  color: #327166;
   margin-bottom: 24px;
 }
 
@@ -46,7 +46,7 @@ p {
   gap: 10px;
   padding: 12px 24px;
   border-radius: 8px;
-  background-color: #198754;
+  background-color: #327166;
   color: #fff;
   font-weight: 600;
   text-decoration: none;
@@ -54,11 +54,11 @@ p {
 }
 
 .back-button:hover {
-  background-color: #146c43;
+  background-color: #24574F;
   color: #fff;
 }
 
 .back-button:focus-visible {
-  outline: 3px solid #198754;
+  outline: 3px solid #327166;
   outline-offset: 4px;
 }
