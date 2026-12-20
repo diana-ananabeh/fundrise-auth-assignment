@@ -1,3 +1,6 @@
+/**
+ * Matches FundRise.Core.DTOs.Comments.CommentResponse.
+ */
 export interface CommentResponse {
   id: number;
   campaignId: number;
@@ -9,3 +12,16 @@ export interface CommentResponse {
   createdAt: string;
   replies: CommentResponse[];
 }
+
+/**
+ * Request for creating a top-level campaign comment.
+ * Replies use a separate endpoint.
+ */
+export interface CreateCommentRequest {
+  text: string;
+}
+
+/**
+ * Matches the backend CreateCommentValidator.
+ */
+export const COMMENT_MAX_LENGTH = 1000;
