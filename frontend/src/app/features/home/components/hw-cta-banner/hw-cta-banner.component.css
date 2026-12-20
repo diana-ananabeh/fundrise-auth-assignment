@@ -1,0 +1,7 @@
+.hw-cta-card {
+  background: linear-gradient(135deg, var(--clr-primary-dark, #047857) 0%, var(--clr-primary-darker, #065f46) 100%);
+}
+
+.hw-cta-btn {
+  color: var(--clr-primary-dark, #047857);
+}

@@ -328,3 +328,23 @@
     transition: none;
   }
 }
+:host-context([data-bs-theme='dark']) .password-toggle,
+:host-context([data-bs-theme='dark']) .login-link a {
+  color: var(--clr-primary-ink, #34D399);
+}
+
+:host-context([data-bs-theme='dark']) .field-hint,
+:host-context([data-bs-theme='dark']) .submit-hint,
+:host-context([data-bs-theme='dark']) .login-link {
+  color: var(--clr-text-muted, #94A3B8);
+}
+
+:host-context([data-bs-theme='dark']) .validation-error {
+  color: #F87171;
+}
+
+:host-context([data-bs-theme='dark']) .register-error {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #FCA5A5;
+}
