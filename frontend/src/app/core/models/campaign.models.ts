@@ -104,6 +104,11 @@ export interface CampaignResponse {
   launchedAt: string | null;
   endDate: string | null;
   decisionReason: string | null;
+  raisedAmount: number;
+  backersCount: number;
+  categoryName: string | null;
+  /** percentFunded is computed on the server (raisedAmount / goal * 100, 1 decimal; 0 when goal is 0). */
+  percentFunded: number;
 }
 
 /** FundRise.Core.DTOs.Campaigns.CreateCampaignRequest */

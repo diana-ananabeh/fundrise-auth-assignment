@@ -90,6 +90,10 @@ describe('OwnerDashboardComponent', () => {
     launchedAt: '2026-12-03T00:00:00Z',
     endDate: '2027-01-02T00:00:00Z',
     decisionReason: null,
+    raisedAmount: 0,
+    backersCount: 0,
+    categoryName: 'Education',
+    percentFunded: 0,
   };
 
   const secondCampaign: CampaignResponse = {

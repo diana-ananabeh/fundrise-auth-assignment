@@ -1,5 +1,4 @@
-﻿
-using FundRise.Core.Enums;
+﻿using FundRise.Core.Enums;
 
 namespace FundRise.Core.DTOs.Campaigns;
 
@@ -17,5 +16,10 @@ public record CampaignResponse(
     DateTime? SubmittedAt,
     DateTime? LaunchedAt,
     DateTime? EndDate,
-    string? DecisionReason
-);
+    string? DecisionReason,
+    decimal RaisedAmount = 0m,
+    int BackersCount = 0,
+    string? CategoryName = null)
+{
+    public decimal PercentFunded => Goal > 0 ? Math.Round(RaisedAmount / Goal * 100m, 1) : 0m;
+}

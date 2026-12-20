@@ -19,9 +19,7 @@ public record CampaignListItemResponse(
 )
 {
     // Progress bar value. It can be above 100 when a campaign passes its goal.
-    public decimal PercentFunded => Goal > 0
-        ? Math.Round(RaisedAmount / Goal * 100, 1)
-        : 0;
+    public decimal PercentFunded => CampaignFunding.PercentFunded(RaisedAmount, Goal);
 
     // Whole days left (rounded up). Only a Live campaign has days left.
     public int? DaysLeft => Status == CampaignStatus.Live && EndDate.HasValue

@@ -29,7 +29,11 @@ describe('ReviewQueueComponent', () => {
     launchedAt: null,
     endDate: null,
     decisionReason: null,
-    createdAt: '2026-12-01T00:00:00Z'
+    createdAt: '2026-12-01T00:00:00Z',
+    raisedAmount: 0,
+    backersCount: 0,
+    categoryName: 'Education',
+    percentFunded: 0
   };
 
   function setup(routeId?: string) {

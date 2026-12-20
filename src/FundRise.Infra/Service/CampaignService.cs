@@ -51,6 +51,10 @@ public class CampaignService(
 
         await campaignRepository.AddAsync(campaign);
 
+        // The new campaign was built from the request, so its Category is not loaded.
+        // We already have the category, so CategoryName is filled in the response.
+        campaign.Category = category;
+
         return campaign.ToResponse();
     }
 
@@ -80,6 +84,7 @@ public class CampaignService(
         campaign.Summary = request.Summary;
         campaign.Story = request.Story;
         campaign.CategoryId = request.CategoryId;
+        campaign.Category = category;   // the response must show the NEW category name
         campaign.Goal = request.Goal;
         campaign.DurationDays = request.DurationDays;
         campaign.CoverImageUrl = request.CoverImageUrl;

@@ -154,6 +154,10 @@ describe('CampaignDetailsPage', () => {
       launchedAt: null,
       endDate: null,
       decisionReason: reason,
+      raisedAmount: 0,
+      backersCount: 0,
+      categoryName: 'Education',
+      percentFunded: 0,
     };
   }
 
