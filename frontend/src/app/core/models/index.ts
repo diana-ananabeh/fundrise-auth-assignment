@@ -68,6 +68,9 @@ export type {
   OwnerPledgesPerTierResponse,
 } from './dashboard.models';
 
+// Public platform stats (POLISH-02)
+export type { PublicStatsResponse } from './public-stats.models';
+
 // Admin users & audit
 export type {
   AdminUserResponse,
