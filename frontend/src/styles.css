@@ -21,11 +21,11 @@
 }
 .hw-public .campaign-card-link:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(50, 113, 102, 0.14) !important;
+  box-shadow: 0 12px 28px rgba(var(--clr-primary-rgb, 5, 150, 105), 0.14) !important;
 }
 .hw-public .campaign-card-link .campaign-cover .badge {
   background-color: #ffffff !important;
-  color: #172B27 !important;
+  color: #0F172A !important;
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font-weight: 600;
@@ -34,10 +34,10 @@
 .hw-public .campaign-card-link .progress {
   height: 6px;
   border-radius: 999px;
-  background-color: var(--clr-panel, #E4EEE9);
+  background-color: var(--clr-panel, #E2E8F0);
 }
 .hw-public .progress-bar {
-  background-color: var(--clr-primary, #327166);
+  background-color: var(--clr-primary, #059669);
 }
 
 /* Concept dashboard style polish (scoped — do NOT touch) */
@@ -64,60 +64,60 @@
 [data-bs-theme='dark'] .hw-public .form-control,
 [data-bs-theme='dark'] .hw-public .form-select,
 [data-bs-theme='dark'] .hw-public .input-group-text {
-  background-color: var(--clr-surface, #1B302B) !important;
-  color: var(--clr-text, #EAF2EE) !important;
-  border-color: var(--clr-border, #304B43) !important;
+  background-color: var(--clr-surface, #243142) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border-color: var(--clr-border, #334155) !important;
 }
 [data-bs-theme='dark'] .hw-public .form-select option {
-  background-color: var(--clr-surface, #1B302B);
-  color: var(--clr-text, #EAF2EE);
+  background-color: var(--clr-surface, #243142);
+  color: var(--clr-text, #F1F5F9);
 }
 [data-bs-theme='dark'] .hw-public .navbar-hw {
-  background-color: var(--clr-nav, #162622) !important;
-  border-bottom: 1px solid var(--clr-border, #304B43);
+  background-color: var(--clr-nav, #1F2937) !important;
+  border-bottom: 1px solid var(--clr-border, #334155);
 }
 [data-bs-theme='dark'] .hw-public .navbar-hw .hw-logo,
 [data-bs-theme='dark'] .hw-public .navbar-hw .nav-link {
-  color: var(--clr-text, #EAF2EE) !important;
+  color: var(--clr-text, #F1F5F9) !important;
 }
 [data-bs-theme='dark'] .hw-public .navbar-hw .nav-link.active,
 [data-bs-theme='dark'] .hw-public .navbar-hw .nav-link:hover {
-  color: var(--clr-primary, #5BA89A) !important;
+  color: var(--clr-primary-ink, #34D399) !important;
 }
 [data-bs-theme='dark'] .hw-public .table,
 [data-bs-theme='dark'] .hw-public .table thead th,
 [data-bs-theme='dark'] .hw-public .table tbody td {
-  background-color: var(--clr-surface, #1B302B) !important;
-  color: var(--clr-text, #EAF2EE) !important;
-  border-color: var(--clr-border, #304B43) !important;
+  background-color: var(--clr-surface, #243142) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border-color: var(--clr-border, #334155) !important;
 }
 [data-bs-theme='dark'] .login-section,
 [data-bs-theme='dark'] .register-section {
-  background-color: var(--clr-bg, #101B19) !important;
-  color: var(--clr-text, #EAF2EE) !important;
+  background-color: var(--clr-bg, #111827) !important;
+  color: var(--clr-text, #F1F5F9) !important;
 }
 [data-bs-theme='dark'] .login-card,
 [data-bs-theme='dark'] .register-card {
-  background-color: var(--clr-surface, #1B302B) !important;
-  color: var(--clr-text, #EAF2EE) !important;
-  border: 1px solid var(--clr-border, #304B43) !important;
+  background-color: var(--clr-surface, #243142) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border: 1px solid var(--clr-border, #334155) !important;
 }
 [data-bs-theme='dark'] .login-heading h1,
 [data-bs-theme='dark'] .login-heading p,
 [data-bs-theme='dark'] .register-heading h1,
 [data-bs-theme='dark'] .register-heading p {
-  color: var(--clr-text, #EAF2EE) !important;
+  color: var(--clr-text, #F1F5F9) !important;
 }
 [data-bs-theme='dark'] .login-card input,
 [data-bs-theme='dark'] .login-card select,
 [data-bs-theme='dark'] .register-card input,
 [data-bs-theme='dark'] .register-card select {
-  background-color: var(--clr-control, #162622) !important;
-  color: var(--clr-text, #EAF2EE) !important;
-  border-color: var(--clr-border, #304B43) !important;
+  background-color: var(--clr-control, #1F2937) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border-color: var(--clr-border, #334155) !important;
 }
 [data-bs-theme='dark'] .hw-public label,
 [data-bs-theme='dark'] .login-card label,
 [data-bs-theme='dark'] .register-card label {
-  color: var(--clr-text-muted, #A9BCB4) !important;
+  color: var(--clr-text-muted, #94A3B8) !important;
 }
