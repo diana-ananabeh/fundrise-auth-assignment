@@ -1,5 +1,4 @@
-﻿
-using FundRise.Core.DTOs.Campaigns;
+﻿using FundRise.Core.DTOs.Campaigns;
 using FundRise.Core.Entities;
 
 namespace FundRise.Core.Mappings;
@@ -20,7 +19,10 @@ public static class CampaignMappings
         campaign.SubmittedAt,
         campaign.LaunchedAt,
         campaign.EndDate,
-        campaign.DecisionReason);
+        campaign.DecisionReason,
+        campaign.RaisedAmount,
+        campaign.BackersCount,
+        campaign.Category?.Name);
 
     public static Campaign ToEntity(this CreateCampaignRequest request) => new()
     {

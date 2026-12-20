@@ -233,7 +233,10 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
                 c.SubmittedAt,
                 c.LaunchedAt,
                 c.EndDate,
-                c.DecisionReason))
+                c.DecisionReason,
+                c.RaisedAmount,
+                c.BackersCount,
+                c.Category != null ? c.Category.Name : null))
             .ToListAsync();
 
         return new PagedResult<CampaignResponse>(items, total, page, pageSize);
@@ -268,7 +271,10 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
                 c.SubmittedAt,
                 c.LaunchedAt,
                 c.EndDate,
-                c.DecisionReason))
+                c.DecisionReason,
+                c.RaisedAmount,
+                c.BackersCount,
+                c.Category != null ? c.Category.Name : null))
             .ToListAsync();
 
         return new PagedResult<CampaignResponse>(items, total, page, pageSize);
