@@ -5,6 +5,7 @@ using FundRise.Core.DTOs.CampaignUpdates;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
+using FundRise.Core.Mappings;
 using FundRise.Core.Repository;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +14,13 @@ namespace FundRise.Infra.Repository;
 
 public class CampaignRepository(AppDbContext db) : ICampaignRepository
 {
+    // Tracked on purpose: the service changes the campaign and calls UpdateAsync.
+    // Category is included so every CampaignResponse built from this campaign
+    // (get, submit, approve, reject, cancel, resubmit, update) has a CategoryName.
     public async Task<Campaign?> GetByIdAsync(int id)
     {
         return await db.Campaigns
+            .Include(c => c.Category)
             .FirstOrDefaultAsync(c => c.Id == id);
     }
 
@@ -219,24 +224,7 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
             .ThenBy(c => c.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => new CampaignResponse(
-                c.Id,
-                c.Title,
-                c.Summary,
-                c.Story,
-                c.CategoryId,
-                c.Goal,
-                c.DurationDays,
-                c.CoverImageUrl,
-                c.Status,
-                c.CreatedAt,
-                c.SubmittedAt,
-                c.LaunchedAt,
-                c.EndDate,
-                c.DecisionReason,
-                c.RaisedAmount,
-                c.BackersCount,
-                c.Category != null ? c.Category.Name : null))
+            .Select(CampaignMappings.ToResponseExpression)
             .ToListAsync();
 
         return new PagedResult<CampaignResponse>(items, total, page, pageSize);
@@ -257,24 +245,7 @@ public class CampaignRepository(AppDbContext db) : ICampaignRepository
             .ThenByDescending(c => c.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => new CampaignResponse(
-                c.Id,
-                c.Title,
-                c.Summary,
-                c.Story,
-                c.CategoryId,
-                c.Goal,
-                c.DurationDays,
-                c.CoverImageUrl,
-                c.Status,
-                c.CreatedAt,
-                c.SubmittedAt,
-                c.LaunchedAt,
-                c.EndDate,
-                c.DecisionReason,
-                c.RaisedAmount,
-                c.BackersCount,
-                c.Category != null ? c.Category.Name : null))
+            .Select(CampaignMappings.ToResponseExpression)
             .ToListAsync();
 
         return new PagedResult<CampaignResponse>(items, total, page, pageSize);
