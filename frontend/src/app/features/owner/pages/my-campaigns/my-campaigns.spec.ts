@@ -56,6 +56,10 @@ function campaign(
     launchedAt: null,
     endDate: null,
     decisionReason: null,
+    raisedAmount: 0,
+    backersCount: 0,
+    categoryName: 'Education',
+    percentFunded: 0,
     ...overrides,
   };
 }
