@@ -1,0 +1,36 @@
+/* Shared public page banner & breadcrumb styles (POLISH-11) */
+.hw-page-banner {
+  background: #1a1a2e;
+  color: #ffffff;
+  padding: 36px 24px;
+  border-radius: 1rem;
+}
+
+.hw-banner-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.hw-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.hw-breadcrumb a {
+  color: #34d399;
+  text-decoration: none;
+}
+
+.hw-breadcrumb a:hover {
+  color: #6ee7b7;
+  text-decoration: underline;
+}
+
+.hw-breadcrumb .breadcrumb-item.active,
+.hw-breadcrumb [aria-current='page'] {
+  color: #cbd5e1;
+}
