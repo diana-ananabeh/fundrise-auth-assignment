@@ -76,7 +76,7 @@
 .role-badge {
   display: inline-block;
   background-color: var(--clr-primary-light);
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink, #047857);
   font-size: 13px;
   font-weight: 600;
   border-radius: var(--radius-pill);
@@ -127,7 +127,7 @@
   flex-shrink: 0;
   overflow: hidden;
   background-color: var(--clr-primary-light);
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink, #047857);
   font-size: 36px;
   font-weight: 700;
 }
@@ -173,7 +173,7 @@
 
 .preview-label {
   display: block;
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink, #047857);
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 5px;
@@ -340,11 +340,11 @@ fieldset {
    white button labels. */
 
 .btn-success {
-  --bs-btn-color: var(--clr-surface);
+  --bs-btn-color: #ffffff;
   --bs-btn-bg: var(--clr-primary-dark);
   --bs-btn-border-color: var(--clr-primary-dark);
 
-  --bs-btn-hover-color: var(--clr-surface);
+  --bs-btn-hover-color: #ffffff;
 
   --bs-btn-hover-bg: color-mix(
     in srgb,
@@ -354,11 +354,11 @@ fieldset {
 
   --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
 
-  --bs-btn-active-color: var(--clr-surface);
+  --bs-btn-active-color: #ffffff;
   --bs-btn-active-bg: var(--bs-btn-hover-bg);
   --bs-btn-active-border-color: var(--bs-btn-hover-bg);
 
-  --bs-btn-disabled-color: var(--clr-surface);
+  --bs-btn-disabled-color: #ffffff;
   --bs-btn-disabled-bg: var(--clr-primary-dark);
   --bs-btn-disabled-border-color: var(--clr-primary-dark);
 
@@ -366,18 +366,18 @@ fieldset {
 }
 
 .btn-outline-success {
-  --bs-btn-color: var(--clr-primary-dark);
+  --bs-btn-color: var(--clr-primary-ink, #047857);
   --bs-btn-border-color: var(--clr-primary);
 
-  --bs-btn-hover-color: var(--clr-primary-dark);
+  --bs-btn-hover-color: var(--clr-primary-ink, #047857);
   --bs-btn-hover-bg: var(--clr-primary-light);
   --bs-btn-hover-border-color: var(--clr-primary-dark);
 
-  --bs-btn-active-color: var(--clr-surface);
+  --bs-btn-active-color: #ffffff;
   --bs-btn-active-bg: var(--clr-primary-dark);
   --bs-btn-active-border-color: var(--clr-primary-dark);
 
-  --bs-btn-disabled-color: var(--clr-primary-dark);
+  --bs-btn-disabled-color: var(--clr-primary-ink, #047857);
   --bs-btn-disabled-border-color: var(--clr-primary);
 
   --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
@@ -396,7 +396,7 @@ fieldset {
    uses its default green. */
 
 .state-card .text-success {
-  color: var(--clr-primary-dark) !important;
+  color: var(--clr-primary-ink, #047857) !important;
 }
 
 .state-card p {

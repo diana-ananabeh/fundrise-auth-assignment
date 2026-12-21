@@ -49,12 +49,14 @@
   line-height: 18px;
   text-align: center;
 }
-:host-context([data-bs-theme='dark']) .hw-bell-btn {
+
+/* Dark mode — public layout only (.concept-dashboard keeps its own colors) */
+:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn {
   color: var(--clr-text, #F1F5F9);
 }
 
-:host-context([data-bs-theme='dark']) .hw-bell-btn:hover,
-:host-context([data-bs-theme='dark']) .hw-bell-btn:focus-visible {
+:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn:hover,
+:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn:focus-visible {
   color: var(--clr-primary-ink, #34D399);
   background-color: rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
 }
