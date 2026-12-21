@@ -3,8 +3,8 @@ import { LanguageService } from '../../../../core/i18n/language.service';
 
 @Component({
   selector: 'app-hw-hero',
-  templateUrl: "./hw-hero.component.html",
-  styles: "./hw-hero.component.css",
+  templateUrl: './hw-hero.component.html',
+  styleUrl: './hw-hero.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HwHeroComponent implements OnDestroy {

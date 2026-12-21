@@ -1,40 +1,39 @@
+<section class="py-4 py-md-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-6">
+      <span class="badge rounded-pill hw-hero-badge px-3 py-2 mb-3">
+        <i class="bi bi-stars me-1" aria-hidden="true"></i>
+        {{ i18n.t('heroBadge') }}
+      </span>
+      <h1 class="display-5 fw-bold lh-sm mb-3">
+        {{ i18n.t('heroTitle') }}
+      </h1>
+      <p class="text-muted lead fs-6 mb-4">
+        {{ i18n.t('heroSubtitle') }}
+      </p>
+      <a href="#cl-filters" class="btn btn-success rounded-pill px-4 py-2 fw-semibold">
+        {{ i18n.t('exploreCampaigns') }}
+        <i class="bi bi-arrow-down-short ms-1" aria-hidden="true"></i>
+      </a>
+    </div>
 
-    <section class="py-4 py-md-5">
-      <div class="row align-items-center g-4">
-        <div class="col-lg-6">
-          <span class="badge rounded-pill text-bg-success bg-opacity-10 text-success px-3 py-2 mb-3">
-            <i class="bi bi-stars me-1" aria-hidden="true"></i>
-            {{ i18n.t('heroBadge') }}
+    <div class="col-lg-6">
+      <div class="hw-hero-media rounded-4 overflow-hidden position-relative shadow-sm">
+        <img
+          src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
+          alt="Community fundraising impact"
+          class="w-100 h-100 object-fit-cover"
+        >
+        <div class="hw-floating-badge bg-body text-body rounded-3 shadow p-3 d-inline-flex align-items-center gap-3 position-absolute top-0 start-0 m-3">
+          <span class="hw-badge-icon rounded-2 d-flex align-items-center justify-content-center">
+            <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
           </span>
-          <h1 class="display-5 fw-bold lh-sm mb-3">
-            {{ i18n.t('heroTitle') }}
-          </h1>
-          <p class="text-muted lead fs-6 mb-4">
-            {{ i18n.t('heroSubtitle') }}
-          </p>
-          <a href="#cl-filters" class="btn btn-success rounded-pill px-4 py-2 fw-semibold">
-            {{ i18n.t('exploreCampaigns') }}
-            <i class="bi bi-arrow-down-short ms-1" aria-hidden="true"></i>
-          </a>
-        </div>
-
-        <div class="col-lg-6">
-          <div class="hw-hero-media rounded-4 overflow-hidden position-relative shadow-sm">
-            <img
-              src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
-              alt="Community fundraising impact"
-              class="w-100 h-100 object-fit-cover"
-            >
-            <div class="hw-floating-badge bg-body text-body rounded-3 shadow p-3 d-inline-flex align-items-center gap-3 position-absolute top-0 start-0 m-3">
-              <span class="hw-badge-icon rounded-2 d-flex align-items-center justify-content-center">
-                <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
-              </span>
-              <div>
-                <div class="fw-bold lh-1">{{ fundedCount().toLocaleString() }}</div>
-                <small class="text-muted">{{ i18n.t('campaignsLive') }}</small>
-              </div>
-            </div>
+          <div>
+            <div class="fw-bold lh-1">{{ fundedCount().toLocaleString() }}</div>
+            <small class="text-muted">{{ i18n.t('campaignsLive') }}</small>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
