@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-hw" aria-label="Main navigation">
   <div class="container">
-    <a class="hw-logo" routerLink="/campaigns" (click)="closeMenu()">
+    <a class="hw-logo" routerLink="/" (click)="closeMenu()">
       <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
       <span>Fund<span class="dot">Rise</span></span>
     </a>
@@ -19,7 +19,17 @@
     <div class="collapse navbar-collapse" id="hwNavMenu" [class.show]="menuOpen()">
       <ul class="navbar-nav nav-hw mx-auto mt-3 mt-lg-0">
         <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+            {{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}
+          </a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link" routerLink="/campaigns" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('campaigns') }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
+            {{ i18n.lang() === 'ar' ? 'من نحن' : 'About' }}
+          </a>
         </li>
 
         <!-- Backer & CampaignOwner see Back/Follow links; Admin NEVER sees them -->
