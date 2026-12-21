@@ -36,22 +36,23 @@
 
 .cl-filters .form-control:focus,
 .cl-filters .form-select:focus {
-  border-color: var(--clr-primary, #16a34a);
-  box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.15);
+  border-color: var(--clr-primary, #059669);
+  box-shadow: 0 0 0 0.2rem rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
 }
 
 .cl-filters .form-check-input:checked {
-  background-color: var(--clr-primary, #16a34a);
-  border-color: var(--clr-primary, #16a34a);
+  background-color: var(--clr-primary, #059669);
+  border-color: var(--clr-primary, #059669);
 }
 
 .cl-filters .btn-link {
-  color: var(--clr-primary-dark, #0f7a37);
+  color: var(--clr-primary-ink, #047857);
   font-weight: 600;
 }
 
 .cl-filters .btn-link:hover {
-  color: var(--clr-primary, #16a34a);
+  color: var(--clr-primary-ink, #047857);
+  text-decoration: underline;
 }
 
 .cl-summary {

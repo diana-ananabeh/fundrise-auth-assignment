@@ -1,41 +1,55 @@
 /* =====================================================================
-   PUBLIC LAYOUT — Hopewell (ThemeWagon / K29Solutions, MIT)
-   Every selector is prefixed with .hw-public. Nothing here targets
-   html, body, *, h1-h6, a or img on its own, so it cannot leak into
-   the Concept dashboard (or anything else).
-   Class names are kept identical to Hopewell's style.css so more
-   sections can be ported later by prefixing them the same way.
+   PUBLIC LAYOUT — Emerald & Slate (scoped to .hw-public)
+   Every selector is prefixed with .hw-public so it cannot leak into
+   the admin/owner Concept dashboard.
    ===================================================================== */
 
 /* ---------- 1. Tokens + Bootstrap variable overrides (scoped) ---------- */
 .hw-public {
-  --clr-primary: #16a34a;
-  --clr-primary-dark: #0f7a37;
-  --clr-primary-light: #dcfce7;
-  --clr-secondary: #f59e0b;
-  --clr-bg: #f8fafc;
-  --clr-surface: #ffffff;
-  --clr-text: #0f172a;
-  --clr-text-muted: #5b6b7c;
+  /* Brand — Issue #198 Emerald & Slate.
+     --clr-primary  : accents, borders, icons, progress bars (NOT text-on-fill)
+     --clr-primary-dark / -darker : solid button fills (white text >= 4.5:1)
+     --clr-primary-ink : brand-colored TEXT (links, eyebrows, active nav) */
+  --clr-primary: #059669;
+  --clr-primary-rgb: 5, 150, 105;
+  --clr-primary-dark: #047857;
+  --clr-primary-darker: #065F46;
+  --clr-primary-light: #ECFDF5;
+  --clr-primary-ink: #047857;
+  --clr-secondary: #C5A66B;
+  --clr-accent: #C5A66B;
+
+  /* Layered surfaces — light (Slate) */
+  --clr-bg: #F1F5F9;
+  --clr-section: #E2E8F0;
+  --clr-nav: #FFFFFF;
+  --clr-surface: #FFFFFF;
+  --clr-surface-alt: #F8FAFC;
+  --clr-panel: #E2E8F0;
+  --clr-border: #CBD5E1;
+  --clr-text: #0F172A;
+  --clr-text-muted: #475569;
+
+  --clr-control: #FFFFFF;
+  --clr-control-border: #CBD5E1;
+
   --radius: 20px;
   --radius-pill: 999px;
-  --shadow-soft: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+  --shadow-soft: 0 10px 30px -10px rgba(15, 23, 42, 0.10);
   --font-display: "Poppins", sans-serif;
   --font-body: "Nunito Sans", sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Bootstrap 5.3 reads these; redefining them on the host re-themes
-     Bootstrap utilities ONLY inside .hw-public. */
-  --bs-primary: #16a34a;
-  --bs-primary-rgb: 22, 163, 74;
-  --bs-link-color: #16a34a;
-  --bs-link-color-rgb: 22, 163, 74;
-  --bs-link-hover-color: #0f7a37;
-  --bs-link-hover-color-rgb: 15, 122, 55;
-  --bs-body-color: #0f172a;
+  --bs-primary: var(--clr-primary);
+  --bs-primary-rgb: var(--clr-primary-rgb);
+  --bs-link-color: var(--clr-primary-ink);
+  --bs-link-color-rgb: 4, 120, 87;
+  --bs-link-hover-color: var(--clr-primary-darker);
+  --bs-link-hover-color-rgb: 6, 95, 70;
+  --bs-body-color: var(--clr-text);
   --bs-body-font-family: "Nunito Sans", sans-serif;
+  --bs-border-color: var(--clr-border);
 
-  /* Replaces Hopewell's global `body {}` rule */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -46,7 +60,28 @@
   overflow-x: hidden;
 }
 
-/* Replaces Hopewell's global `h1..h5`, `a`, `img` rules */
+/* Dark — Slate layers: bg < section/nav < surface < panel/border */
+[data-bs-theme="dark"] .hw-public {
+  --clr-bg: #111827;
+  --clr-section: #1F2937;
+  --clr-nav: #1F2937;
+  --clr-surface: #243142;
+  --clr-surface-alt: #1F2937;
+  --clr-panel: #334155;
+  --clr-border: #334155;
+  --clr-text: #F1F5F9;
+  --clr-text-muted: #94A3B8;
+  --clr-control: #1F2937;
+  --clr-control-border: #334155;
+  --clr-primary-light: rgba(5, 150, 105, 0.22);
+  --clr-primary-ink: #34D399;
+  --bs-link-color-rgb: 52, 211, 153;
+  --bs-link-hover-color: #6EE7B7;
+  --bs-link-hover-color-rgb: 110, 231, 183;
+  color: var(--clr-text);
+  background: var(--clr-bg);
+}
+
 .hw-public h1,
 .hw-public h2,
 .hw-public h3,
@@ -56,47 +91,88 @@
 .hw-public .eyebrow {
   font-family: var(--font-display);
 }
-.hw-public a {
-  text-decoration: none;
-}
-.hw-public img {
-  max-width: 100%;
-}
+.hw-public a { text-decoration: none; }
+.hw-public img { max-width: 100%; }
 .hw-public ::selection {
   background: var(--clr-primary-light);
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink);
 }
 .hw-public .hw-main {
   flex: 1 0 auto;
-  padding-top: 96px; /* room for the fixed navbar */
+  padding-top: 96px;
 }
 
-/* Bootstrap's .btn-primary hard-codes blue, so re-skin it inside the host */
-.hw-public .btn-primary {
-  --bs-btn-bg: #16a34a;
-  --bs-btn-border-color: #16a34a;
-  --bs-btn-hover-bg: #0f7a37;
-  --bs-btn-hover-border-color: #0f7a37;
-  --bs-btn-active-bg: #0f7a37;
-  --bs-btn-active-border-color: #0f7a37;
-  --bs-btn-disabled-bg: #16a34a;
-  --bs-btn-disabled-border-color: #16a34a;
+/* Solid fills use -dark / -darker so white text meets WCAG AA (5.48:1 / 7.68:1).
+   Raw --clr-primary (#059669) is only 3.77:1 with white — accents only. */
+.hw-public .btn-primary,
+.hw-public .btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--clr-primary-dark);
+  --bs-btn-border-color: var(--clr-primary-dark);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--clr-primary-darker);
+  --bs-btn-hover-border-color: var(--clr-primary-darker);
+  --bs-btn-focus-shadow-rgb: var(--clr-primary-rgb);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--clr-primary-darker);
+  --bs-btn-active-border-color: var(--clr-primary-darker);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--clr-primary-dark);
+  --bs-btn-disabled-border-color: var(--clr-primary-dark);
 }
-.hw-public .btn-outline-primary {
-  --bs-btn-color: #16a34a;
-  --bs-btn-border-color: #16a34a;
-  --bs-btn-hover-bg: #16a34a;
-  --bs-btn-hover-border-color: #16a34a;
-  --bs-btn-active-bg: #0f7a37;
-  --bs-btn-active-border-color: #0f7a37;
-  --bs-btn-disabled-color: #16a34a;
-  --bs-btn-disabled-border-color: #16a34a;
+.hw-public .btn-outline-primary,
+.hw-public .btn-outline-success {
+  --bs-btn-color: var(--clr-primary-dark);
+  --bs-btn-border-color: var(--clr-primary-dark);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--clr-primary-dark);
+  --bs-btn-hover-border-color: var(--clr-primary-dark);
+  --bs-btn-focus-shadow-rgb: var(--clr-primary-rgb);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--clr-primary-darker);
+  --bs-btn-active-border-color: var(--clr-primary-darker);
+  --bs-btn-disabled-color: var(--clr-primary-dark);
+  --bs-btn-disabled-border-color: var(--clr-primary-dark);
 }
-.hw-public .text-primary-hw {
-  color: var(--clr-primary-dark) !important;
+/* #047857 text on dark slate is too low-contrast; outline text/border use ink */
+[data-bs-theme="dark"] .hw-public .btn-outline-primary,
+[data-bs-theme="dark"] .hw-public .btn-outline-success {
+  --bs-btn-color: var(--clr-primary-ink);
+  --bs-btn-border-color: var(--clr-primary-ink);
+  --bs-btn-disabled-color: var(--clr-primary-ink);
+  --bs-btn-disabled-border-color: var(--clr-primary-ink);
+}
+.hw-public .text-primary-hw,
+.hw-public .text-primary {
+  color: var(--clr-primary-ink) !important;
 }
 
-/* ---------- 2. Eyebrow + section helpers ---------- */
+.hw-public .progress-bar { background-color: var(--clr-primary); }
+.hw-public .progress { background-color: var(--clr-panel); }
+
+.hw-public .form-control,
+.hw-public .form-select,
+.hw-public .input-group-text {
+  background-color: var(--clr-control);
+  color: var(--clr-text);
+  border-color: var(--clr-control-border);
+}
+.hw-public .form-control:focus,
+.hw-public .form-select:focus {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--clr-primary-rgb), 0.25);
+}
+.hw-public .form-control::placeholder { color: var(--clr-text-muted); }
+
+.hw-public .card,
+.hw-public .cause-card,
+.hw-public .login-card,
+.hw-public .register-card {
+  background-color: var(--clr-surface);
+  color: var(--clr-text);
+  border-color: var(--clr-border);
+}
+
 .hw-public .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -105,7 +181,7 @@
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink);
   background: var(--clr-primary-light);
   padding: 7px 18px;
   border-radius: var(--radius-pill);
@@ -113,23 +189,22 @@
 .hw-public .section-title {
   font-weight: 800;
   letter-spacing: -0.02em;
+  color: var(--clr-text);
 }
 .hw-public .section-sub {
   color: var(--clr-text-muted);
   font-size: 1.05rem;
 }
 
-/* ---------- 3. Navbar ---------- */
 .hw-public .navbar-hw {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 0; left: 0; right: 0;
   z-index: 1030;
   padding: 12px 0;
-  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--clr-nav) 92%, transparent);
   backdrop-filter: blur(14px);
   box-shadow: 0 4px 24px -8px rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid var(--clr-border);
 }
 .hw-public .hw-logo {
   display: flex;
@@ -140,23 +215,18 @@
   font-size: 1.4rem;
   color: var(--clr-text);
 }
-.hw-public .hw-logo:hover {
-  color: var(--clr-text);
-}
-.hw-public .hw-logo .dot {
-  color: var(--clr-primary);
-}
+.hw-public .hw-logo:hover { color: var(--clr-text); }
+.hw-public .hw-logo .dot { color: var(--clr-primary); }
 .hw-public .hw-logo-mark {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 38px; height: 38px;
   border-radius: 11px;
   color: #fff;
   font-size: 1.1rem;
-  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
-  box-shadow: 0 6px 14px -4px rgba(22, 163, 74, 0.55);
+  background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary-darker));
+  box-shadow: 0 6px 14px -4px rgba(var(--clr-primary-rgb), 0.45);
 }
 .hw-public .nav-hw .nav-link {
   position: relative;
@@ -169,31 +239,28 @@
 .hw-public .nav-hw .nav-link::after {
   content: "";
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 2px;
+  left: 16px; right: 16px; bottom: 2px;
   height: 2px;
   background: var(--clr-primary);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.3s var(--ease);
 }
+.hw-public .nav-hw .nav-link:hover,
+.hw-public .nav-hw .nav-link.active { color: var(--clr-primary-ink); }
 .hw-public .nav-hw .nav-link:hover::after,
-.hw-public .nav-hw .nav-link.active::after {
-  transform: scaleX(1);
-}
-/* ADDED (Hopewell had no mobile panel style): readable open menu on small screens */
+.hw-public .nav-hw .nav-link.active::after { transform: scaleX(1); }
 @media (max-width: 991.98px) {
   .hw-public .navbar-hw .navbar-collapse {
-    background: #fff;
+    background: var(--clr-surface);
     border-radius: 16px;
     margin-top: 12px;
     padding: 12px 16px 16px;
     box-shadow: var(--shadow-soft);
+    border: 1px solid var(--clr-border);
   }
 }
 
-/* ---------- 4. Buttons ---------- */
 .hw-public .btn-hw-primary,
 .hw-public .btn-hw-outline {
   display: inline-flex;
@@ -209,39 +276,39 @@
 .hw-public .btn-hw-primary {
   color: #fff;
   border: none;
-  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
-  box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.5);
+  background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary-darker));
+  box-shadow: 0 10px 22px -8px rgba(var(--clr-primary-rgb), 0.4);
   transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 .hw-public .btn-hw-primary:hover {
   color: #fff;
   transform: translateY(-4px);
-  box-shadow: 0 16px 30px -8px rgba(22, 163, 74, 0.6);
+  box-shadow: 0 16px 30px -8px rgba(var(--clr-primary-rgb), 0.5);
 }
 .hw-public .btn-hw-outline {
   color: var(--clr-text);
-  background: #fff;
-  border: 1.5px solid #e2e8f0;
+  background: var(--clr-surface);
+  border: 1.5px solid var(--clr-border);
   transition: all 0.3s var(--ease);
 }
 .hw-public .btn-hw-outline:hover {
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink);
   border-color: var(--clr-primary);
   transform: translateY(-4px);
 }
 
-/* ---------- 5. Campaign (cause) card ---------- */
 .hw-public .cause-card {
   background: var(--clr-surface);
   border-radius: var(--radius);
   height: 100%;
   overflow: hidden;
   box-shadow: var(--shadow-soft);
+  border: 1px solid var(--clr-border);
   transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
 }
 .hw-public .cause-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 26px 50px -16px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 26px 50px -16px rgba(15, 23, 42, 0.16);
 }
 .hw-public .cause-img {
   position: relative;
@@ -249,28 +316,25 @@
   overflow: hidden;
 }
 .hw-public .cause-img-placeholder {
-  /* Test stand-in for Hopewell's remote <img> so the sample needs no assets */
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #bbf7d0, #16a34a 60%, #0f7a37);
+  background: linear-gradient(135deg, #A7F3D0, var(--clr-primary) 60%, var(--clr-primary-dark));
 }
 .hw-public .cause-tag {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 14px; left: 14px;
   background: rgba(255, 255, 255, 0.92);
   font-size: 0.74rem;
   font-weight: 600;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
+  color: #0F172A;
 }
-.hw-public .cause-body {
-  padding: 24px;
-}
+.hw-public .cause-body { padding: 24px; }
 .hw-public .cause-progress-track {
   height: 9px;
   margin: 14px 0 10px;
-  background: #eef2f6;
+  background: var(--clr-panel);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -289,11 +353,9 @@
 .hw-public .cause-meta .raised {
   font-family: var(--font-display);
   font-weight: 700;
-  color: var(--clr-primary-dark);
+  color: var(--clr-primary-ink);
 }
-.hw-public .cause-meta .goal {
-  color: var(--clr-text-muted);
-}
+.hw-public .cause-meta .goal { color: var(--clr-text-muted); }
 .hw-public .cause-donate {
   margin-top: 16px;
   width: 100%;
@@ -306,18 +368,18 @@
   transition: all 0.3s var(--ease);
 }
 .hw-public .cause-donate:hover {
-  background: var(--clr-primary);
+  background: var(--clr-primary-dark);
+  border-color: var(--clr-primary-dark);
   color: #fff;
 }
 
-/* ---------- 6. Footer ---------- */
 .hw-public .footer-hw {
   position: relative;
   overflow: hidden;
   margin-top: 80px;
   padding: 48px 0 28px;
-  background: #0b1220;
-  color: #cbd5e1;
+  background: #0F172A;
+  color: #94A3B8;
 }
 .hw-public .footer-hw h6 {
   position: relative;
@@ -328,25 +390,19 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #fff;
+  color: #F1F5F9;
 }
 .hw-public .footer-hw h6::after {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 30px;
-  height: 3px;
+  left: 0; bottom: 0;
+  width: 30px; height: 3px;
   border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--clr-primary), var(--clr-secondary));
 }
 .hw-public .footer-hw p,
-.hw-public .footer-hw a {
-  color: #94a3b8;
-}
-.hw-public .footer-hw a:hover {
-  color: var(--clr-primary);
-}
+.hw-public .footer-hw a { color: #94A3B8; }
+.hw-public .footer-hw .dot { color: var(--clr-primary); }
 .hw-public .footer-divider {
   margin-top: 36px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -354,7 +410,7 @@
 .hw-public .footer-bottom {
   padding-top: 24px;
   font-size: 0.86rem;
-  color: #64748b;
+  color: #94A3B8;
 }
 .hw-public .footer-bottom-links {
   display: flex;
@@ -362,7 +418,35 @@
   gap: 22px;
 }
 
-/* ---------- 7. Reduced motion (scoped; Hopewell's original had a "NaNs" bug) ---------- */
+[data-bs-theme="dark"] .hw-public .navbar-hw {
+  background: color-mix(in srgb, var(--clr-nav) 94%, transparent);
+  border-bottom-color: var(--clr-border);
+}
+[data-bs-theme="dark"] .hw-public .card,
+[data-bs-theme="dark"] .hw-public .cause-card,
+[data-bs-theme="dark"] .hw-public .login-card,
+[data-bs-theme="dark"] .hw-public .register-card {
+  background-color: var(--clr-surface);
+  border-color: var(--clr-border);
+  color: var(--clr-text);
+}
+[data-bs-theme="dark"] .hw-public .form-control,
+[data-bs-theme="dark"] .hw-public .form-select,
+[data-bs-theme="dark"] .hw-public .input-group-text {
+  background-color: var(--clr-control);
+  color: var(--clr-text);
+  border-color: var(--clr-control-border);
+}
+[data-bs-theme="dark"] .hw-public .cause-tag {
+  background: rgba(31, 41, 55, 0.92);
+  color: #F1F5F9;
+}
+[data-bs-theme="dark"] .hw-public .btn-hw-outline {
+  background: var(--clr-surface);
+  border-color: var(--clr-border);
+  color: var(--clr-text);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hw-public *,
   .hw-public *::before,

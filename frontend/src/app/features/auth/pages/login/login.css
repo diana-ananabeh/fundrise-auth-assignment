@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  background-color: #f8f9fa;
+  background-color: #F1F5F9;
 }
 
 .login-container {
@@ -69,8 +69,8 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #198754;
-  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
+  border-color: var(--clr-primary, #059669);
+  box-shadow: 0 0 0 3px rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
 }
 
 .form-group input.ng-invalid.ng-touched {
@@ -92,7 +92,7 @@
   transform: translateY(-50%);
   border: none;
   background: transparent;
-  color: #198754;
+  color: var(--clr-primary-ink, #047857);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -126,7 +126,7 @@
   padding: 12px;
   border: none;
   border-radius: 6px;
-  background-color: #198754;
+  background-color: var(--clr-primary-dark, #047857);
   color: #ffffff;
   font-size: 16px;
   font-weight: 600;
@@ -135,7 +135,7 @@
 }
 
 .login-button:hover:not(:disabled) {
-  background-color: #146c43;
+  background-color: var(--clr-primary-darker, #065F46);
 }
 
 .login-button:disabled {
@@ -166,7 +166,7 @@
 }
 
 .register-link a {
-  color: #198754;
+  color: var(--clr-primary-ink, #047857);
   font-weight: 600;
   text-decoration: none;
 }
@@ -178,7 +178,7 @@
 .password-toggle:focus-visible,
 .login-button:focus-visible,
 .register-link a:focus-visible {
-  outline: 2px solid #198754;
+  outline: 2px solid var(--clr-primary, #059669);
   outline-offset: 3px;
 }
 
@@ -205,4 +205,22 @@
   .login-button {
     transition: none;
   }
+}
+:host-context([data-bs-theme='dark']) .password-toggle,
+:host-context([data-bs-theme='dark']) .register-link a {
+  color: var(--clr-primary-ink, #34D399);
+}
+
+:host-context([data-bs-theme='dark']) .register-link {
+  color: var(--clr-text-muted, #94A3B8);
+}
+
+:host-context([data-bs-theme='dark']) .validation-error {
+  color: #F87171;
+}
+
+:host-context([data-bs-theme='dark']) .login-error {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #FCA5A5;
 }

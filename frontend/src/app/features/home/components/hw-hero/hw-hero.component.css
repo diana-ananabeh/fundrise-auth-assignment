@@ -1,0 +1,54 @@
+.hw-highlight {
+  color: var(--clr-primary-ink, #047857);
+  text-decoration: underline;
+  text-decoration-color: var(--clr-accent, #f97316);
+  text-underline-offset: 6px;
+}
+
+.hw-hero-media {
+  height: 320px;
+  background-color: var(--clr-primary-light, #ecfdf5);
+}
+
+/* Eyebrow pill: tinted brand fill + brand "ink" text.
+   Light: #047857 on #ECFDF5 (~5.3:1). Dark: #34D399 on the translucent
+   emerald tint over the slate background (>= 7:1). */
+.hw-hero-badge {
+  background-color: var(--clr-primary-light, #ecfdf5);
+  color: var(--clr-primary-ink, #047857);
+  border: 1px solid rgba(var(--clr-primary-rgb, 5, 150, 105), 0.28);
+  font-weight: 600;
+}
+
+/* Solid emerald chip with white glyph: 5.5:1 in both themes
+   (it does not depend on theme tokens, so it cannot flip). */
+.hw-badge-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  flex-shrink: 0;
+  background-color: #047857;
+  color: #ffffff;
+}
+
+.hw-badge-icon i {
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.hw-floating-badge {
+  animation: hwFloat 3s ease-in-out infinite;
+}
+
+@keyframes hwFloat {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}

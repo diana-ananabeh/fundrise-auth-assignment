@@ -21,8 +21,8 @@
 }
 
 :host-context(.hw-public) .hw-bell-btn:hover {
-  color: #16a34a;
-  background-color: rgba(22, 163, 74, 0.08);
+  color: var(--clr-primary-ink, #047857);
+  background-color: rgba(var(--clr-primary-rgb, 5, 150, 105), 0.12);
 }
 
 :host-context(.concept-dashboard) .hw-bell-btn {
@@ -48,4 +48,15 @@
   font-weight: 700;
   line-height: 18px;
   text-align: center;
+}
+
+/* Dark mode — public layout only (.concept-dashboard keeps its own colors) */
+:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn {
+  color: var(--clr-text, #F1F5F9);
+}
+
+:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn:hover,
+:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn:focus-visible {
+  color: var(--clr-primary-ink, #34D399);
+  background-color: rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
 }

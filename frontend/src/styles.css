@@ -1,57 +1,56 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles — Emerald & Slate public theme is owned by .hw-public
+   in public-layout.css. This file keeps only light global helpers and
+   dashboard polish that must not be overridden. */
 
-/* Hopewell public theme polish (scoped to .hw-public) */
+/* Sticky footer helper (public layout also sets this) */
 .hw-public {
-  --clr-bg: #f8faf7;
-  --clr-primary: #2e7d32;
-  --clr-primary-dark: #1b5e20;
-  --clr-accent: #f97316;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  background-color: var(--clr-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.hw-public main,
+.hw-public .hw-main {
+  flex: 1 0 auto;
 }
 
+/* Campaign card polish (uses tokens from .hw-public) */
 .hw-public .campaign-card-link {
   border-radius: 1rem;
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 .hw-public .campaign-card-link:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(27, 94, 32, 0.12) !important;
+  box-shadow: 0 12px 28px rgba(var(--clr-primary-rgb, 5, 150, 105), 0.14) !important;
 }
-
-.hw-public .progress-bar {
-  background-color: var(--clr-primary);
-}
-
 .hw-public .campaign-card-link .campaign-cover .badge {
   background-color: #ffffff !important;
-  color: #1f2937 !important;
+  color: #0F172A !important;
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
-
 .hw-public .campaign-card-link .progress {
   height: 6px;
   border-radius: 999px;
-  background-color: #e5e7eb;
+  background-color: var(--clr-panel, #E2E8F0);
+}
+.hw-public .progress-bar {
+  background-color: var(--clr-primary, #059669);
 }
 
-/* Concept dashboard style polish (scoped to .concept-dashboard) */
+/* Concept dashboard style polish (scoped — do NOT touch) */
 .concept-dashboard {
   --cd-primary: #5969ff;
   --cd-bg: #efeff6;
   background-color: var(--cd-bg);
 }
-
 .concept-dashboard .card {
   border: 0;
   border-radius: 0.75rem;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
-
 .concept-dashboard .table thead th {
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -59,91 +58,66 @@
   color: #64748b;
   border-bottom-width: 1px;
 }
-/* Dark mode override for .hw-public */
-[data-bs-theme='dark'] .hw-public {
-  background-color: #111827;
-  color: #f3f4f6;
-}
 
-/* Sticky footer for .hw-public */
-.hw-public {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.hw-public main {
-  flex: 1 0 auto;
-}
-
+/* Dark mode safety for public surfaces that may not inherit tokens */
 [data-bs-theme='dark'] .hw-public .card,
 [data-bs-theme='dark'] .hw-public .form-control,
 [data-bs-theme='dark'] .hw-public .form-select,
 [data-bs-theme='dark'] .hw-public .input-group-text {
-  background-color: #1e293b !important;
-  color: #f3f4f6 !important;
-  border-color: #334155 !important;
+  background-color: var(--clr-surface, #243142) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border-color: var(--clr-border, #334155) !important;
 }
-
 [data-bs-theme='dark'] .hw-public .form-select option {
-  background-color: #1e293b;
-  color: #f3f4f6;
+  background-color: var(--clr-surface, #243142);
+  color: var(--clr-text, #F1F5F9);
 }
-
 [data-bs-theme='dark'] .hw-public .navbar-hw {
-  background-color: #0f172a !important;
-  border-bottom: 1px solid #334155;
+  background-color: var(--clr-nav, #1F2937) !important;
+  border-bottom: 1px solid var(--clr-border, #334155);
 }
-
 [data-bs-theme='dark'] .hw-public .navbar-hw .hw-logo,
 [data-bs-theme='dark'] .hw-public .navbar-hw .nav-link {
-  color: #f3f4f6 !important;
+  color: var(--clr-text, #F1F5F9) !important;
 }
-
+[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link.active,
+[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link:hover {
+  color: var(--clr-primary-ink, #34D399) !important;
+}
 [data-bs-theme='dark'] .hw-public .table,
 [data-bs-theme='dark'] .hw-public .table thead th,
 [data-bs-theme='dark'] .hw-public .table tbody td {
-  background-color: #1e293b !important;
-  color: #f3f4f6 !important;
-  border-color: #334155 !important;
+  background-color: var(--clr-surface, #243142) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border-color: var(--clr-border, #334155) !important;
 }
-
 [data-bs-theme='dark'] .login-section,
 [data-bs-theme='dark'] .register-section {
-  background-color: #111827 !important;
-  color: #f3f4f6 !important;
+  background-color: var(--clr-bg, #111827) !important;
+  color: var(--clr-text, #F1F5F9) !important;
 }
-
 [data-bs-theme='dark'] .login-card,
 [data-bs-theme='dark'] .register-card {
-  background-color: #1e293b !important;
-  color: #f3f4f6 !important;
-  border: 1px solid #334155 !important;
+  background-color: var(--clr-surface, #243142) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border: 1px solid var(--clr-border, #334155) !important;
 }
-
 [data-bs-theme='dark'] .login-heading h1,
 [data-bs-theme='dark'] .login-heading p,
 [data-bs-theme='dark'] .register-heading h1,
 [data-bs-theme='dark'] .register-heading p {
-  color: #f3f4f6 !important;
+  color: var(--clr-text, #F1F5F9) !important;
 }
-
 [data-bs-theme='dark'] .login-card input,
 [data-bs-theme='dark'] .login-card select,
 [data-bs-theme='dark'] .register-card input,
 [data-bs-theme='dark'] .register-card select {
-  background-color: #0f172a !important;
-  color: #f3f4f6 !important;
-  border-color: #334155 !important;
+  background-color: var(--clr-control, #1F2937) !important;
+  color: var(--clr-text, #F1F5F9) !important;
+  border-color: var(--clr-border, #334155) !important;
 }
-
 [data-bs-theme='dark'] .hw-public label,
 [data-bs-theme='dark'] .login-card label,
 [data-bs-theme='dark'] .register-card label {
-  color: #e2e8f0 !important;
-}
-
-[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link.active {
-  background-color: transparent !important;
-  color: #4caf50 !important;
+  color: var(--clr-text-muted, #94A3B8) !important;
 }

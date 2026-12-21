@@ -10,8 +10,13 @@
 }
 
 .hw-breadcrumb a {
-  color: #16a34a;
+  color: #34D399;
   text-decoration: none;
+}
+
+.hw-breadcrumb a:hover {
+  color: #6EE7B7;
+  text-decoration: underline;
 }
 
 .hw-breadcrumb .breadcrumb-item.active {
@@ -73,7 +78,7 @@
 
 .hw-notif-icon {
   font-size: 1.25rem;
-  color: #16a34a;
+  color: var(--clr-primary-ink, #047857);
   padding-top: 2px;
 }
 
