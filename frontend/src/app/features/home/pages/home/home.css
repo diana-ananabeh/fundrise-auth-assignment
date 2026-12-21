@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

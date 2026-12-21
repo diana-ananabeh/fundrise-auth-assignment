@@ -1,0 +1,12 @@
+<section class="home-page">
+  <app-hw-hero [targetCount]="totalCount()" />
+  <app-hw-stats-band
+    [targetCampaigns]="totalCount()"
+    [targetBackers]="totalBackers()"
+    [targetAvgFunded]="avgFunded()"
+    [targetRaised]="totalRaised()"
+  />
+  <app-hw-featured-campaign [campaign]="featuredCampaign()" />
+  <app-hw-how-it-works />
+  <app-hw-cta-banner />
+</section>
