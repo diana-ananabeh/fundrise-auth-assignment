@@ -1,21 +1,50 @@
 <footer class="footer-hw">
   <div class="container">
     <div class="row g-4">
-      <div class="col-md-6">
-        <h6 class="d-flex align-items-center gap-2 text-transform-none" style="text-transform: none; font-size: 1.15rem;">
-          <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
+      <div class="col-12 col-md-5">
+        <h6 class="d-flex align-items-center gap-2" style="text-transform: none; font-size: 1.15rem;">
+          <span class="hw-logo-mark"><i class="bi bi-heart-fill" aria-hidden="true"></i></span>
           <span>Fund<span class="dot">Rise</span></span>
         </h6>
-        <p class="mb-0">{{ i18n.lang() === 'ar' ? 'تمويل جماعي شفاف للقضايا التي تهمك.' : 'Transparent crowdfunding for causes that matter.' }}</p>
+        <p class="mb-0">
+          {{
+            i18n.lang() === 'ar'
+              ? 'تمويل جماعي شفاف للقضايا التي تهمك.'
+              : 'Transparent crowdfunding for causes that matter.'
+          }}
+        </p>
       </div>
-      <div class="col-md-6">
-        <h6>{{ i18n.lang() === 'ar' ? 'روابط' : 'Links' }}</h6>
-        <div class="footer-bottom-links d-flex gap-3">
-          <a routerLink="/campaigns">{{ i18n.t('campaigns') }}</a>
-          <a routerLink="/login">{{ i18n.t('login') }}</a>
-        </div>
+
+      <div class="col-6 col-md-3">
+        <h6>{{ i18n.lang() === 'ar' ? 'روابط' : 'Explore' }}</h6>
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-0 footer-bottom-links">
+          <li><a routerLink="/">{{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}</a></li>
+          <li><a routerLink="/campaigns">{{ i18n.t('campaigns') }}</a></li>
+          <li><a routerLink="/about">{{ i18n.lang() === 'ar' ? 'من نحن' : 'About' }}</a></li>
+          <li><a routerLink="/register">{{ i18n.t('register') }}</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4">
+        <h6>{{ i18n.lang() === 'ar' ? 'التصنيفات' : 'Categories' }}</h6>
+        @if (categories().length > 0) {
+          <ul class="list-unstyled row row-cols-2 g-2 mb-0 footer-bottom-links">
+            @for (cat of categories(); track cat.id) {
+              <li class="col">
+                <a [routerLink]="['/campaigns']" [queryParams]="{ categoryId: cat.id }">
+                  {{ cat.name }}
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="small mb-0 opacity-75">
+            {{ i18n.lang() === 'ar' ? 'تصفح جميع الحملات النشطة.' : 'Browse all live campaigns.' }}
+          </p>
+        }
       </div>
     </div>
+
     <div class="footer-divider"></div>
     <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
       <div>

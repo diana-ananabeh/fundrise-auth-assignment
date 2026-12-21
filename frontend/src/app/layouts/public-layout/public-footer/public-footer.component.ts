@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { LanguageService } from '../../../core/i18n/language.service';
+import type { CategoryResponse } from '../../../core/models/category.models';
+import { CategoryService } from '../../../features/campaigns/services/category.service';
 
 @Component({
   selector: 'app-public-footer',
@@ -12,4 +16,19 @@ import { LanguageService } from '../../../core/i18n/language.service';
 })
 export class PublicFooterComponent {
   protected readonly i18n = inject(LanguageService);
+  private readonly categoriesApi = inject(CategoryService);
+
+  readonly categories = signal<CategoryResponse[]>([]);
+
+  constructor() {
+    this.categoriesApi
+      .getAll()
+      .pipe(
+        catchError(() => of([])),
+        takeUntilDestroyed()
+      )
+      .subscribe((list) => {
+        this.categories.set(list.slice(0, 6));
+      });
+  }
 }
