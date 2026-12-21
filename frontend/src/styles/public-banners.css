@@ -1,6 +1,6 @@
 /* Shared public page banner & breadcrumb styles (POLISH-11) */
 .hw-page-banner {
-  background: #1a1a2e;
+  background: linear-gradient(135deg, #065f46 0%, var(--clr-primary-ink, #047857) 100%);
   color: #ffffff;
   padding: 36px 24px;
   border-radius: 1rem;
