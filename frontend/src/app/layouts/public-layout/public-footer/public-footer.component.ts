@@ -20,6 +20,14 @@ export class PublicFooterComponent {
 
   readonly categories = signal<CategoryResponse[]>([]);
 
+  /** The router keeps the scroll position, so footer navigation starts at the top. */
+  protected onFooterClick(event: Event): void {
+    const link = (event.target as Element).closest('a');
+    if (link && !link.hasAttribute('target')) {
+      document.documentElement.scrollTop = 0;
+    }
+  }
+
   constructor() {
     this.categoriesApi
       .getAll()

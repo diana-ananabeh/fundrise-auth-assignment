@@ -1,4 +1,4 @@
-<footer class="footer-hw">
+<footer class="footer-hw" (click)="onFooterClick($event)">
   <div class="container">
     <div class="row g-4">
       <div class="col-12 col-md-5">
@@ -28,9 +28,9 @@
       <div class="col-6 col-md-4">
         <h6>{{ i18n.lang() === 'ar' ? 'التصنيفات' : 'Categories' }}</h6>
         @if (categories().length > 0) {
-          <ul class="list-unstyled row row-cols-2 g-2 mb-0 footer-bottom-links">
+          <ul class="list-unstyled mb-0 footer-categories">
             @for (cat of categories(); track cat.id) {
-              <li class="col">
+              <li>
                 <a [routerLink]="['/campaigns']" [queryParams]="{ categoryId: cat.id }">
                   {{ cat.name }}
                 </a>
