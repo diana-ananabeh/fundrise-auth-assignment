@@ -35,6 +35,11 @@ export const COMMON_EN: Record<string, string> = {
   backers: 'backers',
   raised: 'raised',
   of: 'of',
+  loading: 'Loading',
+pleaseWait: 'Please wait a moment.',
+retry: 'Try again',
+checkConnection: 'Check your connection and try again.',
+checkBack: 'Please check back later.',
   ctaTitle: 'Someone, somewhere, is waiting on the other side of your generosity.',
   ctaSubtitle: 'Every pledge, however small, moves a real story forward today.',
 };
@@ -76,6 +81,11 @@ export const COMMON_AR: Record<string, string> = {
   backers: 'داعم',
   raised: 'تم جمع',
   of: 'من',
+  loading: 'جارٍ التحميل',
+pleaseWait: 'يرجى الانتظار قليلاً.',
+retry: 'حاول مرة أخرى',
+checkConnection: 'تحقق من اتصالك ثم حاول مرة أخرى.',
+checkBack: 'يرجى العودة لاحقاً.',
   ctaTitle: 'هناك من ينتظر أثر كرمك في مكان ما.',
   ctaSubtitle: 'كل مساهمة، مهما كانت صغيرة، تصنع فرقاً حقيقياً اليوم.',
 };
