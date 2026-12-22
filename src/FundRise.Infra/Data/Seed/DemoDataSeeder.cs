@@ -1,4 +1,4 @@
-﻿using FundRise.Core.Constants;
+using FundRise.Core.Constants;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -16,9 +16,11 @@ public static class DemoDataSeeder
     {
         await SeedUsersAsync(db, cancellationToken);
         await SeedCampaignsAsync(db, cancellationToken);
+        await SeedCoverImagesAsync(db, cancellationToken);
         await SeedRewardTiersAsync(db, cancellationToken);
         await SeedCampaignUpdatesAsync(db, cancellationToken);
         await SeedPledgesAsync(db, cancellationToken);
+        await SeedCommentsAsync(db, cancellationToken);
     }
 
     // ==========================================
@@ -102,7 +104,7 @@ public static class DemoDataSeeder
     }
 
     // ==========================================
-    // 2. Seed 10 Campaigns
+    // 2. Seed 12 Campaigns
     // ==========================================
 
     private static async Task SeedCampaignsAsync(
@@ -262,6 +264,27 @@ public static class DemoDataSeeder
                 45)
         };
 
+        // NEW-01: Dedicated live demo campaigns
+        campaigns.Add(CreateCampaign(
+            owners["demo.owner1@fundrise.local"],
+            categories["Education"],
+            "Future Learning Lab",
+            "Equip students with computers and modern learning resources.",
+            5000m,
+            CampaignStatus.Live,
+            now.AddDays(-3),
+            60));
+
+        campaigns.Add(CreateCampaign(
+            owners["demo.owner2@fundrise.local"],
+            categories["Environment"],
+            "Green Neighborhood Project",
+            "Create sustainable green spaces for local communities.",
+            3000m,
+            CampaignStatus.Live,
+            now.AddDays(-3),
+            60));
+
         // Validate campaign definitions before insertion
         var duplicateCampaigns = campaigns
             .GroupBy(c => c.Title)
@@ -274,10 +297,10 @@ public static class DemoDataSeeder
                 "Duplicate campaign definitions found in demo seed data.");
         }
 
-        if (campaigns.Count != 10)
+        if (campaigns.Count != 12)
         {
             throw new InvalidOperationException(
-                "Exactly 10 demo campaigns are required.");
+                "Exactly 12 demo campaigns are required.");
         }
 
         // Ensure all campaign statuses are represented
@@ -461,7 +484,7 @@ public static class DemoDataSeeder
                         "Receive special recognition and exclusive project updates.",
 
                     MinAmount = 75m,
-                    Limit = 100,
+                    Limit = campaign.Title == "[Demo] Future Learning Lab" ? 1 : 100,
                     ClaimedCount = 0
                 });
             }
@@ -812,6 +835,104 @@ public static class DemoDataSeeder
         }
 
         // Save pledges and financial updates together
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task SeedCommentsAsync(
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var ownerEmails = Enumerable.Range(1, 3)
+            .Select(i => $"demo.owner{i}@fundrise.local")
+            .ToList();
+
+        var backer = await db.Users.SingleAsync(
+            u => u.Email == "demo.backer1@fundrise.local",
+            cancellationToken);
+
+        var campaigns = await db.Campaigns
+            .Where(c => c.Title.StartsWith("[Demo] ") &&
+                        ownerEmails.Contains(c.Owner!.Email) &&
+                        c.Status == CampaignStatus.Live &&
+                        c.LaunchedAt.HasValue &&
+                        c.EndDate > DateTime.UtcNow)
+            .Include(c => c.Comments)
+            .ToListAsync(cancellationToken);
+
+        foreach (var campaign in campaigns)
+        {
+            const string question =
+                "[Demo] How will supporters receive project progress updates?";
+
+            const string answer =
+                "[Demo] We will publish regular updates on this campaign page.";
+
+            var comment = campaign.Comments.FirstOrDefault(
+                c => c.ParentId == null &&
+                     c.UserId == backer.Id &&
+                     c.Text == question);
+
+            if (comment is null)
+            {
+                comment = new Comment
+                {
+                    CampaignId = campaign.Id,
+                    UserId = backer.Id,
+                    Text = question,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                db.Set<Comment>().Add(comment);
+            }
+
+            if (!campaign.Comments.Any(
+                c => c.ParentId != null &&
+                     c.ParentId == comment.Id &&
+                     c.UserId == campaign.OwnerId &&
+                     c.Text == answer))
+            {
+                db.Set<Comment>().Add(new Comment
+                {
+                    CampaignId = campaign.Id,
+                    UserId = campaign.OwnerId,
+                    Parent = comment,
+                    Text = answer,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task SeedCoverImagesAsync(
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var ownerEmails = Enumerable.Range(1, 3)
+            .Select(i => $"demo.owner{i}@fundrise.local")
+            .ToList();
+
+        var campaigns = await db.Campaigns
+            .Where(c => c.Title.StartsWith("[Demo] ") &&
+                        ownerEmails.Contains(c.Owner!.Email) &&
+                        c.CoverImageUrl == null)
+            .Include(c => c.Category)
+            .ToListAsync(cancellationToken);
+
+        foreach (var campaign in campaigns)
+        {
+            campaign.CoverImageUrl = campaign.Category?.Name switch
+            {
+                "Education" => "/demo/education.svg",
+                "Environment" => "/demo/environment.svg",
+                "Technology" => "/demo/technology.svg",
+                "Health" => "/demo/health.svg",
+                "Community" => "/demo/community.svg",
+                _ => "/demo/community.svg"
+            };
+        }
+
         await db.SaveChangesAsync(cancellationToken);
     }
 }
