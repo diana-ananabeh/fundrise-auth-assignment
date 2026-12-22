@@ -1,3 +1,5 @@
+import { provideRouter } from '@angular/router';
+import { CategoryService } from '../../../campaigns/services/category.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
@@ -45,7 +47,7 @@ describe('LiveCampaignsComponent', () => {
   } as CampaignResponse;
 
   const service = {
-    getLiveCampaigns: vi.fn(),
+    getCampaigns: vi.fn(),
     cancel: vi.fn(),
   };
 
@@ -130,13 +132,20 @@ describe('LiveCampaignsComponent', () => {
       },
     });
 
-    service.getLiveCampaigns.mockReturnValue(of(result([campaign, secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([campaign, secondCampaign])));
 
     service.cancel.mockReturnValue(of(cancelled));
 
     await TestBed.configureTestingModule({
       imports: [LiveCampaignsComponent],
       providers: [
+        provideRouter([]),
+        {
+          provide: CategoryService,
+          useValue: {
+            getAll: () => of([{ id: 1, name: 'Education' }]),
+          },
+        },
         { provide: AdminCampaignsService, useValue: service },
         { provide: ToastService, useValue: toast },
       ],
@@ -164,7 +173,7 @@ describe('LiveCampaignsComponent', () => {
   it('should load and render live campaigns', () => {
     create();
 
-    expect(service.getLiveCampaigns).toHaveBeenCalledWith(1, 10);
+    expect(service.getCampaigns).toHaveBeenCalledWith({ status: 'Live', search: '', categoryId: null, sort: 'Newest' }, 1, 10);
     expect(component.rows()).toHaveLength(2);
     expect(component.totalCount()).toBe(2);
     expect(component.loading()).toBe(false);
@@ -187,7 +196,7 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should display loading state', () => {
-    service.getLiveCampaigns.mockReturnValue(new Subject());
+    service.getCampaigns.mockReturnValue(new Subject());
 
     create();
 
@@ -198,7 +207,7 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should display empty state', () => {
-    service.getLiveCampaigns.mockReturnValue(of(result([], 1, 0)));
+    service.getCampaigns.mockReturnValue(of(result([], 1, 0)));
 
     create();
 
@@ -209,7 +218,7 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should display a loading error and allow retry', () => {
-    service.getLiveCampaigns.mockReturnValueOnce(
+    service.getCampaigns.mockReturnValueOnce(
       throwError(() => new HttpErrorResponse({ status: 0 })),
     );
 
@@ -227,16 +236,16 @@ describe('LiveCampaignsComponent', () => {
   });
 
   it('should request the selected server-side page', () => {
-    service.getLiveCampaigns.mockReturnValueOnce(of(result([campaign], 1, 2, 11)));
+    service.getCampaigns.mockReturnValueOnce(of(result([campaign], 1, 2, 11)));
 
     create();
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign], 2, 2, 11)));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign], 2, 2, 11)));
 
     component.changePage(2);
 
     expect(component.page()).toBe(2);
-    expect(service.getLiveCampaigns).toHaveBeenLastCalledWith(2, 10);
+    expect(service.getCampaigns).toHaveBeenLastCalledWith({ status: 'Live', search: '', categoryId: null, sort: 'Newest' }, 2, 10);
     expect(component.rows()).toEqual([secondCampaign]);
   });
 
@@ -245,7 +254,7 @@ describe('LiveCampaignsComponent', () => {
 
     const pending = new Subject<PagedResult<CampaignListItemResponse>>();
 
-    service.getLiveCampaigns.mockReturnValue(pending);
+    service.getCampaigns.mockReturnValue(pending);
 
     const table = fixture.nativeElement.querySelector('table');
     const pagination = fixture.nativeElement.querySelector('app-pagination');
@@ -278,7 +287,7 @@ describe('LiveCampaignsComponent', () => {
     component.changePage(1);
     component.changePage(1.5);
 
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(1);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(1);
   });
 
   it('should open the confirmation dialog', () => {
@@ -381,7 +390,7 @@ describe('LiveCampaignsComponent', () => {
     create();
     selectCampaign();
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     submitReason('  Admin test  ');
 
@@ -391,7 +400,7 @@ describe('LiveCampaignsComponent', () => {
     expect(component.busyId()).toBeNull();
     expect(component.selected()).toBeNull();
     expect(getDialog().open).toBe(false);
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
 
     expect(toast.showSuccess).toHaveBeenCalledWith(expect.stringContaining('background'));
   });
@@ -425,7 +434,7 @@ describe('LiveCampaignsComponent', () => {
 
     expect(service.cancel).toHaveBeenCalledTimes(1);
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     pending.next(cancelled);
     pending.complete();
@@ -470,7 +479,7 @@ describe('LiveCampaignsComponent', () => {
     expect(component.selected()).toEqual(campaign);
     expect(getReasonField().value).toBe('Admin test');
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     pending.next(cancelled);
     pending.complete();
@@ -499,7 +508,7 @@ describe('LiveCampaignsComponent', () => {
 
     expect(getDialog().querySelector('[role="alert"]')?.textContent).toContain('Unable to connect');
 
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
     expect(service.cancel).toHaveBeenCalledTimes(1);
     expect(toast.showSuccess).not.toHaveBeenCalled();
   });
@@ -534,7 +543,7 @@ describe('LiveCampaignsComponent', () => {
     expect(getDialog().open).toBe(true);
     expect(getReasonField().value).toBe('Admin test');
     expect(component.busyId()).toBeNull();
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
     expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 
@@ -555,7 +564,7 @@ describe('LiveCampaignsComponent', () => {
     create();
     selectCampaign();
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     submitReason('Admin test');
 
@@ -568,7 +577,7 @@ describe('LiveCampaignsComponent', () => {
 
     expect(getDialog().querySelector('[role="alert"]')?.textContent).toContain(detail);
 
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
     expect(toast.showSuccess).not.toHaveBeenCalled();
 
     // A stale campaign must not be submitted again.
@@ -590,7 +599,7 @@ describe('LiveCampaignsComponent', () => {
     expect(getDialog().open).toBe(true);
     expect(getReasonField().value).toBe('Admin test');
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     getConfirmButton().click();
     fixture.detectChanges();
@@ -641,7 +650,7 @@ describe('LiveCampaignsComponent', () => {
     create();
     selectCampaign();
 
-    service.getLiveCampaigns.mockReturnValue(of(result([secondCampaign])));
+    service.getCampaigns.mockReturnValue(of(result([secondCampaign])));
 
     submitReason('Admin test');
 
@@ -650,7 +659,7 @@ describe('LiveCampaignsComponent', () => {
     expect(component.cancelError()).toBeNull();
     expect(component.busyId()).toBeNull();
     expect(getDialog().open).toBe(false);
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
 
     expect(toast.showSuccess).not.toHaveBeenCalled();
 
@@ -687,7 +696,7 @@ describe('LiveCampaignsComponent', () => {
     expect(getDialog().open).toBe(true);
     expect(getReasonField().value).toBe('Admin test');
     expect(component.busyId()).toBeNull();
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
     expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 
@@ -705,20 +714,20 @@ describe('LiveCampaignsComponent', () => {
     expect(getDialog().open).toBe(true);
     expect(getReasonField().value).toBe('Admin test');
     expect(toast.showSuccess).not.toHaveBeenCalled();
-    expect(service.getLiveCampaigns).toHaveBeenCalledTimes(2);
+    expect(service.getCampaigns).toHaveBeenCalledTimes(2);
   });
 
   it('should return to the previous page after cancelling its last row', () => {
-    service.getLiveCampaigns.mockReturnValueOnce(of(result([secondCampaign], 1, 2, 11)));
+    service.getCampaigns.mockReturnValueOnce(of(result([secondCampaign], 1, 2, 11)));
 
     create();
 
-    service.getLiveCampaigns.mockReturnValueOnce(of(result([campaign], 2, 2, 11)));
+    service.getCampaigns.mockReturnValueOnce(of(result([campaign], 2, 2, 11)));
 
     component.changePage(2);
     selectCampaign();
 
-    service.getLiveCampaigns
+    service.getCampaigns
       .mockReturnValueOnce(of(result([], 2, 1, 10)))
       .mockReturnValueOnce(of(result([secondCampaign], 1, 1, 10)));
 
@@ -726,7 +735,7 @@ describe('LiveCampaignsComponent', () => {
 
     expect(component.page()).toBe(1);
     expect(component.rows()).toEqual([secondCampaign]);
-    expect(service.getLiveCampaigns).toHaveBeenLastCalledWith(1, 10);
+    expect(service.getCampaigns).toHaveBeenLastCalledWith({ status: 'Live', search: '', categoryId: null, sort: 'Newest' }, 1, 10);
   });
 
   it('should reject campaigns that are not live or not in the list', () => {
@@ -761,7 +770,7 @@ describe('LiveCampaignsComponent', () => {
     selectCampaign();
 
     const pending = new Subject<PagedResult<CampaignListItemResponse>>();
-    service.getLiveCampaigns.mockReturnValue(pending);
+    service.getCampaigns.mockReturnValue(pending);
 
     submitReason('Admin test');
 
@@ -805,7 +814,7 @@ describe('LiveCampaignsComponent', () => {
     selectCampaign();
 
     const pending = new Subject<PagedResult<CampaignListItemResponse>>();
-    service.getLiveCampaigns.mockReturnValue(pending);
+    service.getCampaigns.mockReturnValue(pending);
 
     submitReason('Admin test');
 
@@ -827,5 +836,140 @@ describe('LiveCampaignsComponent', () => {
     expect(component.loading()).toBe(false);
     expect(getConfirmButton().disabled).toBe(false);
     expect(getReasonField().value).toBe('Admin test');
+  });
+
+  it.each(['Successful', 'Failed'] as const)(
+    'should load campaigns for the %s status',
+    (status) => {
+      create();
+
+      const closed = { ...campaign, status };
+      service.getCampaigns.mockReturnValue(of(result([closed])));
+
+      component.changeStatus(status);
+      fixture.detectChanges();
+
+      expect(component.status()).toBe(status);
+      expect(component.page()).toBe(1);
+      expect(service.getCampaigns).toHaveBeenLastCalledWith(
+        { status, search: '', categoryId: null, sort: 'Newest' },
+        1,
+        10,
+      );
+
+      expect(fixture.nativeElement.querySelector(
+        'button[aria-label="Cancel Mobile Health Clinic"]',
+      )).toBeNull();
+
+      expect(fixture.nativeElement.querySelector(
+        'a[href="/campaigns/6"]',
+      )).not.toBeNull();
+
+      component.openCancel(closed);
+      expect(component.selected()).toBeNull();
+    },
+  );
+
+  it('should reset pagination when the category changes', () => {
+    service.getCampaigns.mockReturnValue(of(result([campaign], 1, 3, 25)));
+
+    create();
+    component.changePage(2);
+    component.changeCategory('1');
+
+    expect(component.page()).toBe(1);
+    expect(component.categoryId()).toBe(1);
+    expect(service.getCampaigns).toHaveBeenLastCalledWith(
+      { status: 'Live', search: '', categoryId: 1, sort: 'Newest' },
+      1,
+      10,
+    );
+  });
+
+  it('should debounce search for 300ms', () => {
+    vi.useFakeTimers();
+
+    try {
+      create();
+
+      component.changeSearch('Mobile');
+      vi.advanceTimersByTime(200);
+
+      component.changeSearch('Mobile Health');
+      vi.advanceTimersByTime(299);
+
+      expect(service.getCampaigns).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(1);
+
+      expect(service.getCampaigns).toHaveBeenCalledTimes(2);
+      expect(service.getCampaigns).toHaveBeenLastCalledWith(
+        {
+          status: 'Live',
+          search: 'Mobile Health',
+          categoryId: null,
+          sort: 'Newest',
+        },
+        1,
+        10,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should ignore stale responses after changing filters', () => {
+    const stale = new Subject<PagedResult<CampaignListItemResponse>>();
+
+    service.getCampaigns.mockReturnValueOnce(stale);
+
+    create();
+
+    const closed = { ...campaign, status: 'Successful' as const };
+
+    service.getCampaigns.mockReturnValue(of(result([closed])));
+    component.changeStatus('Successful');
+
+    stale.next(result([secondCampaign]));
+    stale.complete();
+
+    expect(component.rows()).toEqual([closed]);
+  });
+
+  it('should clear filters while preserving the selected status', () => {
+    create();
+
+    component.changeStatus('Failed');
+    component.changeCategory('1');
+    component.changeSort('MostFunded');
+    component.changeSearch('Test');
+    component.clearFilters();
+
+    expect(component.status()).toBe('Failed');
+    expect(component.search()).toBe('');
+    expect(component.categoryId()).toBeNull();
+    expect(component.sort()).toBe('Newest');
+    expect(component.page()).toBe(1);
+    expect(service.getCampaigns).toHaveBeenLastCalledWith(
+      { status: 'Failed', search: '', categoryId: null, sort: 'Newest' },
+      1,
+      10,
+    );
+  });
+
+  it('should prevent filter changes while the cancellation dialog is open', () => {
+    create();
+    selectCampaign();
+
+    component.changeStatus('Failed');
+    component.changeSearch('Test');
+    component.changeCategory('1');
+    component.changeSort('MostFunded');
+
+    expect(component.status()).toBe('Live');
+    expect(component.search()).toBe('');
+    expect(component.categoryId()).toBeNull();
+    expect(component.sort()).toBe('Newest');
+    expect(service.getCampaigns).toHaveBeenCalledTimes(1);
   });
 });

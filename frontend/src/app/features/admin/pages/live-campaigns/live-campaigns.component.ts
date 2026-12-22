@@ -1,8 +1,9 @@
+import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, EMPTY, catchError, finalize, startWith, switchMap } from 'rxjs';
+import { Subject, EMPTY, catchError, finalize, startWith, switchMap, timer } from 'rxjs';
 import { parseProblemDetails } from '../../../../core/errors';
 import type { CampaignListItemResponse } from '../../../../core/models/campaign.models';
 import { ToastService } from '../../../../core/toast/toast.service';
@@ -11,6 +12,14 @@ import { PaginationComponent } from '../../../../shared/ui/pagination/pagination
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
 import { AdminCampaignsService } from '../../services/admin-campaigns.service';
+
+import { CategoryService } from '../../../campaigns/services/category.service';
+import type { CategoryResponse } from '../../../../core/models/category.models';
+import type { CampaignSort } from '../../../../core/models/campaign-sort';
+import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
+import { LanguageService } from '../../../../core/i18n/language.service';
+
+type AdminCampaignStatus = 'Live' | 'Successful' | 'Failed';
 
 @Component({
   selector: 'app-live-campaigns',
@@ -22,6 +31,8 @@ import { AdminCampaignsService } from '../../services/admin-campaigns.service';
     PaginationComponent,
     StateMessageComponent,
     StatusBadgeComponent,
+    ProgressBarComponent,
+    RouterLink,
   ],
   templateUrl: './live-campaigns.component.html',
   styleUrl: './live-campaigns.component.css',
@@ -32,6 +43,23 @@ export class LiveCampaignsComponent {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload$ = new Subject<void>();
+  private readonly categoryService = inject(CategoryService);
+  readonly language = inject(LanguageService);
+
+  readonly statuses: AdminCampaignStatus[] = [
+    'Live',
+    'Successful',
+    'Failed',
+  ];
+
+  readonly status = signal<AdminCampaignStatus>('Live');
+  readonly search = signal('');
+  readonly categoryId = signal<number | null>(null);
+  readonly sort = signal<CampaignSort>('Newest');
+  readonly categories = signal<CategoryResponse[]>([]);
+  readonly categoriesError = signal(false);
+
+  private searchPending = false;
 
   readonly rows = signal<CampaignListItemResponse[]>([]);
   readonly loading = signal(true);
@@ -46,6 +74,7 @@ export class LiveCampaignsComponent {
   readonly pageSize = 10;
 
   constructor() {
+    this.loadCategories();
     this.reload$
       .pipe(
         startWith(undefined),
@@ -53,7 +82,25 @@ export class LiveCampaignsComponent {
           this.loading.set(true);
           this.error.set(null);
 
-          return this.service.getLiveCampaigns(this.page(), this.pageSize).pipe(
+          const delay = this.searchPending ? 300 : 0;
+          this.searchPending = false;
+
+          const filters = {
+            status: this.status(),
+            search: this.search().trim(),
+            categoryId: this.categoryId(),
+            sort: this.sort(),
+          };
+
+          const page = this.page();
+
+          const request = () =>
+            this.service.getCampaigns(filters, page, this.pageSize);
+
+          return (delay
+            ? timer(delay).pipe(switchMap(request))
+            : request()
+          ).pipe(
             catchError((err: unknown) => {
               this.error.set(this.errorMessage(err));
               this.loading.set(false);
@@ -78,6 +125,78 @@ export class LiveCampaignsComponent {
         this.rows.set(result.items);
         this.loading.set(false);
       });
+  }
+
+  loadCategories(): void {
+    this.categoriesError.set(false);
+
+    this.categoryService.getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (categories) => this.categories.set(categories),
+        error: () => this.categoriesError.set(true),
+      });
+  }
+
+  filtersLocked(): boolean {
+    return this.busyId() !== null || this.selected() !== null;
+  }
+
+  changeStatus(status: AdminCampaignStatus): void {
+    if (this.filtersLocked() || status === this.status()) return;
+
+    this.status.set(status);
+    this.refreshFilters();
+  }
+
+  changeSearch(value: string): void {
+    if (this.filtersLocked() || value === this.search()) return;
+
+    this.search.set(value);
+    this.refreshFilters(true);
+  }
+
+  changeCategory(value: string): void {
+    if (this.filtersLocked()) return;
+
+    const id = value === '' ? null : Number(value);
+
+    if (id !== null && (!Number.isInteger(id) || id <= 0)) return;
+    if (id === this.categoryId()) return;
+
+    this.categoryId.set(id);
+    this.refreshFilters();
+  }
+
+  changeSort(value: string): void {
+    if (this.filtersLocked()) return;
+
+    if (value !== 'Newest' && value !== 'MostFunded' && value !== 'EndingSoon') {
+      return;
+    }
+
+    if (value === this.sort()) return;
+
+    this.sort.set(value);
+    this.refreshFilters();
+  }
+
+  clearFilters(): void {
+    if (this.filtersLocked()) return;
+
+    this.search.set('');
+    this.categoryId.set(null);
+    this.sort.set('Newest');
+    this.refreshFilters();
+  }
+
+  private refreshFilters(debounce = false): void {
+    this.page.set(1);
+    this.rows.set([]);
+    this.totalPages.set(0);
+    this.totalCount.set(0);
+    this.searchPending = debounce;
+    this.reload();
   }
 
   reload(): void {

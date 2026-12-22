@@ -84,4 +84,65 @@ describe('AdminCampaignsService', () => {
 
     expect(status).toBe(409);
   });
+
+  it.each(['Live', 'Successful', 'Failed'] as const)(
+    'should send combined filters for %s campaigns',
+    (status) => {
+      service.getCampaigns(
+        {
+          status,
+          search: '  Mobile Health  ',
+          categoryId: 1,
+          sort: 'MostFunded',
+        },
+        2,
+        10,
+      ).subscribe();
+
+      const req = httpMock.expectOne(
+        (request) => request.url === apiUrl,
+      );
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.params.get('status')).toBe(status);
+      expect(req.request.params.get('search')).toBe('Mobile Health');
+      expect(req.request.params.get('categoryId')).toBe('1');
+      expect(req.request.params.get('sort')).toBe('MostFunded');
+      expect(req.request.params.get('page')).toBe('2');
+      expect(req.request.params.get('pageSize')).toBe('10');
+      expect(req.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+
+      req.flush({
+        items: [],
+        totalCount: 0,
+        page: 2,
+        pageSize: 10,
+        totalPages: 0,
+      });
+    },
+  );
+
+  it('should omit empty search and category filters', () => {
+    service.getCampaigns({
+      status: 'Live',
+      search: '   ',
+      categoryId: null,
+    }).subscribe();
+
+    const req = httpMock.expectOne(
+      (request) => request.url === apiUrl,
+    );
+
+    expect(req.request.params.has('search')).toBe(false);
+    expect(req.request.params.has('categoryId')).toBe(false);
+    expect(req.request.params.get('status')).toBe('Live');
+
+    req.flush({
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: 10,
+      totalPages: 0,
+    });
+  });
 });
