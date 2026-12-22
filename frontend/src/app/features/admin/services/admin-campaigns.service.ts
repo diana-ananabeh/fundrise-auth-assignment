@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { SKIP_ERROR_TOAST } from '../../../core/http/context-tokens';
 import type {
   CampaignListItemResponse,
+  CampaignListRequest,
   CampaignResponse,
   CancelCampaignRequest,
 } from '../../../core/models/campaign.models';
@@ -16,10 +17,39 @@ export class AdminCampaignsService {
   private readonly apiUrl = `${environment.apiUrl}/campaigns`;
 
   getLiveCampaigns(page = 1, pageSize = 10): Observable<PagedResult<CampaignListItemResponse>> {
-    const params = new HttpParams()
-      .set('status', 'Live')
-      .set('page', page)
-      .set('pageSize', pageSize);
+    return this.getCampaigns({ status: 'Live' }, page, pageSize);
+  }
+
+  getCampaigns(
+    filters: CampaignListRequest = {},
+    page = 1,
+    pageSize = 10,
+  ): Observable<PagedResult<CampaignListItemResponse>> {
+    let params = new HttpParams();
+
+    if (filters.status) {
+      params = params.set('status', filters.status);
+    }
+
+    params = params.set('page', page).set('pageSize', pageSize);
+
+    const search = filters.search?.trim();
+
+    if (search) {
+      params = params.set('search', search);
+    }
+
+    if (filters.categoryId != null) {
+      params = params.set('categoryId', filters.categoryId);
+    }
+
+    if (filters.sort) {
+      params = params.set('sort', filters.sort);
+    }
+
+    if (filters.endingSoon != null) {
+      params = params.set('endingSoon', filters.endingSoon);
+    }
 
     return this.http.get<PagedResult<CampaignListItemResponse>>(this.apiUrl, {
       params,
