@@ -11,7 +11,7 @@ import {
   type OnChanges,
   type SimpleChanges,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -71,6 +71,15 @@ export class BackCampaignPanel implements OnChanges {
     rewardTierId: new FormControl<number | null>(null),
   });
 
+  readonly selectedRewardTierId = toSignal(
+    this.form.controls.rewardTierId.valueChanges,
+    { initialValue: this.form.controls.rewardTierId.value },
+  );
+
+  canSelectTier(tierId: number): boolean {
+    return this.canSelectReward() && this.isRewardAvailable(tierId);
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['campaign'] || changes['campaign'].firstChange) {
       return;
@@ -103,9 +112,43 @@ export class BackCampaignPanel implements OnChanges {
     this.requestRefresh();
   }
 
+  readonly canSelectReward = computed(
+    () =>
+      this.canBack() &&
+      !this.submitting() &&
+      !this.redirecting() &&
+      !this.needsRefresh(),
+  );
+
+  selectReward(tierId: number | null): void {
+    this.auth.checkExpiry();
+
+    if (!this.canSelectReward()) {
+      return;
+    }
+
+    if (tierId !== null && !this.isRewardAvailable(tierId)) {
+      return;
+    }
+
+    this.form.controls.rewardTierId.setValue(tierId);
+    this.onTierChange();
+  }
+
   onTierChange(): void {
     this.errorMessage.set('');
     this.updateAmountValidators();
+
+    const tierId = this.form.controls.rewardTierId.value;
+    const tier = this.campaign().rewardTiers.find(
+      (item) => item.id === tierId,
+    );
+
+    const amount = this.form.controls.amount;
+
+    if (tier && (amount.value === null || amount.value < tier.minAmount)) {
+      amount.setValue(tier.minAmount);
+    }
   }
 
   private isRewardAvailable(tierId: number): boolean {

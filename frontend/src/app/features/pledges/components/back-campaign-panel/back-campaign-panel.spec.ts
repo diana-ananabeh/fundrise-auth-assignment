@@ -179,10 +179,9 @@ describe('BackCampaignPanel', () => {
   });
 
   it('should reject amounts below the selected tier minimum', () => {
-    component.form.controls.rewardTierId.setValue(10);
+    component.selectReward(10);
     component.form.controls.amount.setValue(25);
 
-    component.onTierChange();
     component.submit();
 
     expect(component.form.controls.amount.hasError('min')).toBe(true);
@@ -455,5 +454,98 @@ describe('BackCampaignPanel', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('pledgeAmountErrors');
     expect(errors).not.toBeNull();
+  });
+
+  it('should raise the amount to the selected reward minimum', () => {
+    component.form.controls.amount.setValue(25);
+    component.selectReward(10);
+
+    expect(component.selectedRewardTierId()).toBe(10);
+    expect(component.form.controls.amount.value).toBe(50);
+  });
+
+  it('should preserve an amount above the reward minimum', () => {
+    component.form.controls.amount.setValue(100);
+    component.selectReward(10);
+
+    expect(component.selectedRewardTierId()).toBe(10);
+    expect(component.form.controls.amount.value).toBe(100);
+  });
+
+  it('should support clearing the reward without changing the amount', () => {
+    component.selectReward(10);
+    component.selectReward(null);
+
+    expect(component.selectedRewardTierId()).toBeNull();
+    expect(component.form.controls.amount.value).toBe(50);
+  });
+
+  it.each([20, 999])('should reject unavailable reward %s', (id) => {
+    component.selectReward(id);
+
+    expect(component.selectedRewardTierId()).toBeNull();
+    expect(component.form.controls.amount.value).toBeNull();
+  });
+
+  it('should prevent reward selection for visitors', () => {
+    loggedIn.set(false);
+    component.selectReward(10);
+
+    expect(component.selectedRewardTierId()).toBeNull();
+  });
+
+  it('should prevent reward selection for Admins', () => {
+    role.set('Admin');
+    component.selectReward(10);
+
+    expect(component.selectedRewardTierId()).toBeNull();
+  });
+
+  it('should prevent reward selection for the campaign owner', () => {
+    role.set('CampaignOwner');
+    session.set({ id: 1 });
+    component.selectReward(10);
+
+    expect(component.selectedRewardTierId()).toBeNull();
+  });
+
+  it('should prevent reward changes while submitting', () => {
+    component.selectReward(10);
+    component.submit();
+    component.selectReward(null);
+
+    expect(component.selectedRewardTierId()).toBe(10);
+    expect(component.submitting()).toBe(true);
+  });
+
+  it('should prevent reward changes while redirecting', () => {
+    component.selectReward(10);
+    component.redirecting.set(true);
+    component.selectReward(null);
+
+    expect(component.selectedRewardTierId()).toBe(10);
+  });
+
+  it('should prevent reward selection while refreshing', () => {
+    fixture.componentRef.setInput('refreshing', true);
+    fixture.detectChanges();
+
+    component.selectReward(10);
+
+    expect(component.selectedRewardTierId()).toBeNull();
+  });
+
+  it('should clear the selected reward signal after availability changes', () => {
+    component.selectReward(10);
+
+    fixture.componentRef.setInput('campaign', {
+      ...campaign,
+      rewardTiers: [],
+    });
+
+    fixture.detectChanges();
+
+    expect(component.selectedRewardTierId()).toBeNull();
+    expect(component.form.controls.amount.value).toBe(50);
   });
 });

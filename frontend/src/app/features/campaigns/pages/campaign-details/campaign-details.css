@@ -326,3 +326,49 @@
   background: var(--clr-surface, #243142);
   border-color: var(--clr-border, #334155);
 }
+
+/* POLISH-20: Interactive reward tiers */
+.cd-tier {
+  position: relative;
+}
+
+.cd-tier button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 14px;
+}
+
+.cd-tier:has(button:not(:disabled)) {
+  cursor: pointer;
+}
+
+.cd-tier:has(button:disabled) {
+  cursor: default;
+}
+
+.cd-tier:has(button:disabled):hover {
+  box-shadow: none;
+}
+
+.cd-tier.cd-tier--selected {
+  border-color: var(--clr-primary, #059669);
+  box-shadow: 0 0 0 2px var(--clr-primary, #059669);
+}
+
+.cd-tier--selected button {
+  background: var(--clr-primary-dark, #047857);
+  border-color: var(--clr-primary-dark, #047857);
+  color: #fff;
+}
+
+.cd-tier:has(button:focus-visible) {
+  outline: 2px solid var(--clr-primary-ink, #047857);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-tier {
+    transition: none;
+  }
+}

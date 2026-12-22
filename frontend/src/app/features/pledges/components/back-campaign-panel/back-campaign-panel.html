@@ -24,6 +24,7 @@
       <div class="mb-3">
         <label for="rewardTier" class="form-label"> Reward tier (optional) </label>
 
+        <fieldset [disabled]="!canSelectReward()">
         <select
           id="rewardTier"
           class="form-select"
@@ -47,6 +48,7 @@
             </option>
           }
         </select>
+        </fieldset>
 
         @if (form.controls.rewardTierId.errors?.['server']) {
           <div class="text-danger small mt-1">
