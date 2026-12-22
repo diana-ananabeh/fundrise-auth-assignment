@@ -94,4 +94,50 @@ describe('CampaignCardComponent', () => {
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(fixture.nativeElement.querySelector('.bi-image')).toBeTruthy();
   });
+
+  it('preserves the campaign details link', () => {
+    const link = fixture.nativeElement.querySelector('a');
+    expect(link.getAttribute('href')).toBe('/campaigns/1');
+    expect(fixture.nativeElement.querySelectorAll('a').length).toBe(1);
+  });
+
+  it('preserves campaign category, owner and backer count', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Community');
+    expect(text).toContain('Alice');
+    expect(text).toContain('8 backers');
+  });
+
+  it('displays actual overfunding percentage with a capped progress bar', () => {
+    fixture.componentRef.setInput('campaign', createItem({
+      raisedAmount: 6000,
+      percentFunded: 120
+    }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('120%');
+    const bar = fixture.nativeElement.querySelector('.progress-bar');
+    expect(bar.style.width).toBe('100%');
+  });
+
+  it('uses dedicated layout classes for long campaign content', () => {
+    fixture.componentRef.setInput('campaign', createItem({
+      title: 'Long campaign title '.repeat(20),
+      summary: 'Long campaign summary '.repeat(30)
+    }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.campaign-title')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.campaign-summary')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.campaign-cover')).toBeTruthy();
+  });
+
+  it('preserves the ended label for successful and failed campaigns', () => {
+    for (const status of ['Successful', 'Failed'] as const) {
+      fixture.componentRef.setInput('campaign', createItem({ status }));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('Ended');
+    }
+  });
 });
