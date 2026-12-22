@@ -1,14 +1,6 @@
 <!-- FE-15 · FR-11 Public Campaign List (Hopewell visual language)
      Parent PublicLayout already provides .container.py-4 — do not nest another container. -->
 <section class="cl-page">
-  <app-hw-hero [targetCount]="totalCount()" scrollTargetId="cl-filters" />
-  <app-hw-stats-band
-    [targetCampaigns]="totalCount()"
-    [targetBackers]="totalBackers()"
-    [targetAvgFunded]="avgFunded()"
-    [targetRaised]="totalRaised()"
-  />
-
   <!-- Header -->
   <header class="cl-header mb-4">
     <span class="eyebrow mb-2">{{ i18n.lang() === 'ar' ? 'اكتشف' : 'Discover' }}</span>
@@ -17,8 +9,6 @@
       {{ i18n.lang() === 'ar' ? 'تصفح الحملات النشطة والمغلقة. ابحث بالعنوان، صفّ حسب التصنيف أو الحالة، ورتّب النتائج.' : 'Browse live and closed campaigns. Search by title, filter by category or status, and sort the results.' }}
     </p>
   </header>
-
-  <app-hw-featured-campaign [campaign]="featuredCampaign()" />
 
   <!-- Category Chips -->
   <div class="d-flex flex-wrap gap-2 mb-3">
@@ -207,6 +197,3 @@
     }
   }
 </section>
-
-<app-hw-how-it-works />
-<app-hw-cta-banner />

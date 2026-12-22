@@ -451,4 +451,47 @@ describe('CampaignListPage', () => {
     expect(component.items()[0]?.title).toBe('Second');
     expect(component.items()[0]?.id).toBe(2);
   });
+
+  it('shows only discovery content, not homepage marketing sections', () => {
+    const root = fixture.nativeElement as HTMLElement;
+
+    for (const selector of [
+      'app-hw-hero',
+      'app-hw-stats-band',
+      'app-hw-featured-campaign',
+      'app-hw-how-it-works',
+      'app-hw-cta-banner',
+    ]) {
+      expect(root.querySelector(selector)).toBeNull();
+    }
+    expect(root.querySelector('h1')).not.toBeNull();
+    for (const id of ['#cl-search', '#cl-status', '#cl-sort', '#cl-ending-soon']) {
+      expect(root.querySelector(id)).not.toBeNull();
+    }
+    expect(root.querySelectorAll('app-campaign-card').length).toBe(1);
+  });
+
+  it('restores the filter controls from a shared URL', async () => {
+    setQuery({
+      search: 'water',
+      categoryId: '1',
+      status: 'Successful',
+      sort: 'MostFunded',
+      endingSoon: 'true',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const value = (id: string) => root.querySelector<HTMLInputElement>(id)!.value;
+
+    expect(value('#cl-search')).toBe('water');
+    expect(value('#cl-status')).toBe('Successful');
+    expect(value('#cl-sort')).toBe('MostFunded');
+    expect(root.querySelector<HTMLInputElement>('#cl-ending-soon')!.checked).toBe(true);
+    const chip = Array.from(root.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Community'
+    )!;
+    expect(chip.classList).toContain('btn-success');
+  });
 });
