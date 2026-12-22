@@ -56,7 +56,20 @@ describe('PublicHeaderComponent', () => {
 
     expect(root.querySelectorAll('a[href^="#"]').length).toBe(0);
     expect(linkTexts(root)).not.toContain('How it works');
-    expect(linkTexts(root)).not.toContain('About');
+  });
+
+  it('should link Home, Campaigns and About to real routes', () => {
+    const root = render();
+    const href = (text: string) =>
+      Array.from(root.querySelectorAll('a.nav-link'))
+        .find((a) => a.textContent?.trim() === text)
+        ?.getAttribute('href');
+
+    expect(href('Home')).toBe('/');
+    expect(href('Campaigns')).toBe('/campaigns');
+    expect(href('About')).toBe('/about');
+    expect(root.querySelector('a.hw-logo')!.getAttribute('href')).toBe('/');
+    expect(root.querySelectorAll('[data-bs-toggle], [data-bs-target]').length).toBe(0);
   });
 
   it('should show Login and Register inside .navbar-nav.nav-hw for a visitor', () => {

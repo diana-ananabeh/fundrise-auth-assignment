@@ -1,0 +1,140 @@
+<section class="home-page">
+  <app-hw-hero [targetCount]="liveCount()" />
+
+  <!-- Platform totals: GET /api/stats/public -->
+  <div data-testid="home-stats">
+    @let s = stats.state();
+    @switch (s.status) {
+    @case ('loading') {
+    <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+    }
+    @case ('error') {
+    <app-state-message variant="error" [title]="i18n.t('statsError')" [message]="i18n.t('checkConnection')"
+      [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="stats.retry()" />
+    }
+    @case ('ready') {
+    <app-hw-stats-band [targetCampaigns]="s.data.publicCampaigns" [targetBackers]="s.data.totalBackers"
+      [targetAvgFunded]="s.data.averageFundedPercent" [targetRaised]="s.data.totalRaised" />
+    }
+    }
+  </div>
+
+  <!-- Categories -->
+  <section data-testid="home-categories" class="my-4" aria-labelledby="home-categories-title">
+    <h2 id="home-categories-title" class="h4 fw-bold mb-3">{{ i18n.t('homeCategories') }}</h2>
+    @let cats = categories.state();
+    @switch (cats.status) {
+    @case ('loading') {
+    <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+    }
+    @case ('error') {
+    <app-state-message variant="error" [title]="i18n.t('categoriesErrorTitle')" [message]="i18n.t('checkConnection')"
+      [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="categories.retry()" />
+    }
+    @case ('ready') {
+    <div class="row g-3">
+      @for (cat of cats.data; track cat.id) {
+      <div class="col-6 col-sm-4 col-lg-3">
+        <a class="hw-cat-card card h-100 text-decoration-none rounded-4 p-3 d-flex flex-column align-items-center justify-content-center text-center"
+          routerLink="/campaigns" [queryParams]="{ categoryId: cat.id }">
+          <span class="hw-cat-art rounded-4 d-flex align-items-center justify-content-center mb-2">
+            <i class="bi bi-compass-fill fs-3" aria-hidden="true"></i>
+          </span>
+          <span class="fw-bold text-body">{{ cat.name }}</span>
+          <small class="text-muted mt-1">
+            {{ i18n.lang() === 'ar' ? 'تصفح الحملات' : 'Explore causes' }}
+          </small>
+        </a>
+      </div>
+      } @empty {
+      <app-state-message class="w-100" variant="empty" [title]="i18n.t('noCategories')"
+        [message]="i18n.t('checkBack')" />
+      }
+
+      @if (cats.data.length > 0) {
+      <div class="col-12 col-sm-8 col-lg-3" [class.col-lg-6]="cats.data.length % 4 === 2"
+        [class.col-lg-9]="cats.data.length % 4 === 1" [class.col-lg-12]="cats.data.length % 4 === 0">
+        <a class="hw-cat-card hw-cat-card--all card h-100 text-decoration-none rounded-4 p-3 d-flex flex-column align-items-center justify-content-center text-center"
+          routerLink="/campaigns">
+          <span class="hw-cat-art rounded-4 d-flex align-items-center justify-content-center mb-2">
+            <i class="bi bi-grid-fill fs-3" aria-hidden="true"></i>
+          </span>
+          <span class="fw-bold text-body">
+            {{ i18n.lang() === 'ar' ? 'جميع التصنيفات' : 'All Categories' }}
+          </span>
+          <small class="text-muted mt-1">
+            {{ i18n.lang() === 'ar' ? 'عرض كل الحملات' : 'Browse all campaigns' }}
+          </small>
+        </a>
+      </div>
+      }
+    </div>
+    }
+
+
+
+    }
+  </section>
+
+  <!-- Featured (top result) and the rest of the most-funded row -->
+  <div data-testid="home-most-funded">
+    @let top = mostFunded.state();
+    @switch (top.status) {
+    @case ('loading') {
+    <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+    }
+    @case ('error') {
+    <app-state-message variant="error" [title]="i18n.t('campaignsErrorTitle')" [message]="i18n.t('checkConnection')"
+      [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="mostFunded.retry()" />
+    }
+    @case ('ready') {
+    @if (top.data.items.length) {
+    <app-hw-featured-campaign [campaign]="top.data.items[0]" />
+    <section class="my-4" aria-labelledby="home-most-funded-title">
+      <h2 id="home-most-funded-title" class="h4 fw-bold mb-3">{{ i18n.t('mostFundedTitle') }}</h2>
+      <div class="row g-3 g-lg-4">
+        @for (c of top.data.items.slice(1); track c.id) {
+        <div class="col-12 col-sm-6 col-lg-4">
+          <app-campaign-card [campaign]="c" />
+        </div>
+        } @empty {
+        <app-state-message variant="empty" [title]="i18n.t('noMostFunded')" [message]="i18n.t('checkBack')" />
+        }
+      </div>
+    </section>
+    } @else {
+    <app-state-message variant="empty" [title]="i18n.t('noLive')" [message]="i18n.t('checkBack')" />
+    }
+    }
+    }
+  </div>
+
+  <!-- Ending soon -->
+  <section data-testid="home-ending-soon" class="my-4" aria-labelledby="home-ending-soon-title">
+    <h2 id="home-ending-soon-title" class="h4 fw-bold mb-3">{{ i18n.t('endingSoonTitle') }}</h2>
+    @let soon = endingSoon.state();
+    @switch (soon.status) {
+    @case ('loading') {
+    <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+    }
+    @case ('error') {
+    <app-state-message variant="error" [title]="i18n.t('campaignsErrorTitle')" [message]="i18n.t('checkConnection')"
+      [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="endingSoon.retry()" />
+    }
+    @case ('ready') {
+    <div class="row g-3 g-lg-4">
+      @for (c of soon.data.items; track c.id) {
+      <div class="col-12 col-sm-6 col-lg-4">
+        <app-campaign-card [campaign]="c" />
+      </div>
+      } @empty {
+      <app-state-message variant="empty" [title]="i18n.t('noEndingSoon')" [message]="i18n.t('checkBack')" />
+      }
+    </div>
+    }
+    }
+  </section>
+
+  <app-hw-how-it-works />
+  <app-hw-cta-banner />
+</section>

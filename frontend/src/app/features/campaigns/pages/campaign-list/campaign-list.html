@@ -1,7 +1,7 @@
 <!-- FE-15 · FR-11 Public Campaign List (Hopewell visual language)
      Parent PublicLayout already provides .container.py-4 — do not nest another container. -->
 <section class="cl-page">
-  <app-hw-hero [targetCount]="totalCount()" />
+  <app-hw-hero [targetCount]="totalCount()" scrollTargetId="cl-filters" />
   <app-hw-stats-band
     [targetCampaigns]="totalCount()"
     [targetBackers]="totalBackers()"

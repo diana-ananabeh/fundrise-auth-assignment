@@ -12,8 +12,10 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        pathMatch: 'full',
-        redirectTo: 'campaigns',
+        loadChildren: () =>
+          import('./features/home/home.routes').then(
+            (m) => m.HOME_ROUTES
+          ),
       },
       {
         path: 'campaigns',

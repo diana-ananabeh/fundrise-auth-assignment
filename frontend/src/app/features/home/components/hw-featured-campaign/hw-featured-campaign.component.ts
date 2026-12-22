@@ -2,6 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 import type { CampaignListItemResponse } from '../../../../core/models/campaign.models';
 import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
 
@@ -66,7 +67,7 @@ export class HwFeaturedCampaignComponent {
   protected readonly i18n = inject(LanguageService);
   readonly campaign = input<CampaignListItemResponse | null>(null);
 
-  readonly coverUrl = computed(() => this.campaign()?.coverImageUrl || null);
+  readonly coverUrl = computed(() => resolveApiAssetUrl(this.campaign()?.coverImageUrl));
 
   readonly daysLeftText = computed(() => {
     const end = this.campaign()?.endDate;

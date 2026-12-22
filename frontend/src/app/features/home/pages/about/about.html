@@ -1,0 +1,85 @@
+<section class="about-page">
+  <div class="hw-page-banner">
+    <nav class="hw-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">{{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ i18n.lang() === 'ar' ? 'من نحن' : 'About' }}</span>
+    </nav>
+    <h1 class="display-6 fw-bold mb-2">
+      {{ i18n.lang() === 'ar' ? 'عن FundRise' : 'About FundRise' }}
+    </h1>
+    <p class="lead mb-0 opacity-90">
+      {{
+        i18n.lang() === 'ar'
+          ? 'منصة تمويل جماعي شفافة تربط الداعمين مباشرةً بالحملات الموثوقة في التعليم والصحة والمجتمع والإغاثة.'
+          : 'A transparent crowdfunding platform connecting backers directly with verified campaigns across education, health, community, and relief.'
+      }}
+    </p>
+  </div>
+
+  <div class="row g-4 my-4">
+    <div class="col-md-6">
+      <div class="card h-100 border-0 shadow-sm rounded-4 bg-body">
+        <div class="card-body p-4">
+          <div class="about-icon mb-3">
+            <i class="bi bi-bullseye" aria-hidden="true"></i>
+          </div>
+          <h2 class="h4 fw-bold mb-2">
+            {{ i18n.lang() === 'ar' ? 'مهمتنا' : 'Our Purpose' }}
+          </h2>
+          <p class="text-body-secondary mb-0">
+            {{
+              i18n.lang() === 'ar'
+                ? 'نؤمن أن كل مساهمة، مهما كانت صغيرة، تستحق أن تصل بوضوح وأمان إلى القضية التي تدعمها. نوفر لأصحاب الحملات أدوات بسيطة لنشر التحديثات وللداعمين متابعة الأثر لحظة بلحظة.'
+                : 'We believe every contribution, no matter how small, deserves to reach its cause safely and transparently. We give campaign owners simple tools to share updates and backers a clear view of their impact.'
+            }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100 border-0 shadow-sm rounded-4 bg-body">
+        <div class="card-body p-4">
+          <div class="about-icon mb-3">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+          </div>
+          <h2 class="h4 fw-bold mb-2">
+            {{ i18n.lang() === 'ar' ? 'الشفافية والثقة' : 'Transparency & Trust' }}
+          </h2>
+          <p class="text-body-secondary mb-0">
+            {{
+              i18n.lang() === 'ar'
+                ? 'تتم مراجعة الحملات قبل نشرها، وتتم المدفوعات عبر PayPal مع سجلات واضحة وتحديثات مباشرة من أصحاب الحملات.'
+                : 'Campaigns are reviewed before going live, and pledges are processed through PayPal with clear tracking and direct updates from campaign owners.'
+            }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-hw-how-it-works />
+
+  <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary my-4">
+    <div class="card-body p-4 p-md-5 text-center">
+      <h2 class="h3 fw-bold mb-2">
+        {{ i18n.lang() === 'ar' ? 'جاهز لتصنع فرقاً؟' : 'Ready to make an impact?' }}
+      </h2>
+      <p class="text-body-secondary mb-4">
+        {{
+          i18n.lang() === 'ar'
+            ? 'تصفح الحملات النشطة اليوم أو أنشئ حسابك لتتابع القضايا التي تهمك.'
+            : 'Explore live campaigns today or create an account to follow the causes that matter to you.'
+        }}
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a routerLink="/campaigns" class="btn btn-success rounded-pill px-4 fw-semibold">
+          {{ i18n.t('exploreCampaigns') }}
+        </a>
+        <a routerLink="/register" class="btn btn-outline-success rounded-pill px-4 fw-semibold">
+          {{ i18n.t('register') }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

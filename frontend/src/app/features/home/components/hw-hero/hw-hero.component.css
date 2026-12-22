@@ -36,13 +36,12 @@
   font-size: 1.1rem;
   line-height: 1;
 }
-
 .hw-floating-badge {
-  animation: hwFloat 3s ease-in-out infinite;
+  animation: hwFloat 2.5s ease-in-out 2 !important;
+  animation-duration: 2.5s !important;
 }
 
 @keyframes hwFloat {
-
   0%,
   100% {
     transform: translateY(0);
@@ -52,3 +51,4 @@
     transform: translateY(-6px);
   }
 }
+
