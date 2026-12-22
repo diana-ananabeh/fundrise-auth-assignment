@@ -1,18 +1,31 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
-import type { CampaignListItemResponse } from '../../../../core/models/campaign.models';
+import { RouterLink } from '@angular/router';
+import { Observable, Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { CampaignCardComponent } from '../../../../shared/ui/campaign-card/campaign-card';
+import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { CampaignService } from '../../../campaigns/services/campaign.service';
+import { CategoryService } from '../../../campaigns/services/category.service';
+import { PublicStatsService } from '../../../campaigns/services/public-stats.service';
 import { HwCtaBannerComponent } from '../../components/hw-cta-banner/hw-cta-banner.component';
 import { HwFeaturedCampaignComponent } from '../../components/hw-featured-campaign/hw-featured-campaign.component';
 import { HwHeroComponent } from '../../components/hw-hero/hw-hero.component';
 import { HwHowItWorksComponent } from '../../components/hw-how-it-works/hw-how-it-works.component';
 import { HwStatsBandComponent } from '../../components/hw-stats-band/hw-stats-band.component';
 
+type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
+
+/** Rows of three, plus one campaign promoted to "featured". */
+const ROW_SIZE = 3;
+
 @Component({
   selector: 'app-home-page',
   standalone: true,
   imports: [
+    RouterLink,
+    CampaignCardComponent,
+    StateMessageComponent,
     HwHeroComponent,
     HwStatsBandComponent,
     HwFeaturedCampaignComponent,
@@ -24,43 +37,51 @@ import { HwStatsBandComponent } from '../../components/hw-stats-band/hw-stats-ba
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
+  protected readonly i18n = inject(LanguageService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly campaigns = inject(CampaignService);
+  private readonly categoriesApi = inject(CategoryService);
+  private readonly statsApi = inject(PublicStatsService);
 
-  readonly liveCampaigns = signal<CampaignListItemResponse[]>([]);
-  readonly totalCount = signal(0);
-
-  readonly featuredCampaign = computed(() => {
-    const items = this.liveCampaigns();
-    if (!items.length) return null;
-    return items[0];
-  });
-
-  readonly totalBackers = computed(() =>
-    this.liveCampaigns().reduce((sum, c) => sum + (c.backersCount || 0), 0)
+  /** Each section loads, fails and retries on its own. */
+  protected readonly stats = this.section(() => this.statsApi.getPublicStats());
+  protected readonly categories = this.section(() => this.categoriesApi.getAll());
+  protected readonly mostFunded = this.section(() =>
+    this.campaigns.list({ status: 'Live', sort: 'MostFunded', page: 1, pageSize: ROW_SIZE + 1 }),
+  );
+  protected readonly endingSoon = this.section(() =>
+    this.campaigns.list({
+      status: 'Live',
+      endingSoon: true,
+      sort: 'EndingSoon',
+      page: 1,
+      pageSize: ROW_SIZE,
+    }),
   );
 
-  readonly totalRaised = computed(() =>
-    this.liveCampaigns().reduce((sum, c) => sum + (c.raisedAmount || 0), 0)
-  );
-
-  readonly avgFunded = computed(() => {
-    const items = this.liveCampaigns();
-    if (!items.length) return 0;
-    const total = items.reduce((sum, c) => sum + (c.percentFunded || 0), 0);
-    return Math.round(total / items.length);
+  protected readonly liveCount = computed(() => {
+    const s = this.stats.state();
+    return s.status === 'ready' ? s.data.liveCampaigns : null;
   });
 
-  constructor() {
-    this.campaigns
-      .list({ status: 'Live', sort: 'MostFunded', page: 1, pageSize: 12 })
+  private section<T>(request: () => Observable<T>) {
+    const reload$ = new Subject<void>();
+    const state = signal<Load<T>>({ status: 'loading' });
+
+    reload$
       .pipe(
-        catchError(() => of(null)),
-        takeUntilDestroyed()
+        startWith(undefined),
+        switchMap(() => {
+          state.set({ status: 'loading' });
+          return request().pipe(
+            map((data): Load<T> => ({ status: 'ready', data })),
+            catchError(() => of<Load<T>>({ status: 'error' })),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((res) => {
-        if (!res) return;
-        this.liveCampaigns.set(res.items);
-        this.totalCount.set(res.totalCount);
-      });
+      .subscribe((next) => state.set(next));
+
+    return { state: state.asReadonly(), retry: () => reload$.next() };
   }
 }
