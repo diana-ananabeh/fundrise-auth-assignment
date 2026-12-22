@@ -1,17 +1,20 @@
-/* Shared public page banner & breadcrumb styles (POLISH-11) */
-.hw-page-banner {
-  background: linear-gradient(135deg, #065f46 0%, var(--clr-primary-ink, #047857) 100%);
+/* Shared public page banner & breadcrumb styles (POLISH-11).
+   Scoped to .hw-public so nothing leaks into .concept-dashboard.
+   The gradient is fixed in both themes so white text stays readable. */
+.hw-public .hw-page-banner {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%);
   color: #ffffff;
   padding: 36px 24px;
   border-radius: 1rem;
 }
 
-.hw-banner-title {
+.hw-public .hw-banner-title {
   font-weight: 700;
   margin-bottom: 6px;
 }
 
-.hw-breadcrumb {
+.hw-public .hw-breadcrumb {
+  --bs-breadcrumb-divider-color: #a7f3d0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -20,17 +23,34 @@
   margin-bottom: 0.75rem;
 }
 
-.hw-breadcrumb a {
-  color: #34d399;
-  text-decoration: none;
-}
-
-.hw-breadcrumb a:hover {
-  color: #6ee7b7;
+.hw-public .hw-breadcrumb a {
+  color: #d1fae5;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.hw-breadcrumb .breadcrumb-item.active,
-.hw-breadcrumb [aria-current='page'] {
-  color: #cbd5e1;
+.hw-public .hw-breadcrumb a:hover {
+  color: #ffffff;
+}
+
+.hw-public .hw-breadcrumb a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.hw-public .hw-breadcrumb .breadcrumb-item.active,
+.hw-public .hw-breadcrumb [aria-current='page'] {
+  color: #ffffff;
+}
+
+/* Bootstrap's LTR build floats the separator left; mirror it for Arabic. */
+[dir='rtl'] .hw-public .hw-breadcrumb .breadcrumb-item + .breadcrumb-item {
+  padding-left: 0;
+  padding-right: var(--bs-breadcrumb-item-padding-x, 0.5rem);
+}
+
+[dir='rtl'] .hw-public .hw-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+  float: right;
+  padding-right: 0;
+  padding-left: var(--bs-breadcrumb-item-padding-x, 0.5rem);
 }
