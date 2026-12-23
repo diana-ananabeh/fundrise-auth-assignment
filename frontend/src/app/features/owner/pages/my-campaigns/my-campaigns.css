@@ -43,6 +43,11 @@
   font-style: italic;
 }
 
+.concept-dashboard .mc-funding {
+  min-width: 14rem;
+  max-width: 18rem;
+}
+
 .concept-dashboard .mc-row--busy {
   opacity: 0.75;
 }
