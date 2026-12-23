@@ -92,7 +92,7 @@
             <tr>
               <th scope="col">Campaign</th>
               <th scope="col">Status</th>
-              <th scope="col">Goal</th>
+              <th scope="col">Funding</th>
               <th scope="col">Dates</th>
               <th scope="col" class="text-end">Actions</th>
             </tr>
@@ -107,6 +107,9 @@
               >
                 <td>
                   <a [routerLink]="['/campaigns', c.id]" class="mc-title" data-testid="campaign-title">{{ c.title }}</a>
+                  <div class="small text-muted" data-testid="category">
+                    <i class="bi bi-tag me-1" aria-hidden="true"></i>{{ c.categoryName || 'Uncategorized' }}
+                  </div>
                   @if (c.summary) {
                     <p class="mc-summary">{{ c.summary }}</p>
                   }
@@ -139,7 +142,48 @@
                   }
                 </td>
 
-                <td class="fw-medium">{{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}</td>
+                <td class="mc-funding" data-testid="funding">
+                  @switch (fundingStage(c)) {
+                    @case ('open') {
+                      <div>
+                        <span class="fw-semibold">{{ c.raisedAmount | currency: 'USD' : 'symbol' : '1.0-2' }}</span>
+                        raised of {{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}
+                      </div>
+                      @if (c.goal > 0) {
+                        <app-progress-bar [percent]="c.percentFunded" />
+                      } @else {
+                        <div class="small text-muted">No funding goal set</div>
+                      }
+                      <div class="small text-muted">{{ c.backersCount }} {{ c.backersCount === 1 ? 'backer' : 'backers' }}</div>
+                    }
+                    @case ('closed') {
+                      <div>
+                        <span class="fw-semibold">{{ c.raisedAmount | currency: 'USD' : 'symbol' : '1.0-2' }}</span>
+                        pledged of {{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}
+                      </div>
+                      <div class="small text-muted">
+                        @if (c.goal > 0) {
+                          Reached {{ c.percentFunded }}% ·
+                        }
+                        {{ c.backersCount }} {{ c.backersCount === 1 ? 'backer' : 'backers' }} pledged
+                      </div>
+                      <div class="small text-muted" data-testid="funding-note">
+                        {{ c.status === 'Failed' ? 'Goal not reached.' : 'Campaign cancelled.' }}
+                        Historical total, not funds held: pledges are subject to refund.
+                      </div>
+                    }
+                    @case ('unpublished') {
+                      <div>Goal {{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}</div>
+                      <div class="small text-muted" data-testid="funding-note">
+                        @switch (c.status) {
+                          @case ('Draft') { Not submitted. Not open for pledges. }
+                          @case ('PendingReview') { Awaiting review. Not open for pledges. }
+                          @case ('Rejected') { Not approved. Not open for pledges. }
+                        }
+                      </div>
+                    }
+                  }
+                </td>
 
                 <td class="small text-muted">
                   <div>Created {{ c.createdAt | date: 'mediumDate' }}</div>

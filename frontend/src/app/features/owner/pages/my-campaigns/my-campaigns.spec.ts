@@ -1021,4 +1021,53 @@ describe('MyCampaignsPage', () => {
       expect(component.confirm()).toEqual({ id: 1, action: 'submit' });
     });
   });
+
+  describe('funding performance', () => {
+    const cell = (root: HTMLElement, id: number) =>
+      root.querySelector<HTMLElement>(`[data-campaign-id="${id}"] [data-testid="funding"]`)!;
+    const text = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ').trim();
+
+    it.each([
+      [3750, 75, '75%', '75%'],
+      [6000, 120, '120%', '100%'],
+    ])('shows %s raised of 5000 as %s percent', async (raised, percent, label, width) => {
+      await setup(of(paged([{ ...campaign(1, 'Live'), goal: 5000, raisedAmount: raised, percentFunded: percent, backersCount: 8 }])));
+      settle();
+      const funding = cell(root(), 1);
+
+      expect(text(funding)).toContain('raised of $5,000');
+      expect(text(funding)).toContain(label);
+      expect(text(funding)).toContain('8 backers');
+      expect(funding.querySelector<HTMLElement>('.progress-bar')!.style.width).toBe(width);
+    });
+
+    it('hides the bar for a zero goal and names a missing category', async () => {
+      await setup(of(paged([{ ...campaign(1, 'Live'), goal: 0, categoryName: null }])));
+      settle();
+
+      expect(cell(root(), 1).querySelector('app-progress-bar')).toBeNull();
+      expect(text(cell(root(), 1))).toContain('No funding goal set');
+      expect(text(root().querySelector<HTMLElement>('[data-testid="category"]')!)).toBe('Uncategorized');
+    });
+
+    it.each(['Draft', 'PendingReview', 'Rejected'] as const)('shows no performance for %s', async (status) => {
+      await setup(of(paged([campaign(1, status)])));
+      settle();
+
+      expect(text(cell(root(), 1))).toContain('Not open for pledges');
+      expect(text(cell(root(), 1))).not.toMatch(/raised|backer|%/);
+      expect(cell(root(), 1).querySelector('app-progress-bar')).toBeNull();
+    });
+
+    it.each(['Failed', 'Cancelled'] as const)('labels %s totals as historical', async (status) => {
+      await setup(of(paged([{ ...campaign(1, status), raisedAmount: 400, percentFunded: 40 }])));
+      settle();
+
+      expect(text(cell(root(), 1))).toContain('pledged of');
+      expect(text(cell(root(), 1))).toContain('not funds held');
+      expect(text(cell(root(), 1))).not.toContain('raised');
+      expect(cell(root(), 1).querySelector('app-progress-bar')).toBeNull();
+    });
+  });
 });
+
