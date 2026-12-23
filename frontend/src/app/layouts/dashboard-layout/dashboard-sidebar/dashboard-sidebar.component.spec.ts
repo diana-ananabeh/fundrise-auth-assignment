@@ -1,7 +1,8 @@
+
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import type { Role } from '../../../core/models/role';
@@ -77,7 +78,9 @@ describe('DashboardSidebarComponent', () => {
 
     await fixture.whenStable();
 
-    const link = fixture.nativeElement.querySelector('#submenu-dashboard a');
+    const link = fixture.nativeElement.querySelector(
+      '#submenu-dashboard a',
+    );
 
     expect(link.getAttribute('href')).toBe('/admin/dashboard');
   });
@@ -87,7 +90,9 @@ describe('DashboardSidebarComponent', () => {
 
     await fixture.whenStable();
 
-    const link = fixture.nativeElement.querySelector('#submenu-dashboard a');
+    const link = fixture.nativeElement.querySelector(
+      '#submenu-dashboard a',
+    );
 
     expect(link.getAttribute('href')).toBe('/owner/dashboard');
   });
@@ -128,22 +133,30 @@ describe('DashboardSidebarComponent', () => {
     expect(text).not.toContain('Manage Users');
   });
 
-  it('should keep unfinished features disabled', async () => {
+  it('should render enabled navigation for admins and owners', async () => {
+    for (const currentRole of ['Admin', 'CampaignOwner'] as const) {
+      role.set(currentRole);
+
+      await fixture.whenStable();
+
+      const disabledLinks = fixture.nativeElement.querySelectorAll(
+        '[aria-disabled="true"]',
+      );
+
+      expect(disabledLinks.length).toBe(0);
+    }
+
     role.set('Admin');
 
     await fixture.whenStable();
 
-    const disabledLinks = fixture.nativeElement.querySelectorAll('[aria-disabled="true"]');
+    const manageUsersLink = fixture.nativeElement.querySelector(
+      'a[href="/admin/users"]',
+    );
 
-    expect(disabledLinks.length).toBe(0);
-    const manageUsersLink = fixture.nativeElement.querySelector('a[href="/admin/users"]');
     expect(manageUsersLink).not.toBeNull();
     expect(manageUsersLink.textContent).toContain('Manage Users');
     expect(manageUsersLink.hasAttribute('aria-disabled')).toBe(false);
-
-    for (const link of disabledLinks) {
-      expect(link.hasAttribute('href')).toBe(false);
-    }
   });
 
   it('should apply the active class when the sidebar opens', async () => {
@@ -151,7 +164,9 @@ describe('DashboardSidebarComponent', () => {
 
     await fixture.whenStable();
 
-    const sidebar = fixture.nativeElement.querySelector('#dashboard-sidebar');
+    const sidebar = fixture.nativeElement.querySelector(
+      '#dashboard-sidebar',
+    );
 
     expect(sidebar.classList.contains('active')).toBe(true);
   });
@@ -161,7 +176,9 @@ describe('DashboardSidebarComponent', () => {
 
     await fixture.whenStable();
 
-    const button = fixture.nativeElement.querySelector('[aria-controls="submenu-dashboard"]');
+    const button = fixture.nativeElement.querySelector(
+      '[aria-controls="submenu-dashboard"]',
+    );
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
 
@@ -172,37 +189,49 @@ describe('DashboardSidebarComponent', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('should emit sidebarClose when a navigation link is clicked', async () => {
+  it('should navigate to the public home page and close the sidebar', async () => {
+    const router = TestBed.inject(Router);
+
+    router.resetConfig([
+      {
+        path: '',
+        pathMatch: 'full',
+        children: [],
+      },
+      {
+        path: 'owner/dashboard',
+        children: [],
+      },
+    ]);
+
+    await router.navigateByUrl('/owner/dashboard');
+
+    await fixture.whenStable();
+
     let closed = false;
 
     component.sidebarClose.subscribe(() => {
       closed = true;
     });
 
-    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a[href="/campaigns"]');
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('a[href="/"]');
 
-    link.addEventListener('click', (event) => event.preventDefault(), { once: true });
-
-    // Register a valid destination to avoid a routing error.
-    const router = TestBed.inject((await import('@angular/router')).Router);
-
-    router.resetConfig([
-      {
-        path: 'campaigns',
-        children: [],
-      },
-    ]);
+    expect(link).not.toBeNull();
+    expect(link.textContent).toContain('Public site');
 
     link.click();
 
     await fixture.whenStable();
 
+    expect(router.url).toBe('/');
     expect(closed).toBe(true);
   });
-  it('should render and activate the Live Campaigns link and close the sidebar', async () => {
+
+  it('should render and activate the Campaigns link and close the sidebar', async () => {
     role.set('Admin');
 
-    const router = TestBed.inject((await import('@angular/router')).Router);
+    const router = TestBed.inject(Router);
 
     router.resetConfig([
       {
@@ -218,13 +247,15 @@ describe('DashboardSidebarComponent', () => {
 
     await fixture.whenStable();
 
-    const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
-      'a[href="/admin/campaigns"]',
-    );
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector(
+        'a[href="/admin/campaigns"]',
+      );
 
     expect(link).not.toBeNull();
     expect(link.getAttribute('href')).toBe('/admin/campaigns');
-    expect(link.textContent).toContain('Live Campaigns');
+    expect(link.textContent).toContain('Campaigns');
+    expect(link.textContent?.trim()).toBe('Campaigns');
 
     let closed = false;
 
@@ -240,13 +271,18 @@ describe('DashboardSidebarComponent', () => {
     expect(link.classList.contains('active')).toBe(true);
     expect(closed).toBe(true);
   });
-  it('should hide the Live Campaigns link from non-admin users', async () => {
+
+  it('should hide the Campaigns link from non-admin users', async () => {
     for (const currentRole of ['Backer', 'CampaignOwner', null] as const) {
       role.set(currentRole);
 
       await fixture.whenStable();
 
-      expect(fixture.nativeElement.querySelector('a[href="/admin/campaigns"]')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(
+          'a[href="/admin/campaigns"]',
+        ),
+      ).toBeNull();
     }
   });
 
@@ -255,7 +291,9 @@ describe('DashboardSidebarComponent', () => {
 
     await fixture.whenStable();
 
-    const link = fixture.nativeElement.querySelector('a[href="/owner/campaigns"]');
+    const link = fixture.nativeElement.querySelector(
+      'a[href="/owner/campaigns"]',
+    );
 
     expect(link).not.toBeNull();
     expect(link.textContent).toContain('My Campaigns');
@@ -268,16 +306,102 @@ describe('DashboardSidebarComponent', () => {
 
       await fixture.whenStable();
 
-      expect(fixture.nativeElement.querySelector('a[href="/owner/campaigns"]')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(
+          'a[href="/owner/campaigns"]',
+        ),
+      ).toBeNull();
     }
+  });
+
+  it('should display an enabled Create Campaign link for owners', async () => {
+    role.set('CampaignOwner');
+
+    await fixture.whenStable();
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector(
+        'a[href="/owner/campaigns/new"]',
+      );
+
+    expect(link).not.toBeNull();
+    expect(link.textContent).toContain('Create Campaign');
+    expect(link.hasAttribute('aria-disabled')).toBe(false);
+    expect(link.classList.contains('disabled')).toBe(false);
+  });
+
+  it('should hide Create Campaign from admins, backers and guests', async () => {
+    for (const currentRole of ['Admin', 'Backer', null] as const) {
+      role.set(currentRole);
+
+      await fixture.whenStable();
+
+      expect(
+        fixture.nativeElement.querySelector(
+          'a[href="/owner/campaigns/new"]',
+        ),
+      ).toBeNull();
+    }
+  });
+
+  it('should navigate to Create Campaign and close the sidebar', async () => {
+    role.set('CampaignOwner');
+
+    const router = TestBed.inject(Router);
+
+    router.resetConfig([
+      {
+        path: 'owner',
+        children: [
+          {
+            path: 'campaigns/new',
+            children: [],
+          },
+        ],
+      },
+    ]);
+
+    await fixture.whenStable();
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector(
+        'a[href="/owner/campaigns/new"]',
+      );
+
+    expect(link).not.toBeNull();
+
+    let closed = false;
+
+    component.sidebarClose.subscribe(() => {
+      closed = true;
+    });
+
+    link.click();
+
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/owner/campaigns/new');
+    expect(link.classList.contains('active')).toBe(true);
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(closed).toBe(true);
+
+    const myCampaignsLink: HTMLAnchorElement =
+      fixture.nativeElement.querySelector(
+        'a[href="/owner/campaigns"]',
+      );
+
+    expect(myCampaignsLink.classList.contains('active')).toBe(false);
   });
 
   it('should display an enabled Reports link for admins and owners', async () => {
     for (const currentRole of ['Admin', 'CampaignOwner'] as const) {
       role.set(currentRole);
+
       await fixture.whenStable();
 
-      const link = fixture.nativeElement.querySelector('a[href="/reports"]');
+      const link = fixture.nativeElement.querySelector(
+        'a[href="/reports"]',
+      );
 
       expect(link).not.toBeNull();
       expect(link.textContent).toContain('Reports');
@@ -288,6 +412,7 @@ describe('DashboardSidebarComponent', () => {
   it('should hide the Reports link from backers and guests', async () => {
     for (const currentRole of ['Backer', null] as const) {
       role.set(currentRole);
+
       await fixture.whenStable();
 
       expect(
@@ -298,6 +423,7 @@ describe('DashboardSidebarComponent', () => {
 
   it('should display the Audit Log link for admins', async () => {
     role.set('Admin');
+
     await fixture.whenStable();
 
     const link = fixture.nativeElement.querySelector(
@@ -312,10 +438,13 @@ describe('DashboardSidebarComponent', () => {
   it('should hide the Audit Log link from non-admin users', async () => {
     for (const currentRole of ['Backer', 'CampaignOwner', null] as const) {
       role.set(currentRole);
+
       await fixture.whenStable();
 
       expect(
-        fixture.nativeElement.querySelector('a[href="/admin/audit-logs"]'),
+        fixture.nativeElement.querySelector(
+          'a[href="/admin/audit-logs"]',
+        ),
       ).toBeNull();
     }
   });

@@ -1,3 +1,4 @@
+
 <div id="dashboard-sidebar" class="nav-left-sidebar sidebar-dark" [class.active]="sidebarOpen()">
   <div class="menu-list">
     <nav class="navbar navbar-expand navbar-light" aria-label="Sidebar">
@@ -84,7 +85,7 @@
               (click)="closeSidebar()"
             >
               <i class="bi bi-flag" aria-hidden="true"></i>
-              Live Campaigns
+              Campaigns
             </a>
           </li>
 
@@ -146,10 +147,17 @@
           </li>
 
           <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
+            <a
+              class="nav-link"
+              routerLink="/owner/campaigns/new"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
               <i class="bi bi-plus-circle" aria-hidden="true"></i>
               Create Campaign
-            </span>
+            </a>
           </li>
         }
 
@@ -170,7 +178,7 @@
         }
 
         <li class="nav-item">
-          <a class="nav-link" routerLink="/campaigns" (click)="closeSidebar()">
+          <a class="nav-link" routerLink="/" (click)="closeSidebar()">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
             Public site
           </a>
