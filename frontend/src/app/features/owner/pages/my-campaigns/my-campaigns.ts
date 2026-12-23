@@ -18,6 +18,7 @@ import type { CampaignStatus } from '../../../../core/models/campaign-status';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
+import { ProgressBarComponent } from '../../../../shared/ui/progress-bar/progress-bar';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge';
 import { CampaignService } from '../../../campaigns/services/campaign.service';
@@ -34,6 +35,22 @@ const RESYNC_STATUS_CODES: readonly number[] = [400, 403, 404, 409];
 
 /** Which review action a status offers (backend: EnsureCanSubmit / EnsureCanResubmit). */
 export type ReviewAction = 'submit' | 'resubmit';
+
+/**
+ * How a status presents money. The API's raisedAmount and backersCount are not
+ * reduced by refunds, so for a 'closed' campaign they are history, not funds held.
+ */
+export type FundingStage = 'open' | 'closed' | 'unpublished';
+
+const FUNDING_STAGES: Readonly<Record<CampaignStatus, FundingStage>> = {
+  Draft: 'unpublished',
+  PendingReview: 'unpublished',
+  Rejected: 'unpublished',
+  Live: 'open',
+  Successful: 'open',
+  Failed: 'closed',
+  Cancelled: 'closed',
+};
 
 /** State of the campaigns table. */
 export type TableState = 'loading' | 'ready' | 'empty' | 'error';
@@ -84,6 +101,7 @@ function reviewActionFor(status: CampaignStatus): ReviewAction | null {
     RouterLink,
     ConfirmDialogComponent,
     PaginationComponent,
+    ProgressBarComponent,
     StateMessageComponent,
     StatusBadgeComponent,
   ],
@@ -324,6 +342,10 @@ export class MyCampaignsPage implements OnInit {
 
     this.setTier(campaign.id, 'loading');
     this.runTierChecks([campaign.id], this.tierGeneration);
+  }
+
+  fundingStage(campaign: CampaignResponse): FundingStage {
+    return FUNDING_STAGES[campaign.status];
   }
 
   /** Reward-tier state of a Draft / Rejected row; undefined for other statuses. */
