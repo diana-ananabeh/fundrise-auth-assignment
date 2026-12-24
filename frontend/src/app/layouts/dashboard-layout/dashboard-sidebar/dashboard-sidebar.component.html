@@ -1,4 +1,10 @@
-<div id="dashboard-sidebar" class="nav-left-sidebar sidebar-dark" [class.active]="sidebarOpen()">
+
+<div
+  id="dashboard-sidebar"
+  class="nav-left-sidebar sidebar-dark"
+  [class.active]="sidebarOpen()"
+  (keydown.escape)="onSidebarEscape()"
+>
   <div class="menu-list">
     <nav class="navbar navbar-expand navbar-light" aria-label="Sidebar">
       <ul class="navbar-nav flex-column w-100">
@@ -31,13 +37,18 @@
               ></i>
             </button>
 
-            <div id="submenu-dashboard" class="collapse" [class.show]="dashboardMenuOpen()">
+            <div
+              id="submenu-dashboard"
+              class="collapse"
+              [class.show]="dashboardMenuOpen()"
+            >
               <ul class="nav flex-column">
                 <li class="nav-item">
                   <a
                     class="nav-link"
                     [routerLink]="dashboardLink()"
                     routerLinkActive="active"
+                    [routerLinkActiveOptions]="exactLinkOptions"
                     ariaCurrentWhenActive="page"
                     (click)="closeSidebar()"
                   >
@@ -55,6 +66,8 @@
               class="nav-link"
               routerLink="/admin/users"
               routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
               (click)="closeSidebar()"
             >
               <i class="bi bi-people" aria-hidden="true"></i>
@@ -66,7 +79,8 @@
             <a
               class="nav-link"
               routerLink="/admin/review"
-              routerLinkActive="active"
+              [class.active]="campaignReviewCurrent() !== null"
+              [attr.aria-current]="campaignReviewCurrent()"
               (click)="closeSidebar()"
             >
               <i class="bi bi-clipboard-check" aria-hidden="true"></i>
@@ -79,12 +93,12 @@
               class="nav-link"
               routerLink="/admin/campaigns"
               routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="exactLinkOptions"
               ariaCurrentWhenActive="page"
               (click)="closeSidebar()"
             >
               <i class="bi bi-flag" aria-hidden="true"></i>
-              Live Campaigns
+              Campaigns
             </a>
           </li>
 
@@ -93,7 +107,7 @@
               class="nav-link"
               routerLink="/admin/jobs"
               routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="exactLinkOptions"
               ariaCurrentWhenActive="page"
               (click)="closeSidebar()"
             >
@@ -107,7 +121,7 @@
               class="nav-link"
               routerLink="/admin/categories"
               routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="exactLinkOptions"
               ariaCurrentWhenActive="page"
               (click)="closeSidebar()"
             >
@@ -121,7 +135,7 @@
               class="nav-link"
               routerLink="/admin/audit-logs"
               routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="exactLinkOptions"
               ariaCurrentWhenActive="page"
               (click)="closeSidebar()"
             >
@@ -136,8 +150,8 @@
             <a
               class="nav-link"
               routerLink="/owner/campaigns"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [class.active]="myCampaignsCurrent() !== null"
+              [attr.aria-current]="myCampaignsCurrent()"
               (click)="closeSidebar()"
             >
               <i class="bi bi-folder" aria-hidden="true"></i>
@@ -146,10 +160,17 @@
           </li>
 
           <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
+            <a
+              class="nav-link"
+              routerLink="/owner/campaigns/new"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
               <i class="bi bi-plus-circle" aria-hidden="true"></i>
               Create Campaign
-            </span>
+            </a>
           </li>
         }
 
@@ -159,7 +180,7 @@
               class="nav-link"
               routerLink="/reports"
               routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="exactLinkOptions"
               ariaCurrentWhenActive="page"
               (click)="closeSidebar()"
             >
@@ -170,7 +191,11 @@
         }
 
         <li class="nav-item">
-          <a class="nav-link" routerLink="/campaigns" (click)="closeSidebar()">
+          <a
+            class="nav-link"
+            routerLink="/"
+            (click)="closeSidebar()"
+          >
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
             Public site
           </a>

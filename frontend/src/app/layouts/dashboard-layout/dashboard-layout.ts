@@ -1,4 +1,3 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,20 +7,12 @@ import {
   ViewEncapsulation,
   signal,
 } from '@angular/core';
-
-import {
-  ActivatedRouteSnapshot,
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterOutlet,
-} from '@angular/router';
-
 import { toSignal } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
+import { NavigationEnd, PRIMARY_OUTLET, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 
-import { ThemeService } from '../../core/theme/theme.service';
 import { AuthService } from '../../core/auth/auth.service';
+import type { DashboardRouteData } from './dashboard-route-data';
 
 import { DashboardHeaderComponent } from './dashboard-header/dashboard-header.component';
 import { DashboardSidebarComponent } from './dashboard-sidebar/dashboard-sidebar.component';
@@ -46,26 +37,27 @@ export class DashboardLayout {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  // Restore and synchronize the saved application theme.
-
-  protected readonly theme = inject(ThemeService).theme;
-
-  // Track route navigation.
-
-  private readonly navigation = toSignal(
-    this.router.events.pipe(
-      filter(
-        (event): event is NavigationEnd =>
-          event instanceof NavigationEnd,
-      ),
-    ),
-  );
-
   protected readonly sidebarOpen = signal(false);
 
-  // Default dashboard title based on the current role.
+  /**
+   * Reads the active route metadata initially and
+   * after every successful navigation.
+   */
+  private readonly activeRouteData = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.readDashboardRouteData()),
+    ),
+    {
+      initialValue: this.readDashboardRouteData(),
+    },
+  );
 
-  protected readonly dashboardTitle = computed(() => {
+  /**
+   * Role-based fallback when route metadata
+   * is not available.
+   */
+  private readonly defaultDashboardTitle = computed(() => {
     switch (this.auth.role()) {
       case 'Admin':
         return 'Admin Dashboard';
@@ -78,8 +70,31 @@ export class DashboardLayout {
     }
   });
 
-  // Dashboard navigation link based on the current role.
+  /**
+   * Page-specific title from the current route.
+   */
+  protected readonly dashboardTitle = computed(
+    () => this.activeRouteData()?.dashboardTitle ?? this.defaultDashboardTitle(),
+  );
 
+  /**
+   * Current breadcrumb label from route metadata.
+   */
+  protected readonly dashboardBreadcrumb = computed(
+    () => this.activeRouteData()?.dashboardBreadcrumb ?? 'Overview',
+  );
+
+  /**
+   * Prevents duplicate Dashboard / Dashboard
+   * breadcrumbs on the main dashboard page.
+   */
+  protected readonly isDashboardHome = computed(
+    () => this.activeRouteData()?.dashboardHome === true,
+  );
+
+  /**
+   * Dashboard destination based on the current role.
+   */
   protected readonly dashboardLink = computed(() => {
     switch (this.auth.role()) {
       case 'Admin':
@@ -93,37 +108,39 @@ export class DashboardLayout {
     }
   });
 
-  // Dynamic heading, description and breadcrumb.
+  /**
+   * Traverses the active primary route tree and uses
+   * metadata from the deepest matching route.
+   */
+  private readDashboardRouteData(): DashboardRouteData | null {
+    let route = this.router.routerState.snapshot.root;
+    let metadata: DashboardRouteData | null = null;
 
-  protected readonly pageInfo = computed(() => {
-    this.navigation();
-
-    let route: ActivatedRouteSnapshot | null =
-      this.router.routerState.snapshot.root;
-
-    let heading = this.dashboardTitle();
-
-    let description =
-      'Welcome to the FundRise management dashboard.';
-
-    let breadcrumb = 'Overview';
-
-    while (route) {
+    while (true) {
       const data = route.data;
 
-      heading = data['heading'] ?? heading;
-      description = data['description'] ?? description;
-      breadcrumb = data['breadcrumb'] ?? breadcrumb;
+      const title = data['dashboardTitle'];
+      const breadcrumb = data['dashboardBreadcrumb'];
 
-      route = route.firstChild;
+      if (typeof title === 'string' && typeof breadcrumb === 'string') {
+        metadata = {
+          dashboardTitle: title,
+          dashboardBreadcrumb: breadcrumb,
+          dashboardHome: data['dashboardHome'] === true,
+        };
+      }
+
+      const nextRoute = route.children.find((child) => child.outlet === PRIMARY_OUTLET);
+
+      if (!nextRoute) {
+        break;
+      }
+
+      route = nextRoute;
     }
 
-    return {
-      heading,
-      description,
-      breadcrumb,
-    };
-  });
+    return metadata;
+  }
 
   protected toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);

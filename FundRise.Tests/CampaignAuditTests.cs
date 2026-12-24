@@ -56,6 +56,14 @@ public class CampaignAuditTests
 
     private static async Task SeedCampaignAsync(AppDbContext db, CampaignStatus status)
     {
+        // Seed the related category required by CampaignRepository.GetByIdAsync.
+        // The repository includes Category when building CampaignResponse.
+        db.Categories.Add(new Category
+        {
+            Id = 1,
+            Name = "Education"
+        });
+
         db.Campaigns.Add(new Campaign
         {
             Id = CampaignId,
@@ -109,7 +117,6 @@ public class CampaignAuditTests
         db.ChangeTracker.Clear();
 
         var log = await db.AuditLogs.SingleAsync();
-
         Assert.NotEqual(OwnerId, log.UserId);
         Assert.Equal(AdminId, log.UserId);
     }
@@ -183,7 +190,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await Assert.ThrowsAsync<BadRequestException>(
-            () => service.RejectAsync(CampaignId, new RejectCampaignRequest("Not good enough")));
+            () => service.RejectAsync(
+                CampaignId,
+                new RejectCampaignRequest("Not good enough")));
 
         Assert.Empty(await db.AuditLogs.ToListAsync());
     }
@@ -199,7 +208,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await Assert.ThrowsAsync<ValidationException>(
-            () => service.RejectAsync(CampaignId, new RejectCampaignRequest(reason!)));
+            () => service.RejectAsync(
+                CampaignId,
+                new RejectCampaignRequest(reason!)));
 
         Assert.Empty(await db.AuditLogs.ToListAsync());
     }
@@ -211,7 +222,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await Assert.ThrowsAsync<NotFoundException>(
-            () => service.RejectAsync(999, new RejectCampaignRequest("Not good enough")));
+            () => service.RejectAsync(
+                999,
+                new RejectCampaignRequest("Not good enough")));
 
         Assert.Empty(await db.AuditLogs.ToListAsync());
     }
@@ -254,7 +267,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await Assert.ThrowsAsync<BadRequestException>(
-            () => service.CancelAsync(CampaignId, new CancelCampaignRequest("Fraud report")));
+            () => service.CancelAsync(
+                CampaignId,
+                new CancelCampaignRequest("Fraud report")));
 
         Assert.Empty(await db.AuditLogs.ToListAsync());
     }
@@ -270,7 +285,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await Assert.ThrowsAsync<ValidationException>(
-            () => service.CancelAsync(CampaignId, new CancelCampaignRequest(reason!)));
+            () => service.CancelAsync(
+                CampaignId,
+                new CancelCampaignRequest(reason!)));
 
         Assert.Empty(await db.AuditLogs.ToListAsync());
     }
@@ -282,7 +299,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await Assert.ThrowsAsync<NotFoundException>(
-            () => service.CancelAsync(999, new CancelCampaignRequest("Fraud report")));
+            () => service.CancelAsync(
+                999,
+                new CancelCampaignRequest("Fraud report")));
 
         Assert.Empty(await db.AuditLogs.ToListAsync());
     }
@@ -311,7 +330,9 @@ public class CampaignAuditTests
             NullLogger<CampaignService>.Instance);
 
         await Assert.ThrowsAsync<ExternalServiceException>(
-            () => service.CancelAsync(CampaignId, new CancelCampaignRequest("Fraud report")));
+            () => service.CancelAsync(
+                CampaignId,
+                new CancelCampaignRequest("Fraud report")));
 
         db.ChangeTracker.Clear();
 
@@ -333,7 +354,9 @@ public class CampaignAuditTests
         var service = CreateService(db);
 
         await service.ApproveAsync(CampaignId);
-        await service.CancelAsync(CampaignId, new CancelCampaignRequest("Fraud report"));
+        await service.CancelAsync(
+            CampaignId,
+            new CancelCampaignRequest("Fraud report"));
 
         db.ChangeTracker.Clear();
 
@@ -342,7 +365,9 @@ public class CampaignAuditTests
             .Select(a => a.Action)
             .ToListAsync();
 
-        Assert.Equal(new[] { "CampaignApproved", "CampaignCancelled" }, actions);
+        Assert.Equal(
+            new[] { "CampaignApproved", "CampaignCancelled" },
+            actions);
     }
 
     // ---------------- Fakes ----------------
@@ -359,26 +384,43 @@ public class CampaignAuditTests
 
     private sealed class FakeNotificationService : INotificationService
     {
-        public Task NotifyAsync(int userId, string title, string message, string? link = null,
-            CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task NotifyAsync(
+            int userId,
+            string title,
+            string message,
+            string? link = null,
+            CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
 
-        public Task NotifyManyAsync(IEnumerable<int> userIds, string title, string message,
-            string? link = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task NotifyManyAsync(
+            IEnumerable<int> userIds,
+            string title,
+            string message,
+            string? link = null,
+            CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
 
-        public Task NotifyAdminsAsync(string title, string message, string? link = null,
-            CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task NotifyAdminsAsync(
+            string title,
+            string message,
+            string? link = null,
+            CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
     }
 
     private sealed class FakeRefundQueue : IRefundQueue
     {
         public Task EnqueueCampaignRefundsAsync(
-            int campaignId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+            int campaignId,
+            CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
     }
 
     private sealed class ThrowingRefundQueue : IRefundQueue
     {
         public Task EnqueueCampaignRefundsAsync(
-            int campaignId, CancellationToken cancellationToken = default)
+            int campaignId,
+            CancellationToken cancellationToken = default)
             => throw new InvalidOperationException("Hangfire storage is down.");
     }
 }
