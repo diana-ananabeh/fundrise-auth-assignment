@@ -9,8 +9,18 @@ import {
   signal,
 } from '@angular/core';
 
-import { RouterLink, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterOutlet,
+} from '@angular/router';
 
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+
+import { ThemeService } from '../../core/theme/theme.service';
 import { AuthService } from '../../core/auth/auth.service';
 
 import { DashboardHeaderComponent } from './dashboard-header/dashboard-header.component';
@@ -34,8 +44,26 @@ import { DashboardFooterComponent } from './dashboard-footer/dashboard-footer.co
 })
 export class DashboardLayout {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  // Restore and synchronize the saved application theme.
+
+  protected readonly theme = inject(ThemeService).theme;
+
+  // Track route navigation.
+
+  private readonly navigation = toSignal(
+    this.router.events.pipe(
+      filter(
+        (event): event is NavigationEnd =>
+          event instanceof NavigationEnd,
+      ),
+    ),
+  );
 
   protected readonly sidebarOpen = signal(false);
+
+  // Default dashboard title based on the current role.
 
   protected readonly dashboardTitle = computed(() => {
     switch (this.auth.role()) {
@@ -50,6 +78,8 @@ export class DashboardLayout {
     }
   });
 
+  // Dashboard navigation link based on the current role.
+
   protected readonly dashboardLink = computed(() => {
     switch (this.auth.role()) {
       case 'Admin':
@@ -61,6 +91,38 @@ export class DashboardLayout {
       default:
         return '/campaigns';
     }
+  });
+
+  // Dynamic heading, description and breadcrumb.
+
+  protected readonly pageInfo = computed(() => {
+    this.navigation();
+
+    let route: ActivatedRouteSnapshot | null =
+      this.router.routerState.snapshot.root;
+
+    let heading = this.dashboardTitle();
+
+    let description =
+      'Welcome to the FundRise management dashboard.';
+
+    let breadcrumb = 'Overview';
+
+    while (route) {
+      const data = route.data;
+
+      heading = data['heading'] ?? heading;
+      description = data['description'] ?? description;
+      breadcrumb = data['breadcrumb'] ?? breadcrumb;
+
+      route = route.firstChild;
+    }
+
+    return {
+      heading,
+      description,
+      breadcrumb,
+    };
   });
 
   protected toggleSidebar(): void {

@@ -1,18 +1,24 @@
 
-<div class="concept-dashboard">
+<div
+  class="concept-dashboard"
+  [attr.data-bs-theme]="theme()"
+>
   <!-- HEADER -->
+
   <app-dashboard-header
     [sidebarOpen]="sidebarOpen()"
     (sidebarToggle)="toggleSidebar()"
   />
 
   <!-- SIDEBAR -->
+
   <app-dashboard-sidebar
     [sidebarOpen]="sidebarOpen()"
     (sidebarClose)="closeSidebar()"
   />
 
   <!-- MOBILE SIDEBAR OVERLAY -->
+
   @if (sidebarOpen()) {
     <div
       class="sidebar-overlay"
@@ -21,19 +27,24 @@
     ></div>
   }
 
-  <!-- CONTENT -->
+  <!-- MAIN CONTENT -->
+
   <div class="dashboard-wrapper">
     <main class="dashboard-content">
       <div class="container-fluid">
-        <!-- Temporary dashboard preview -->
+
+        <!-- Dynamic page heading -->
+
         <div class="page-header">
           <h2 class="pageheader-title">
-            {{ dashboardTitle() }}
+            {{ pageInfo().heading }}
           </h2>
 
           <p class="pageheader-text">
-            Welcome to the FundRise management dashboard.
+            {{ pageInfo().description }}
           </p>
+
+          <!-- Dynamic breadcrumb -->
 
           <div class="page-breadcrumb">
             <nav aria-label="Breadcrumb">
@@ -48,7 +59,7 @@
                   class="breadcrumb-item active"
                   aria-current="page"
                 >
-                  Overview
+                  {{ pageInfo().breadcrumb }}
                 </li>
               </ol>
             </nav>
@@ -56,11 +67,14 @@
         </div>
 
         <!-- Feature pages -->
+
         <router-outlet />
+
       </div>
     </main>
 
     <!-- FOOTER -->
+
     <app-dashboard-footer />
   </div>
 </div>
