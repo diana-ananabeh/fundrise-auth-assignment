@@ -448,4 +448,337 @@ describe('DashboardSidebarComponent', () => {
       ).toBeNull();
     }
   });
+
+  function configureNavigationRoutes(): Router {
+    const router = TestBed.inject(Router);
+
+    router.resetConfig([
+      {
+        path: 'owner',
+        children: [
+          {
+            path: 'dashboard',
+            children: [],
+          },
+          {
+            path: 'campaigns',
+            pathMatch: 'full',
+            children: [],
+          },
+          {
+            path: 'campaigns/new',
+            children: [],
+          },
+          {
+            path: 'campaigns/:id/edit',
+            children: [],
+          },
+        ],
+      },
+      {
+        path: 'admin',
+        children: [
+          {
+            path: 'dashboard',
+            children: [],
+          },
+          {
+            path: 'users',
+            children: [],
+          },
+          {
+            path: 'review',
+            children: [],
+          },
+          {
+            path: 'campaigns',
+            pathMatch: 'full',
+            children: [],
+          },
+          {
+            path: 'campaigns/:id/review',
+            children: [],
+          },
+          {
+            path: 'jobs',
+            children: [],
+          },
+          {
+            path: 'categories',
+            children: [],
+          },
+          {
+            path: 'audit-logs',
+            children: [],
+          },
+        ],
+      },
+      {
+        path: 'reports',
+        children: [],
+      },
+      {
+        path: '',
+        pathMatch: 'full',
+        children: [],
+      },
+    ]);
+
+    return router;
+  }
+
+  function getNavigationLink(href: string): HTMLAnchorElement {
+    const link: HTMLAnchorElement | null =
+      fixture.nativeElement.querySelector(`a[href="${href}"]`);
+
+    expect(link).not.toBeNull();
+
+    return link!;
+  }
+
+  function expectActiveLink(
+    href: string,
+    ariaCurrent: 'page' | 'location' = 'page',
+  ): void {
+    const link = getNavigationLink(href);
+
+    expect(link.classList.contains('active')).toBe(true);
+    expect(link.getAttribute('aria-current')).toBe(ariaCurrent);
+
+    const activeLinks = fixture.nativeElement.querySelectorAll(
+      'a.nav-link.active',
+    );
+
+    expect(activeLinks.length).toBe(1);
+    expect(activeLinks[0]).toBe(link);
+  }
+
+  function expectInactiveLink(href: string): void {
+    const link = getNavigationLink(href);
+
+    expect(link.classList.contains('active')).toBe(false);
+    expect(link.hasAttribute('aria-current')).toBe(false);
+  }
+
+  it('should keep My Campaigns active on an owner edit route', async () => {
+    role.set('CampaignOwner');
+
+    const router = configureNavigationRoutes();
+
+    await router.navigateByUrl('/owner/campaigns/6/edit');
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/owner/campaigns/6/edit');
+
+    expectActiveLink('/owner/campaigns', 'location');
+    expectInactiveLink('/owner/campaigns/new');
+    expectInactiveLink('/owner/dashboard');
+  });
+
+  it('should maintain a single active owner navigation link', async () => {
+    role.set('CampaignOwner');
+
+    const router = configureNavigationRoutes();
+
+    await router.navigateByUrl('/owner/dashboard');
+    await fixture.whenStable();
+
+    expectActiveLink('/owner/dashboard');
+
+    await router.navigateByUrl('/owner/campaigns');
+    await fixture.whenStable();
+
+    expectActiveLink('/owner/campaigns');
+    expectInactiveLink('/owner/dashboard');
+
+    await router.navigateByUrl('/owner/campaigns/new');
+    await fixture.whenStable();
+
+    expectActiveLink('/owner/campaigns/new');
+    expectInactiveLink('/owner/campaigns');
+
+    await router.navigateByUrl('/owner/campaigns/6/edit');
+    await fixture.whenStable();
+
+    expectActiveLink('/owner/campaigns', 'location');
+    expectInactiveLink('/owner/campaigns/new');
+
+    await router.navigateByUrl('/reports');
+    await fixture.whenStable();
+
+    expectActiveLink('/reports');
+    expectInactiveLink('/owner/campaigns');
+  });
+
+  it('should activate Campaign Review on individual review routes', async () => {
+    role.set('Admin');
+
+    const router = configureNavigationRoutes();
+
+    await router.navigateByUrl('/admin/review');
+    await fixture.whenStable();
+
+    expectActiveLink('/admin/review');
+    expectInactiveLink('/admin/campaigns');
+
+    await router.navigateByUrl('/admin/campaigns/6/review');
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/admin/campaigns/6/review');
+
+    expectActiveLink('/admin/review', 'location');
+    expectInactiveLink('/admin/campaigns');
+
+    await router.navigateByUrl('/admin/campaigns');
+    await fixture.whenStable();
+
+    expectActiveLink('/admin/campaigns');
+    expectInactiveLink('/admin/review');
+  });
+
+  it('should ignore query parameters and fragments when matching active links', async () => {
+    role.set('Admin');
+
+    const router = configureNavigationRoutes();
+
+    await router.navigateByUrl(
+      '/admin/users?page=2&search=demo#results',
+    );
+    await fixture.whenStable();
+
+    expectActiveLink('/admin/users');
+
+    await router.navigateByUrl(
+      '/admin/campaigns?status=Live#campaign-list',
+    );
+    await fixture.whenStable();
+
+    expectActiveLink('/admin/campaigns');
+
+    await router.navigateByUrl(
+      '/admin/campaigns/6/review?source=queue#details',
+    );
+    await fixture.whenStable();
+
+    expectActiveLink('/admin/review', 'location');
+    expectInactiveLink('/admin/campaigns');
+  });
+
+  it('should initialize the active link from an existing nested route', async () => {
+    role.set('CampaignOwner');
+
+    const router = configureNavigationRoutes();
+
+    fixture.destroy();
+
+    await router.navigateByUrl('/owner/campaigns/6/edit');
+
+    fixture = TestBed.createComponent(
+      DashboardSidebarComponent,
+    );
+
+    component = fixture.componentInstance;
+
+    await fixture.whenStable();
+
+    expectActiveLink('/owner/campaigns', 'location');
+    expectInactiveLink('/owner/campaigns/new');
+  });
+
+  it('should emit sidebarClose when Escape is pressed while open', async () => {
+    role.set('CampaignOwner');
+
+    fixture.componentRef.setInput('sidebarOpen', true);
+
+    await fixture.whenStable();
+
+    let closeCount = 0;
+
+    component.sidebarClose.subscribe(() => {
+      closeCount++;
+    });
+
+    const link = getNavigationLink('/owner/campaigns/new');
+
+    link.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+    await fixture.whenStable();
+
+    expect(closeCount).toBe(1);
+  });
+
+  it('should not emit sidebarClose when Escape is pressed while closed', async () => {
+    role.set('Admin');
+
+    fixture.componentRef.setInput('sidebarOpen', false);
+
+    await fixture.whenStable();
+
+    let closeCount = 0;
+
+    component.sidebarClose.subscribe(() => {
+      closeCount++;
+    });
+
+    const sidebar = fixture.nativeElement.querySelector(
+      '#dashboard-sidebar',
+    );
+
+    sidebar.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+    await fixture.whenStable();
+
+    expect(closeCount).toBe(0);
+  });
+
+  it('should close the sidebar after successful link navigation', async () => {
+    role.set('CampaignOwner');
+
+    const router = configureNavigationRoutes();
+
+    fixture.componentRef.setInput('sidebarOpen', true);
+
+    await fixture.whenStable();
+
+    const sidebar = fixture.nativeElement.querySelector(
+      '#dashboard-sidebar',
+    );
+
+    expect(sidebar.classList.contains('active')).toBe(true);
+
+    let closeCount = 0;
+
+    component.sidebarClose.subscribe(() => {
+      closeCount++;
+
+      // Simulate the dashboard layout responding to the close event.
+      fixture.componentRef.setInput('sidebarOpen', false);
+    });
+
+    const link = getNavigationLink('/owner/campaigns/new');
+
+    link.click();
+
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/owner/campaigns/new');
+    expect(closeCount).toBe(1);
+    expect(sidebar.classList.contains('active')).toBe(false);
+
+    expectActiveLink('/owner/campaigns/new');
+    expectInactiveLink('/owner/campaigns');
+  });
+
 });
