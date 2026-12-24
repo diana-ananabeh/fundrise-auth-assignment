@@ -1,6 +1,8 @@
+import type { ScriptableScaleContext } from 'chart.js';
+
 export const DASHBOARD_CHART_COLORS = {
-  primary: '#5d87ff',
-  success: '#13b99e',
+  primary: '#38804A',
+  success: '#38804A',
 } as const;
 
 export const DASHBOARD_CHART_OPTIONS = {
@@ -9,7 +11,32 @@ export const DASHBOARD_CHART_OPTIONS = {
   animation: false,
 } as const;
 
-export const dashboardUsd = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-});
+function getThemeColor(
+  context: ScriptableScaleContext,
+  variable: string,
+  fallback: string,
+): string {
+  return (
+    getComputedStyle(context.chart.canvas)
+      .getPropertyValue(variable)
+      .trim() || fallback
+  );
+}
+
+export const dashboardTickColor = (
+  context: ScriptableScaleContext,
+): string =>
+  getThemeColor(context, '--cd-muted', '#64748b');
+
+export const dashboardGridColor = (
+  context: ScriptableScaleContext,
+): string =>
+  getThemeColor(context, '--cd-border', '#dde5e1');
+
+export const dashboardUsd = new Intl.NumberFormat(
+  'en-US',
+  {
+    style: 'currency',
+    currency: 'USD',
+  },
+);

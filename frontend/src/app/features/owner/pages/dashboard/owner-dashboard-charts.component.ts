@@ -1,3 +1,4 @@
+
 import { CurrencyPipe } from '@angular/common';
 
 import {
@@ -34,6 +35,8 @@ import {
   DASHBOARD_CHART_COLORS,
   DASHBOARD_CHART_OPTIONS,
   dashboardUsd,
+  dashboardTickColor,
+  dashboardGridColor,
 } from '../../../../shared/charts/dashboard-chart.config';
 
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
@@ -77,8 +80,8 @@ export class OwnerDashboardChartsComponent {
 
   readonly orderedDays = computed(() =>
     [...this.dailyFunding()].sort(
-      (a, b) => a.date.localeCompare(b.date)
-    )
+      (a, b) => a.date.localeCompare(b.date),
+    ),
   );
 
   // Daily funding line chart.
@@ -86,7 +89,7 @@ export class OwnerDashboardChartsComponent {
   readonly dailyChartData = computed<ChartData<'line'>>(
     () => ({
       labels: this.orderedDays().map(
-        (day) => day.date
+        (day) => day.date,
       ),
 
       datasets: [
@@ -94,7 +97,7 @@ export class OwnerDashboardChartsComponent {
           label: 'Raised (USD)',
 
           data: this.orderedDays().map(
-            (day) => day.amountRaised
+            (day) => day.amountRaised,
           ),
 
           borderColor: DASHBOARD_CHART_COLORS.primary,
@@ -112,7 +115,7 @@ export class OwnerDashboardChartsComponent {
           fill: false,
         },
       ],
-    })
+    }),
   );
 
   // Reward-tier pledges bar chart.
@@ -120,7 +123,7 @@ export class OwnerDashboardChartsComponent {
   readonly tierChartData = computed<ChartData<'bar'>>(
     () => ({
       labels: this.rewardTierPledges().map(
-        (tier) => tier.title
+        (tier) => tier.title,
       ),
 
       datasets: [
@@ -128,7 +131,7 @@ export class OwnerDashboardChartsComponent {
           label: 'Pledges',
 
           data: this.rewardTierPledges().map(
-            (tier) => tier.pledgesCount
+            (tier) => tier.pledgesCount,
           ),
 
           backgroundColor: DASHBOARD_CHART_COLORS.success,
@@ -138,7 +141,7 @@ export class OwnerDashboardChartsComponent {
           maxBarThickness: 32,
         },
       ],
-    })
+    }),
   );
 
   // Preserve reward tiers even when all counts are zero.
@@ -146,8 +149,8 @@ export class OwnerDashboardChartsComponent {
   readonly allTierCountsZero = computed(() =>
     this.rewardTierPledges().length > 0 &&
     this.rewardTierPledges().every(
-      (tier) => tier.pledgesCount === 0
-    )
+      (tier) => tier.pledgesCount === 0,
+    ),
   );
 
   // Adjust chart height according to the number of tiers.
@@ -155,8 +158,8 @@ export class OwnerDashboardChartsComponent {
   readonly tierChartHeight = computed(() =>
     Math.max(
       280,
-      this.rewardTierPledges().length * 44 + 50
-    )
+      this.rewardTierPledges().length * 44 + 50,
+    ),
   );
 
   // Daily funding chart configuration.
@@ -173,7 +176,7 @@ export class OwnerDashboardChartsComponent {
         callbacks: {
           label: (context) =>
             dashboardUsd.format(
-              context.parsed.y ?? 0
+              context.parsed.y ?? 0,
             ),
         },
       },
@@ -185,7 +188,13 @@ export class OwnerDashboardChartsComponent {
           display: false,
         },
 
+        border: {
+          display: false,
+        },
+
         ticks: {
+          color: dashboardTickColor,
+
           autoSkip: true,
 
           maxTicksLimit: 6,
@@ -199,7 +208,17 @@ export class OwnerDashboardChartsComponent {
       y: {
         beginAtZero: true,
 
+        grid: {
+          color: dashboardGridColor,
+        },
+
+        border: {
+          display: false,
+        },
+
         ticks: {
+          color: dashboardTickColor,
+
           callback: (value) =>
             dashboardUsd.format(Number(value)),
         },
@@ -233,7 +252,17 @@ export class OwnerDashboardChartsComponent {
 
         suggestedMax: 1,
 
+        grid: {
+          color: dashboardGridColor,
+        },
+
+        border: {
+          display: false,
+        },
+
         ticks: {
+          color: dashboardTickColor,
+
           precision: 0,
         },
       },
@@ -243,12 +272,18 @@ export class OwnerDashboardChartsComponent {
           display: false,
         },
 
+        border: {
+          display: false,
+        },
+
         ticks: {
+          color: dashboardTickColor,
+
           autoSkip: false,
 
           callback: function (value) {
             const label = this.getLabelForValue(
-              Number(value)
+              Number(value),
             );
 
             return label.length > 22

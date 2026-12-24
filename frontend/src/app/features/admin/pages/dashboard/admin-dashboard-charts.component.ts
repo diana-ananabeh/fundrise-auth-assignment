@@ -1,3 +1,4 @@
+
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -23,10 +24,17 @@ import { BaseChartDirective, provideCharts } from 'ng2-charts';
 import { finalize, type Observable } from 'rxjs';
 
 import { parseProblemDetails } from '../../../../core/errors';
+
 import type {
   CampaignFundingItem,
   RaisedPerMonthItem,
 } from '../../../../core/models/dashboard.models';
+
+import {
+  dashboardTickColor,
+  dashboardGridColor,
+} from '../../../../shared/charts/dashboard-chart.config';
+
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { AdminDashboardService } from '../../services/admin-dashboard.service';
 
@@ -84,35 +92,45 @@ export class AdminDashboardChartsComponent implements OnInit {
   readonly monthly = signal(initialState<RaisedPerMonthItem>());
   readonly funding = signal(initialState<CampaignFundingItem>());
 
+  // Monthly funding chart data.
+
   readonly monthlyData = computed<ChartData<'bar'>>(() => ({
     labels: this.monthly().data.map((item) => item.month),
+
     datasets: [
       {
         label: 'Amount raised (USD)',
         data: this.monthly().data.map((item) => item.amountRaised),
-        backgroundColor: '#5d87ff',
+       backgroundColor: '#38804A',
         borderRadius: 6,
         maxBarThickness: 42,
       },
     ],
   }));
 
+  // Campaign funding progress chart data.
+
   readonly fundingData = computed<ChartData<'bar'>>(() => ({
     labels: this.funding().data.map((item) => item.title),
+
     datasets: [
       {
         label: 'Funded (%)',
         data: this.funding().data.map((item) => item.percentFunded),
-        backgroundColor: '#13b99e',
+        backgroundColor: '#38804A',
         borderRadius: 6,
         maxBarThickness: 22,
       },
     ],
   }));
 
+  // Dynamic chart height.
+
   readonly fundingHeight = computed(() =>
     Math.max(280, this.funding().data.length * 44 + 50),
   );
+
+  // Monthly funding chart configuration.
 
   readonly monthlyOptions: ChartOptions<'bar'> = {
     responsive: true,
@@ -123,26 +141,53 @@ export class AdminDashboardChartsComponent implements OnInit {
       legend: {
         display: false,
       },
+
       tooltip: {
         callbacks: {
-          label: (context) => usd.format(context.parsed.y ?? 0),
+          label: (context) =>
+            usd.format(context.parsed.y ?? 0),
         },
       },
     },
 
     scales: {
       x: {
-        grid: { display: false },
-        ticks: { maxRotation: 45 },
+        grid: {
+          display: false,
+        },
+
+        border: {
+          display: false,
+        },
+
+        ticks: {
+          color: dashboardTickColor,
+          maxRotation: 45,
+        },
       },
+
       y: {
         beginAtZero: true,
+
+        grid: {
+          color: dashboardGridColor,
+        },
+
+        border: {
+          display: false,
+        },
+
         ticks: {
-          callback: (value) => usd.format(Number(value)),
+          color: dashboardTickColor,
+
+          callback: (value) =>
+            usd.format(Number(value)),
         },
       },
     },
   };
+
+  // Campaign funding progress chart configuration.
 
   readonly fundingOptions: ChartOptions<'bar'> = {
     indexAxis: 'y',
@@ -154,10 +199,16 @@ export class AdminDashboardChartsComponent implements OnInit {
       legend: {
         display: false,
       },
+
       tooltip: {
         callbacks: {
           label: (context) => {
-            const item = this.funding().data[context.dataIndex];
+            const item =
+              this.funding().data[context.dataIndex];
+
+            if (!item) {
+              return `Funded: ${percent.format(context.parsed.x ?? 0)}%`;
+            }
 
             return [
               `Funded: ${percent.format(context.parsed.x ?? 0)}%`,
@@ -173,16 +224,39 @@ export class AdminDashboardChartsComponent implements OnInit {
       x: {
         beginAtZero: true,
         suggestedMax: 100,
+
+        grid: {
+          color: dashboardGridColor,
+        },
+
+        border: {
+          display: false,
+        },
+
         ticks: {
+          color: dashboardTickColor,
+
           callback: (value) => `${value}%`,
         },
       },
+
       y: {
-        grid: { display: false },
+        grid: {
+          display: false,
+        },
+
+        border: {
+          display: false,
+        },
+
         ticks: {
+          color: dashboardTickColor,
           autoSkip: false,
+
           callback: function (value) {
-            const label = this.getLabelForValue(Number(value));
+            const label = this.getLabelForValue(
+              Number(value),
+            );
 
             return label.length > 22
               ? `${label.slice(0, 21)}…`
@@ -229,6 +303,7 @@ export class AdminDashboardChartsComponent implements OnInit {
     request()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
+
         finalize(() =>
           state.update((current) => ({
             ...current,
