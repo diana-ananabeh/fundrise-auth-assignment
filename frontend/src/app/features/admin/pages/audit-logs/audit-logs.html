@@ -1,3 +1,4 @@
+
 <section class="audit-logs-page">
   <header class="mb-4">
     <p class="text-muted mb-0">
@@ -5,14 +6,21 @@
     </p>
   </header>
 
-  <div class="card mb-4">
+  <!-- Filters -->
+  <div class="card audit-card mb-4">
     <div class="card-body">
-      <h2 class="h5 mb-3">Filters</h2>
+      <h2 class="h5 audit-section-title mb-3">
+        <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+        Filters
+      </h2>
 
       <form [formGroup]="form" (ngSubmit)="applyFilters()" novalidate>
         <div class="row g-3">
           <div class="col-12 col-md-6 col-xl-3">
-            <label for="audit-user-id" class="form-label">User ID</label>
+            <label for="audit-user-id" class="form-label">
+              User ID
+            </label>
+
             <input
               id="audit-user-id"
               type="number"
@@ -26,21 +34,30 @@
           </div>
 
           <div class="col-12 col-md-6 col-xl-3">
-            <label for="audit-action" class="form-label">Action</label>
+            <label for="audit-action" class="form-label">
+              Action
+            </label>
+
             <select
               id="audit-action"
               class="form-select"
               formControlName="action"
             >
               <option value="">All actions</option>
+
               @for (action of actions; track action.value) {
-                <option [value]="action.value">{{ action.label }}</option>
+                <option [value]="action.value">
+                  {{ action.label }}
+                </option>
               }
             </select>
           </div>
 
           <div class="col-12 col-md-6 col-xl-3">
-            <label for="audit-from" class="form-label">From</label>
+            <label for="audit-from" class="form-label">
+              From
+            </label>
+
             <input
               id="audit-from"
               type="datetime-local"
@@ -51,7 +68,10 @@
           </div>
 
           <div class="col-12 col-md-6 col-xl-3">
-            <label for="audit-to" class="form-label">To</label>
+            <label for="audit-to" class="form-label">
+              To
+            </label>
+
             <input
               id="audit-to"
               type="datetime-local"
@@ -62,13 +82,16 @@
           </div>
         </div>
 
-        <p class="small text-muted mt-2 mb-0">
-          Date filters use your local time. Both boundaries are inclusive up to the selected timestamp.
+        <p class="small text-muted mt-3 mb-0">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          Date filters use your local time. Both boundaries are
+          inclusive up to the selected timestamp.
         </p>
 
         @if (form.dirty) {
           <div class="alert alert-info mt-3 mb-0" role="status">
-            You have unapplied filter changes. Apply Filters to update the results.
+            You have unapplied filter changes. Apply Filters to update
+            the results.
           </div>
         }
 
@@ -78,7 +101,7 @@
           </div>
         }
 
-        <div class="d-flex flex-wrap gap-2 mt-3">
+        <div class="audit-filter-actions mt-3">
           <button
             type="submit"
             class="btn btn-primary"
@@ -90,10 +113,11 @@
 
           <button
             type="button"
-            class="btn btn-outline-secondary"
+            class="btn btn-outline-secondary audit-clear-button"
             [disabled]="loading()"
             (click)="clearFilters()"
           >
+            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
             Clear Filters
           </button>
         </div>
@@ -101,11 +125,19 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <h2 class="h5 mb-0">Activity History</h2>
+  <!-- Activity History -->
+  <div class="card audit-card">
+    <div
+      class="card-header d-flex flex-wrap align-items-center
+             justify-content-between gap-2"
+    >
+      <h2 class="h5 audit-section-title mb-0">
+        <i class="bi bi-clock-history me-2" aria-hidden="true"></i>
+        Activity History
+      </h2>
+
       @if (!loading() && !error()) {
-        <span class="text-muted small" aria-live="polite">
+        <span class="audit-record-count" aria-live="polite">
           {{ totalCount() }} records
         </span>
       }
@@ -132,8 +164,13 @@
           message="Try changing or clearing your filters."
         />
       } @else {
-        <div class="table-responsive">
-          <table class="table table-hover align-middle audit-table">
+        <div
+          class="table-responsive audit-table-wrapper"
+          role="region"
+          aria-label="Audit activity history"
+          tabindex="0"
+        >
+          <table class="table table-hover align-middle audit-table mb-0">
             <thead>
               <tr>
                 <th scope="col">Time (Local)</th>
@@ -143,6 +180,7 @@
                 <th scope="col">Details</th>
               </tr>
             </thead>
+
             <tbody>
               @for (log of logs(); track log.id) {
                 <tr>
@@ -151,26 +189,46 @@
                       {{ log.createdAt | date:'medium' }}
                     </time>
                   </td>
-                  <td>
+
+                  <td class="audit-user">
                     @if (log.userId === null) {
-                      <span class="text-muted">System</span>
+                      <span class="audit-system-user">
+                        <i class="bi bi-gear me-1" aria-hidden="true"></i>
+                        System
+                      </span>
                     } @else {
-                      <div>{{ log.userEmail || 'Unknown user' }}</div>
-                      <small class="text-muted">ID: {{ log.userId }}</small>
+                      <div class="audit-user-email">
+                        {{ log.userEmail || 'Unknown user' }}
+                      </div>
+
+                      <small class="text-muted">
+                        ID: {{ log.userId }}
+                      </small>
                     }
                   </td>
-                  <td>
-                    <span class="badge bg-light text-dark border">
+
+                  <td class="audit-action">
+                    <span
+                      class="audit-action-badge"
+                      [attr.data-action]="log.action"
+                    >
                       {{ actionLabel(log.action) }}
                     </span>
                   </td>
-                  <td>
+
+                  <td class="audit-entity">
                     {{ log.entityType }}
+
                     @if (log.entityId !== null) {
-                      <span class="text-muted">#{{ log.entityId }}</span>
+                      <span class="text-muted">
+                        #{{ log.entityId }}
+                      </span>
                     }
                   </td>
-                  <td class="audit-details">{{ log.details || 'N/A' }}</td>
+
+                  <td class="audit-details">
+                    {{ log.details || 'N/A' }}
+                  </td>
                 </tr>
               }
             </tbody>
@@ -179,12 +237,14 @@
       }
 
       @if (!loading() && !error() && totalPages() > 0) {
-        <app-pagination
-          [page]="page()"
-          [totalPages]="totalPages()"
-          [disabled]="loading()"
-          (pageChange)="changePage($event)"
-        />
+        <div class="audit-pagination mt-3">
+          <app-pagination
+            [page]="page()"
+            [totalPages]="totalPages()"
+            [disabled]="loading()"
+            (pageChange)="changePage($event)"
+          />
+        </div>
       }
     </div>
   </div>

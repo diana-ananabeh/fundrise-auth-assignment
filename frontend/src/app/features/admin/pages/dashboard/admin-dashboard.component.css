@@ -1,5 +1,6 @@
 :host {
   display: block;
+  min-width: 0;
 }
 
 .admin-dashboard {
@@ -14,16 +15,17 @@
   flex-shrink: 0;
   font-size: 1.25rem;
   margin-bottom: 1rem;
-  color: var(--modernize-dark);
+  color: #243d34;
 }
 
 .kpi-label {
+  color: var(--cd-heading) !important;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .kpi-value {
-  color: var(--modernize-dark);
+  color: var(--cd-heading) !important;
   font-size: clamp(1.25rem, 2vw, 1.75rem);
   font-variant-numeric: tabular-nums;
   line-height: 1.3;

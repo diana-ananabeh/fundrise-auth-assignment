@@ -1,18 +1,22 @@
 <div class="jobs-page">
-  <div class="card">
+  <div class="card jobs-card">
+    <div class="card-header">
+      <h5 class="mb-0">Available jobs</h5>
+    </div>
+
     <div class="card-body">
       <p class="text-muted small mb-4">
         Manually trigger recurring admin jobs. A successful request only
         <strong>queues</strong> the job (HTTP 202); Hangfire runs it a moment later.
       </p>
 
-      <div class="list-group">
+      <div class="list-group jobs-list">
         @for (job of jobs; track job.id) {
-          <div class="list-group-item">
-            <div class="d-flex align-items-center justify-content-between gap-3">
-              <div class="d-flex align-items-center">
+          <div class="list-group-item job-item">
+            <div class="job-row">
+              <div class="job-info">
                 <div
-                  class="icon-circle me-3"
+                  class="icon-circle"
                   [class.bg-primary-light]="job.id === 'close-ended-campaigns'"
                   [class.text-primary]="job.id === 'close-ended-campaigns'"
                   [class.bg-warning-light]="job.id === 'ending-soon'"
@@ -32,16 +36,25 @@
                     }
                   }
                 </div>
-                <div>
-                  <h2 class="h6 mb-0">{{ job.title }}</h2>
-                  <small class="text-muted d-block">{{ job.description }}</small>
-                  <code class="small text-secondary">{{ job.id }}</code>
+
+                <div class="job-details">
+                  <h6 class="job-title mb-1">
+                    {{ job.title }}
+                  </h6>
+
+                  <small class="job-description text-muted d-block">
+                    {{ job.description }}
+                  </small>
+
+                  <code class="job-id">
+                    {{ job.id }}
+                  </code>
                 </div>
               </div>
 
               <button
                 type="button"
-                class="btn btn-primary btn-sm flex-shrink-0"
+                class="btn btn-primary btn-sm job-trigger"
                 [disabled]="runningJobId() !== null"
                 (click)="trigger(job.id)"
               >

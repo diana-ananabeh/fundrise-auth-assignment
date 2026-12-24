@@ -66,7 +66,8 @@ describe('ReviewQueueComponent', () => {
     setup();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Clean Water Project');
-    expect(el.textContent).toContain('PendingReview');
+    expect(el.textContent).toContain('Pending Review');
+expect(el.textContent).toContain('Education');
   });
 
   it('should highlight row when :id route param matches', () => {

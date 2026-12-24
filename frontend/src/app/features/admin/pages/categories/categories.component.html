@@ -1,15 +1,15 @@
-﻿<section class="categories container-fluid py-4">
-  <div class="mb-4">
-    <p class="text-muted mb-0">Create, rename, and remove campaign categories.</p>
-  </div>
-
+﻿
+<section class="categories">
   <div class="card mb-4">
     <div class="card-body">
       <h2 class="h6 mb-3">Add category</h2>
 
       <form class="row g-2 align-items-start" (ngSubmit)="onCreate()" novalidate>
         <div class="col-sm">
-          <label class="visually-hidden" for="category-name">Category name</label>
+          <label class="visually-hidden" for="category-name">
+            Category name
+          </label>
+
           <input
             id="category-name"
             type="text"
@@ -22,21 +22,33 @@
             name="newName"
             autocomplete="off"
           />
+
           @if (createError(); as message) {
-            <div class="invalid-feedback d-block" role="alert">{{ message }}</div>
+            <div class="invalid-feedback d-block" role="alert">
+              {{ message }}
+            </div>
           }
         </div>
 
         <div class="col-sm-auto">
           <button
             type="submit"
-            class="btn btn-primary"
-            [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null || !newName().trim()"
+            class="btn btn-primary create-button"
+            [disabled]="
+              isBusy() ||
+              editingId() !== null ||
+              deleteTarget() !== null ||
+              !newName().trim()
+            "
           >
             @if (creating()) {
-              <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              <span
+                class="spinner-border spinner-border-sm me-1"
+                aria-hidden="true"
+              ></span>
               Creating...
             } @else {
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
               Create
             }
           </button>
@@ -48,7 +60,10 @@
   <div class="card" [attr.aria-busy]="isBusy()">
     <div class="card-body">
       @if (loading() && categories().length === 0) {
-        <app-state-message variant="loading" title="Loading categories..." />
+        <app-state-message
+          variant="loading"
+          title="Loading categories..."
+        />
       } @else if (error(); as message) {
         <app-state-message
           variant="error"
@@ -59,9 +74,19 @@
           (retry)="reload()"
         />
       } @else {
+        <div class="category-list-heading">
+          <h2 class="h5 mb-0">Available categories</h2>
+
+          <span class="text-muted small">
+            {{ categories().length }} categories
+          </span>
+        </div>
+
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <caption class="visually-hidden">Campaign categories</caption>
+            <caption class="visually-hidden">
+              Campaign categories
+            </caption>
 
             <thead>
               <tr>
@@ -81,22 +106,40 @@
                           class="form-control form-control-sm"
                           maxlength="100"
                           [ngModel]="editName()"
-                          (ngModelChange)="editName.set($event); editError.set(null)"
+                          (ngModelChange)="
+                            editName.set($event);
+                            editError.set(null)
+                          "
                           [disabled]="saving()"
                           name="editName"
                           aria-label="Edit category name"
                         />
+
                         @if (editError(); as message) {
-                          <div class="invalid-feedback d-block" role="alert">{{ message }}</div>
+                          <div
+                            class="invalid-feedback d-block"
+                            role="alert"
+                          >
+                            {{ message }}
+                          </div>
                         }
                       </div>
                     } @else {
-                      <strong>{{ category.name }}</strong>
-                      <div class="small text-muted">#{{ category.id }}</div>
+                      <strong>
+                        <i
+                          class="bi bi-tag me-2"
+                          aria-hidden="true"
+                        ></i>
+                        {{ category.name }}
+                      </strong>
+
+                      <div class="small text-muted">
+                        #{{ category.id }}
+                      </div>
                     }
                   </td>
 
-                  <td class="text-end text-nowrap">
+                  <td class="text-end category-actions">
                     @if (editingId() === category.id) {
                       <button
                         type="button"
@@ -111,32 +154,58 @@
                           ></span>
                           Saving...
                         } @else {
+                          <i
+                            class="bi bi-check-lg"
+                            aria-hidden="true"
+                          ></i>
                           Save
                         }
                       </button>
+
                       <button
                         type="button"
                         class="btn btn-sm btn-outline-secondary"
                         [disabled]="saving()"
                         (click)="cancelEdit()"
                       >
+                        <i
+                          class="bi bi-x-lg"
+                          aria-hidden="true"
+                        ></i>
                         Cancel
                       </button>
                     } @else {
                       <button
                         type="button"
                         class="btn btn-sm btn-outline-secondary me-1"
-                        [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null"
+                        [disabled]="
+                          isBusy() ||
+                          editingId() !== null ||
+                          deleteTarget() !== null
+                        "
                         (click)="startEdit(category)"
                       >
+                        <i
+                          class="bi bi-pencil"
+                          aria-hidden="true"
+                        ></i>
                         Rename
                       </button>
+
                       <button
                         type="button"
-                        class="btn btn-sm btn-outline-danger"
-                        [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null"
+                        class="btn btn-sm btn-danger"
+                        [disabled]="
+                          isBusy() ||
+                          editingId() !== null ||
+                          deleteTarget() !== null
+                        "
                         (click)="openDelete(category)"
                       >
+                        <i
+                          class="bi bi-trash"
+                          aria-hidden="true"
+                        ></i>
                         Delete
                       </button>
                     }
@@ -164,7 +233,9 @@
     [open]="deleteTarget() !== null"
     title="Delete category"
     [message]="
-      'Delete category &quot;' + (deleteTarget()?.name ?? '') + '&quot;? This cannot be undone.'
+      'Delete category &quot;' +
+      (deleteTarget()?.name ?? '') +
+      '&quot;? This cannot be undone.'
     "
     confirmText="Delete"
     cancelText="Keep category"

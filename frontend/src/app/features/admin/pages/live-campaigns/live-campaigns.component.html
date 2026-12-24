@@ -1,17 +1,31 @@
 <section class="live-campaigns container-fluid py-4">
   <div class="mb-4">
-    <p class="text-muted mb-0">Manage live, successful and failed campaigns.</p>
+    <h1 class="h3 mb-2">Campaigns</h1>
+    <p class="text-muted mb-0">
+      Manage live, successful and failed campaigns.
+    </p>
   </div>
 
   <div class="alert alert-warning" role="note">
-    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
-    Cancelling a campaign stops fundraising. All paid pledges will be refunded through background
-    processing. Cancellation does not mean that refunds have already completed.
+    <i
+      class="bi bi-exclamation-triangle me-2"
+      aria-hidden="true"
+    ></i>
+    Cancelling a campaign stops fundraising. All paid pledges
+    will be refunded through background processing.
+    Cancellation does not mean that refunds have already
+    completed.
   </div>
+
+  <!-- Campaign filters -->
 
   <div class="card mb-3">
     <div class="card-body">
-      <div class="nav nav-pills gap-2 mb-3" role="group" aria-label="Campaign status">
+      <div
+        class="nav nav-pills gap-2 mb-3"
+        role="group"
+        aria-label="Campaign status"
+      >
         @for (item of statuses; track item) {
           <button
             type="button"
@@ -27,8 +41,16 @@
       </div>
 
       <div class="row g-3 align-items-end">
+        <!-- Search -->
+
         <div class="col-12 col-md-4">
-          <label for="campaign-search" class="form-label">Search</label>
+          <label
+            for="campaign-search"
+            class="form-label"
+          >
+            Search
+          </label>
+
           <input
             id="campaign-search"
             type="search"
@@ -40,8 +62,16 @@
           />
         </div>
 
+        <!-- Category filter -->
+
         <div class="col-12 col-md-3">
-          <label for="campaign-category" class="form-label">Category</label>
+          <label
+            for="campaign-category"
+            class="form-label"
+          >
+            Category
+          </label>
+
           <select
             id="campaign-category"
             class="form-select"
@@ -50,14 +80,25 @@
             (change)="changeCategory($any($event.target).value)"
           >
             <option value="">All categories</option>
+
             @for (category of categories(); track category.id) {
-              <option [value]="category.id">{{ category.name }}</option>
+              <option [value]="category.id">
+                {{ category.name }}
+              </option>
             }
           </select>
         </div>
 
+        <!-- Sorting -->
+
         <div class="col-12 col-md-3">
-          <label for="campaign-sort" class="form-label">Sort by</label>
+          <label
+            for="campaign-sort"
+            class="form-label"
+          >
+            Sort by
+          </label>
+
           <select
             id="campaign-sort"
             class="form-select"
@@ -71,6 +112,8 @@
           </select>
         </div>
 
+        <!-- Clear filters -->
+
         <div class="col-12 col-md-2">
           <button
             type="button"
@@ -78,14 +121,24 @@
             [disabled]="filtersLocked()"
             (click)="clearFilters()"
           >
+            <i
+              class="bi bi-arrow-counterclockwise me-1"
+              aria-hidden="true"
+            ></i>
             Clear filters
           </button>
         </div>
       </div>
 
+      <!-- Category loading error -->
+
       @if (categoriesError()) {
-        <div class="alert alert-warning mt-3 mb-0" role="alert">
+        <div
+          class="alert alert-warning mt-3 mb-0"
+          role="alert"
+        >
           Unable to load categories.
+
           <button
             type="button"
             class="btn btn-link p-0"
@@ -98,10 +151,25 @@
     </div>
   </div>
 
+  <!-- Campaign table -->
+
   <div class="card" [attr.aria-busy]="loading()">
     <div class="card-body">
+
+      <!-- Loading state -->
+
       @if (loading() && rows().length === 0) {
-        <app-state-message variant="loading" [title]="'Loading ' + status().toLowerCase() + ' campaigns...'" />
+        <app-state-message
+          variant="loading"
+          [title]="
+            'Loading ' +
+            status().toLowerCase() +
+            ' campaigns...'
+          "
+        />
+
+      <!-- Error state -->
+
       } @else if (error(); as message) {
         <app-state-message
           variant="error"
@@ -111,19 +179,39 @@
           retryText="Retry"
           (retry)="reload()"
         />
+
+      <!-- Empty state -->
+
       } @else if (rows().length === 0) {
         <app-state-message
           variant="empty"
-          [title]="'No ' + status().toLowerCase() + ' campaigns'"
+          [title]="
+            'No ' +
+            status().toLowerCase() +
+            ' campaigns'
+          "
           message="No campaigns match the selected filters."
         />
+
       } @else {
-        <div class="live-campaigns__refresh-status" role="status">
+
+        <!-- Refresh status -->
+
+        <div
+          class="live-campaigns__refresh-status"
+          role="status"
+        >
           @if (loading()) {
-            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            <span
+              class="spinner-border spinner-border-sm me-1"
+              aria-hidden="true"
+            ></span>
+
             Refreshing {{ status().toLowerCase() }} campaigns...
           }
         </div>
+
+        <!-- Responsive table -->
 
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
@@ -142,80 +230,169 @@
                 <th scope="col">Backers</th>
                 <th scope="col">End date</th>
                 <th scope="col">Status</th>
-                <th scope="col">Action</th>
+                <th scope="col" class="text-end">
+                  Actions
+                </th>
               </tr>
             </thead>
 
             <tbody>
               @for (row of rows(); track row.id) {
                 <tr>
+
+                  <!-- Campaign title -->
+
                   <td class="campaign-title">
                     <strong>{{ row.title }}</strong>
-                    <div class="small text-muted">#{{ row.id }}</div>
+
+                    <div class="small text-muted">
+                      #{{ row.id }}
+                    </div>
                   </td>
 
-                  <td>{{ row.ownerName }}</td>
-                  <td>{{ row.categoryName }}</td>
-                  <td>{{ row.raisedAmount | currency: 'USD' }}</td>
-                  <td>{{ row.goal | currency: 'USD' }}</td>
+                  <!-- Campaign owner -->
+
+                  <td>
+                    {{ row.ownerName }}
+                  </td>
+
+                  <!-- Campaign category -->
+
+                  <td>
+                    {{ row.categoryName }}
+                  </td>
+
+                  <!-- Raised amount -->
+
+                  <td class="text-nowrap">
+                    {{ row.raisedAmount | currency: 'USD' }}
+                  </td>
+
+                  <!-- Funding goal -->
+
+                  <td class="text-nowrap">
+                    {{ row.goal | currency: 'USD' }}
+                  </td>
+
+                  <!-- Funding progress -->
+
                   <td class="campaign-funding">
-                    <app-progress-bar [percent]="row.percentFunded" />
-                  </td>
-                  <td>{{ row.backersCount }}</td>
-                  <td>{{ row.endDate ? (row.endDate | date: 'mediumDate') : '-' }}</td>
-
-                  <td>
-                    <app-status-badge [status]="row.status" />
+                    <app-progress-bar
+                      [percent]="row.percentFunded"
+                    />
                   </td>
 
+                  <!-- Backers count -->
+
                   <td>
-                    <a
-                      class="btn btn-sm btn-outline-primary me-2"
-                      [routerLink]="['/campaigns', row.id]"
-                    >
-                      View
-                    </a>
-                    @if (row.status === 'Live') {
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger"
-                      [disabled]="loading() || busyId() !== null || selected() !== null"
-                      [attr.aria-label]="
-                        busyId() === row.id ? 'Cancelling ' + row.title : 'Cancel ' + row.title
-                      "
-                      (click)="openCancel(row)"
-                    >
-                      @if (busyId() === row.id) {
-                        <span
-                          class="spinner-border spinner-border-sm me-1"
+                    {{ row.backersCount }}
+                  </td>
+
+                  <!-- End date -->
+
+                  <td>
+                    {{
+                      row.endDate
+                        ? (row.endDate | date: 'mediumDate')
+                        : '-'
+                    }}
+                  </td>
+
+                  <!-- Campaign status -->
+
+                  <td>
+                    <app-status-badge
+                      [status]="row.status"
+                    />
+                  </td>
+
+                  <!-- Campaign actions -->
+
+                  <td>
+                    <div class="campaign-actions">
+
+                      <!-- View campaign -->
+
+                      <a
+                        class="btn btn-sm btn-outline-primary"
+                        [routerLink]="['/campaigns', row.id]"
+                      >
+                        <i
+                          class="bi bi-eye me-1"
                           aria-hidden="true"
-                        ></span>
-                        Cancelling...
-                      } @else {
-                        Cancel
+                        ></i>
+                        View
+                      </a>
+
+                      <!-- Cancel live campaign -->
+
+                      @if (row.status === 'Live') {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger"
+                          [disabled]="
+                            loading() ||
+                            busyId() !== null ||
+                            selected() !== null
+                          "
+                          [attr.aria-label]="
+                            busyId() === row.id
+                              ? 'Cancelling ' + row.title
+                              : 'Cancel ' + row.title
+                          "
+                          (click)="openCancel(row)"
+                        >
+                          @if (busyId() === row.id) {
+                            <span
+                              class="spinner-border spinner-border-sm me-1"
+                              aria-hidden="true"
+                            ></span>
+                            Cancelling...
+                          } @else {
+                            <i
+                              class="bi bi-x-circle me-1"
+                              aria-hidden="true"
+                            ></i>
+                            Cancel
+                          }
+                        </button>
                       }
-                    </button>
-                    }
+                    </div>
                   </td>
+
                 </tr>
               }
             </tbody>
           </table>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
-          <span class="small text-muted"> {{ totalCount() }} {{ status().toLowerCase() }} campaign(s) </span>
+        <!-- Campaign count and pagination -->
+
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3"
+        >
+          <span class="small text-muted">
+            {{ totalCount() }}
+            {{ status().toLowerCase() }}
+            campaign(s)
+          </span>
 
           <app-pagination
             [page]="page()"
             [totalPages]="totalPages()"
-            [disabled]="loading() || busyId() !== null || selected() !== null"
+            [disabled]="
+              loading() ||
+              busyId() !== null ||
+              selected() !== null
+            "
             (pageChange)="changePage($event)"
           />
         </div>
       }
     </div>
   </div>
+
+  <!-- Cancellation confirmation dialog -->
 
   <app-confirm-dialog
     [open]="selected() !== null"
