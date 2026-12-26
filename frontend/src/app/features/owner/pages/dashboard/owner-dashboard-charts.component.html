@@ -1,22 +1,19 @@
 <section
   class="row g-3"
-  aria-label="Campaign funding charts"
+  [attr.aria-label]="i18n.t('ownerMetrics.charts')"
 >
-  <!-- Daily funding line chart -->
-
   <div class="col-12 col-xl-6">
     <article class="card modernize-card h-100">
       <div class="card-body">
-
         <h4 class="card-title fw-semibold">
-          Raised per day (USD)
+          {{ i18n.t('ownerMetrics.dailyTitle') }}
         </h4>
 
         @if (orderedDays().length === 0) {
           <app-state-message
             variant="empty"
-            title="No funding activity"
-            message="Daily funding statistics are not available yet."
+            [title]="i18n.t('ownerMetrics.noFunding')"
+            [message]="i18n.t('ownerMetrics.noFundingDescription')"
           />
         } @else {
           <div class="chart-container">
@@ -26,20 +23,26 @@
               [data]="dailyChartData()"
               [options]="dailyChartOptions"
               role="img"
-              aria-label="Line chart of amounts raised per day in USD"
+              [attr.aria-label]="i18n.t('ownerMetrics.dailyChartLabel')"
               data-testid="daily-funding-chart"
             ></canvas>
           </div>
 
           <details class="mt-3">
-            <summary>View daily funding data</summary>
+            <summary>
+              {{ i18n.t('ownerMetrics.dailyData') }}
+            </summary>
 
             <div class="table-responsive">
               <table class="table table-sm mb-0 mt-2">
                 <thead>
                   <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Raised (USD)</th>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.date') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.raised') }}
+                    </th>
                   </tr>
                 </thead>
 
@@ -47,11 +50,10 @@
                   @for (day of orderedDays(); track $index) {
                     <tr>
                       <th scope="row">
-                        {{ day.date }}
+                        <bdi>{{ dateLabel(day.date) }}</bdi>
                       </th>
-
                       <td>
-                        {{ day.amountRaised | currency: 'USD' }}
+                        <bdi>{{ day.amountRaised | currency: 'USD' }}</bdi>
                       </td>
                     </tr>
                   }
@@ -60,31 +62,27 @@
             </div>
           </details>
         }
-
       </div>
     </article>
   </div>
 
-  <!-- Reward-tier pledges bar chart -->
-
   <div class="col-12 col-xl-6">
     <article class="card modernize-card h-100">
       <div class="card-body">
-
         <h4 class="card-title fw-semibold">
-          Pledges per reward tier
+          {{ i18n.t('ownerMetrics.tiersTitle') }}
         </h4>
 
         @if (rewardTierPledges().length === 0) {
           <app-state-message
             variant="empty"
-            title="No reward-tier statistics"
-            message="Reward-tier statistics are not available yet."
+            [title]="i18n.t('ownerMetrics.noTiers')"
+            [message]="i18n.t('ownerMetrics.noTiersDescription')"
           />
         } @else {
           @if (allTierCountsZero()) {
             <p class="text-muted mb-2">
-              All reward tiers have zero pledges.
+              {{ i18n.t('ownerMetrics.zeroTiers') }}
             </p>
           }
 
@@ -98,20 +96,26 @@
               [data]="tierChartData()"
               [options]="tierChartOptions"
               role="img"
-              aria-label="Bar chart of pledge counts per reward tier"
+              [attr.aria-label]="i18n.t('ownerMetrics.tierChartLabel')"
               data-testid="reward-tier-chart"
             ></canvas>
           </div>
 
           <details class="mt-3">
-            <summary>View reward-tier data</summary>
+            <summary>
+              {{ i18n.t('ownerMetrics.tierData') }}
+            </summary>
 
             <div class="table-responsive">
               <table class="table table-sm mb-0 mt-2">
                 <thead>
                   <tr>
-                    <th scope="col">Reward tier</th>
-                    <th scope="col">Pledges</th>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.tier') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.pledges') }}
+                    </th>
                   </tr>
                 </thead>
 
@@ -122,11 +126,10 @@
                   ) {
                     <tr>
                       <th scope="row">
-                        {{ tier.title }}
+                        <bdi>{{ tier.title }}</bdi>
                       </th>
-
                       <td>
-                        {{ tier.pledgesCount }}
+                        <bdi>{{ tier.pledgesCount }}</bdi>
                       </td>
                     </tr>
                   }
@@ -135,7 +138,6 @@
             </div>
           </details>
         }
-
       </div>
     </article>
   </div>
