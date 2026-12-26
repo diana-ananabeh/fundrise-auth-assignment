@@ -1,36 +1,53 @@
 <div class="concept-dashboard">
-  <!-- HEADER -->
-  <app-dashboard-header [sidebarOpen]="sidebarOpen()" (sidebarToggle)="toggleSidebar()" />
+  <app-dashboard-header
+    [sidebarOpen]="sidebarOpen()"
+    (sidebarToggle)="toggleSidebar()"
+  />
 
-  <!-- SIDEBAR -->
-  <app-dashboard-sidebar [sidebarOpen]="sidebarOpen()" (sidebarClose)="closeSidebar()" />
+  <app-dashboard-sidebar
+    [sidebarOpen]="sidebarOpen()"
+    (sidebarClose)="closeSidebar()"
+  />
 
-  <!-- MOBILE SIDEBAR OVERLAY -->
   @if (sidebarOpen()) {
-    <div class="sidebar-overlay" aria-hidden="true" (click)="closeSidebar()"></div>
+    <div
+      class="sidebar-overlay"
+      aria-hidden="true"
+      (click)="closeSidebar()"
+    ></div>
   }
 
-  <!-- CONTENT -->
   <div class="dashboard-wrapper">
     <main class="dashboard-content">
       <div class="container-fluid">
-        <!-- Dynamic page header -->
         <div class="page-header">
           <h1 class="pageheader-title">
             {{ dashboardTitle() }}
           </h1>
 
           <div class="page-breadcrumb">
-            <nav aria-label="Breadcrumb">
+            <nav
+              [attr.aria-label]="i18n.t('dashboard.breadcrumb.label')"
+            >
               <ol class="breadcrumb">
                 @if (isDashboardHome()) {
-                  <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+                  <li
+                    class="breadcrumb-item active"
+                    aria-current="page"
+                  >
+                    {{ i18n.t('dashboard.breadcrumb.home') }}
+                  </li>
                 } @else {
                   <li class="breadcrumb-item">
-                    <a [routerLink]="dashboardLink()"> Dashboard </a>
+                    <a [routerLink]="dashboardLink()">
+                      {{ i18n.t('dashboard.breadcrumb.home') }}
+                    </a>
                   </li>
 
-                  <li class="breadcrumb-item active" aria-current="page">
+                  <li
+                    class="breadcrumb-item active"
+                    aria-current="page"
+                  >
                     {{ dashboardBreadcrumb() }}
                   </li>
                 }
@@ -39,12 +56,10 @@
           </div>
         </div>
 
-        <!-- Feature pages -->
         <router-outlet />
       </div>
     </main>
 
-    <!-- FOOTER -->
     <app-dashboard-footer />
   </div>
 </div>

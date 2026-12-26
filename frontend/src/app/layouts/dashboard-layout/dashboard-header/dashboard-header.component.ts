@@ -1,5 +1,3 @@
-import { ThemeService } from '../../../core/theme/theme.service';
-
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,9 +9,11 @@ import {
   output,
   signal,
 } from '@angular/core';
-
 import { Router, RouterLink } from '@angular/router';
+
 import { AuthService } from '../../../core/auth/auth.service';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { ThemeService } from '../../../core/theme/theme.service';
 import { NotificationBellComponent } from '../../../features/notifications/components/notification-bell/notification-bell.component';
 
 @Component({
@@ -26,6 +26,7 @@ import { NotificationBellComponent } from '../../../features/notifications/compo
 })
 export class DashboardHeaderComponent {
   protected readonly themeService = inject(ThemeService);
+  protected readonly i18n = inject(LanguageService);
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -36,23 +37,39 @@ export class DashboardHeaderComponent {
 
   protected readonly userMenuOpen = signal(false);
 
-  protected readonly isLoggedIn = computed(() =>
-    this.auth.isLoggedIn()
+  protected readonly isLoggedIn = computed(
+    () => this.auth.isLoggedIn(),
   );
 
-  protected readonly userName = computed(() =>
-    this.auth.userName() || 'Dashboard User'
+  protected readonly userName = computed(
+    () =>
+      this.auth.userName() ||
+      this.i18n.t('dashboard.header.defaultUser'),
   );
 
-  protected readonly userEmail = computed(() =>
-    this.auth.isLoggedIn()
-      ? this.auth.session()?.email ?? ''
-      : ''
+  protected readonly userEmail = computed(
+    () =>
+      this.auth.isLoggedIn()
+        ? this.auth.session()?.email ?? ''
+        : '',
   );
 
-  protected readonly userRole = computed(() =>
-    this.auth.role()
+  protected readonly userRole = computed(
+    () => this.auth.role(),
   );
+
+  protected readonly userRoleLabel = computed(() => {
+    const role = this.userRole();
+
+    if (!role) {
+      return '';
+    }
+
+    const key = `dashboard.role.${role}`;
+    const translated = this.i18n.t(key);
+
+    return translated === key ? role : translated;
+  });
 
   protected readonly dashboardLink = computed(() => {
     if (this.userRole() === 'Admin') {
@@ -65,6 +82,11 @@ export class DashboardHeaderComponent {
 
     return '/campaigns';
   });
+
+  protected toggleLanguage(): void {
+    this.closeUserMenu();
+    this.i18n.toggle();
+  }
 
   protected toggleSidebar(): void {
     this.closeUserMenu();

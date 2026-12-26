@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+
 import type { DashboardRouteData } from '../../layouts/dashboard-layout/dashboard-route-data';
 
 /**
@@ -15,10 +16,14 @@ export const OWNER_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Campaign Owner Dashboard',
       dashboardBreadcrumb: 'Dashboard',
+      dashboardTitleKey: 'dashboard.title.owner',
+      dashboardBreadcrumbKey: 'dashboard.breadcrumb.home',
       dashboardHome: true,
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/dashboard/owner-dashboard.component').then((m) => m.OwnerDashboardComponent),
+      import('./pages/dashboard/owner-dashboard.component').then(
+        (m) => m.OwnerDashboardComponent,
+      ),
   },
   {
     path: 'campaigns',
@@ -27,8 +32,13 @@ export const OWNER_ROUTES: Routes = [
     data: {
       dashboardTitle: 'My Campaigns',
       dashboardBreadcrumb: 'My Campaigns',
+      dashboardTitleKey: 'dashboard.page.myCampaigns',
+      dashboardBreadcrumbKey: 'dashboard.page.myCampaigns',
     } satisfies DashboardRouteData,
-    loadComponent: () => import('./pages/my-campaigns/my-campaigns').then((m) => m.MyCampaignsPage),
+    loadComponent: () =>
+      import('./pages/my-campaigns/my-campaigns').then(
+        (m) => m.MyCampaignsPage,
+      ),
   },
   {
     path: 'campaigns/new',
@@ -36,9 +46,13 @@ export const OWNER_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Create Campaign',
       dashboardBreadcrumb: 'Create Campaign',
+      dashboardTitleKey: 'dashboard.page.createCampaign',
+      dashboardBreadcrumbKey: 'dashboard.page.createCampaign',
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/campaign-form/campaign-form').then((m) => m.CampaignFormPage),
+      import('./pages/campaign-form/campaign-form').then(
+        (m) => m.CampaignFormPage,
+      ),
   },
   {
     path: 'campaigns/:id/edit',
@@ -46,8 +60,12 @@ export const OWNER_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Edit Campaign',
       dashboardBreadcrumb: 'Edit Campaign',
+      dashboardTitleKey: 'dashboard.page.editCampaign',
+      dashboardBreadcrumbKey: 'dashboard.page.editCampaign',
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/campaign-form/campaign-form').then((m) => m.CampaignFormPage),
+      import('./pages/campaign-form/campaign-form').then(
+        (m) => m.CampaignFormPage,
+      ),
   },
 ];

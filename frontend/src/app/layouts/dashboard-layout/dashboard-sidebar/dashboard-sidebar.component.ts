@@ -1,4 +1,3 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,22 +7,19 @@ import {
   output,
   signal,
 } from '@angular/core';
-
 import { toSignal } from '@angular/core/rxjs-interop';
-
 import {
   NavigationEnd,
   PRIMARY_OUTLET,
   Router,
   RouterLink,
   RouterLinkActive,
+  type IsActiveMatchOptions,
 } from '@angular/router';
-
-import type { IsActiveMatchOptions } from '@angular/router';
-
 import { filter, map } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { LanguageService } from '../../../core/i18n/language.service';
 
 @Component({
   selector: 'app-dashboard-sidebar',
@@ -36,6 +32,8 @@ import { AuthService } from '../../../core/auth/auth.service';
 export class DashboardSidebarComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  protected readonly i18n = inject(LanguageService);
 
   readonly sidebarOpen = input(false);
   readonly sidebarClose = output<void>();
@@ -72,7 +70,9 @@ export class DashboardSidebarComponent {
     );
   });
 
-  protected readonly userRole = computed(() => this.auth.role());
+  protected readonly userRole = computed(
+    () => this.auth.role(),
+  );
 
   protected readonly isAdmin = computed(
     () => this.userRole() === 'Admin',
