@@ -32,6 +32,21 @@
 
       <ul class="navbar-nav ms-auto navbar-right-top">
 
+        <li class="nav-item d-flex align-items-center">
+          <a class="btn btn-outline-success btn-sm" routerLink="/" aria-label="Back to Public site">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span class="d-none d-md-inline ms-1">Back to Public site</span>
+          </a>
+        </li>
+
+        <li class="nav-item d-flex align-items-center">
+          <button type="button" class="nav-link nav-icons theme-toggle" (click)="themeService.toggle()"
+                  [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+            <i class="bi" [class.bi-sun]="themeService.theme() === 'dark'"
+               [class.bi-moon-stars]="themeService.theme() !== 'dark'" aria-hidden="true"></i>
+          </button>
+        </li>
+
         @if (isLoggedIn()) {
 
           <li class="nav-item d-flex align-items-center">

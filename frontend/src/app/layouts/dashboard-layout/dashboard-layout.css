@@ -6,8 +6,8 @@
 /* 1. Theme variables */
 
 .concept-dashboard {
-  --cd-primary: #397d44;
-  --cd-primary-hover: #2c6435;
+  --cd-primary: #047857;
+  --cd-primary-hover: #065F46;
   --cd-sidebar-width: 260px;
   --cd-header-height: 64px;
 
@@ -15,22 +15,22 @@
   --cd-sidebar-color: #c3cedb;
   --cd-sidebar-active: #343f51;
 
-  --cd-bg: #f5f8f9;
+  --cd-bg: #F1F5F9;
   --cd-background: var(--cd-bg);
   --cd-surface: #ffffff;
-  --cd-heading: #243d34;
+  --cd-heading: #0F172A;
   --cd-muted: #64748b;
-  --cd-border: #dde5e1;
+  --cd-border: #CBD5E1;
 
   --bs-primary: var(--cd-primary);
-  --bs-primary-rgb: 57, 125, 68;
+  --bs-primary-rgb: 5, 150, 105;
   --bs-body-bg: var(--cd-bg);
   --bs-body-color: var(--cd-heading);
   --bs-secondary-color: var(--cd-muted);
   --bs-border-color: var(--cd-border);
   --bs-link-color: var(--cd-primary);
   --bs-link-hover-color: var(--cd-primary-hover);
-  --bs-link-color-rgb: 57, 125, 68;
+  --bs-link-color-rgb: 4, 120, 87;
 
   position: relative;
   min-height: 100vh;
@@ -45,8 +45,8 @@
 
 [data-bs-theme="dark"] .concept-dashboard,
 .concept-dashboard[data-bs-theme="dark"] {
-  --cd-primary: #86c991;
-  --cd-primary-hover: #a5ddb0;
+  --cd-primary: #34D399;
+  --cd-primary-hover: #6EE7B7;
 
   --cd-sidebar-bg: #1e2738;
   --cd-sidebar-color: #c3cedb;
@@ -54,12 +54,12 @@
 
   --cd-bg: #151e2b;
   --cd-surface: #223043;
-  --cd-heading: #e4ece8;
+  --cd-heading: #F1F5F9;
   --cd-muted: #aab9c7;
   --cd-border: #37475a;
 
-  --bs-primary-rgb: 134, 201, 145;
-  --bs-link-color-rgb: 134, 201, 145;
+  --bs-primary-rgb: 52, 211, 153;
+  --bs-link-color-rgb: 52, 211, 153;
 
   color-scheme: dark;
 }
@@ -364,7 +364,7 @@
 .concept-dashboard .nav-left-sidebar .nav-link.active {
   background-color: var(--cd-sidebar-active) !important;
   color: #b6ebc0 !important;
-  border-inline-start-color: #86c991;
+  border-inline-start-color: #34D399;
   font-weight: 600;
 }
 
@@ -374,7 +374,7 @@
 }
 
 .concept-dashboard .nav-left-sidebar .nav-link:focus-visible {
-  outline: 2px solid #86c991;
+  outline: 2px solid #34D399;
   outline-offset: -2px;
 }
 
@@ -511,7 +511,7 @@
 }
 
 .concept-dashboard .icon-circle-small.bg-success-light {
-  background-color: rgba(57, 125, 68, 0.12);
+  background-color: rgba(5, 150, 105, 0.12);
   color: var(--cd-primary);
 }
 
@@ -532,7 +532,7 @@
 .concept-dashboard .form-control:focus,
 .concept-dashboard .form-select:focus {
   border-color: var(--cd-primary) !important;
-  box-shadow: 0 0 0 0.2rem rgba(57, 125, 68, 0.15);
+  box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.15);
 }
 
 .concept-dashboard .form-select option {
@@ -544,31 +544,31 @@
 
 .concept-dashboard .btn-primary {
   --bs-btn-color: #ffffff;
-  --bs-btn-bg: #397d44;
-  --bs-btn-border-color: #397d44;
+  --bs-btn-bg: #047857;
+  --bs-btn-border-color: #047857;
   --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: #2c6435;
-  --bs-btn-hover-border-color: #2c6435;
+  --bs-btn-hover-bg: #065F46;
+  --bs-btn-hover-border-color: #065F46;
   --bs-btn-active-bg: #24532c;
   --bs-btn-active-border-color: #24532c;
-  --bs-btn-disabled-bg: #397d44;
-  --bs-btn-disabled-border-color: #397d44;
-  --bs-btn-focus-shadow-rgb: 57, 125, 68;
+  --bs-btn-disabled-bg: #047857;
+  --bs-btn-disabled-border-color: #047857;
+  --bs-btn-focus-shadow-rgb: 5, 150, 105;
 }
 
 .concept-dashboard .btn-outline-primary {
   --bs-btn-color: var(--cd-primary);
   --bs-btn-border-color: var(--cd-primary);
   --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: #397d44;
-  --bs-btn-hover-border-color: #397d44;
+  --bs-btn-hover-bg: #047857;
+  --bs-btn-hover-border-color: #047857;
   --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: #2c6435;
-  --bs-btn-active-border-color: #2c6435;
+  --bs-btn-active-bg: #065F46;
+  --bs-btn-active-border-color: #065F46;
 }
 
 .concept-dashboard .bg-primary {
-  background-color: #397d44 !important;
+  background-color: #047857 !important;
 }
 
 /* 11. Tables */

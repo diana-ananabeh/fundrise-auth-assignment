@@ -51,7 +51,7 @@ describe('DashboardSidebarComponent', () => {
 
     const text = fixture.nativeElement.textContent;
 
-    expect(text).toContain('Admin Menu');
+    expect(text).toContain('Admin Management');
     expect(text).toContain('Manage Users');
     expect(text).toContain('Campaign Review');
     expect(text).toContain('Categories');
@@ -66,7 +66,7 @@ describe('DashboardSidebarComponent', () => {
 
     const text = fixture.nativeElement.textContent;
 
-    expect(text).toContain('Owner Menu');
+    expect(text).toContain('Owner Workspace');
     expect(text).toContain('My Campaigns');
     expect(text).toContain('Create Campaign');
     expect(text).not.toContain('Manage Users');

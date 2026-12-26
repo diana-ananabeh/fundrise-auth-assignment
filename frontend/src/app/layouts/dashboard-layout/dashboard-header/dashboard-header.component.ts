@@ -1,3 +1,4 @@
+import { ThemeService } from '../../../core/theme/theme.service';
 
 import {
   ChangeDetectionStrategy,
@@ -24,6 +25,8 @@ import { NotificationBellComponent } from '../../../features/notifications/compo
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardHeaderComponent {
+  protected readonly themeService = inject(ThemeService);
+
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);

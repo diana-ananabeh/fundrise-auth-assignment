@@ -10,9 +10,9 @@
       <ul class="navbar-nav flex-column w-100">
         <li class="nav-divider">
           @if (isAdmin()) {
-            Admin Menu
+            Admin Management
           } @else if (isOwner()) {
-            Owner Menu
+            Owner Workspace
           } @else {
             Menu
           }
@@ -192,12 +192,12 @@
 
         <li class="nav-item">
           <a
-            class="nav-link"
+            class="nav-link back-to-site"
             routerLink="/"
             (click)="closeSidebar()"
           >
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-            Public site
+            Back to Public site
           </a>
         </li>
       </ul>
