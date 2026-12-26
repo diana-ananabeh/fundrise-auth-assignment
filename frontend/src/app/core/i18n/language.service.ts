@@ -1,10 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import {
-  Injectable,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
 
 import { COMMON_EN, COMMON_AR } from './translations/common';
 import { HOME_EN, HOME_AR } from './translations/home';
@@ -15,61 +10,66 @@ import {
   ADMIN_CAMPAIGNS_EN,
   ADMIN_CAMPAIGNS_AR,
 } from './translations/admin-campaigns';
-
 import {
   ADMIN_REVIEW_EN,
   ADMIN_REVIEW_AR,
 } from './translations/admin-review';
-
 import {
   ADMIN_USERS_EN,
   ADMIN_USERS_AR,
 } from './translations/admin-users';
-
 import {
   ADMIN_CATEGORIES_EN,
   ADMIN_CATEGORIES_AR,
 } from './translations/admin-categories';
-
 import {
   ADMIN_AUDIT_EN,
   ADMIN_AUDIT_AR,
 } from './translations/admin-audit';
-
 import {
   PAGINATION_EN,
   PAGINATION_AR,
 } from './translations/pagination';
-
 import {
   ADMIN_JOBS_EN,
   ADMIN_JOBS_AR,
 } from './translations/admin-jobs';
-
 import {
   ADMIN_CAMPAIGN_LIST_EN,
   ADMIN_CAMPAIGN_LIST_AR,
 } from './translations/admin-campaign-list';
-
 import {
   SHARED_UI_EN,
   SHARED_UI_AR,
 } from './translations/shared-ui';
-
 import {
   ADMIN_REVIEW_QUEUE_EN,
   ADMIN_REVIEW_QUEUE_AR,
 } from './translations/admin-review-queue';
-
 import {
   ADMIN_METRICS_EN,
   ADMIN_METRICS_AR,
 } from './translations/admin-metrics';
-
 import {
   REPORTS_EN,
   REPORTS_AR,
 } from './translations/reports';
+import {
+  OWNER_METRICS_EN,
+  OWNER_METRICS_AR,
+} from './translations/owner-metrics';
+import {
+  OWNER_CAMPAIGNS_EN,
+  OWNER_CAMPAIGNS_AR,
+} from './translations/owner-campaigns';
+import {
+  OWNER_FORM_EN,
+  OWNER_FORM_AR,
+} from './translations/owner-form';
+import {
+  OWNER_REWARDS_EN,
+  OWNER_REWARDS_AR,
+} from './translations/owner-rewards';
 
 export type AppLang = 'en' | 'ar';
 
@@ -91,6 +91,10 @@ const TRANSLATIONS: Record<AppLang, Record<string, string>> = {
     ...ADMIN_REVIEW_QUEUE_EN,
     ...ADMIN_METRICS_EN,
     ...REPORTS_EN,
+    ...OWNER_METRICS_EN,
+    ...OWNER_CAMPAIGNS_EN,
+    ...OWNER_FORM_EN,
+    ...OWNER_REWARDS_EN,
   },
   ar: {
     ...COMMON_AR,
@@ -109,6 +113,10 @@ const TRANSLATIONS: Record<AppLang, Record<string, string>> = {
     ...ADMIN_REVIEW_QUEUE_AR,
     ...ADMIN_METRICS_AR,
     ...REPORTS_AR,
+    ...OWNER_METRICS_AR,
+    ...OWNER_CAMPAIGNS_AR,
+    ...OWNER_FORM_AR,
+    ...OWNER_REWARDS_AR,
   },
 };
 
@@ -123,8 +131,7 @@ export class LanguageService {
       const current = this.lang();
 
       this.doc.documentElement.lang = current;
-      this.doc.documentElement.dir =
-        current === 'ar' ? 'rtl' : 'ltr';
+      this.doc.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
 
       try {
         localStorage.setItem('fundrise_lang', current);
@@ -135,9 +142,7 @@ export class LanguageService {
   }
 
   toggle(): void {
-    this.lang.update(
-      (lang) => (lang === 'en' ? 'ar' : 'en'),
-    );
+    this.lang.update((current) => current === 'en' ? 'ar' : 'en');
   }
 
   t(key: string): string {
@@ -166,9 +171,7 @@ export class LanguageService {
 
   private readInitialLang(): AppLang {
     try {
-      return localStorage.getItem('fundrise_lang') === 'ar'
-        ? 'ar'
-        : 'en';
+      return localStorage.getItem('fundrise_lang') === 'ar' ? 'ar' : 'en';
     } catch {
       return 'en';
     }
