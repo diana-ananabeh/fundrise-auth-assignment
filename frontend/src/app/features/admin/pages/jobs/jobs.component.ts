@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize } from 'rxjs';
+
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
 import { ToastService } from '../../../../core/toast/toast.service';
+
 import {
   AdminJobId,
   AdminJobsService,
@@ -22,11 +31,12 @@ interface AdminJobDef {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JobsComponent {
+  readonly i18n = inject(LanguageService);
+
   private readonly jobsService = inject(AdminJobsService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Currently running job id (disables that button + shows spinner). */
   readonly runningJobId = signal<string | null>(null);
 
   readonly jobs: AdminJobDef[] = [
@@ -50,6 +60,20 @@ export class JobsComponent {
     },
   ];
 
+  jobTitle(job: AdminJobDef): string {
+    const key = `jobs.${job.id}.title`;
+    const translated = this.i18n.t(key);
+
+    return translated === key ? job.title : translated;
+  }
+
+  jobDescription(job: AdminJobDef): string {
+    const key = `jobs.${job.id}.description`;
+    const translated = this.i18n.t(key);
+
+    return translated === key ? job.description : translated;
+  }
+
   protected trigger(jobId: AdminJobId): void {
     if (this.runningJobId() !== null) {
       return;
@@ -62,17 +86,34 @@ export class JobsComponent {
       .pipe(
         catchError((err: unknown) => {
           const { detail } = parseProblemDetails(err);
-          this.toast.showError(detail || 'Failed to queue job.');
+
+          this.toast.showError(
+            detail || this.i18n.t('jobs.queueError'),
+          );
+
           return EMPTY;
         }),
         finalize(() => this.runningJobId.set(null)),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((res) => {
-        // 202 Accepted = queued, not finished
+      .subscribe((response) => {
+        const job = this.jobs.find(
+          (item) => item.id === jobId,
+        );
+
+        const localizedMessage = this.i18n.format(
+          'jobs.queued',
+          {
+            name: job ? this.jobTitle(job) : jobId,
+          },
+        );
+
+        // HTTP 202 means queued, not completed.
         const message =
-          res?.message?.trim() ||
-          `Job "${jobId}" queued. It will run shortly.`;
+          this.i18n.lang() === 'ar'
+            ? localizedMessage
+            : response?.message?.trim() || localizedMessage;
+
         this.toast.showInfo(message);
       });
   }

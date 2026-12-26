@@ -1,30 +1,45 @@
-﻿
-<section class="categories">
+﻿<section class="categories">
   <div class="card mb-4">
     <div class="card-body">
-      <h2 class="h6 mb-3">Add category</h2>
+      <h2 class="h6 mb-3">
+        {{ i18n.t('categories.add') }}
+      </h2>
 
-      <form class="row g-2 align-items-start" (ngSubmit)="onCreate()" novalidate>
+      <form
+        class="row g-2 align-items-start"
+        (ngSubmit)="onCreate()"
+        novalidate
+      >
         <div class="col-sm">
-          <label class="visually-hidden" for="category-name">
-            Category name
+          <label
+            class="visually-hidden"
+            for="category-name"
+          >
+            {{ i18n.t('categories.name') }}
           </label>
 
           <input
             id="category-name"
             type="text"
             class="form-control"
-            placeholder="Category name"
+            [placeholder]="i18n.t('categories.name')"
             maxlength="100"
             [ngModel]="newName()"
             (ngModelChange)="newName.set($event); createError.set(null)"
-            [disabled]="isBusy() || editingId() !== null || deleteTarget() !== null"
+            [disabled]="
+              isBusy() ||
+              editingId() !== null ||
+              deleteTarget() !== null
+            "
             name="newName"
             autocomplete="off"
           />
 
           @if (createError(); as message) {
-            <div class="invalid-feedback d-block" role="alert">
+            <div
+              class="invalid-feedback d-block"
+              role="alert"
+            >
               {{ message }}
             </div>
           }
@@ -46,10 +61,11 @@
                 class="spinner-border spinner-border-sm me-1"
                 aria-hidden="true"
               ></span>
-              Creating...
+
+              {{ i18n.t('categories.creating') }}
             } @else {
               <i class="bi bi-plus-lg" aria-hidden="true"></i>
-              Create
+              {{ i18n.t('categories.create') }}
             }
           </button>
         </div>
@@ -62,36 +78,44 @@
       @if (loading() && categories().length === 0) {
         <app-state-message
           variant="loading"
-          title="Loading categories..."
+          [title]="i18n.t('categories.loading')"
         />
       } @else if (error(); as message) {
         <app-state-message
           variant="error"
-          title="Unable to load categories"
+          [title]="i18n.t('categories.loadError')"
           [message]="message"
           [showRetry]="!isBusy()"
-          retryText="Retry"
+          [retryText]="i18n.t('categories.retry')"
           (retry)="reload()"
         />
       } @else {
         <div class="category-list-heading">
-          <h2 class="h5 mb-0">Available categories</h2>
+          <h2 class="h5 mb-0">
+            {{ i18n.t('categories.available') }}
+          </h2>
 
           <span class="text-muted small">
-            {{ categories().length }} categories
+            {{ categories().length }}
+            {{ i18n.t('categories.count') }}
           </span>
         </div>
 
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">
-              Campaign categories
+              {{ i18n.t('categories.caption') }}
             </caption>
 
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col" class="text-end">Actions</th>
+                <th scope="col">
+                  {{ i18n.t('categories.column.name') }}
+                </th>
+
+                <th scope="col" class="text-end">
+                  {{ i18n.t('categories.column.actions') }}
+                </th>
               </tr>
             </thead>
 
@@ -112,7 +136,7 @@
                           "
                           [disabled]="saving()"
                           name="editName"
-                          aria-label="Edit category name"
+                          [attr.aria-label]="i18n.t('categories.editName')"
                         />
 
                         @if (editError(); as message) {
@@ -130,11 +154,12 @@
                           class="bi bi-tag me-2"
                           aria-hidden="true"
                         ></i>
-                        {{ category.name }}
+
+                        <bdi>{{ category.name }}</bdi>
                       </strong>
 
                       <div class="small text-muted">
-                        #{{ category.id }}
+                        <bdi dir="ltr">#{{ category.id }}</bdi>
                       </div>
                     }
                   </td>
@@ -152,13 +177,15 @@
                             class="spinner-border spinner-border-sm me-1"
                             aria-hidden="true"
                           ></span>
-                          Saving...
+
+                          {{ i18n.t('categories.saving') }}
                         } @else {
                           <i
                             class="bi bi-check-lg"
                             aria-hidden="true"
                           ></i>
-                          Save
+
+                          {{ i18n.t('categories.save') }}
                         }
                       </button>
 
@@ -172,7 +199,8 @@
                           class="bi bi-x-lg"
                           aria-hidden="true"
                         ></i>
-                        Cancel
+
+                        {{ i18n.t('categories.cancel') }}
                       </button>
                     } @else {
                       <button
@@ -189,7 +217,8 @@
                           class="bi bi-pencil"
                           aria-hidden="true"
                         ></i>
-                        Rename
+
+                        {{ i18n.t('categories.rename') }}
                       </button>
 
                       <button
@@ -206,7 +235,8 @@
                           class="bi bi-trash"
                           aria-hidden="true"
                         ></i>
-                        Delete
+
+                        {{ i18n.t('categories.delete') }}
                       </button>
                     }
                   </td>
@@ -216,8 +246,8 @@
                   <td colspan="2">
                     <app-state-message
                       variant="empty"
-                      title="No categories yet"
-                      message="Create a category to organize campaigns."
+                      [title]="i18n.t('categories.empty')"
+                      [message]="i18n.t('categories.emptyMessage')"
                     />
                   </td>
                 </tr>
@@ -231,14 +261,10 @@
 
   <app-confirm-dialog
     [open]="deleteTarget() !== null"
-    title="Delete category"
-    [message]="
-      'Delete category &quot;' +
-      (deleteTarget()?.name ?? '') +
-      '&quot;? This cannot be undone.'
-    "
-    confirmText="Delete"
-    cancelText="Keep category"
+    [title]="i18n.t('categories.deleteTitle')"
+    [message]="deleteMessage()"
+    [confirmText]="i18n.t('categories.delete')"
+    [cancelText]="i18n.t('categories.keep')"
     [busy]="deleting()"
     [errorMessage]="deleteError()"
     [closeOnConfirm]="false"

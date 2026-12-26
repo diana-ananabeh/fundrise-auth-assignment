@@ -1,15 +1,32 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+} from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { LanguageService } from '../../../../core/i18n/language.service';
 import type { AuditLogResponse } from '../../../../core/models/admin.models';
 import type { PagedResult } from '../../../../core/models/paged-result';
+
 import { AuditLogsService } from '../../services/audit-logs.service';
 import { AuditLogs } from './audit-logs';
 
 describe('AuditLogs', () => {
   let fixture: ComponentFixture<AuditLogs>;
   let component: AuditLogs;
+
+  let savedLanguage: string | null;
+  let originalLang: string;
+  let originalDir: string;
 
   const log: AuditLogResponse = {
     id: 1,
@@ -35,19 +52,43 @@ describe('AuditLogs', () => {
   };
 
   beforeEach(async () => {
+    savedLanguage = localStorage.getItem('fundrise_lang');
+    originalLang = document.documentElement.lang;
+    originalDir = document.documentElement.dir;
+
+    localStorage.setItem('fundrise_lang', 'en');
+
     service.getAuditLogs.mockReset();
     service.getAuditLogs.mockReturnValue(of(result));
 
     await TestBed.configureTestingModule({
       imports: [AuditLogs],
       providers: [
-        { provide: AuditLogsService, useValue: service },
+        {
+          provide: AuditLogsService,
+          useValue: service,
+        },
       ],
     }).compileComponents();
+
+    TestBed.inject(LanguageService).lang.set('en');
 
     fixture = TestBed.createComponent(AuditLogs);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+
+    if (savedLanguage === null) {
+      localStorage.removeItem('fundrise_lang');
+    } else {
+      localStorage.setItem('fundrise_lang', savedLanguage);
+    }
+
+    document.documentElement.lang = originalLang;
+    document.documentElement.dir = originalDir;
   });
 
   it('should load the first page on initialization', () => {
@@ -79,7 +120,9 @@ describe('AuditLogs', () => {
   });
 
   it('should expose all supported actions', () => {
-    expect(component.actions.map(item => item.value)).toEqual([
+    expect(
+      component.actions.map((item) => item.value),
+    ).toEqual([
       'UserRoleChanged',
       'UserDeactivated',
       'CampaignApproved',
@@ -114,7 +157,7 @@ describe('AuditLogs', () => {
 
   it.each([0, -1, 1.5, 2147483648])(
     'should reject invalid user ID %s',
-    userId => {
+    (userId) => {
       component.form.controls.userId.setValue(userId);
       component.applyFilters();
 
@@ -161,7 +204,9 @@ describe('AuditLogs', () => {
 
     component.form.controls.action.setValue('CategoryDeleted');
 
-    service.getAuditLogs.mockReturnValue(of({ ...result, page: 2 }));
+    service.getAuditLogs.mockReturnValue(
+      of({ ...result, page: 2 }),
+    );
     component.changePage(2);
 
     expect(service.getAuditLogs).toHaveBeenLastCalledWith(
@@ -176,7 +221,9 @@ describe('AuditLogs', () => {
   });
 
   it('should reset pagination when applying new filters', () => {
-    service.getAuditLogs.mockReturnValue(of({ ...result, page: 2 }));
+    service.getAuditLogs.mockReturnValue(
+      of({ ...result, page: 2 }),
+    );
     component.changePage(2);
 
     service.getAuditLogs.mockReturnValue(of(result));
@@ -215,60 +262,85 @@ describe('AuditLogs', () => {
   });
 
   it('should render an empty state', () => {
-    service.getAuditLogs.mockReturnValue(of({
-      ...result,
-      items: [],
-      totalCount: 0,
-      totalPages: 0,
-    }));
+    service.getAuditLogs.mockReturnValue(
+      of({
+        ...result,
+        items: [],
+        totalCount: 0,
+        totalPages: 0,
+      }),
+    );
 
     component.clearFilters();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('No audit logs found');
+    expect(fixture.nativeElement.textContent).toContain(
+      'No audit logs found',
+    );
   });
 
   it('should display system-generated refund logs', () => {
-    service.getAuditLogs.mockReturnValue(of({
-      ...result,
-      items: [{
-        ...log,
-        userId: null,
-        userEmail: null,
-        action: 'PledgeRefunded',
-        entityType: 'Pledge',
-      }],
-    }));
+    service.getAuditLogs.mockReturnValue(
+      of({
+        ...result,
+        items: [
+          {
+            ...log,
+            userId: null,
+            userEmail: null,
+            action: 'PledgeRefunded',
+            entityType: 'Pledge',
+          },
+        ],
+      }),
+    );
 
     component.clearFilters();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('System');
-    expect(fixture.nativeElement.textContent).toContain('Pledge Refunded');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Pledge Refunded',
+    );
   });
 
   it('should display details as text instead of HTML', () => {
-    service.getAuditLogs.mockReturnValue(of({
-      ...result,
-      items: [{ ...log, details: '<img src=x onerror=alert(1)>' }],
-    }));
+    service.getAuditLogs.mockReturnValue(
+      of({
+        ...result,
+        items: [
+          {
+            ...log,
+            details: '<img src=x onerror=alert(1)>',
+          },
+        ],
+      }),
+    );
 
     component.clearFilters();
     fixture.detectChanges();
 
-    const cell = fixture.nativeElement.querySelector('.audit-details');
+    const cell: HTMLElement =
+      fixture.nativeElement.querySelector('.audit-details');
 
-    expect(cell.textContent).toContain('<img src=x onerror=alert(1)>');
+    expect(cell.textContent).toContain(
+      '<img src=x onerror=alert(1)>',
+    );
     expect(cell.querySelector('img')).toBeNull();
   });
 
   it('should show API errors and allow retry', () => {
-    service.getAuditLogs.mockReturnValue(throwError(() =>
-      new HttpErrorResponse({
-        status: 500,
-        error: { detail: 'Audit logs unavailable' },
-      }),
-    ));
+    service.getAuditLogs.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: {
+              detail: 'Audit logs unavailable',
+            },
+          }),
+      ),
+    );
 
     component.clearFilters();
     fixture.detectChanges();
@@ -276,7 +348,9 @@ describe('AuditLogs', () => {
     expect(component.error()).toBe('Audit logs unavailable');
     expect(component.loading()).toBe(false);
     expect(component.form.enabled).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Audit logs unavailable');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Audit logs unavailable',
+    );
 
     service.getAuditLogs.mockReturnValue(of(result));
     component.retry();
@@ -286,17 +360,23 @@ describe('AuditLogs', () => {
   });
 
   it('should handle network errors', () => {
-    service.getAuditLogs.mockReturnValue(throwError(() =>
-      new HttpErrorResponse({ status: 0 }),
-    ));
+    service.getAuditLogs.mockReturnValue(
+      throwError(
+        () => new HttpErrorResponse({ status: 0 }),
+      ),
+    );
 
     component.clearFilters();
 
-    expect(component.error()).toBe('Unable to connect to the server.');
+    expect(component.error()).toBe(
+      'Unable to connect to the server.',
+    );
   });
 
   it('should prevent concurrent requests while loading', () => {
-    const pending = new Subject<PagedResult<AuditLogResponse>>();
+    const pending =
+      new Subject<PagedResult<AuditLogResponse>>();
+
     service.getAuditLogs.mockReturnValue(pending);
 
     component.applyFilters();
@@ -319,9 +399,10 @@ describe('AuditLogs', () => {
   });
 
   it('should unsubscribe from pending requests on destroy', () => {
-    const pending = new Subject<PagedResult<AuditLogResponse>>();
-    service.getAuditLogs.mockReturnValue(pending);
+    const pending =
+      new Subject<PagedResult<AuditLogResponse>>();
 
+    service.getAuditLogs.mockReturnValue(pending);
     component.applyFilters();
 
     expect(pending.observed).toBe(true);
@@ -332,7 +413,9 @@ describe('AuditLogs', () => {
   });
 
   it('should indicate unapplied filter changes until applied', () => {
-    const select = fixture.nativeElement.querySelector('#audit-action');
+    const select: HTMLSelectElement =
+      fixture.nativeElement.querySelector('#audit-action');
+
     select.value = 'CategoryCreated';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
@@ -351,7 +434,9 @@ describe('AuditLogs', () => {
       'You have unapplied filter changes',
     );
     expect(service.getAuditLogs).toHaveBeenLastCalledWith(
-      expect.objectContaining({ action: 'CategoryCreated' }),
+      expect.objectContaining({
+        action: 'CategoryCreated',
+      }),
     );
   });
 
@@ -377,7 +462,9 @@ describe('AuditLogs', () => {
     component.form.controls.action.setValue('CategoryDeleted');
     component.form.controls.action.markAsDirty();
 
-    service.getAuditLogs.mockReturnValue(of({ ...result, page: 2 }));
+    service.getAuditLogs.mockReturnValue(
+      of({ ...result, page: 2 }),
+    );
     component.changePage(2);
     fixture.detectChanges();
 
@@ -394,8 +481,11 @@ describe('AuditLogs', () => {
   });
 
   it('should support seconds in date filters', () => {
-    const from = fixture.nativeElement.querySelector('#audit-from');
-    const to = fixture.nativeElement.querySelector('#audit-to');
+    const from: HTMLInputElement =
+      fixture.nativeElement.querySelector('#audit-from');
+
+    const to: HTMLInputElement =
+      fixture.nativeElement.querySelector('#audit-to');
 
     expect(from.getAttribute('step')).toBe('1');
     expect(to.getAttribute('step')).toBe('1');
@@ -416,12 +506,20 @@ describe('AuditLogs', () => {
   });
 
   it.each([
-    [403, 'Access denied. You do not have permission to view audit logs.'],
-    [401, 'Your session has expired. Please sign in again.'],
+    [
+      403,
+      'Access denied. You do not have permission to view audit logs.',
+    ],
+    [
+      401,
+      'Your session has expired. Please sign in again.',
+    ],
   ])('should hide retry for HTTP %s', (status, message) => {
-    service.getAuditLogs.mockReturnValue(throwError(() =>
-      new HttpErrorResponse({ status }),
-    ));
+    service.getAuditLogs.mockReturnValue(
+      throwError(
+        () => new HttpErrorResponse({ status }),
+      ),
+    );
 
     component.clearFilters();
     fixture.detectChanges();
@@ -430,7 +528,9 @@ describe('AuditLogs', () => {
     expect(component.canRetry()).toBe(false);
     expect(fixture.nativeElement.textContent).toContain(message);
     expect(
-      fixture.nativeElement.querySelector('app-state-message button'),
+      fixture.nativeElement.querySelector(
+        'app-state-message button',
+      ),
     ).toBeNull();
 
     component.retry();
@@ -439,13 +539,88 @@ describe('AuditLogs', () => {
   });
 
   it('should display readable action labels and preserve API values', () => {
-    const option = fixture.nativeElement.querySelector(
-      '#audit-action option[value="UserRoleChanged"]',
-    );
+    const option: HTMLOptionElement =
+      fixture.nativeElement.querySelector(
+        '#audit-action option[value="UserRoleChanged"]',
+      );
 
     expect(option.textContent).toContain('User Role Changed');
-    expect(component.actionLabel('PledgeRefunded')).toBe('Pledge Refunded');
-    expect(component.actionLabel('UnknownAction')).toBe('UnknownAction');
+    expect(component.actionLabel('PledgeRefunded')).toBe(
+      'Pledge Refunded',
+    );
+    expect(component.actionLabel('UnknownAction')).toBe(
+      'UnknownAction',
+    );
   });
 
+  it('should translate the interface and preserve original audit details', () => {
+    const i18n = TestBed.inject(LanguageService);
+
+    i18n.lang.set('ar');
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('سجل النشاط');
+    expect(text).toContain('الوقت المحلي');
+    expect(text).toContain('إنشاء تصنيف');
+    expect(text).toContain(log.userEmail);
+    expect(text).toContain(log.details);
+
+    const option: HTMLOptionElement =
+      fixture.nativeElement.querySelector(
+        '#audit-action option[value="CategoryCreated"]',
+      );
+
+    expect(option.value).toBe('CategoryCreated');
+    expect(option.textContent).toContain('إنشاء تصنيف');
+
+    expect(component.entityLabel('Category')).toBe('تصنيف');
+    expect(component.entityLabel('UnknownEntity')).toBe(
+      'UnknownEntity',
+    );
+    expect(component.actionLabel('UnknownAction')).toBe(
+      'UnknownAction',
+    );
+
+    expect(service.getAuditLogs).toHaveBeenCalledTimes(1);
+
+    i18n.lang.set('en');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Activity History',
+    );
+  });
+
+  it('should submit original action values while the interface is Arabic', () => {
+    TestBed.inject(LanguageService).lang.set('ar');
+
+    component.form.patchValue({
+      action: 'CategoryCreated',
+      from: '2026-12-18T08:00:15',
+    });
+
+    component.applyFilters();
+
+    expect(service.getAuditLogs).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        action: 'CategoryCreated',
+        from: new Date('2026-12-18T08:00:15').toISOString(),
+      }),
+    );
+  });
+
+  it('should display validation errors in Arabic', () => {
+    TestBed.inject(LanguageService).lang.set('ar');
+
+    component.form.controls.userId.setValue(-1);
+    component.applyFilters();
+    fixture.detectChanges();
+
+    expect(component.filterError()).toBe(
+      'أدخل معرّف مستخدم صحيحًا وموجبًا.',
+    );
+    expect(service.getAuditLogs).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,30 +1,38 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { finalize } from 'rxjs';
+
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
+
 import type {
   AuditLogFilter,
   AuditLogResponse,
 } from '../../../../core/models/admin.models';
+
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+
 import { AuditLogsService } from '../../services/audit-logs.service';
 
 @Component({
   selector: 'app-audit-logs',
   standalone: true,
   imports: [
-    DatePipe,
     ReactiveFormsModule,
     PaginationComponent,
     StateMessageComponent,
@@ -34,6 +42,8 @@ import { AuditLogsService } from '../../services/audit-logs.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuditLogs implements OnInit {
+  readonly i18n = inject(LanguageService);
+
   private readonly service = inject(AuditLogsService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -71,10 +81,50 @@ export class AuditLogs implements OnInit {
     to: this.fb.nonNullable.control(''),
   });
 
+  private readonly dateFormatter = computed(
+    () =>
+      new Intl.DateTimeFormat(
+        this.i18n.lang() === 'ar' ? 'ar-JO' : 'en-US',
+        {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          second: '2-digit',
+        },
+      ),
+  );
+
   private appliedFilters: AuditLogFilter = {};
 
   actionLabel(action: string): string {
-    return this.actions.find(item => item.value === action)?.label ?? action;
+    const key = `audit.action.${action}`;
+    const translated = this.i18n.t(key);
+
+    return translated === key
+      ? this.actions.find((item) => item.value === action)?.label ??
+          action
+      : translated;
+  }
+
+  entityLabel(entity: string): string {
+    const key = `audit.entity.${entity}`;
+    const translated = this.i18n.t(key);
+
+    return translated === key ? entity : translated;
+  }
+
+  dateLabel(value: string): string {
+    if (!value) {
+      return '—';
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? '—'
+      : this.dateFormatter().format(date);
   }
 
   ngOnInit(): void {
@@ -82,20 +132,30 @@ export class AuditLogs implements OnInit {
   }
 
   applyFilters(): void {
-    if (this.loading()) return;
+    if (this.loading()) {
+      return;
+    }
 
     this.filterError.set('');
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.filterError.set('Enter a valid positive integer User ID.');
+      this.filterError.set(
+        this.i18n.t('audit.validation.userId'),
+      );
       return;
     }
 
-    const { userId, action, from, to } = this.form.getRawValue();
+    const { userId, action, from, to } =
+      this.form.getRawValue();
 
-    if (action && !this.actions.some(item => item.value === action)) {
-      this.filterError.set('Select a valid action.');
+    if (
+      action &&
+      !this.actions.some((item) => item.value === action)
+    ) {
+      this.filterError.set(
+        this.i18n.t('audit.validation.action'),
+      );
       return;
     }
 
@@ -106,12 +166,20 @@ export class AuditLogs implements OnInit {
       (fromDate && !Number.isFinite(fromDate.getTime())) ||
       (toDate && !Number.isFinite(toDate.getTime()))
     ) {
-      this.filterError.set('Enter valid dates.');
+      this.filterError.set(
+        this.i18n.t('audit.validation.dates'),
+      );
       return;
     }
 
-    if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
-      this.filterError.set('From date must be earlier than or equal to To date.');
+    if (
+      fromDate &&
+      toDate &&
+      fromDate.getTime() > toDate.getTime()
+    ) {
+      this.filterError.set(
+        this.i18n.t('audit.validation.range'),
+      );
       return;
     }
 
@@ -128,7 +196,9 @@ export class AuditLogs implements OnInit {
   }
 
   clearFilters(): void {
-    if (this.loading()) return;
+    if (this.loading()) {
+      return;
+    }
 
     this.form.reset({
       userId: null,
@@ -159,13 +229,17 @@ export class AuditLogs implements OnInit {
   }
 
   retry(): void {
-    if (!this.canRetry()) return;
+    if (!this.canRetry()) {
+      return;
+    }
 
     this.load(this.page());
   }
 
   private load(page: number): void {
-    if (this.loading()) return;
+    if (this.loading()) {
+      return;
+    }
 
     this.loading.set(true);
     this.error.set('');
@@ -173,11 +247,12 @@ export class AuditLogs implements OnInit {
     this.page.set(page);
     this.form.disable();
 
-    this.service.getAuditLogs({
-      ...this.appliedFilters,
-      page,
-      pageSize: this.pageSize,
-    })
+    this.service
+      .getAuditLogs({
+        ...this.appliedFilters,
+        page,
+        pageSize: this.pageSize,
+      })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
@@ -186,7 +261,7 @@ export class AuditLogs implements OnInit {
         }),
       )
       .subscribe({
-        next: result => {
+        next: (result) => {
           this.logs.set(result.items);
           this.page.set(result.page);
           this.totalPages.set(result.totalPages);
@@ -197,16 +272,33 @@ export class AuditLogs implements OnInit {
           this.totalPages.set(0);
           this.totalCount.set(0);
 
-          if (error instanceof HttpErrorResponse && error.status === 403) {
+          if (
+            error instanceof HttpErrorResponse &&
+            error.status === 403
+          ) {
             this.canRetry.set(false);
-            this.error.set('Access denied. You do not have permission to view audit logs.');
-          } else if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.error.set(
+              this.i18n.t('audit.error.forbidden'),
+            );
+          } else if (
+            error instanceof HttpErrorResponse &&
+            error.status === 401
+          ) {
             this.canRetry.set(false);
-            this.error.set('Your session has expired. Please sign in again.');
-          } else if (error instanceof HttpErrorResponse && error.status === 0) {
-            this.error.set('Unable to connect to the server.');
+            this.error.set(
+              this.i18n.t('audit.error.session'),
+            );
+          } else if (
+            error instanceof HttpErrorResponse &&
+            error.status === 0
+          ) {
+            this.error.set(
+              this.i18n.t('audit.error.connection'),
+            );
           } else {
-            this.error.set(parseProblemDetails(error).detail);
+            this.error.set(
+              parseProblemDetails(error).detail,
+            );
           }
         },
       });
