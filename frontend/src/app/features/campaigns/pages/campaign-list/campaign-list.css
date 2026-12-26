@@ -1,6 +1,4 @@
-/* FE-15 Campaign List — Hopewell visual language
-   Uses tokens already defined on .hw-public (public layout).
-   Local classes are prefixed with cl- to stay scoped to this page. */
+/* Public campaign list — styles scoped to this page. */
 
 :host {
   display: block;
@@ -15,7 +13,10 @@
 .cl-filters {
   border-radius: var(--radius, 20px);
   background: var(--clr-surface, #ffffff);
-  box-shadow: var(--shadow-soft, 0 10px 30px -10px rgba(15, 23, 42, 0.12));
+  box-shadow: var(
+    --shadow-soft,
+    0 10px 30px -10px rgba(15, 23, 42, 0.12)
+  );
 }
 
 .cl-filters .form-control,
@@ -37,7 +38,54 @@
 .cl-filters .form-control:focus,
 .cl-filters .form-select:focus {
   border-color: var(--clr-primary, #059669);
-  box-shadow: 0 0 0 0.2rem rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
+  box-shadow: 0 0 0 0.2rem
+    rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
+}
+
+/* Keep both controls on one row in either language. */
+.cl-filters .cl-filter-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  min-height: 2.75rem;
+}
+
+/* One compact label contains the checkbox and its text. */
+.cl-filters .cl-ending-soon {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Override physical positioning from Bootstrap / global RTL rules. */
+.cl-filters .cl-ending-soon .form-check-input {
+  position: static !important;
+  float: none !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+.cl-filters .cl-ending-soon > span {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
 }
 
 .cl-filters .form-check-input:checked {
@@ -45,14 +93,41 @@
   border-color: var(--clr-primary, #059669);
 }
 
-.cl-filters .btn-link {
-  color: var(--clr-primary-ink, #047857);
+/* Clear filters sits directly beside the checkbox group. */
+.cl-filters .cl-clear-filters {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #047857;
+  border-radius: 10px;
+  background-color: #047857;
+  color: #ffffff !important;
+  font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.cl-filters .btn-link:hover {
-  color: var(--clr-primary-ink, #047857);
-  text-decoration: underline;
+.cl-filters .cl-clear-filters > span,
+.cl-filters .cl-clear-filters > i {
+  color: inherit !important;
+}
+
+.cl-filters .cl-clear-filters:hover,
+.cl-filters .cl-clear-filters:active {
+  background-color: #065f46;
+  border-color: #065f46;
+  color: #ffffff !important;
+}
+
+.cl-filters .cl-clear-filters:focus-visible {
+  outline: 3px solid var(--clr-primary, #059669);
+  outline-offset: 3px;
 }
 
 .cl-summary {
@@ -64,7 +139,6 @@
   padding-top: 1rem;
 }
 
-/* Soft card lift already handled by app-campaign-card; keep grid breathing room. */
 .cl-grid {
   min-height: 8rem;
 }
@@ -72,5 +146,20 @@
 @media (max-width: 575.98px) {
   .cl-filters .card-body {
     padding: 1rem !important;
+  }
+
+  .cl-filters .cl-filter-actions {
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .cl-filters .cl-filter-actions {
+    gap: 0.5rem;
+  }
+
+  .cl-filters .cl-clear-filters {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.8rem;
   }
 }

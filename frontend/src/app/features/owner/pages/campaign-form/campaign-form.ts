@@ -1,4 +1,3 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -25,6 +24,7 @@ import {
   applyFieldErrors,
   parseProblemDetails,
 } from '../../../../core/errors';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 import type { CampaignResponse } from '../../../../core/models/campaign.models';
 import type { CampaignStatus } from '../../../../core/models/campaign-status';
@@ -54,23 +54,17 @@ function integerValidator(): ValidatorFn {
 
     const num = Number(value);
 
-    if (!Number.isFinite(num) || !Number.isInteger(num)) {
-      return { integer: true };
-    }
-
-    return null;
+    return !Number.isFinite(num) || !Number.isInteger(num)
+      ? { integer: true }
+      : null;
   };
 }
 
-/** Decimal money text: digits with an optional fraction. No sign, no exponent. */
 const MONEY_PATTERN = /^\d+(\.\d+)?$/;
 
 /**
- * Align with backend PrecisionScale(18, 2, ignoreTrailingZeros: true):
- * maximum 16 integer digits and 2 effective decimal places.
- *
- * The check runs on the raw string, never on a JavaScript number, so
- * values beyond Number.MAX_SAFE_INTEGER are validated exactly.
+ * Match backend PrecisionScale(18, 2, ignoreTrailingZeros: true).
+ * Validate the original text to avoid JavaScript number rounding.
  */
 function monetaryPrecisionValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -82,14 +76,11 @@ function monetaryPrecisionValidator(): ValidatorFn {
 
     const raw = String(value).trim();
 
-    // Whitespace-only input is reported by the required validator.
     if (raw === '') {
       return null;
     }
 
-    const match = MONEY_PATTERN.exec(raw);
-
-    if (!match) {
+    if (!MONEY_PATTERN.test(raw)) {
       return { monetary: true };
     }
 
@@ -97,15 +88,12 @@ function monetaryPrecisionValidator(): ValidatorFn {
     const effectiveFractionDigits = fracPart.replace(/0+$/, '').length;
     const integerDigits = intPart.replace(/^0+(?=\d)/, '').length;
 
-    if (effectiveFractionDigits > 2 || integerDigits > 16) {
-      return { monetary: true };
-    }
-
-    return null;
+    return effectiveFractionDigits > 2 || integerDigits > 16
+      ? { monetary: true }
+      : null;
   };
 }
 
-/** The amount must be greater than zero (checked on the string, not a number). */
 function positiveMoneyValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
@@ -116,19 +104,16 @@ function positiveMoneyValidator(): ValidatorFn {
 
     const raw = String(value).trim();
 
-    // Malformed values are reported by monetaryPrecisionValidator.
     if (!MONEY_PATTERN.test(raw)) {
       return null;
     }
 
-    return /[1-9]/.test(raw) ? null : { min: { min: 0.01, actual: raw } };
+    return /[1-9]/.test(raw)
+      ? null
+      : { min: { min: 0.01, actual: raw } };
   };
 }
 
-/**
- * The API returns goal as a JSON number. Convert it to plain decimal text for
- * the form without exponent notation.
- */
 function goalToString(goal: number | string | null | undefined): string {
   if (goal === null || goal === undefined) {
     return '';
@@ -166,6 +151,8 @@ function goalToString(goal: number | string | null | undefined): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CampaignFormPage implements OnInit {
+  readonly i18n = inject(LanguageService);
+
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -184,12 +171,10 @@ export class CampaignFormPage implements OnInit {
 
   readonly saving = signal(false);
   readonly uploading = signal(false);
-
   readonly coverUrl = signal<string | null>(null);
 
   readonly categories = signal<CategoryResponse[]>([]);
   readonly categoriesError = signal('');
-
   readonly decisionReason = signal<string | null>(null);
 
   private loadGeneration = 0;
@@ -201,17 +186,21 @@ export class CampaignFormPage implements OnInit {
       return true;
     }
 
-    const s = this.status();
+    const status = this.status();
 
-    return s != null && (EDITABLE_STATUSES as readonly string[]).includes(s);
+    return status !== null && EDITABLE_STATUSES.includes(status);
   });
 
   readonly pageTitle = computed(() =>
-    this.mode() === 'create' ? 'Create campaign' : 'Edit campaign'
+    this.i18n.t(
+      this.mode() === 'create'
+        ? 'ownerForm.createTitle'
+        : 'ownerForm.editTitle',
+    ),
   );
 
   readonly coverPreviewUrl = computed(() =>
-    resolveApiAssetUrl(this.coverUrl())
+    resolveApiAssetUrl(this.coverUrl()),
   );
 
   readonly form = this.fb.nonNullable.group({
@@ -244,9 +233,11 @@ export class CampaignFormPage implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         catchError(() => {
-          this.categoriesError.set('Could not load categories.');
+          this.categoriesError.set(
+            this.i18n.t('ownerForm.categoriesError'),
+          );
           return of([] as CategoryResponse[]);
-        })
+        }),
       )
       .subscribe((list) => this.categories.set(list));
 
@@ -282,7 +273,9 @@ export class CampaignFormPage implements OnInit {
           if (!Number.isInteger(id) || id <= 0) {
             this.mode.set('edit');
             this.loadState.set('not-found');
-            this.loadError.set('This campaign address is not valid.');
+            this.loadError.set(
+              this.i18n.t('ownerForm.invalidAddress'),
+            );
 
             return EMPTY;
           }
@@ -294,25 +287,36 @@ export class CampaignFormPage implements OnInit {
 
           return this.ownerCampaigns.getById(id).pipe(
             tap((campaign) => {
-              if (generation !== this.loadGeneration) {
-                return;
+              if (generation === this.loadGeneration) {
+                this.applyCampaign(campaign);
               }
-
-              this.applyCampaign(campaign);
             }),
             catchError((err: unknown) => {
-              if (generation !== this.loadGeneration) {
-                return EMPTY;
+              if (generation === this.loadGeneration) {
+                this.handleLoadError(err);
               }
 
-              this.handleLoadError(err);
-
               return EMPTY;
-            })
+            }),
           );
-        })
+        }),
       )
       .subscribe();
+  }
+
+  statusLabel(status: CampaignStatus | null): string {
+    if (status === null) {
+      return '';
+    }
+
+    if (this.i18n.lang() === 'en') {
+      return status;
+    }
+
+    const key = `shared.status.${status}`;
+    const label = this.i18n.t(key);
+
+    return label === key ? status : label;
   }
 
   onCoverSelected(event: Event): void {
@@ -339,7 +343,7 @@ export class CampaignFormPage implements OnInit {
           if (generation === this.uploadGeneration) {
             this.uploading.set(false);
           }
-        })
+        }),
       )
       .subscribe({
         next: (imageUrl) => {
@@ -348,7 +352,9 @@ export class CampaignFormPage implements OnInit {
           }
 
           this.coverUrl.set(imageUrl);
-          this.toast.showSuccess('Cover image uploaded.');
+          this.toast.showSuccess(
+            this.i18n.t('ownerForm.coverUploaded'),
+          );
         },
         error: (err: unknown) => {
           if (generation !== this.uploadGeneration) {
@@ -378,7 +384,7 @@ export class CampaignFormPage implements OnInit {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.formError.set('Please fix the highlighted fields.');
+      this.formError.set(this.i18n.t('ownerForm.fixFields'));
       return;
     }
 
@@ -406,7 +412,7 @@ export class CampaignFormPage implements OnInit {
         .create(body)
         .pipe(
           takeUntilDestroyed(this.destroyRef),
-          finalize(() => this.finishSave(generation))
+          finalize(() => this.finishSave(generation)),
         )
         .subscribe({
           next: (created) => {
@@ -414,7 +420,9 @@ export class CampaignFormPage implements OnInit {
               return;
             }
 
-            this.toast.showSuccess('Campaign created as Draft.');
+            this.toast.showSuccess(
+              this.i18n.t('ownerForm.created'),
+            );
 
             void this.router.navigate([
               '/owner/campaigns',
@@ -423,11 +431,9 @@ export class CampaignFormPage implements OnInit {
             ]);
           },
           error: (err: unknown) => {
-            if (generation !== this.saveGeneration) {
-              return;
+            if (generation === this.saveGeneration) {
+              this.handleSaveError(err);
             }
-
-            this.handleSaveError(err);
           },
         });
 
@@ -436,9 +442,8 @@ export class CampaignFormPage implements OnInit {
 
     const id = this.campaignId();
 
-    if (id == null) {
+    if (id === null) {
       this.finishSave(generation);
-
       return;
     }
 
@@ -446,7 +451,7 @@ export class CampaignFormPage implements OnInit {
       .update(id, body)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.finishSave(generation))
+        finalize(() => this.finishSave(generation)),
       )
       .subscribe({
         next: (updated) => {
@@ -455,74 +460,75 @@ export class CampaignFormPage implements OnInit {
           }
 
           this.applyCampaign(updated);
-          this.toast.showSuccess('Campaign saved.');
+          this.toast.showSuccess(
+            this.i18n.t('ownerForm.saved'),
+          );
         },
         error: (err: unknown) => {
-          if (generation !== this.saveGeneration) {
-            return;
+          if (generation === this.saveGeneration) {
+            this.handleSaveError(err);
           }
-
-          this.handleSaveError(err);
         },
       });
   }
 
   controlInvalid(name: keyof typeof this.form.controls): boolean {
-    const c = this.form.controls[name];
+    const control = this.form.controls[name];
 
-    return c.invalid && (c.touched || c.dirty);
+    return control.invalid && (control.touched || control.dirty);
   }
 
   controlError(name: keyof typeof this.form.controls): string {
-    const c = this.form.controls[name];
+    const errors = this.form.controls[name].errors;
 
-    if (!c.errors) {
+    if (!errors) {
       return '';
     }
 
-    if (c.errors['server']) {
-      return String(c.errors['server']);
+    // Preserve messages supplied by the backend.
+    if (errors['server']) {
+      return String(errors['server']);
     }
 
-    if (c.errors['required']) {
-      return 'This field is required.';
+    if (errors['required']) {
+      return this.i18n.t('ownerForm.required');
     }
 
-    if (c.errors['maxlength']) {
-      const max = c.errors['maxlength'].requiredLength;
-
-      return `Must be at most ${max} characters.`;
+    if (errors['maxlength']) {
+      return this.i18n.format('ownerForm.maxLength', {
+        max: errors['maxlength'].requiredLength,
+      });
     }
 
-    if (c.errors['integer']) {
-      return 'Campaign duration must be a whole number of days.';
+    if (errors['integer']) {
+      return this.i18n.t('ownerForm.integer');
     }
 
-    if (c.errors['monetary']) {
-      return 'Campaign goal must have a valid monetary format.';
+    if (errors['monetary']) {
+      return this.i18n.t('ownerForm.monetary');
     }
 
-    if (c.errors['min']) {
+    if (errors['min']) {
       if (name === 'goal') {
-        return 'Campaign goal must be greater than zero.';
+        return this.i18n.t('ownerForm.positiveGoal');
       }
 
       if (name === 'durationDays') {
-        return 'Campaign duration must be between 7 and 60 days.';
+        return this.i18n.t('ownerForm.durationRange');
       }
 
       if (name === 'categoryId') {
-        return 'Please select a category.';
+        return this.i18n.t('ownerForm.categoryRequired');
       }
 
-      return 'Value is too small.';
+      return this.i18n.t('ownerForm.tooSmall');
     }
 
-    if (c.errors['max']) {
-      return 'Campaign duration must be between 7 and 60 days.';
+    if (errors['max']) {
+      return this.i18n.t('ownerForm.durationRange');
     }
 
-    return 'Invalid value.';
+    return this.i18n.t('ownerForm.invalid');
   }
 
   private resetFormForCreate(): void {
@@ -557,7 +563,7 @@ export class CampaignFormPage implements OnInit {
       durationDays: campaign.durationDays,
     });
 
-    if ((EDITABLE_STATUSES as readonly string[]).includes(campaign.status)) {
+    if (EDITABLE_STATUSES.includes(campaign.status)) {
       this.form.enable({ emitEvent: false });
     } else {
       this.form.disable({ emitEvent: false });
@@ -574,23 +580,22 @@ export class CampaignFormPage implements OnInit {
     if (http?.status === 403) {
       this.loadState.set('forbidden');
       this.loadError.set(
-        parsed.detail || 'You are not allowed to view this campaign.'
+        parsed.detail || this.i18n.t('ownerForm.forbidden'),
       );
-
       return;
     }
 
     if (http?.status === 404) {
       this.loadState.set('not-found');
-      this.loadError.set(parsed.detail || 'Campaign not found.');
-
+      this.loadError.set(
+        parsed.detail || this.i18n.t('ownerForm.notFoundMessage'),
+      );
       return;
     }
 
     if (http?.status === 401) {
       this.loadState.set('forbidden');
-      this.loadError.set('Please sign in as a Campaign Owner to continue.');
-
+      this.loadError.set(this.i18n.t('ownerForm.signIn'));
       return;
     }
 
@@ -598,12 +603,6 @@ export class CampaignFormPage implements OnInit {
     this.loadError.set(parsed.detail);
   }
 
-  /**
-   * Runs when a save request ends (success, error or cancel). Enabling an
-   * already-enabled form re-runs every validator and wipes the `server`
-   * errors that handleSaveError just applied, so only enable a form that is
-   * still disabled.
-   */
   private finishSave(generation: number): void {
     if (generation !== this.saveGeneration) {
       return;
@@ -611,6 +610,7 @@ export class CampaignFormPage implements OnInit {
 
     this.saving.set(false);
 
+    // Avoid revalidating an enabled form and clearing server errors.
     if (this.isEditable() && this.form.disabled) {
       this.form.enable({ emitEvent: false });
     }
@@ -619,7 +619,6 @@ export class CampaignFormPage implements OnInit {
   private handleSaveError(err: unknown): void {
     const parsed = parseProblemDetails(err);
 
-    // Re-enable the form before applying server-side field errors.
     if (this.isEditable()) {
       this.form.enable({ emitEvent: false });
     }
@@ -629,10 +628,12 @@ export class CampaignFormPage implements OnInit {
   }
 
   private extractUploadError(err: unknown): string {
-    if (err instanceof HttpErrorResponse) {
-      if (typeof err.error === 'string' && err.error.trim()) {
-        return err.error.trim();
-      }
+    if (
+      err instanceof HttpErrorResponse &&
+      typeof err.error === 'string' &&
+      err.error.trim()
+    ) {
+      return err.error.trim();
     }
 
     return parseProblemDetails(err).detail;

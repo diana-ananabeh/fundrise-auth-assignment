@@ -1,24 +1,26 @@
-
 <section class="audit-logs-page">
   <header class="mb-4">
     <p class="text-muted mb-0">
-      Monitor administrative actions and system activity.
+      {{ i18n.t('audit.description') }}
     </p>
   </header>
 
-  <!-- Filters -->
   <div class="card audit-card mb-4">
     <div class="card-body">
       <h2 class="h5 audit-section-title mb-3">
         <i class="bi bi-funnel me-2" aria-hidden="true"></i>
-        Filters
+        {{ i18n.t('audit.filters') }}
       </h2>
 
-      <form [formGroup]="form" (ngSubmit)="applyFilters()" novalidate>
+      <form
+        [formGroup]="form"
+        (ngSubmit)="applyFilters()"
+        novalidate
+      >
         <div class="row g-3">
           <div class="col-12 col-md-6 col-xl-3">
             <label for="audit-user-id" class="form-label">
-              User ID
+              {{ i18n.t('audit.userId') }}
             </label>
 
             <input
@@ -29,13 +31,13 @@
               step="1"
               class="form-control"
               formControlName="userId"
-              placeholder="All users"
+              [placeholder]="i18n.t('audit.allUsers')"
             />
           </div>
 
           <div class="col-12 col-md-6 col-xl-3">
             <label for="audit-action" class="form-label">
-              Action
+              {{ i18n.t('audit.action') }}
             </label>
 
             <select
@@ -43,11 +45,13 @@
               class="form-select"
               formControlName="action"
             >
-              <option value="">All actions</option>
+              <option value="">
+                {{ i18n.t('audit.allActions') }}
+              </option>
 
               @for (action of actions; track action.value) {
                 <option [value]="action.value">
-                  {{ action.label }}
+                  {{ actionLabel(action.value) }}
                 </option>
               }
             </select>
@@ -55,7 +59,7 @@
 
           <div class="col-12 col-md-6 col-xl-3">
             <label for="audit-from" class="form-label">
-              From
+              {{ i18n.t('audit.from') }}
             </label>
 
             <input
@@ -69,7 +73,7 @@
 
           <div class="col-12 col-md-6 col-xl-3">
             <label for="audit-to" class="form-label">
-              To
+              {{ i18n.t('audit.to') }}
             </label>
 
             <input
@@ -83,22 +87,36 @@
         </div>
 
         <p class="small text-muted mt-3 mb-0">
-          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-          Date filters use your local time. Both boundaries are
-          inclusive up to the selected timestamp.
+          <i
+            class="bi bi-info-circle me-1"
+            aria-hidden="true"
+          ></i>
+          {{ i18n.t('audit.dateHint') }}
         </p>
 
         @if (form.dirty) {
-          <div class="alert alert-info mt-3 mb-0" role="status">
-            You have unapplied filter changes. Apply Filters to update
-            the results.
+          <div
+            class="alert alert-info mt-3 mb-0"
+            role="status"
+          >
+            {{ i18n.t('audit.unapplied') }}
           </div>
         }
 
         @if (filterError()) {
-          <div class="alert alert-danger mt-3 mb-0 alert-dismissible" role="alert">
+          <div
+            class="alert alert-danger mt-3 mb-0 alert-dismissible"
+            role="alert"
+          >
             {{ filterError() }}
-          <button type="button" class="btn-close" aria-label="Dismiss" (click)="filterError.set('')"></button></div>
+
+            <button
+              type="button"
+              class="btn-close"
+              [attr.aria-label]="i18n.t('audit.dismiss')"
+              (click)="filterError.set('')"
+            ></button>
+          </div>
         }
 
         <div class="audit-filter-actions mt-3">
@@ -107,8 +125,11 @@
             class="btn btn-primary"
             [disabled]="loading()"
           >
-            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
-            Apply Filters
+            <i
+              class="bi bi-funnel me-1"
+              aria-hidden="true"
+            ></i>
+            {{ i18n.t('audit.apply') }}
           </button>
 
           <button
@@ -117,28 +138,32 @@
             [disabled]="loading()"
             (click)="clearFilters()"
           >
-            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
-            Clear Filters
+            <i
+              class="bi bi-arrow-counterclockwise me-1"
+              aria-hidden="true"
+            ></i>
+            {{ i18n.t('audit.clear') }}
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Activity History -->
   <div class="card audit-card">
     <div
-      class="card-header d-flex flex-wrap align-items-center
-             justify-content-between gap-2"
+      class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"
     >
       <h2 class="h5 audit-section-title mb-0">
-        <i class="bi bi-clock-history me-2" aria-hidden="true"></i>
-        Activity History
+        <i
+          class="bi bi-clock-history me-2"
+          aria-hidden="true"
+        ></i>
+        {{ i18n.t('audit.history') }}
       </h2>
 
       @if (!loading() && !error()) {
         <span class="audit-record-count" aria-live="polite">
-          {{ totalCount() }} records
+          {{ totalCount() }} {{ i18n.t('audit.records') }}
         </span>
       }
     </div>
@@ -147,37 +172,40 @@
       @if (loading()) {
         <app-state-message
           variant="loading"
-          title="Loading audit logs"
+          [title]="i18n.t('audit.loading')"
         />
       } @else if (error()) {
         <app-state-message
           variant="error"
-          title="Unable to load audit logs"
+          [title]="i18n.t('audit.loadError')"
           [message]="error()"
           [showRetry]="canRetry()"
+          [retryText]="i18n.t('audit.retry')"
           (retry)="retry()"
         />
       } @else if (logs().length === 0) {
         <app-state-message
           variant="empty"
-          title="No audit logs found"
-          message="Try changing or clearing your filters."
+          [title]="i18n.t('audit.empty')"
+          [message]="i18n.t('audit.emptyMessage')"
         />
       } @else {
         <div
           class="table-responsive audit-table-wrapper"
           role="region"
-          aria-label="Audit activity history"
+          [attr.aria-label]="i18n.t('audit.region')"
           tabindex="0"
         >
-          <table class="table table-hover align-middle audit-table mb-0">
+          <table
+            class="table table-hover align-middle audit-table mb-0"
+          >
             <thead>
               <tr>
-                <th scope="col">Time (Local)</th>
-                <th scope="col">User</th>
-                <th scope="col">Action</th>
-                <th scope="col">Entity</th>
-                <th scope="col">Details</th>
+                <th scope="col">{{ i18n.t('audit.time') }}</th>
+                <th scope="col">{{ i18n.t('audit.user') }}</th>
+                <th scope="col">{{ i18n.t('audit.action') }}</th>
+                <th scope="col">{{ i18n.t('audit.entity') }}</th>
+                <th scope="col">{{ i18n.t('audit.details') }}</th>
               </tr>
             </thead>
 
@@ -186,23 +214,31 @@
                 <tr>
                   <td class="audit-time">
                     <time [attr.datetime]="log.createdAt">
-                      {{ log.createdAt | date:'medium' }}
+                      {{ dateLabel(log.createdAt) }}
                     </time>
                   </td>
 
                   <td class="audit-user">
                     @if (log.userId === null) {
                       <span class="audit-system-user">
-                        <i class="bi bi-gear me-1" aria-hidden="true"></i>
-                        System
+                        <i
+                          class="bi bi-gear me-1"
+                          aria-hidden="true"
+                        ></i>
+                        {{ i18n.t('audit.system') }}
                       </span>
                     } @else {
                       <div class="audit-user-email">
-                        {{ log.userEmail || 'Unknown user' }}
+                        @if (log.userEmail) {
+                          <bdi dir="ltr">{{ log.userEmail }}</bdi>
+                        } @else {
+                          {{ i18n.t('audit.unknownUser') }}
+                        }
                       </div>
 
                       <small class="text-muted">
-                        ID: {{ log.userId }}
+                        {{ i18n.t('audit.id') }}:
+                        <bdi>{{ log.userId }}</bdi>
                       </small>
                     }
                   </td>
@@ -217,17 +253,19 @@
                   </td>
 
                   <td class="audit-entity">
-                    {{ log.entityType }}
+                    {{ entityLabel(log.entityType) }}
 
                     @if (log.entityId !== null) {
                       <span class="text-muted">
-                        #{{ log.entityId }}
+                        <bdi dir="ltr">#{{ log.entityId }}</bdi>
                       </span>
                     }
                   </td>
 
                   <td class="audit-details">
-                    {{ log.details || 'N/A' }}
+                    <bdi>
+                      {{ log.details || i18n.t('audit.notAvailable') }}
+                    </bdi>
                   </td>
                 </tr>
               }

@@ -4,11 +4,14 @@ import {
   ElementRef,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+
+import { LanguageService } from '../../../core/i18n/language.service';
 
 /** Accessible native confirmation dialog with optional reason validation. */
 @Component({
@@ -21,16 +24,22 @@ import {
 export class ConfirmDialogComponent {
   private static nextDialogId = 0;
 
-  readonly open = input(false);
-  readonly dialogId = input(`fundrise-confirm-dialog-${ConfirmDialogComponent.nextDialogId++}`);
+  protected readonly i18n = inject(LanguageService);
 
-  readonly title = input('Are you sure?');
-  readonly message = input('Please confirm that you want to continue.');
-  readonly confirmText = input('Confirm');
-  readonly cancelText = input('Cancel');
+  readonly open = input(false);
+
+  readonly dialogId = input(
+    `fundrise-confirm-dialog-${ConfirmDialogComponent.nextDialogId++}`,
+  );
+
+  readonly title = input<string>();
+  readonly message = input<string>();
+  readonly confirmText = input<string>();
+  readonly cancelText = input<string>();
+
   readonly requireReason = input(false);
-  readonly reasonLabel = input('Reason');
-  readonly reasonPlaceholder = input('Enter a reason...');
+  readonly reasonLabel = input<string>();
+  readonly reasonPlaceholder = input<string>();
 
   readonly maxLength = input<number | null>(null);
   readonly busy = input(false);
@@ -38,12 +47,43 @@ export class ConfirmDialogComponent {
   readonly errorMessage = input<string | null>(null);
   readonly closeOnConfirm = input(true);
 
-  /** Emits the trimmed reason, or an empty string when no reason is required. */
   readonly confirmed = output<string>();
   readonly cancelled = output<void>();
   readonly reasonChanged = output<string>();
 
   protected readonly reason = signal('');
+
+  protected readonly displayTitle = computed(
+    () => this.title() ?? this.i18n.t('shared.confirm.title'),
+  );
+
+  protected readonly displayMessage = computed(
+    () => this.message() ?? this.i18n.t('shared.confirm.message'),
+  );
+
+  protected readonly displayConfirmText = computed(
+    () =>
+      this.confirmText() ??
+      this.i18n.t('shared.confirm.confirm'),
+  );
+
+  protected readonly displayCancelText = computed(
+    () =>
+      this.cancelText() ??
+      this.i18n.t('shared.confirm.cancel'),
+  );
+
+  protected readonly displayReasonLabel = computed(
+    () =>
+      this.reasonLabel() ??
+      this.i18n.t('shared.confirm.reason'),
+  );
+
+  protected readonly displayReasonPlaceholder = computed(
+    () =>
+      this.reasonPlaceholder() ??
+      this.i18n.t('shared.confirm.placeholder'),
+  );
 
   protected readonly reasonError = computed(() => {
     if (!this.requireReason()) {
@@ -54,25 +94,37 @@ export class ConfirmDialogComponent {
     const maxLength = this.maxLength();
 
     if (!reason.trim()) {
-      return 'A reason is required before you can continue.';
+      return this.i18n.t('shared.confirm.reasonRequired');
     }
 
-    if (maxLength !== null && reason.length > maxLength) {
-      return `The reason cannot exceed ${maxLength} characters.`;
+    if (
+      maxLength !== null &&
+      reason.length > maxLength
+    ) {
+      return this.i18n.format(
+        'shared.confirm.reasonLength',
+        { max: maxLength },
+      );
     }
 
     return null;
   });
 
   protected readonly canConfirm = computed(
-    () => !this.busy() && !this.confirmDisabled() && this.reasonError() === null,
+    () =>
+      !this.busy() &&
+      !this.confirmDisabled() &&
+      this.reasonError() === null,
   );
 
-  private readonly dialogElement = viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
+  private readonly dialogElement =
+    viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
 
-  private readonly reasonField = viewChild<ElementRef<HTMLTextAreaElement>>('reasonField');
+  private readonly reasonField =
+    viewChild<ElementRef<HTMLTextAreaElement>>('reasonField');
 
-  private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
+  private readonly confirmButton =
+    viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
 
   private returnFocusTo: HTMLElement | null = null;
 
@@ -89,15 +141,21 @@ export class ConfirmDialogComponent {
         this.reason.set('');
 
         this.returnFocusTo =
-          typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+          typeof document !== 'undefined' &&
+          document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
 
         dialog.showModal();
 
-        const field = this.requireReason() ? this.reasonField()?.nativeElement : undefined;
+        const field = this.requireReason()
+          ? this.reasonField()?.nativeElement
+          : undefined;
 
-        (field ?? this.confirmButton()?.nativeElement)?.focus();
+        (
+          field ??
+          this.confirmButton()?.nativeElement
+        )?.focus();
       } else if (!shouldOpen && dialog.open) {
         dialog.close();
         this.restoreFocus();
@@ -119,7 +177,9 @@ export class ConfirmDialogComponent {
       return;
     }
 
-    const submittedReason = this.requireReason() ? this.reason().trim() : '';
+    const submittedReason = this.requireReason()
+      ? this.reason().trim()
+      : '';
 
     if (this.closeOnConfirm()) {
       this.closeDialog();
@@ -137,7 +197,6 @@ export class ConfirmDialogComponent {
     this.cancelled.emit();
   }
 
-  /** Prevent native Escape dismissal while a request is in flight. */
   protected onEscape(event: Event): void {
     event.preventDefault();
 

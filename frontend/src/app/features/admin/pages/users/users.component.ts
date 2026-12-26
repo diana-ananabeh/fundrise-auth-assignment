@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -21,6 +20,7 @@ import {
 } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
 import type { AdminUserResponse } from '../../../../core/models/admin.models';
 import type { Role } from '../../../../core/models/role';
@@ -47,7 +47,6 @@ type UserAction =
   selector: 'app-users',
   standalone: true,
   imports: [
-    DatePipe,
     StateMessageComponent,
     PaginationComponent,
     ConfirmDialogComponent,
@@ -57,65 +56,69 @@ type UserAction =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersComponent {
+  readonly i18n = inject(LanguageService);
+
   private readonly service = inject(AdminUsersService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload$ = new Subject<number>();
 
-  // User list state
   readonly rows = signal<AdminUserResponse[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
-  // Search and pagination
   readonly search = signal('');
 
-  // Request parameters may change before the corresponding rows arrive.
   private requestedPage = 1;
   readonly requestedPageSize = signal(10);
 
-  // These values describe the most recently accepted result.
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly totalPages = signal(0);
   readonly totalCount = signal(0);
 
   readonly pageSizeOptions = [10, 20, 50];
+  readonly roles: Role[] = ['Admin', 'CampaignOwner', 'Backer'];
 
-  readonly roles: Role[] = [
-    'Admin',
-    'CampaignOwner',
-    'Backer',
-  ];
-
-  // User management actions
   readonly selected = signal<UserAction | null>(null);
   readonly busyId = signal<number | null>(null);
   readonly actionError = signal<string | null>(null);
 
   readonly actionLocked = computed(
-    () => this.selected() !== null || this.busyId() !== null
+    () => this.selected() !== null || this.busyId() !== null,
   );
 
-  // Pagination range
   readonly firstItem = computed(() =>
     this.rows().length === 0
       ? 0
-      : (this.page() - 1) * this.pageSize() + 1
+      : (this.page() - 1) * this.pageSize() + 1,
   );
 
   readonly lastItem = computed(() =>
     this.rows().length === 0
       ? 0
-      : this.firstItem() + this.rows().length - 1
+      : this.firstItem() + this.rows().length - 1,
   );
 
-  // Confirmation dialog content
+  private readonly dateFormatter = computed(
+    () =>
+      new Intl.DateTimeFormat(
+        this.i18n.lang() === 'ar' ? 'ar-JO' : 'en-US',
+        {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        },
+      ),
+  );
+
   readonly dialogTitle = computed(() =>
-    this.selected()?.type === 'role'
-      ? 'Change user role'
-      : 'Deactivate account'
+    this.i18n.t(
+      this.selected()?.type === 'role'
+        ? 'users.dialog.roleTitle'
+        : 'users.dialog.deactivateTitle',
+    ),
   );
 
   readonly dialogMessage = computed(() => {
@@ -126,22 +129,32 @@ export class UsersComponent {
     }
 
     if (action.type === 'role') {
-      const message = `Change ${action.user.fullName}'s role from ${
-        this.roleLabel(action.user.role)
-      } to ${this.roleLabel(action.role)}?`;
+      const message = this.i18n.format(
+        'users.dialog.roleMessage',
+        {
+          name: action.user.fullName,
+          from: this.roleLabel(action.user.role),
+          to: this.roleLabel(action.role),
+        },
+      );
 
       return action.role === 'Admin'
-        ? `${message} This grants full admin access.`
+        ? `${message} ${this.i18n.t('users.dialog.adminWarning')}`
         : message;
     }
 
-    return `Deactivate ${action.user.fullName}'s account? The user will no longer be able to sign in while the account is inactive. This action cannot be undone from this page.`;
+    return this.i18n.format(
+      'users.dialog.deactivateMessage',
+      { name: action.user.fullName },
+    );
   });
 
   readonly dialogConfirmText = computed(() =>
-    this.selected()?.type === 'role'
-      ? 'Change role'
-      : 'Deactivate'
+    this.i18n.t(
+      this.selected()?.type === 'role'
+        ? 'users.dialog.changeRole'
+        : 'users.deactivate',
+    ),
   );
 
   constructor() {
@@ -152,37 +165,31 @@ export class UsersComponent {
           this.loading.set(true);
           this.error.set(null);
 
-          const wait$ = delay > 0
-            ? timer(delay)
-            : of(0);
+          const wait$ = delay > 0 ? timer(delay) : of(0);
 
           return wait$.pipe(
             switchMap(() =>
               this.service.getUsers(
                 this.search().trim(),
                 this.requestedPage,
-                this.requestedPageSize()
-              )
+                this.requestedPageSize(),
+              ),
             ),
             catchError((err: unknown) => {
               this.error.set(this.errorMessage(err));
               this.loading.set(false);
               return EMPTY;
-            })
+            }),
           );
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((result) => {
         const lastPage = Math.max(1, result.totalPages);
 
         if (result.page > lastPage) {
           this.requestedPage = lastPage;
-
-          // Continue the in-flight list load even if a dialog is locked.
-          // Manual reloads remain guarded, and actions cannot start while loading.
           this.reload$.next(0);
-
           return;
         }
 
@@ -198,7 +205,18 @@ export class UsersComponent {
       });
   }
 
-  // Reload users
+  dateLabel(value: string): string {
+    if (!value) {
+      return '—';
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? '—'
+      : this.dateFormatter().format(date);
+  }
+
   reload(): void {
     if (this.actionLocked()) {
       return;
@@ -207,14 +225,12 @@ export class UsersComponent {
     this.reload$.next(0);
   }
 
-  // Debounced search
   onSearchChange(value: string): void {
     if (this.actionLocked()) {
       return;
     }
 
     const previousSearch = this.search().trim();
-
     this.search.set(value);
 
     if (value.trim() === previousSearch) {
@@ -229,7 +245,6 @@ export class UsersComponent {
     this.onSearchChange('');
   }
 
-  // Server-side pagination
   changePage(page: number): void {
     if (
       this.loading() ||
@@ -266,14 +281,13 @@ export class UsersComponent {
     this.reload();
   }
 
-  // Role labels
   roleLabel(role: Role): string {
-    return role === 'CampaignOwner'
-      ? 'Campaign Owner'
-      : role;
+    const key = `dashboard.role.${role}`;
+    const translated = this.i18n.t(key);
+
+    return translated === key ? role : translated;
   }
 
-  // Current Admin account protection
   isCurrentUser(user: AdminUserResponse): boolean {
     return this.auth.session()?.id === user.id;
   }
@@ -286,31 +300,21 @@ export class UsersComponent {
     );
   }
 
-  // Handle role dropdown selection
   onRoleSelection(
     user: AdminUserResponse,
-    select: HTMLSelectElement
+    select: HTMLSelectElement,
   ): void {
     const selectedRole = select.value;
-
-    // Restore the existing role until the API confirms the change.
     select.value = user.role;
-
     this.openRoleChange(user, selectedRole);
   }
 
-  // Open role confirmation
   openRoleChange(
     user: AdminUserResponse,
-    value: string
+    value: string,
   ): void {
-    const role = this.roles.find(
-      (item) => item === value
-    );
-
-    const row = this.rows().find(
-      (item) => item.id === user.id
-    );
+    const role = this.roles.find((item) => item === value);
+    const row = this.rows().find((item) => item.id === user.id);
 
     if (
       !row ||
@@ -325,19 +329,11 @@ export class UsersComponent {
     }
 
     this.actionError.set(null);
-
-    this.selected.set({
-      type: 'role',
-      user: row,
-      role,
-    });
+    this.selected.set({ type: 'role', user: row, role });
   }
 
-  // Open deactivation confirmation
   openDeactivate(user: AdminUserResponse): void {
-    const row = this.rows().find(
-      (item) => item.id === user.id
-    );
+    const row = this.rows().find((item) => item.id === user.id);
 
     if (
       !row ||
@@ -351,14 +347,9 @@ export class UsersComponent {
     }
 
     this.actionError.set(null);
-
-    this.selected.set({
-      type: 'deactivate',
-      user: row,
-    });
+    this.selected.set({ type: 'deactivate', user: row });
   }
 
-  // Close confirmation dialog
   closeDialog(): void {
     if (this.busyId() !== null) {
       return;
@@ -374,7 +365,6 @@ export class UsersComponent {
     }
   }
 
-  // Execute the confirmed operation
   confirmAction(): void {
     const action = this.selected();
 
@@ -388,7 +378,7 @@ export class UsersComponent {
     }
 
     const currentRow = this.rows().find(
-      (row) => row.id === action.user.id
+      (row) => row.id === action.user.id,
     );
 
     if (
@@ -397,7 +387,7 @@ export class UsersComponent {
       this.error() !== null
     ) {
       this.actionError.set(
-        'This operation is no longer available. Close the dialog and refresh the list.'
+        this.i18n.t('users.error.unavailable'),
       );
       return;
     }
@@ -407,7 +397,7 @@ export class UsersComponent {
       currentRow.isActive !== action.user.isActive
     ) {
       this.actionError.set(
-        'The user has changed. Close the dialog and refresh before continuing.'
+        this.i18n.t('users.error.changed'),
       );
       return;
     }
@@ -415,11 +405,10 @@ export class UsersComponent {
     if (
       (action.type === 'role' &&
         currentRow.role === action.role) ||
-      (action.type === 'deactivate' &&
-        !currentRow.isActive)
+      (action.type === 'deactivate' && !currentRow.isActive)
     ) {
       this.actionError.set(
-        'This operation is no longer necessary. Refresh the user list.'
+        this.i18n.t('users.error.unnecessary'),
       );
       return;
     }
@@ -429,76 +418,67 @@ export class UsersComponent {
 
     const request$ =
       action.type === 'role'
-        ? this.service.assignRole(
-            currentRow.id,
-            action.role
-          )
+        ? this.service.assignRole(currentRow.id, action.role)
         : this.service.deactivateUser(currentRow.id);
 
     request$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.busyId.set(null))
+        finalize(() => this.busyId.set(null)),
       )
       .subscribe({
         next: (updatedUser) => {
           const confirmed =
             updatedUser.id === currentRow.id &&
-            (
-              action.type === 'role'
-                ? updatedUser.role === action.role
-                : updatedUser.isActive === false
-            );
+            (action.type === 'role'
+              ? updatedUser.role === action.role
+              : updatedUser.isActive === false);
 
           if (!confirmed) {
             this.actionError.set(
-              'The requested change could not be confirmed. Close the dialog and refresh the list.'
+              this.i18n.t('users.error.unconfirmed'),
             );
             return;
           }
 
-          // Update the affected row immediately.
           this.rows.update((rows) =>
             rows.map((row) =>
-              row.id === updatedUser.id
-                ? updatedUser
-                : row
-            )
+              row.id === updatedUser.id ? updatedUser : row,
+            ),
           );
 
           this.selected.set(null);
           this.actionError.set(null);
 
-          if (action.type === 'role') {
-            this.toast.showSuccess(
-              `Role updated successfully for ${updatedUser.fullName}.`
-            );
-          } else {
-            this.toast.showSuccess(
-              `${updatedUser.fullName}'s account was deactivated successfully.`
-            );
-          }
+          this.toast.showSuccess(
+            this.i18n.format(
+              action.type === 'role'
+                ? 'users.success.role'
+                : 'users.success.deactivated',
+              { name: updatedUser.fullName },
+            ),
+          );
         },
-
         error: (err: unknown) => {
           this.actionError.set(this.errorMessage(err));
         },
       });
   }
 
-  // Shared backend error handling
   private errorMessage(err: unknown): string {
     if (
       err instanceof HttpErrorResponse &&
       err.status === 0
     ) {
-      return 'Unable to connect to the server. Please try again.';
+      return this.i18n.t('users.error.connection');
     }
 
     const parsed = parseProblemDetails(err);
 
-    return parsed.fieldErrors['role']?.[0]
-      ?? parsed.fieldErrors['Role']?.[0]
-      ?? parsed.detail;
+    return (
+      parsed.fieldErrors['role']?.[0] ??
+      parsed.fieldErrors['Role']?.[0] ??
+      parsed.detail
+    );
   }
 }

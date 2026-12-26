@@ -2,16 +2,24 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
   HostListener,
-  ViewEncapsulation,
+  inject,
   signal,
+  ViewEncapsulation,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, PRIMARY_OUTLET, Router, RouterLink, RouterOutlet } from '@angular/router';
+import {
+  NavigationEnd,
+  PRIMARY_OUTLET,
+  Router,
+  RouterLink,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { LanguageService } from '../../core/i18n/language.service';
+
 import type { DashboardRouteData } from './dashboard-route-data';
 
 import { DashboardHeaderComponent } from './dashboard-header/dashboard-header.component';
@@ -37,15 +45,15 @@ export class DashboardLayout {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  protected readonly i18n = inject(LanguageService);
   protected readonly sidebarOpen = signal(false);
 
-  /**
-   * Reads the active route metadata initially and
-   * after every successful navigation.
-   */
   private readonly activeRouteData = toSignal(
     this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      filter(
+        (event): event is NavigationEnd =>
+          event instanceof NavigationEnd,
+      ),
       map(() => this.readDashboardRouteData()),
     ),
     {
@@ -53,48 +61,42 @@ export class DashboardLayout {
     },
   );
 
-  /**
-   * Role-based fallback when route metadata
-   * is not available.
-   */
   private readonly defaultDashboardTitle = computed(() => {
     switch (this.auth.role()) {
       case 'Admin':
-        return 'Admin Dashboard';
+        return this.i18n.t('dashboard.title.admin');
 
       case 'CampaignOwner':
-        return 'Campaign Owner Dashboard';
+        return this.i18n.t('dashboard.title.owner');
 
       default:
-        return 'FundRise Dashboard';
+        return this.i18n.t('dashboard.title.default');
     }
   });
 
-  /**
-   * Page-specific title from the current route.
-   */
-  protected readonly dashboardTitle = computed(
-    () => this.activeRouteData()?.dashboardTitle ?? this.defaultDashboardTitle(),
-  );
+  protected readonly dashboardTitle = computed(() => {
+    const data = this.activeRouteData();
 
-  /**
-   * Current breadcrumb label from route metadata.
-   */
-  protected readonly dashboardBreadcrumb = computed(
-    () => this.activeRouteData()?.dashboardBreadcrumb ?? 'Overview',
-  );
+    return this.translateMetadata(
+      data?.dashboardTitleKey,
+      data?.dashboardTitle ?? this.defaultDashboardTitle(),
+    );
+  });
 
-  /**
-   * Prevents duplicate Dashboard / Dashboard
-   * breadcrumbs on the main dashboard page.
-   */
+  protected readonly dashboardBreadcrumb = computed(() => {
+    const data = this.activeRouteData();
+
+    return this.translateMetadata(
+      data?.dashboardBreadcrumbKey,
+      data?.dashboardBreadcrumb ??
+        this.i18n.t('dashboard.breadcrumb.overview'),
+    );
+  });
+
   protected readonly isDashboardHome = computed(
     () => this.activeRouteData()?.dashboardHome === true,
   );
 
-  /**
-   * Dashboard destination based on the current role.
-   */
   protected readonly dashboardLink = computed(() => {
     switch (this.auth.role()) {
       case 'Admin':
@@ -108,10 +110,19 @@ export class DashboardLayout {
     }
   });
 
-  /**
-   * Traverses the active primary route tree and uses
-   * metadata from the deepest matching route.
-   */
+  private translateMetadata(
+    key: string | undefined,
+    fallback: string,
+  ): string {
+    if (!key) {
+      return fallback;
+    }
+
+    const translated = this.i18n.t(key);
+
+    return translated === key ? fallback : translated;
+  }
+
   private readDashboardRouteData(): DashboardRouteData | null {
     let route = this.router.routerState.snapshot.root;
     let metadata: DashboardRouteData | null = null;
@@ -121,16 +132,29 @@ export class DashboardLayout {
 
       const title = data['dashboardTitle'];
       const breadcrumb = data['dashboardBreadcrumb'];
+      const titleKey = data['dashboardTitleKey'];
+      const breadcrumbKey = data['dashboardBreadcrumbKey'];
 
-      if (typeof title === 'string' && typeof breadcrumb === 'string') {
+      if (
+        typeof title === 'string' &&
+        typeof breadcrumb === 'string'
+      ) {
         metadata = {
           dashboardTitle: title,
           dashboardBreadcrumb: breadcrumb,
           dashboardHome: data['dashboardHome'] === true,
+          dashboardTitleKey:
+            typeof titleKey === 'string' ? titleKey : undefined,
+          dashboardBreadcrumbKey:
+            typeof breadcrumbKey === 'string'
+              ? breadcrumbKey
+              : undefined,
         };
       }
 
-      const nextRoute = route.children.find((child) => child.outlet === PRIMARY_OUTLET);
+      const nextRoute = route.children.find(
+        (child) => child.outlet === PRIMARY_OUTLET,
+      );
 
       if (!nextRoute) {
         break;

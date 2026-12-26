@@ -26,6 +26,7 @@ import {
 import { Subscription, finalize } from 'rxjs';
 
 import { applyFieldErrors, parseProblemDetails } from '../../../../core/errors';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import type {
   CampaignDetailsResponse,
   CampaignDetailsTierResponse,
@@ -47,23 +48,10 @@ import {
 } from '../../validators/money.validators';
 import { noWhitespaceOnly } from '../../validators/text.validators';
 
-/** Backend rule (RewardTierService.CreateAsync): at most 5 tiers per campaign. */
 export const MAX_REWARD_TIERS = 5;
 
-/**
- * Backend rule (CampaignTransitions.IsEditable): tiers can be added, edited
- * and deleted only while the campaign is Draft or Rejected. The status comes
- * from GET /api/campaigns/{id}/details, so it is never guessed from the page.
- */
 const EDITABLE_STATUSES: readonly CampaignStatus[] = ['Draft', 'Rejected'];
-
-/** RewardTier.Limit is a 32-bit int on the backend. */
 const MAX_CLAIM_LIMIT = 2_147_483_647;
-
-const LIMIT_MESSAGE = `A campaign can have at most ${MAX_REWARD_TIERS} reward tiers. Delete a tier to add another.`;
-
-const STALE_MESSAGE =
-  'The reward tiers could not be refreshed, so they may be out of date. Retry the refresh before making changes.';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'forbidden' | 'not-found';
 
@@ -72,10 +60,6 @@ type EditorState =
   | { readonly kind: 'edit'; readonly tierId: number }
   | null;
 
-/**
- * Maximum claims: blank means unlimited, otherwise a positive whole number.
- * Zero, negative values, decimals and exponent notation are rejected.
- */
 function claimLimitValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
@@ -112,16 +96,6 @@ function claimLimitValidator(): ValidatorFn {
   };
 }
 
-/**
- * FE-18 / FR-09 reward tiers manager.
- *
- * Reusable: give it a campaignId and it loads the tiers from the campaign
- * details API, then lets the owner add, edit and delete them through the
- * reward tier API. Every business rule (5-tier cap, Draft/Rejected only,
- * claimed tiers cannot be deleted, ownership) is enforced by the backend;
- * this component only mirrors the rules it needs to enable or disable
- * controls and always shows the backend's own message when a call is refused.
- */
 @Component({
   selector: 'app-reward-tiers-manager',
   standalone: true,
@@ -136,30 +110,23 @@ function claimLimitValidator(): ValidatorFn {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RewardTiersManagerComponent {
+  readonly i18n = inject(LanguageService);
+
   private readonly fb = inject(FormBuilder);
   private readonly campaigns = inject(CampaignService);
   private readonly tiersApi = inject(OwnerRewardTierService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Campaign whose reward tiers are managed. */
   readonly campaignId = input.required<number>();
-
-  /** Emits the current tiers every time they are (re)loaded from the API. */
   readonly tiersChanged = output<readonly CampaignDetailsTierResponse[]>();
 
   readonly maxTiers = MAX_REWARD_TIERS;
 
   readonly loadState = signal<LoadState>('loading');
   readonly loadError = signal('');
-  /** Background reload (after save / delete) in progress. */
   readonly refreshing = signal(false);
-  /** Error from a background reload or a refused delete outside the dialog. */
   readonly listError = signal('');
-  /**
-   * The last background reload failed, so the list may be outdated. Add, edit
-   * and delete stay disabled until a reload succeeds.
-   */
   readonly stale = signal(false);
 
   readonly tiers = signal<readonly CampaignDetailsTierResponse[]>([]);
@@ -174,50 +141,49 @@ export class RewardTiersManagerComponent {
   readonly deleteError = signal('');
 
   readonly tierCount = computed(() => this.tiers().length);
-
   readonly atLimit = computed(() => this.tierCount() >= MAX_REWARD_TIERS);
 
   readonly editable = computed(() => {
     const status = this.campaignStatus();
 
-    return status != null && EDITABLE_STATUSES.includes(status);
+    return status !== null && EDITABLE_STATUSES.includes(status);
   });
 
-  readonly busy = computed(
-    () => this.saving() || this.deleting() || this.refreshing()
+  readonly busy = computed(() =>
+    this.saving() || this.deleting() || this.refreshing(),
   );
 
-  readonly canAdd = computed(
-    () =>
-      this.loadState() === 'ready' &&
-      this.editable() &&
-      !this.stale() &&
-      !this.atLimit() &&
-      this.editor() === null &&
-      !this.busy()
+  readonly canAdd = computed(() =>
+    this.loadState() === 'ready' &&
+    this.editable() &&
+    !this.stale() &&
+    !this.atLimit() &&
+    this.editor() === null &&
+    !this.busy(),
   );
 
-  /** Row actions (edit / delete) are available. */
-  readonly canMutate = computed(
-    () => this.editable() && !this.stale() && !this.busy()
+  readonly canMutate = computed(() =>
+    this.editable() && !this.stale() && !this.busy(),
   );
 
-  /** The creation form is open but the tier cap was reached meanwhile. */
-  readonly createBlocked = computed(
-    () => this.editor()?.kind === 'create' && this.atLimit()
+  readonly createBlocked = computed(() =>
+    this.editor()?.kind === 'create' && this.atLimit(),
   );
 
-  /** The tier currently being edited, from the latest loaded list. */
   readonly editingTier = computed(() => {
     const state = this.editor();
 
     return state?.kind === 'edit'
-      ? (this.tiers().find((t) => t.id === state.tierId) ?? null)
+      ? this.tiers().find((tier) => tier.id === state.tierId) ?? null
       : null;
   });
 
   readonly editorTitle = computed(() =>
-    this.editor()?.kind === 'edit' ? 'Edit reward tier' : 'New reward tier'
+    this.i18n.t(
+      this.editor()?.kind === 'edit'
+        ? 'ownerRewards.editTitle'
+        : 'ownerRewards.newTitle',
+    ),
   );
 
   readonly deleteMessage = computed(() => {
@@ -227,10 +193,14 @@ export class RewardTiersManagerComponent {
       return '';
     }
 
-    const base = `Delete the reward tier "${target.title}"? This cannot be undone.`;
+    const base = this.i18n.format('ownerRewards.deleteMessage', {
+      title: target.title,
+    });
 
     return target.claimedCount > 0
-      ? `${base} It already has ${target.claimedCount} claimed, so the server may refuse to delete it.`
+      ? `${base} ${this.i18n.format('ownerRewards.claimedDelete', {
+          count: target.claimedCount,
+        })}`
       : base;
   });
 
@@ -248,11 +218,11 @@ export class RewardTiersManagerComponent {
     limit: ['', [claimLimitValidator()]],
   });
 
-  private readonly limitText = toSignal(this.form.controls.limit.valueChanges, {
-    initialValue: '',
-  });
+  private readonly limitText = toSignal(
+    this.form.controls.limit.valueChanges,
+    { initialValue: '' },
+  );
 
-  /** Non-blocking hint: the new limit is below what backers already claimed. */
   readonly limitBelowClaimed = computed(() => {
     const tier = this.editingTier();
     const raw = this.limitText().trim();
@@ -278,26 +248,42 @@ export class RewardTiersManagerComponent {
     this.destroyRef.onDestroy(() => this.loadSub?.unsubscribe());
   }
 
-  /** Exact minimum amount as US dollars (no rounding through JS numbers). */
-  displayAmount(tier: CampaignDetailsTierResponse): string {
-    return formatMoneyUsd(tier.minAmountExact ?? moneyToString(tier.minAmount));
+  statusLabel(status: CampaignStatus | null): string {
+    if (status === null) {
+      return '';
+    }
+
+    if (this.i18n.lang() === 'en') {
+      return status;
+    }
+
+    const key = `shared.status.${status}`;
+    const label = this.i18n.t(key);
+
+    return label === key ? status : label;
   }
 
-  /** Share of a limited tier that backers already claimed, 0-100. */
+  displayAmount(tier: CampaignDetailsTierResponse): string {
+    return formatMoneyUsd(
+      tier.minAmountExact ?? moneyToString(tier.minAmount),
+    );
+  }
+
   claimedPercent(tier: CampaignDetailsTierResponse): number {
     if (tier.limit === null || tier.limit <= 0) {
       return 0;
     }
 
-    return Math.min(100, Math.round((tier.claimedCount / tier.limit) * 100));
+    return Math.min(
+      100,
+      Math.round((tier.claimedCount / tier.limit) * 100),
+    );
   }
 
-  /** Re-run the initial load (used by the error state's retry button). */
   retryLoad(): void {
     this.startLoad(this.campaignId(), true);
   }
 
-  /** Re-run a background reload after a failed refresh. */
   retryRefresh(): void {
     this.startLoad(this.campaignId(), false);
   }
@@ -348,21 +334,23 @@ export class RewardTiersManagerComponent {
     }
 
     if (this.stale()) {
-      this.formError.set(STALE_MESSAGE);
+      this.formError.set(this.i18n.t('ownerRewards.staleMessage'));
       return;
     }
 
-    // Re-check the cap on submit, not only when the form was opened: a reload
-    // may have shown more tiers since. The backend still has the final say.
     if (state.kind === 'create' && this.atLimit()) {
-      this.formError.set(LIMIT_MESSAGE);
+      this.formError.set(
+        this.i18n.format('ownerRewards.limitMessage', {
+          max: MAX_REWARD_TIERS,
+        }),
+      );
       return;
     }
 
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.formError.set('Please fix the highlighted fields.');
+      this.formError.set(this.i18n.t('ownerRewards.fixFields'));
       return;
     }
 
@@ -372,7 +360,6 @@ export class RewardTiersManagerComponent {
 
     const body: RewardTierWriteRequest = {
       title: raw.title.trim(),
-      // The backend trims the description and rejects null, so always send text.
       description: raw.description.trim(),
       minAmount: raw.minAmount.trim(),
       limit: limitText === '' ? null : Number(limitText),
@@ -384,10 +371,9 @@ export class RewardTiersManagerComponent {
 
     const generation = this.saveGeneration;
 
-    const request$ =
-      state.kind === 'create'
-        ? this.tiersApi.create(campaignId, body)
-        : this.tiersApi.update(campaignId, state.tierId, body);
+    const request$ = state.kind === 'create'
+      ? this.tiersApi.create(campaignId, body)
+      : this.tiersApi.update(campaignId, state.tierId, body);
 
     request$
       .pipe(
@@ -396,7 +382,7 @@ export class RewardTiersManagerComponent {
           if (generation === this.saveGeneration) {
             this.saving.set(false);
           }
-        })
+        }),
       )
       .subscribe({
         next: () => {
@@ -405,19 +391,20 @@ export class RewardTiersManagerComponent {
           }
 
           this.toast.showSuccess(
-            state.kind === 'create'
-              ? 'Reward tier added.'
-              : 'Reward tier saved.'
+            this.i18n.t(
+              state.kind === 'create'
+                ? 'ownerRewards.added'
+                : 'ownerRewards.saved',
+            ),
           );
+
           this.closeEditor();
           this.startLoad(campaignId, false);
         },
         error: (err: unknown) => {
-          if (generation !== this.saveGeneration) {
-            return;
+          if (generation === this.saveGeneration) {
+            this.handleSaveError(err, campaignId);
           }
-
-          this.handleSaveError(err, campaignId);
         },
       });
   }
@@ -449,7 +436,7 @@ export class RewardTiersManagerComponent {
     }
 
     if (this.stale()) {
-      this.deleteError.set(STALE_MESSAGE);
+      this.deleteError.set(this.i18n.t('ownerRewards.staleMessage'));
       return;
     }
 
@@ -469,7 +456,7 @@ export class RewardTiersManagerComponent {
           if (generation === this.deleteGeneration) {
             this.deleting.set(false);
           }
-        })
+        }),
       )
       .subscribe({
         next: () => {
@@ -478,7 +465,9 @@ export class RewardTiersManagerComponent {
           }
 
           this.deleteTarget.set(null);
-          this.toast.showSuccess('Reward tier deleted.');
+          this.toast.showSuccess(
+            this.i18n.t('ownerRewards.deleted'),
+          );
 
           if (this.isEditing(target)) {
             this.closeEditor();
@@ -491,12 +480,7 @@ export class RewardTiersManagerComponent {
             return;
           }
 
-          // Keep the dialog open and show the backend's own message, e.g.
-          // "A reward tier with claimed pledges cannot be deleted."
           this.deleteError.set(parseProblemDetails(err).detail);
-
-          // finalize() runs after this handler; clear the flag now so a
-          // reload that finishes immediately can see the request is over.
           this.deleting.set(false);
 
           if (this.shouldResync(err)) {
@@ -513,47 +497,52 @@ export class RewardTiersManagerComponent {
   }
 
   controlError(name: keyof typeof this.form.controls): string {
-    const control = this.form.controls[name];
+    const errors = this.form.controls[name].errors;
 
-    if (!control.errors) {
+    if (!errors) {
       return '';
     }
 
-    if (control.errors['server']) {
-      return String(control.errors['server']);
+    if (errors['server']) {
+      return String(errors['server']);
     }
 
-    if (control.errors['required']) {
-      return 'This field is required.';
+    if (errors['required']) {
+      return this.i18n.t('ownerRewards.required');
     }
 
-    if (control.errors['maxlength']) {
-      return `Must be at most ${control.errors['maxlength'].requiredLength} characters.`;
+    if (errors['maxlength']) {
+      return this.i18n.format('ownerRewards.maxLength', {
+        max: errors['maxlength'].requiredLength,
+      });
     }
 
-    if (control.errors['monetary']) {
-      return 'Minimum amount must have a valid monetary format (up to 2 decimal places).';
+    if (errors['monetary']) {
+      return this.i18n.t('ownerRewards.monetary');
     }
 
-    if (control.errors['integer']) {
-      return 'Maximum claims must be a whole number. Leave it blank for unlimited.';
+    if (errors['integer']) {
+      return this.i18n.t('ownerRewards.integer');
     }
 
-    if (control.errors['min']) {
-      return name === 'minAmount'
-        ? 'Minimum amount must be greater than zero.'
-        : 'Maximum claims must be greater than zero. Leave it blank for unlimited.';
+    if (errors['min']) {
+      return this.i18n.t(
+        name === 'minAmount'
+          ? 'ownerRewards.positiveAmount'
+          : 'ownerRewards.positiveLimit',
+      );
     }
 
-    if (control.errors['max']) {
-      return `Maximum claims cannot exceed ${MAX_CLAIM_LIMIT.toLocaleString('en-US')}.`;
+    if (errors['max']) {
+      return this.i18n.format('ownerRewards.maxLimit', {
+        max: MAX_CLAIM_LIMIT.toLocaleString('en-US'),
+      });
     }
 
-    return 'Invalid value.';
+    return this.i18n.t('ownerRewards.invalid');
   }
 
   private onCampaignChanged(id: number): void {
-    // A different campaign invalidates everything in flight.
     this.saveGeneration += 1;
     this.deleteGeneration += 1;
     this.saving.set(false);
@@ -584,16 +573,16 @@ export class RewardTiersManagerComponent {
 
     this.listError.set('');
 
-    // GET /api/campaigns/{id}/details stays the single source of tier data.
     this.loadSub = this.campaigns
-      .getDetails(campaignId, { skipErrorToast: true, exactMoney: true })
+      .getDetails(campaignId, {
+        skipErrorToast: true,
+        exactMoney: true,
+      })
       .subscribe({
         next: (details) => {
-          if (generation !== this.loadGeneration) {
-            return;
+          if (generation === this.loadGeneration) {
+            this.applyDetails(details);
           }
-
-          this.applyDetails(details);
         },
         error: (err: unknown) => {
           if (generation !== this.loadGeneration) {
@@ -605,12 +594,10 @@ export class RewardTiersManagerComponent {
           if (initial || this.loadState() !== 'ready') {
             this.handleLoadError(err);
           } else {
-            // Keep the last list for reading, but stop all changes: it may be
-            // out of date until a reload succeeds.
             this.stale.set(true);
             this.listError.set(
               parseProblemDetails(err).detail ||
-                'Could not refresh the reward tiers.'
+              this.i18n.t('ownerRewards.refreshError'),
             );
           }
         },
@@ -629,7 +616,6 @@ export class RewardTiersManagerComponent {
     const editor = this.editor();
 
     if (!this.editable() && editor !== null) {
-      // The campaign left Draft/Rejected while the editor was open.
       const message = this.formError();
 
       this.closeEditor();
@@ -639,12 +625,10 @@ export class RewardTiersManagerComponent {
       }
     } else if (
       editor?.kind === 'edit' &&
-      !this.tiers().some((t) => t.id === editor.tierId)
+      !this.tiers().some((tier) => tier.id === editor.tierId)
     ) {
-      // The tier being edited no longer exists (deleted elsewhere or by an
-      // earlier request): drop the editor and say why.
-      const message =
-        this.formError() || 'The reward tier you were editing no longer exists.';
+      const message = this.formError() ||
+        this.i18n.t('ownerRewards.editingGone');
 
       this.closeEditor();
       this.toast.showError(message);
@@ -655,7 +639,10 @@ export class RewardTiersManagerComponent {
     if (
       target !== null &&
       !this.deleting() &&
-      (!this.editable() || !this.tiers().some((t) => t.id === target.id))
+      (
+        !this.editable() ||
+        !this.tiers().some((tier) => tier.id === target.id)
+      )
     ) {
       const message = this.deleteError();
 
@@ -675,20 +662,22 @@ export class RewardTiersManagerComponent {
     if (http?.status === 403) {
       this.loadState.set('forbidden');
       this.loadError.set(
-        parsed.detail || 'You are not allowed to view this campaign.'
+        parsed.detail || this.i18n.t('ownerRewards.forbidden'),
       );
       return;
     }
 
     if (http?.status === 401) {
       this.loadState.set('forbidden');
-      this.loadError.set('Please sign in as a Campaign Owner to continue.');
+      this.loadError.set(this.i18n.t('ownerRewards.signIn'));
       return;
     }
 
     if (http?.status === 404) {
       this.loadState.set('not-found');
-      this.loadError.set(parsed.detail || 'Campaign not found.');
+      this.loadError.set(
+        parsed.detail || this.i18n.t('ownerRewards.notFoundMessage'),
+      );
       return;
     }
 
@@ -699,8 +688,6 @@ export class RewardTiersManagerComponent {
   private handleSaveError(err: unknown, campaignId: number): void {
     const parsed = parseProblemDetails(err);
 
-    // The form is never disabled while saving (a disabled group would clear
-    // server errors on re-enable), so field errors can be applied directly.
     applyFieldErrors(this.form, parsed.fieldErrors);
     this.formError.set(parsed.detail);
 
@@ -708,12 +695,10 @@ export class RewardTiersManagerComponent {
       Object.keys(parsed.fieldErrors).length === 0 &&
       this.shouldResync(err)
     ) {
-      // Tier count or campaign status changed under us: refresh both.
       this.startLoad(campaignId, false);
     }
   }
 
-  /** 4xx business-rule refusals mean our copy of the data may be stale. */
   private shouldResync(err: unknown): boolean {
     return (
       err instanceof HttpErrorResponse &&
@@ -722,12 +707,17 @@ export class RewardTiersManagerComponent {
   }
 
   private resetForm(
-    value: { title: string; description: string; minAmount: string; limit: string } = {
+    value: {
+      title: string;
+      description: string;
+      minAmount: string;
+      limit: string;
+    } = {
       title: '',
       description: '',
       minAmount: '',
       limit: '',
-    }
+    },
   ): void {
     this.form.reset(value);
     this.form.markAsPristine();

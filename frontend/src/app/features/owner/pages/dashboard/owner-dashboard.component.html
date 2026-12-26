@@ -5,11 +5,11 @@
 >
   <div class="mb-4">
     <h2 class="h4 mb-1" id="owner-dashboard-title">
-      Campaign overview
+      {{ i18n.t('ownerMetrics.overview') }}
     </h2>
 
     <p class="text-muted mb-0">
-      Monitor funding activity and reward-tier performance.
+      {{ i18n.t('ownerMetrics.description') }}
     </p>
   </div>
 
@@ -17,30 +17,35 @@
     <div class="card modernize-card dashboard-state">
       <app-state-message
         variant="loading"
-        title="Loading campaign statistics"
+        [title]="i18n.t('ownerMetrics.loading')"
       />
     </div>
-
   } @else if (error(); as message) {
     <div class="card modernize-card dashboard-state">
       <app-state-message
         variant="error"
-        title="Unable to load campaign statistics"
+        [title]="i18n.t('ownerMetrics.loadError')"
         [message]="message"
-        [showRetry]="true"
-        (retry)="loadDashboard()"
       />
-    </div>
 
+      <div class="text-center mt-3">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          (click)="loadDashboard()"
+        >
+          {{ i18n.t('ownerMetrics.retry') }}
+        </button>
+      </div>
+    </div>
   } @else if (campaigns().length === 0) {
     <div class="card modernize-card dashboard-state">
       <app-state-message
         variant="empty"
-        title="No campaigns yet"
-        message="Create a campaign to view its funding statistics."
+        [title]="i18n.t('ownerMetrics.empty')"
+        [message]="i18n.t('ownerMetrics.emptyDescription')"
       />
     </div>
-
   } @else {
     <div class="card modernize-card mb-4">
       <div class="card-body">
@@ -49,7 +54,7 @@
             for="campaign-select"
             class="form-label fw-semibold"
           >
-            Select campaign
+            {{ i18n.t('ownerMetrics.selectCampaign') }}
           </label>
 
           <select
@@ -71,7 +76,7 @@
 
     @if (selectedCampaign(); as campaign) {
       <h3 class="h5 mb-3 campaign-title">
-        {{ campaign.title }}
+        <bdi>{{ campaign.title }}</bdi>
       </h3>
 
       <app-owner-dashboard-charts

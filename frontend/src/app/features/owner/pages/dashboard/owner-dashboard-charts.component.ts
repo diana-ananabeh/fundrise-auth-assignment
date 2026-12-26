@@ -1,10 +1,9 @@
-
 import { CurrencyPipe } from '@angular/common';
-
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from '@angular/core';
 
@@ -25,6 +24,8 @@ import {
   BaseChartDirective,
   provideCharts,
 } from 'ng2-charts';
+
+import { LanguageService } from '../../../../core/i18n/language.service';
 
 import type {
   DailyRaisedPointResponse,
@@ -68,7 +69,7 @@ import { StateMessageComponent } from '../../../../shared/ui/state-message/state
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OwnerDashboardChartsComponent {
-  // Receive filtered data from the parent dashboard.
+  readonly i18n = inject(LanguageService);
 
   readonly dailyFunding =
     input.required<DailyRaisedPointResponse[]>();
@@ -76,7 +77,15 @@ export class OwnerDashboardChartsComponent {
   readonly rewardTierPledges =
     input.required<TierPledgesCountResponse[]>();
 
-  // Sort daily funding without modifying the original data.
+  private readonly arabicDateFormatter = new Intl.DateTimeFormat(
+    'ar-JO',
+    {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    },
+  );
 
   readonly orderedDays = computed(() =>
     [...this.dailyFunding()].sort(
@@ -84,67 +93,43 @@ export class OwnerDashboardChartsComponent {
     ),
   );
 
-  // Daily funding line chart.
+  readonly dailyChartData = computed<ChartData<'line'>>(() => ({
+    labels: this.orderedDays().map(
+      (day) => this.dateLabel(day.date),
+    ),
+    datasets: [
+      {
+        label: this.i18n.t('ownerMetrics.raised'),
+        data: this.orderedDays().map(
+          (day) => day.amountRaised,
+        ),
+        borderColor: DASHBOARD_CHART_COLORS.primary,
+        backgroundColor: DASHBOARD_CHART_COLORS.primary,
+        borderWidth: 2,
+        pointRadius: 2,
+        pointHoverRadius: 5,
+        tension: 0,
+        fill: false,
+      },
+    ],
+  }));
 
-  readonly dailyChartData = computed<ChartData<'line'>>(
-    () => ({
-      labels: this.orderedDays().map(
-        (day) => day.date,
-      ),
-
-      datasets: [
-        {
-          label: 'Raised (USD)',
-
-          data: this.orderedDays().map(
-            (day) => day.amountRaised,
-          ),
-
-          borderColor: DASHBOARD_CHART_COLORS.primary,
-
-          backgroundColor: DASHBOARD_CHART_COLORS.primary,
-
-          borderWidth: 2,
-
-          pointRadius: 2,
-
-          pointHoverRadius: 5,
-
-          tension: 0,
-
-          fill: false,
-        },
-      ],
-    }),
-  );
-
-  // Reward-tier pledges bar chart.
-
-  readonly tierChartData = computed<ChartData<'bar'>>(
-    () => ({
-      labels: this.rewardTierPledges().map(
-        (tier) => tier.title,
-      ),
-
-      datasets: [
-        {
-          label: 'Pledges',
-
-          data: this.rewardTierPledges().map(
-            (tier) => tier.pledgesCount,
-          ),
-
-          backgroundColor: DASHBOARD_CHART_COLORS.success,
-
-          borderRadius: 6,
-
-          maxBarThickness: 32,
-        },
-      ],
-    }),
-  );
-
-  // Preserve reward tiers even when all counts are zero.
+  readonly tierChartData = computed<ChartData<'bar'>>(() => ({
+    labels: this.rewardTierPledges().map(
+      (tier) => tier.title,
+    ),
+    datasets: [
+      {
+        label: this.i18n.t('ownerMetrics.pledges'),
+        data: this.rewardTierPledges().map(
+          (tier) => tier.pledgesCount,
+        ),
+        backgroundColor: DASHBOARD_CHART_COLORS.success,
+        borderRadius: 6,
+        maxBarThickness: 32,
+      },
+    ],
+  }));
 
   readonly allTierCountsZero = computed(() =>
     this.rewardTierPledges().length > 0 &&
@@ -153,8 +138,6 @@ export class OwnerDashboardChartsComponent {
     ),
   );
 
-  // Adjust chart height according to the number of tiers.
-
   readonly tierChartHeight = computed(() =>
     Math.max(
       280,
@@ -162,63 +145,45 @@ export class OwnerDashboardChartsComponent {
     ),
   );
 
-  // Daily funding chart configuration.
-
   readonly dailyChartOptions: ChartOptions<'line'> = {
     ...DASHBOARD_CHART_OPTIONS,
-
     plugins: {
       legend: {
         display: false,
       },
-
       tooltip: {
         callbacks: {
           label: (context) =>
-            dashboardUsd.format(
-              context.parsed.y ?? 0,
-            ),
+            dashboardUsd.format(context.parsed.y ?? 0),
         },
       },
     },
-
     scales: {
       x: {
         grid: {
           display: false,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
-
           autoSkip: true,
-
           maxTicksLimit: 6,
-
           minRotation: 0,
-
           maxRotation: 45,
         },
       },
-
       y: {
         beginAtZero: true,
-
         grid: {
           color: dashboardGridColor,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
-
           callback: (value) =>
             dashboardUsd.format(Number(value)),
         },
@@ -226,65 +191,49 @@ export class OwnerDashboardChartsComponent {
     },
   };
 
-  // Reward-tier chart configuration.
-
   readonly tierChartOptions: ChartOptions<'bar'> = {
     ...DASHBOARD_CHART_OPTIONS,
-
     indexAxis: 'y',
-
     plugins: {
       legend: {
         display: false,
       },
-
       tooltip: {
         callbacks: {
           label: (context) =>
-            `Pledges: ${context.parsed.x ?? 0}`,
+            `${this.i18n.t('ownerMetrics.pledges')}: ${
+              context.parsed.x ?? 0
+            }`,
         },
       },
     },
-
     scales: {
       x: {
         beginAtZero: true,
-
         suggestedMax: 1,
-
         grid: {
           color: dashboardGridColor,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
-
           precision: 0,
         },
       },
-
       y: {
         grid: {
           display: false,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
-
           autoSkip: false,
-
           callback: function (value) {
-            const label = this.getLabelForValue(
-              Number(value),
-            );
+            const label = this.getLabelForValue(Number(value));
 
             return label.length > 22
               ? `${label.slice(0, 21)}…`
@@ -294,4 +243,35 @@ export class OwnerDashboardChartsComponent {
       },
     },
   };
+
+  dateLabel(value: string): string {
+    if (this.i18n.lang() !== 'ar') {
+      return value;
+    }
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+    if (!match) {
+      return value;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+
+    const date = new Date(0);
+    date.setUTCFullYear(year, month - 1, day);
+    date.setUTCHours(0, 0, 0, 0);
+
+    if (
+      year === 0 ||
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      return value;
+    }
+
+    return this.arabicDateFormatter.format(date);
+  }
 }

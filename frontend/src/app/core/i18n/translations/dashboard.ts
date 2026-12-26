@@ -1,3 +1,91 @@
-// frontend/src/app/core/i18n/translations/dashboard.ts
-export const DASHBOARD_EN: Record<string, string> = {};
-export const DASHBOARD_AR: Record<string, string> = {};
+export const DASHBOARD_EN: Record<string, string> = {
+  'dashboard.title.admin': 'Admin Dashboard',
+  'dashboard.title.owner': 'Campaign Owner Dashboard',
+  'dashboard.title.default': 'FundRise Dashboard',
+
+  'dashboard.breadcrumb.label': 'Breadcrumb',
+  'dashboard.breadcrumb.home': 'Dashboard',
+  'dashboard.breadcrumb.overview': 'Overview',
+
+  'dashboard.page.campaigns': 'Campaigns',
+  'dashboard.page.reviewQueue': 'Campaign Review Queue',
+  'dashboard.page.review': 'Campaign Review',
+  'dashboard.page.users': 'Manage Users',
+  'dashboard.page.jobs': 'Background Jobs',
+  'dashboard.page.categories': 'Categories',
+  'dashboard.page.auditLogs': 'Audit Log',
+  'dashboard.page.myCampaigns': 'My Campaigns',
+  'dashboard.page.createCampaign': 'Create Campaign',
+  'dashboard.page.editCampaign': 'Edit Campaign',
+  'dashboard.page.financialReports': 'Financial Reports',
+
+  'dashboard.breadcrumb.jobs': 'Jobs',
+  'dashboard.breadcrumb.reports': 'Reports',
+
+  'dashboard.header.navigation': 'Main navigation',
+  'dashboard.header.toggleSidebar': 'Toggle sidebar',
+  'dashboard.header.backToPublic': 'Back to Public site',
+  'dashboard.header.lightMode': 'Switch to light mode',
+  'dashboard.header.darkMode': 'Switch to dark mode',
+  'dashboard.header.switchLanguage': 'Switch to Arabic',
+  'dashboard.header.userMenu': 'User menu',
+  'dashboard.header.defaultUser': 'Dashboard User',
+  'dashboard.header.profile': 'Profile',
+  'dashboard.header.publicSite': 'Public site',
+  'dashboard.header.logout': 'Logout',
+
+  'dashboard.role.Admin': 'Admin',
+  'dashboard.role.CampaignOwner': 'Campaign Owner',
+  'dashboard.role.Backer': 'Backer',
+
+  'dashboard.sidebar.navigation': 'Sidebar',
+  'dashboard.sidebar.adminManagement': 'Admin Management',
+  'dashboard.sidebar.ownerWorkspace': 'Owner Workspace',
+  'dashboard.sidebar.menu': 'Menu',
+};
+
+export const DASHBOARD_AR: Record<string, string> = {
+  'dashboard.title.admin': 'لوحة تحكم المسؤول',
+  'dashboard.title.owner': 'لوحة تحكم صاحب الحملة',
+  'dashboard.title.default': 'لوحة تحكم FundRise',
+
+  'dashboard.breadcrumb.label': 'مسار التنقّل',
+  'dashboard.breadcrumb.home': 'لوحة التحكم',
+  'dashboard.breadcrumb.overview': 'نظرة عامة',
+
+  'dashboard.page.campaigns': 'الحملات',
+  'dashboard.page.reviewQueue': 'قائمة مراجعة الحملات',
+  'dashboard.page.review': 'مراجعة الحملة',
+  'dashboard.page.users': 'إدارة المستخدمين',
+  'dashboard.page.jobs': 'المهام الخلفية',
+  'dashboard.page.categories': 'التصنيفات',
+  'dashboard.page.auditLogs': 'سجل التدقيق',
+  'dashboard.page.myCampaigns': 'حملاتي',
+  'dashboard.page.createCampaign': 'إنشاء حملة',
+  'dashboard.page.editCampaign': 'تعديل الحملة',
+  'dashboard.page.financialReports': 'التقارير المالية',
+
+  'dashboard.breadcrumb.jobs': 'المهام',
+  'dashboard.breadcrumb.reports': 'التقارير',
+
+  'dashboard.header.navigation': 'التنقّل الرئيسي',
+  'dashboard.header.toggleSidebar': 'تبديل القائمة الجانبية',
+  'dashboard.header.backToPublic': 'العودة إلى الموقع',
+  'dashboard.header.lightMode': 'التبديل إلى الوضع الفاتح',
+  'dashboard.header.darkMode': 'التبديل إلى الوضع الداكن',
+  'dashboard.header.switchLanguage': 'Switch to English',
+  'dashboard.header.userMenu': 'قائمة المستخدم',
+  'dashboard.header.defaultUser': 'مستخدم لوحة التحكم',
+  'dashboard.header.profile': 'الملف الشخصي',
+  'dashboard.header.publicSite': 'الموقع العام',
+  'dashboard.header.logout': 'تسجيل الخروج',
+
+  'dashboard.role.Admin': 'مسؤول',
+  'dashboard.role.CampaignOwner': 'صاحب حملة',
+  'dashboard.role.Backer': 'داعم',
+
+  'dashboard.sidebar.navigation': 'القائمة الجانبية',
+  'dashboard.sidebar.adminManagement': 'إدارة الموقع',
+  'dashboard.sidebar.ownerWorkspace': 'مساحة عمل صاحب الحملة',
+  'dashboard.sidebar.menu': 'القائمة',
+};

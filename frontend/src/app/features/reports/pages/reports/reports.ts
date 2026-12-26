@@ -13,34 +13,60 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { catchError, finalize, from, ignoreElements, tap } from 'rxjs';
+import {
+  catchError,
+  finalize,
+  from,
+  ignoreElements,
+  tap,
+} from 'rxjs';
 
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseBlobProblemDetails } from '../../../../core/errors';
 import { ToastService } from '../../../../core/toast/toast.service';
-import { ReportsService, ReportFormat } from '../../services/reports';
+
+import {
+  ReportsService,
+  ReportFormat,
+} from '../../services/reports';
 
 function validDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    value.startsWith('0000')
+  ) {
     return false;
   }
 
   const date = new Date(`${value}T00:00:00Z`);
 
-  return !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value;
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
 }
 
-function dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+function dateRangeValidator(
+  control: AbstractControl,
+): ValidationErrors | null {
   const start = control.get('startDate')?.value;
   const end = control.get('endDate')?.value;
 
-  if (!start || !end) return null;
+  if (!start || !end) {
+    return null;
+  }
 
-  if (!validDate(start) || !validDate(end) || end > '9999-12-30') {
+  if (
+    !validDate(start) ||
+    !validDate(end) ||
+    end > '9999-12-30'
+  ) {
     return { invalidDate: true };
   }
 
-  return end < start ? { invalidDateRange: true } : null;
+  return end < start
+    ? { invalidDateRange: true }
+    : null;
 }
 
 @Component({
@@ -51,6 +77,8 @@ function dateRangeValidator(control: AbstractControl): ValidationErrors | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Reports {
+  readonly i18n = inject(LanguageService);
+
   private readonly fb = inject(FormBuilder);
   private readonly reportsService = inject(ReportsService);
   private readonly toast = inject(ToastService);
@@ -65,20 +93,29 @@ export class Reports {
       endDate: ['', Validators.required],
       format: ['excel' as ReportFormat, Validators.required],
     },
-    { validators: dateRangeValidator },
+    {
+      validators: dateRangeValidator,
+    },
   );
 
   download(): void {
-    if (this.downloading()) return;
+    if (this.downloading()) {
+      return;
+    }
 
     this.error.set('');
     this.form.markAllAsTouched();
 
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      return;
+    }
 
-    const { startDate, endDate, format } = this.form.getRawValue();
+    const { startDate, endDate, format } =
+      this.form.getRawValue();
 
-    if (format !== 'excel' && format !== 'pdf') return;
+    if (format !== 'excel' && format !== 'pdf') {
+      return;
+    }
 
     this.downloading.set(true);
     this.form.disable();
@@ -87,9 +124,12 @@ export class Reports {
       .downloadReport(format, { startDate, endDate })
       .pipe(
         catchError((error: unknown) =>
-          from(parseBlobProblemDetails(error, {
-            400: 'Invalid report request. Check the selected dates.',
-          })).pipe(
+          from(
+            parseBlobProblemDetails(error, {
+              0: this.i18n.t('reports.error.connection'),
+              400: this.i18n.t('reports.error.request'),
+            }),
+          ).pipe(
             tap((parsed) => this.error.set(parsed.detail)),
             ignoreElements(),
           ),
@@ -110,16 +150,25 @@ export class Reports {
               : 'application/pdf';
 
           if (!blob || blob.size === 0) {
-            this.error.set('The report file is empty.');
+            this.error.set(
+              this.i18n.t('reports.error.empty'),
+            );
             return;
           }
 
-          if (blob.type.split(';')[0].trim().toLowerCase() !== expectedType) {
-            this.error.set('Invalid report file format.');
+          if (
+            blob.type.split(';')[0].trim().toLowerCase() !==
+            expectedType
+          ) {
+            this.error.set(
+              this.i18n.t('reports.error.format'),
+            );
             return;
           }
 
-          const extension = format === 'excel' ? 'xlsx' : 'pdf';
+          const extension =
+            format === 'excel' ? 'xlsx' : 'pdf';
+
           const fallback =
             `FundRise-Financial-Report-${startDate}-${endDate}.${extension}`;
 
@@ -131,9 +180,13 @@ export class Reports {
 
           try {
             this.saveFile(blob, fileName);
-            this.toast.showSuccess('Report ready.');
+            this.toast.showSuccess(
+              this.i18n.t('reports.ready'),
+            );
           } catch {
-            this.error.set('Unable to start the report download.');
+            this.error.set(
+              this.i18n.t('reports.error.download'),
+            );
           }
         },
       });
@@ -150,7 +203,11 @@ export class Reports {
       link.click();
     } finally {
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+
+      setTimeout(
+        () => URL.revokeObjectURL(url),
+        30_000,
+      );
     }
   }
 
@@ -159,7 +216,9 @@ export class Reports {
     fallback: string,
     extension: string,
   ): string {
-    if (!disposition) return fallback;
+    if (!disposition) {
+      return fallback;
+    }
 
     let fileName = '';
 
@@ -181,9 +240,12 @@ export class Reports {
       fileName = regular?.[1] ?? regular?.[2] ?? '';
     }
 
-    fileName = Array.from(fileName.replace(/[\u202A-\u202E\u2066-\u2069]/g, ''))
+    fileName = Array.from(
+      fileName.replace(/[\u202A-\u202E\u2066-\u2069]/g, ''),
+    )
       .map((char) => {
         const code = char.charCodeAt(0);
+
         return code < 32 || code === 127 ? '_' : char;
       })
       .join('')
@@ -198,9 +260,12 @@ export class Reports {
       return fallback;
     }
 
-    const baseName = fileName.slice(0, -suffix.length).trim();
+    const baseName =
+      fileName.slice(0, -suffix.length).trim();
 
-    if (!baseName) return fallback;
+    if (!baseName) {
+      return fallback;
+    }
 
     return `${Array.from(baseName).slice(0, 120).join('')}${suffix}`;
   }

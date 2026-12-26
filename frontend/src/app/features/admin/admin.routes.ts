@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+
 import type { DashboardRouteData } from '../../layouts/dashboard-layout/dashboard-route-data';
 
 /**
@@ -13,6 +14,8 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Campaigns',
       dashboardBreadcrumb: 'Campaigns',
+      dashboardTitleKey: 'dashboard.page.campaigns',
+      dashboardBreadcrumbKey: 'dashboard.page.campaigns',
     } satisfies DashboardRouteData,
     loadComponent: () =>
       import('./pages/live-campaigns/live-campaigns.component').then(
@@ -26,10 +29,14 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Admin Dashboard',
       dashboardBreadcrumb: 'Dashboard',
+      dashboardTitleKey: 'dashboard.title.admin',
+      dashboardBreadcrumbKey: 'dashboard.breadcrumb.home',
       dashboardHome: true,
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
+      import('./pages/dashboard/admin-dashboard.component').then(
+        (m) => m.AdminDashboardComponent,
+      ),
   },
   {
     path: 'review',
@@ -37,9 +44,13 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Campaign Review Queue',
       dashboardBreadcrumb: 'Campaign Review',
+      dashboardTitleKey: 'dashboard.page.reviewQueue',
+      dashboardBreadcrumbKey: 'dashboard.page.review',
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
+      import('./pages/review/review-queue.component').then(
+        (m) => m.ReviewQueueComponent,
+      ),
   },
   {
     path: 'campaigns/:id/review',
@@ -47,9 +58,13 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Campaign Review',
       dashboardBreadcrumb: 'Campaign Review',
+      dashboardTitleKey: 'dashboard.page.review',
+      dashboardBreadcrumbKey: 'dashboard.page.review',
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/review/review-queue.component').then((m) => m.ReviewQueueComponent),
+      import('./pages/review/review-queue.component').then(
+        (m) => m.ReviewQueueComponent,
+      ),
   },
   {
     path: 'users',
@@ -58,8 +73,13 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Manage Users',
       dashboardBreadcrumb: 'Manage Users',
+      dashboardTitleKey: 'dashboard.page.users',
+      dashboardBreadcrumbKey: 'dashboard.page.users',
     } satisfies DashboardRouteData,
-    loadComponent: () => import('./pages/users/users.component').then((m) => m.UsersComponent),
+    loadComponent: () =>
+      import('./pages/users/users.component').then(
+        (m) => m.UsersComponent,
+      ),
   },
   {
     path: 'jobs',
@@ -68,8 +88,13 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Background Jobs',
       dashboardBreadcrumb: 'Jobs',
+      dashboardTitleKey: 'dashboard.page.jobs',
+      dashboardBreadcrumbKey: 'dashboard.breadcrumb.jobs',
     } satisfies DashboardRouteData,
-    loadComponent: () => import('./pages/jobs/jobs.component').then((m) => m.JobsComponent),
+    loadComponent: () =>
+      import('./pages/jobs/jobs.component').then(
+        (m) => m.JobsComponent,
+      ),
   },
   {
     path: 'categories',
@@ -78,9 +103,13 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Categories',
       dashboardBreadcrumb: 'Categories',
+      dashboardTitleKey: 'dashboard.page.categories',
+      dashboardBreadcrumbKey: 'dashboard.page.categories',
     } satisfies DashboardRouteData,
     loadComponent: () =>
-      import('./pages/categories/categories.component').then((m) => m.CategoriesComponent),
+      import('./pages/categories/categories.component').then(
+        (m) => m.CategoriesComponent,
+      ),
   },
   {
     path: 'audit-logs',
@@ -89,7 +118,12 @@ export const ADMIN_ROUTES: Routes = [
     data: {
       dashboardTitle: 'Audit Log',
       dashboardBreadcrumb: 'Audit Log',
+      dashboardTitleKey: 'dashboard.page.auditLogs',
+      dashboardBreadcrumbKey: 'dashboard.page.auditLogs',
     } satisfies DashboardRouteData,
-    loadComponent: () => import('./pages/audit-logs/audit-logs').then((m) => m.AuditLogs),
+    loadComponent: () =>
+      import('./pages/audit-logs/audit-logs').then(
+        (m) => m.AuditLogs,
+      ),
   },
 ];

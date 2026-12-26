@@ -1,26 +1,18 @@
 <div class="dashboard-header">
-
   <nav
     class="navbar navbar-expand fixed-top"
-    aria-label="Main navigation"
+    [attr.aria-label]="i18n.t('dashboard.header.navigation')"
   >
-
     <div class="container-fluid">
-
       <button
         class="navbar-toggler sidebar-toggler me-3 d-lg-none"
         type="button"
-        aria-label="Toggle sidebar"
+        [attr.aria-label]="i18n.t('dashboard.header.toggleSidebar')"
         aria-controls="dashboard-sidebar"
         [attr.aria-expanded]="sidebarOpen()"
         (click)="toggleSidebar()"
       >
-
-        <i
-          class="bi bi-list"
-          aria-hidden="true"
-        ></i>
-
+        <i class="bi bi-list" aria-hidden="true"></i>
       </button>
 
       <a
@@ -31,48 +23,79 @@
       </a>
 
       <ul class="navbar-nav ms-auto navbar-right-top">
-
         <li class="nav-item d-flex align-items-center">
-          <a class="btn btn-outline-success btn-sm" routerLink="/" aria-label="Back to Public site">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            <span class="d-none d-md-inline ms-1">Back to Public site</span>
+          <a
+            class="btn btn-outline-success btn-sm"
+            routerLink="/"
+            [attr.aria-label]="i18n.t('dashboard.header.backToPublic')"
+          >
+            <i
+              class="bi"
+              [class.bi-arrow-left]="i18n.lang() === 'en'"
+              [class.bi-arrow-right]="i18n.lang() === 'ar'"
+              aria-hidden="true"
+            ></i>
+
+            <span class="d-none d-md-inline ms-1">
+              {{ i18n.t('dashboard.header.backToPublic') }}
+            </span>
           </a>
         </li>
 
         <li class="nav-item d-flex align-items-center">
-          <button type="button" class="nav-link nav-icons theme-toggle" (click)="themeService.toggle()"
-                  [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
-            <i class="bi" [class.bi-sun]="themeService.theme() === 'dark'"
-               [class.bi-moon-stars]="themeService.theme() !== 'dark'" aria-hidden="true"></i>
+          <button
+            type="button"
+            class="nav-link nav-icons"
+            data-testid="dashboard-language-toggle"
+            [attr.aria-label]="i18n.t('dashboard.header.switchLanguage')"
+            [attr.title]="i18n.t('dashboard.header.switchLanguage')"
+            (click)="toggleLanguage()"
+          >
+            <span
+              [attr.lang]="i18n.lang() === 'en' ? 'ar' : 'en'"
+              [attr.dir]="i18n.lang() === 'en' ? 'rtl' : 'ltr'"
+            >
+              {{ i18n.lang() === 'en' ? 'عربي' : 'EN' }}
+            </span>
+          </button>
+        </li>
+
+        <li class="nav-item d-flex align-items-center">
+          <button
+            type="button"
+            class="nav-link nav-icons theme-toggle"
+            (click)="themeService.toggle()"
+            [attr.aria-label]="
+              themeService.theme() === 'dark'
+                ? i18n.t('dashboard.header.lightMode')
+                : i18n.t('dashboard.header.darkMode')
+            "
+          >
+            <i
+              class="bi"
+              [class.bi-sun]="themeService.theme() === 'dark'"
+              [class.bi-moon-stars]="themeService.theme() !== 'dark'"
+              aria-hidden="true"
+            ></i>
           </button>
         </li>
 
         @if (isLoggedIn()) {
-
           <li class="nav-item d-flex align-items-center">
-
             <app-notification-bell />
-
           </li>
-
         }
 
         <li class="nav-item dropdown nav-user">
-
           <button
             type="button"
             class="nav-link nav-icons"
-            aria-label="User menu"
+            [attr.aria-label]="i18n.t('dashboard.header.userMenu')"
             aria-controls="dashboard-user-menu"
             [attr.aria-expanded]="userMenuOpen()"
             (click)="toggleUserMenu()"
           >
-
-            <i
-              class="bi bi-person"
-              aria-hidden="true"
-            ></i>
-
+            <i class="bi bi-person" aria-hidden="true"></i>
           </button>
 
           <div
@@ -81,54 +104,39 @@
             data-bs-popper="static"
             [class.show]="userMenuOpen()"
           >
-
             <div class="px-3 py-2">
-
               <h6 class="mb-1">
-                {{ userName() }}
+                <bdi>{{ userName() }}</bdi>
               </h6>
 
               @if (userEmail()) {
-
                 <small class="text-muted d-block text-break">
-                  {{ userEmail() }}
+                  <bdi dir="ltr">{{ userEmail() }}</bdi>
                 </small>
-
               }
 
-              @if (userRole(); as role) {
-
+              @if (userRole()) {
                 <span class="badge bg-primary mt-2">
-
-                  {{ role === 'CampaignOwner'
-                    ? 'Campaign Owner'
-                    : role }}
-
+                  {{ userRoleLabel() }}
                 </span>
-
               }
-
             </div>
 
             <div class="dropdown-divider"></div>
 
             @if (isLoggedIn()) {
-
               <a
                 class="dropdown-item"
                 routerLink="/profile"
                 (click)="closeUserMenu()"
               >
-
                 <i
                   class="bi bi-person-circle me-2"
                   aria-hidden="true"
                 ></i>
 
-                Profile
-
+                {{ i18n.t('dashboard.header.profile') }}
               </a>
-
             }
 
             <a
@@ -136,14 +144,12 @@
               routerLink="/campaigns"
               (click)="closeUserMenu()"
             >
-
               <i
                 class="bi bi-box-arrow-up-right me-2"
                 aria-hidden="true"
               ></i>
 
-              Public site
-
+              {{ i18n.t('dashboard.header.publicSite') }}
             </a>
 
             <button
@@ -151,24 +157,16 @@
               class="dropdown-item text-danger"
               (click)="logout()"
             >
-
               <i
                 class="bi bi-box-arrow-right me-2"
                 aria-hidden="true"
               ></i>
 
-              Logout
-
+              {{ i18n.t('dashboard.header.logout') }}
             </button>
-
           </div>
-
         </li>
-
       </ul>
-
     </div>
-
   </nav>
-
 </div>

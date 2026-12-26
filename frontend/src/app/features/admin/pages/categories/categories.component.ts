@@ -9,23 +9,40 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Subject, EMPTY, catchError, finalize, startWith, switchMap } from 'rxjs';
+import {
+  Subject,
+  EMPTY,
+  catchError,
+  finalize,
+  startWith,
+  switchMap,
+} from 'rxjs';
+
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
 import type { CategoryResponse } from '../../../../core/models/category.models';
 import { ToastService } from '../../../../core/toast/toast.service';
+
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
+
 import { CategoriesService } from '../../services/categories.service';
 
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [FormsModule, ConfirmDialogComponent, StateMessageComponent],
+  imports: [
+    FormsModule,
+    ConfirmDialogComponent,
+    StateMessageComponent,
+  ],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoriesComponent {
+  readonly i18n = inject(LanguageService);
+
   private readonly service = inject(CategoriesService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -49,7 +66,17 @@ export class CategoriesComponent {
   readonly deleteError = signal<string | null>(null);
 
   readonly isBusy = computed(
-    () => this.loading() || this.creating() || this.saving() || this.deleting(),
+    () =>
+      this.loading() ||
+      this.creating() ||
+      this.saving() ||
+      this.deleting(),
+  );
+
+  readonly deleteMessage = computed(() =>
+    this.i18n.format('categories.deleteMessage', {
+      name: this.deleteTarget()?.name ?? '',
+    }),
   );
 
   constructor() {
@@ -86,7 +113,13 @@ export class CategoriesComponent {
 
   onCreate(): void {
     const name = this.newName().trim();
-    if (!name || this.isBusy() || this.editingId() !== null || this.deleteTarget() !== null) {
+
+    if (
+      !name ||
+      this.isBusy() ||
+      this.editingId() !== null ||
+      this.deleteTarget() !== null
+    ) {
       return;
     }
 
@@ -102,10 +135,18 @@ export class CategoriesComponent {
       .subscribe({
         next: (created) => {
           this.categories.update((list) =>
-            [...list, created].sort((a, b) => a.name.localeCompare(b.name)),
+            [...list, created].sort(
+              (a, b) => a.name.localeCompare(b.name),
+            ),
           );
+
           this.newName.set('');
-          this.toast.showSuccess(`Category "${created.name}" created.`);
+
+          this.toast.showSuccess(
+            this.i18n.format('categories.created', {
+              name: created.name,
+            }),
+          );
         },
         error: (err: unknown) => {
           this.createError.set(this.errorMessage(err));
@@ -114,7 +155,11 @@ export class CategoriesComponent {
   }
 
   startEdit(category: CategoryResponse): void {
-    if (this.isBusy() || this.editingId() !== null || this.deleteTarget() !== null) {
+    if (
+      this.isBusy() ||
+      this.editingId() !== null ||
+      this.deleteTarget() !== null
+    ) {
       return;
     }
 
@@ -152,11 +197,21 @@ export class CategoriesComponent {
         next: (updated) => {
           this.categories.update((list) =>
             list
-              .map((c) => (c.id === updated.id ? updated : c))
+              .map((category) =>
+                category.id === updated.id
+                  ? updated
+                  : category,
+              )
               .sort((a, b) => a.name.localeCompare(b.name)),
           );
+
           this.resetEditState();
-          this.toast.showSuccess(`Category renamed to "${updated.name}".`);
+
+          this.toast.showSuccess(
+            this.i18n.format('categories.renamed', {
+              name: updated.name,
+            }),
+          );
         },
         error: (err: unknown) => {
           this.editError.set(this.errorMessage(err));
@@ -165,7 +220,11 @@ export class CategoriesComponent {
   }
 
   openDelete(category: CategoryResponse): void {
-    if (this.isBusy() || this.editingId() !== null || this.deleteTarget() !== null) {
+    if (
+      this.isBusy() ||
+      this.editingId() !== null ||
+      this.deleteTarget() !== null
+    ) {
       return;
     }
 
@@ -184,6 +243,7 @@ export class CategoriesComponent {
 
   confirmDelete(): void {
     const target = this.deleteTarget();
+
     if (!target || this.isBusy()) {
       return;
     }
@@ -199,9 +259,19 @@ export class CategoriesComponent {
       )
       .subscribe({
         next: () => {
-          this.categories.update((list) => list.filter((c) => c.id !== target.id));
+          this.categories.update((list) =>
+            list.filter(
+              (category) => category.id !== target.id,
+            ),
+          );
+
           this.deleteTarget.set(null);
-          this.toast.showSuccess(`Category "${target.name}" deleted.`);
+
+          this.toast.showSuccess(
+            this.i18n.format('categories.deleted', {
+              name: target.name,
+            }),
+          );
         },
         error: (err: unknown) => {
           this.deleteError.set(this.errorMessage(err));
@@ -216,11 +286,15 @@ export class CategoriesComponent {
   }
 
   private errorMessage(err: unknown): string {
-    if (err instanceof HttpErrorResponse && err.status === 0) {
-      return 'Unable to connect to the server.';
+    if (
+      err instanceof HttpErrorResponse &&
+      err.status === 0
+    ) {
+      return this.i18n.t('categories.connectionError');
     }
 
     const parsed = parseProblemDetails(err);
+
     return parsed.fieldErrors['name']?.[0] ?? parsed.detail;
   }
 }

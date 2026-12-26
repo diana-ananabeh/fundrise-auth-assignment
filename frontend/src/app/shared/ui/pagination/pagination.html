@@ -1,10 +1,19 @@
-<nav class="d-flex align-items-center justify-content-between flex-wrap gap-2" aria-label="Pagination">
+<nav
+  class="d-flex align-items-center justify-content-between flex-wrap gap-2"
+  [attr.aria-label]="i18n.t('pagination.navigation')"
+>
   <p class="mb-0 small text-muted" aria-live="polite">
     @if (pageCount() > 0) {
-      Page <span class="fw-semibold">{{ currentPage() }}</span> of
-      <span class="fw-semibold">{{ pageCount() }}</span>
+      {{ i18n.t('pagination.page') }}
+      <span class="fw-semibold">
+        <bdi>{{ currentPage() }}</bdi>
+      </span>
+      {{ i18n.t('pagination.of') }}
+      <span class="fw-semibold">
+        <bdi>{{ pageCount() }}</bdi>
+      </span>
     } @else {
-      No pages available
+      {{ i18n.t('pagination.empty') }}
     }
   </p>
 
@@ -12,23 +21,35 @@
     <button
       type="button"
       class="btn btn-outline-secondary btn-sm"
-      aria-label="Go to previous page"
+      [attr.aria-label]="i18n.t('pagination.previousLabel')"
       [disabled]="isPreviousDisabled()"
       (click)="goToPrevious()"
     >
-      <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
-      Previous
+      <i
+        class="bi me-1"
+        [class.bi-chevron-left]="i18n.lang() === 'en'"
+        [class.bi-chevron-right]="i18n.lang() === 'ar'"
+        aria-hidden="true"
+      ></i>
+
+      {{ i18n.t('pagination.previous') }}
     </button>
 
     <button
       type="button"
       class="btn btn-outline-primary btn-sm"
-      aria-label="Go to next page"
+      [attr.aria-label]="i18n.t('pagination.nextLabel')"
       [disabled]="isNextDisabled()"
       (click)="goToNext()"
     >
-      Next
-      <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+      {{ i18n.t('pagination.next') }}
+
+      <i
+        class="bi ms-1"
+        [class.bi-chevron-right]="i18n.lang() === 'en'"
+        [class.bi-chevron-left]="i18n.lang() === 'ar'"
+        aria-hidden="true"
+      ></i>
     </button>
   </div>
 </nav>
