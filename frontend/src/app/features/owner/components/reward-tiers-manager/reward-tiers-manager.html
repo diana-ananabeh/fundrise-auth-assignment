@@ -1,17 +1,15 @@
-<!-- FE-18 · FR-09 Reward tiers manager (Hopewell look, shown under the FE-17 form) -->
-
 @if (loadState() === 'loading') {
   <app-state-message
     variant="loading"
-    title="Loading reward tiers"
-    message="Please wait while we load the reward tiers."
+    [title]="i18n.t('ownerRewards.loading')"
+    [message]="i18n.t('ownerRewards.loadingMessage')"
   />
 }
 
 @if (loadState() === 'not-found') {
   <app-state-message
     variant="empty"
-    title="Campaign not found"
+    [title]="i18n.t('ownerRewards.notFound')"
     [message]="loadError()"
   />
 }
@@ -19,7 +17,7 @@
 @if (loadState() === 'forbidden') {
   <app-state-message
     variant="error"
-    title="Access denied"
+    [title]="i18n.t('ownerRewards.accessDenied')"
     [message]="loadError()"
   />
 }
@@ -27,9 +25,10 @@
 @if (loadState() === 'error') {
   <app-state-message
     variant="error"
-    title="Could not load reward tiers"
+    [title]="i18n.t('ownerRewards.loadError')"
     [message]="loadError()"
     [showRetry]="true"
+    [retryText]="i18n.t('ownerRewards.retry')"
     (retry)="retryLoad()"
   />
 }
@@ -39,17 +38,25 @@
     <div class="p-4">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <h2 id="rt-heading" class="h5 mb-0">Reward tiers</h2>
+          <h2 id="rt-heading" class="h5 mb-0">
+            {{ i18n.t('ownerRewards.title') }}
+          </h2>
+
           <span
             class="rt-count"
             [class.rt-count--full]="atLimit()"
             role="status"
             data-testid="tier-count"
-            >{{ tierCount() }}/{{ maxTiers }}</span
-          >
+          ><bdi>{{ tierCount() }}/{{ maxTiers }}</bdi></span>
+
           @if (refreshing()) {
-            <span class="spinner-border spinner-border-sm text-secondary" role="status">
-              <span class="visually-hidden">Refreshing reward tiers</span>
+            <span
+              class="spinner-border spinner-border-sm text-secondary"
+              role="status"
+            >
+              <span class="visually-hidden">
+                {{ i18n.t('ownerRewards.refreshing') }}
+              </span>
             </span>
           }
         </div>
@@ -62,33 +69,48 @@
           (click)="openCreate()"
         >
           <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-          Add reward tier
+          {{ i18n.t('ownerRewards.add') }}
         </button>
       </div>
 
       @if (!editable()) {
-        <div class="alert alert-info" role="status" data-testid="read-only-note">
-          Reward tiers cannot be changed while the campaign status is
-          <strong>{{ campaignStatus() }}</strong>. Only Draft and Rejected campaigns can be edited.
+        <div
+          class="alert alert-info"
+          role="status"
+          data-testid="read-only-note"
+        >
+          {{ i18n.format(
+            'ownerRewards.readOnly',
+            { status: statusLabel(campaignStatus()) }
+          ) }}
         </div>
       } @else if (atLimit()) {
         <p class="text-muted small mb-3" data-testid="limit-note">
-          A campaign can have at most {{ maxTiers }} reward tiers. Delete a tier to add another.
+          {{ i18n.format('ownerRewards.limitMessage', { max: maxTiers }) }}
         </p>
       }
 
       @if (listError(); as message) {
-        <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert" data-testid="list-error">
+        <div
+          class="alert alert-danger d-flex flex-wrap align-items-center gap-2"
+          role="alert"
+          data-testid="list-error"
+        >
           <span class="flex-grow-1">
-            {{ message }}
+            <bdi>{{ message }}</bdi>
             @if (stale()) {
               <span class="d-block small" data-testid="stale-note">
-                The list may be out of date, so adding, editing and deleting are disabled until it refreshes.
+                {{ i18n.t('ownerRewards.staleNote') }}
               </span>
             }
           </span>
-          <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryRefresh()">
-            Retry
+
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm"
+            (click)="retryRefresh()"
+          >
+            {{ i18n.t('ownerRewards.retry') }}
           </button>
         </div>
       }
@@ -100,12 +122,12 @@
       @if (tiers().length === 0 && editor() === null) {
         <app-state-message
           variant="empty"
-          title="No reward tiers yet"
-          message="Reward tiers give backers something in return for a pledge. Add your first tier to get started."
+          [title]="i18n.t('ownerRewards.empty')"
+          [message]="i18n.t('ownerRewards.emptyMessage')"
         />
       }
 
-      <ul class="rt-list" aria-label="Reward tiers">
+      <ul class="rt-list" [attr.aria-label]="i18n.t('ownerRewards.title')">
         @for (tier of tiers(); track tier.id) {
           <li class="rt-item" [attr.data-tier-id]="tier.id">
             @if (isEditing(tier)) {
@@ -113,25 +135,44 @@
             } @else {
               <div class="d-flex flex-wrap justify-content-between gap-2">
                 <div class="flex-grow-1">
-                  <h3 class="rt-item__title">{{ tier.title }}</h3>
+                  <h3 class="rt-item__title"><bdi>{{ tier.title }}</bdi></h3>
+
                   @if (tier.description) {
-                    <p class="rt-item__description">{{ tier.description }}</p>
+                    <p class="rt-item__description">
+                      <bdi>{{ tier.description }}</bdi>
+                    </p>
                   }
+
                   <ul class="rt-meta">
                     <li>
-                      Minimum amount:
-                      <strong data-testid="tier-min-amount">{{ displayAmount(tier) }}</strong>
+                      {{ i18n.t('ownerRewards.minimum') }}
+                      <strong data-testid="tier-min-amount">
+                        <bdi>{{ displayAmount(tier) }}</bdi>
+                      </strong>
                     </li>
+
                     <li>
-                      <span class="rt-claimed" data-testid="tier-claimed">{{ tier.claimedCount }} claimed</span>
+                      <span class="rt-claimed" data-testid="tier-claimed">
+                        {{ i18n.format(
+                          'ownerRewards.claimed',
+                          { count: tier.claimedCount }
+                        ) }}
+                      </span>
                     </li>
+
                     <li data-testid="tier-limit">
+                      {{ i18n.t('ownerRewards.maximum') }}
+
                       @if (tier.limit === null) {
-                        Maximum claims: <strong>Unlimited</strong>
+                        <strong>{{ i18n.t('ownerRewards.unlimited') }}</strong>
                       } @else {
-                        Maximum claims: <strong>{{ tier.limit }}</strong>
+                        <strong><bdi>{{ tier.limit }}</bdi></strong>
+
                         @if (tier.placesLeft !== null) {
-                          ({{ tier.placesLeft }} left)
+                          {{ i18n.format(
+                            'ownerRewards.left',
+                            { count: tier.placesLeft }
+                          ) }}
                         }
                       }
                     </li>
@@ -142,18 +183,28 @@
                       <div
                         class="progress rt-progress mt-2"
                         role="progressbar"
-                        [attr.aria-label]="'Claimed ' + tier.claimedCount + ' of ' + tier.limit"
+                        [attr.aria-label]="i18n.format(
+                          'ownerRewards.claimedProgress',
+                          { count: tier.claimedCount, limit: tier.limit }
+                        )"
                         [attr.aria-valuenow]="claimedPercent(tier)"
                         aria-valuemin="0"
                         aria-valuemax="100"
                         data-testid="tier-progress"
                       >
-                        <div class="progress-bar" [style.width.%]="claimedPercent(tier)"></div>
+                        <div
+                          class="progress-bar"
+                          [style.width.%]="claimedPercent(tier)"
+                        ></div>
                       </div>
                     }
-                    <p class="rt-claimed-note small mb-0 mt-2" data-testid="tier-claimed-note">
+
+                    <p
+                      class="rt-claimed-note small mb-0 mt-2"
+                      data-testid="tier-claimed-note"
+                    >
                       <i class="bi bi-lock me-1" aria-hidden="true"></i>
-                      Backers have claimed this tier, so deleting it may be refused.
+                      {{ i18n.t('ownerRewards.claimedNote') }}
                     </p>
                   }
                 </div>
@@ -164,23 +215,30 @@
                       type="button"
                       class="btn btn-outline-secondary btn-sm"
                       data-testid="edit-tier"
-                      [attr.aria-label]="'Edit ' + tier.title"
+                      [attr.aria-label]="i18n.format(
+                        'ownerRewards.editAction',
+                        { title: tier.title }
+                      )"
                       [disabled]="!canMutate() || editor() !== null"
                       (click)="openEdit(tier)"
                     >
                       <i class="bi bi-pencil me-1" aria-hidden="true"></i>
-                      Edit
+                      {{ i18n.t('ownerRewards.edit') }}
                     </button>
+
                     <button
                       type="button"
                       class="btn btn-outline-danger btn-sm"
                       data-testid="delete-tier"
-                      [attr.aria-label]="'Delete ' + tier.title"
+                      [attr.aria-label]="i18n.format(
+                        'ownerRewards.deleteAction',
+                        { title: tier.title }
+                      )"
                       [disabled]="!canMutate()"
                       (click)="requestDelete(tier)"
                     >
                       <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                      Delete
+                      {{ i18n.t('ownerRewards.delete') }}
                     </button>
                   </div>
                 }
@@ -194,9 +252,9 @@
 
   <app-confirm-dialog
     [open]="deleteTarget() !== null"
-    title="Delete reward tier"
+    [title]="i18n.t('ownerRewards.deleteTitle')"
     [message]="deleteMessage()"
-    confirmText="Delete tier"
+    [confirmText]="i18n.t('ownerRewards.deleteConfirm')"
     [busy]="deleting()"
     [errorMessage]="deleteError() || null"
     [closeOnConfirm]="false"
@@ -206,24 +264,52 @@
 }
 
 <ng-template #editorForm>
-  <form class="rt-editor mb-3" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <form
+    class="rt-editor mb-3"
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    novalidate
+  >
     <h3 class="h6 mb-3">{{ editorTitle() }}</h3>
 
     @if (formError()) {
-      <div class="alert alert-danger alert-dismissible" role="alert" data-testid="form-error">{{ formError() }}<button type="button" class="btn-close" aria-label="Dismiss" (click)="formError.set('')"></button></div>
+      <div
+        class="alert alert-danger alert-dismissible"
+        role="alert"
+        data-testid="form-error"
+      >
+        <bdi>{{ formError() }}</bdi>
+        <button
+          type="button"
+          class="btn-close"
+          [attr.aria-label]="i18n.t('ownerRewards.dismiss')"
+          (click)="formError.set('')"
+        ></button>
+      </div>
     }
 
     @if (createBlocked()) {
-      <div class="alert alert-warning" role="status" data-testid="create-blocked">
-        This campaign now has {{ maxTiers }} reward tiers, the maximum. Delete a tier before adding another.
+      <div
+        class="alert alert-warning"
+        role="status"
+        data-testid="create-blocked"
+      >
+        {{ i18n.format('ownerRewards.capReached', { max: maxTiers }) }}
       </div>
     }
 
     @if (editingTier(); as editing) {
       @if (editing.claimedCount > 0) {
-        <div class="alert alert-info" role="status" data-testid="claimed-edit-note">
+        <div
+          class="alert alert-info"
+          role="status"
+          data-testid="claimed-edit-note"
+        >
           <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-          {{ editing.claimedCount }} already claimed. Changes apply to this tier as it stands now; the server decides whether they are allowed.
+          {{ i18n.format(
+            'ownerRewards.claimedEdit',
+            { count: editing.claimedCount }
+          ) }}
         </div>
       }
     }
@@ -231,7 +317,9 @@
     <fieldset [disabled]="saving()">
       <div class="row g-3">
         <div class="col-12">
-          <label class="form-label fw-semibold" for="rt-title">Title</label>
+          <label class="form-label fw-semibold" for="rt-title">
+            {{ i18n.t('ownerRewards.fieldTitle') }}
+          </label>
           <input
             id="rt-title"
             type="text"
@@ -239,6 +327,7 @@
             formControlName="title"
             maxlength="150"
             autocomplete="off"
+            dir="auto"
             [class.is-invalid]="controlInvalid('title')"
           />
           @if (controlInvalid('title')) {
@@ -248,7 +337,10 @@
 
         <div class="col-12">
           <label class="form-label fw-semibold" for="rt-description">
-            Description <span class="text-muted fw-normal">(optional)</span>
+            {{ i18n.t('ownerRewards.description') }}
+            <span class="text-muted fw-normal">
+              {{ i18n.t('ownerRewards.optional') }}
+            </span>
           </label>
           <textarea
             id="rt-description"
@@ -256,15 +348,20 @@
             formControlName="description"
             rows="3"
             maxlength="1000"
+            dir="auto"
             [class.is-invalid]="controlInvalid('description')"
           ></textarea>
           @if (controlInvalid('description')) {
-            <div class="invalid-feedback">{{ controlError('description') }}</div>
+            <div class="invalid-feedback">
+              {{ controlError('description') }}
+            </div>
           }
         </div>
 
         <div class="col-md-6">
-          <label class="form-label fw-semibold" for="rt-min-amount">Minimum amount (USD)</label>
+          <label class="form-label fw-semibold" for="rt-min-amount">
+            {{ i18n.t('ownerRewards.minimumLabel') }}
+          </label>
           <input
             id="rt-min-amount"
             type="text"
@@ -273,17 +370,23 @@
             formControlName="minAmount"
             placeholder="0.00"
             autocomplete="off"
+            dir="ltr"
             [class.is-invalid]="controlInvalid('minAmount')"
           />
           @if (controlInvalid('minAmount')) {
             <div class="invalid-feedback">{{ controlError('minAmount') }}</div>
           }
-          <div class="form-text">Greater than zero. Up to 2 decimals.</div>
+          <div class="form-text">
+            {{ i18n.t('ownerRewards.minimumHint') }}
+          </div>
         </div>
 
         <div class="col-md-6">
           <label class="form-label fw-semibold" for="rt-limit">
-            Maximum claims <span class="text-muted fw-normal">(optional)</span>
+            {{ i18n.t('ownerRewards.maximumLabel') }}
+            <span class="text-muted fw-normal">
+              {{ i18n.t('ownerRewards.optional') }}
+            </span>
           </label>
           <input
             id="rt-limit"
@@ -291,34 +394,57 @@
             inputmode="numeric"
             class="form-control"
             formControlName="limit"
-            placeholder="Unlimited"
+            [placeholder]="i18n.t('ownerRewards.unlimited')"
             autocomplete="off"
             [class.is-invalid]="controlInvalid('limit')"
           />
           @if (controlInvalid('limit')) {
             <div class="invalid-feedback">{{ controlError('limit') }}</div>
           }
-          <div class="form-text">Leave blank for unlimited, or enter a whole number of 1 or more.</div>
+          <div class="form-text">
+            {{ i18n.t('ownerRewards.maximumHint') }}
+          </div>
+
           @if (limitBelowClaimed()) {
-            <div class="form-text text-warning-emphasis" data-testid="limit-below-claimed">
+            <div
+              class="form-text text-warning-emphasis"
+              data-testid="limit-below-claimed"
+            >
               <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-              This is lower than the {{ editingTier()?.claimedCount }} already claimed.
+              {{ i18n.format(
+                'ownerRewards.limitBelow',
+                { count: editingTier()?.claimedCount ?? 0 }
+              ) }}
             </div>
           }
         </div>
       </div>
 
       <div class="d-flex flex-wrap gap-2 mt-3">
-        <button type="submit" class="btn btn-primary btn-sm" data-testid="save-tier" [disabled]="saving() || form.invalid || stale() || createBlocked()">
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          data-testid="save-tier"
+          [disabled]="saving() || form.invalid || stale() || createBlocked()"
+        >
           @if (saving()) {
-            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-            Saving…
+            <span
+              class="spinner-border spinner-border-sm me-1"
+              aria-hidden="true"
+            ></span>
+            {{ i18n.t('ownerRewards.saving') }}
           } @else {
-            Save tier
+            {{ i18n.t('ownerRewards.save') }}
           }
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-testid="cancel-tier" (click)="cancelEditor()">
-          Cancel
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          data-testid="cancel-tier"
+          (click)="cancelEditor()"
+        >
+          {{ i18n.t('ownerRewards.cancel') }}
         </button>
       </div>
     </fieldset>
