@@ -18,8 +18,8 @@
 }
 
 .question-input:focus {
-  border-color: #198754;
-  box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.12);
+  border-color: #047857;
+  box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.12);
 }
 
 .question-help {
@@ -45,7 +45,7 @@
 }
 
 .comment-login-prompt > i {
-  color: #198754;
+  color: #047857;
   font-size: 1.75rem;
 }
 
@@ -74,3 +74,7 @@
     gap: 0.625rem;
   }
 }
+
+:host-context([data-bs-theme='dark']) .post-comment-form { background-color: var(--clr-surface, var(--cd-surface, #243142)); border-color: var(--clr-border, var(--cd-border, #334155)); color: #f1f5f9; }
+:host-context([data-bs-theme='dark']) .question-input { background-color: var(--clr-surface-alt, #1F2937); border-color: #334155; color: #f1f5f9; }
+:host-context([data-bs-theme='dark']) :is(.question-help, .comment-notice, .comment-login-prompt p) { color: #94a3b8; }

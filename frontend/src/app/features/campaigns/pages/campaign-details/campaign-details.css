@@ -17,7 +17,7 @@
 }
 
 .cd-status-banner--success {
-  border-left-color: #198754;
+  border-left-color: #047857;
   background: #f0fdf4;
 }
 
@@ -48,7 +48,7 @@
 
 :host-context([data-bs-theme='dark']) .cd-status-banner--success {
   border-left-color: #34D399;
-  background: linear-gradient(rgba(25, 135, 84, 0.18), rgba(25, 135, 84, 0.18)),
+  background: linear-gradient(rgba(5, 150, 105, 0.18), rgba(5, 150, 105, 0.18)),
     var(--clr-surface, #243142);
 }
 
