@@ -1,22 +1,20 @@
-<!-- FE-17 · FR-08 Campaign create / edit (Concept dashboard) -->
-
 @if (loadState() === 'loading') {
   <app-state-message
     variant="loading"
-    title="Loading campaign"
-    message="Please wait while we load the campaign form."
+    [title]="i18n.t('ownerForm.loading')"
+    [message]="i18n.t('ownerForm.loadingMessage')"
   />
 }
 
 @if (loadState() === 'not-found') {
   <app-state-message
     variant="empty"
-    title="Campaign not found"
+    [title]="i18n.t('ownerForm.notFound')"
     [message]="loadError()"
   />
   <div class="text-center mt-3">
     <a routerLink="/owner/dashboard" class="btn btn-outline-primary btn-sm">
-      Back to dashboard
+      {{ i18n.t('ownerForm.back') }}
     </a>
   </div>
 }
@@ -24,12 +22,12 @@
 @if (loadState() === 'forbidden') {
   <app-state-message
     variant="error"
-    title="Access denied"
+    [title]="i18n.t('ownerForm.accessDenied')"
     [message]="loadError()"
   />
   <div class="text-center mt-3">
     <a routerLink="/owner/dashboard" class="btn btn-outline-primary btn-sm">
-      Back to dashboard
+      {{ i18n.t('ownerForm.back') }}
     </a>
   </div>
 }
@@ -37,7 +35,7 @@
 @if (loadState() === 'error') {
   <app-state-message
     variant="error"
-    title="Could not load campaign"
+    [title]="i18n.t('ownerForm.loadError')"
     [message]="loadError()"
   />
 }
@@ -46,50 +44,78 @@
   <div class="cf-page">
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
       <div>
-        <span class="cf-eyebrow">Campaign</span>
+        <span class="cf-eyebrow">{{ i18n.t('ownerForm.campaign') }}</span>
         <p class="text-muted mb-0 small">
           @if (mode() === 'create') {
-            Fill in the details below. The campaign starts as a Draft.
+            {{ i18n.t('ownerForm.createHint') }}
           } @else {
             @if (status(); as s) {
-              Status: <span class="fw-semibold">{{ s }}</span>
+              {{ i18n.t('ownerForm.status') }}
+              <span class="fw-semibold">{{ statusLabel(s) }}</span>
             }
             @if (!isEditable()) {
-              <span class="text-muted"> — read-only for this status</span>
+              <span class="text-muted">
+                {{ i18n.t('ownerForm.readOnly') }}
+              </span>
             }
           }
         </p>
       </div>
+
       <a routerLink="/owner/dashboard" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-        Dashboard
+        <i
+          class="bi me-1"
+          [class.bi-arrow-left]="i18n.lang() !== 'ar'"
+          [class.bi-arrow-right]="i18n.lang() === 'ar'"
+          aria-hidden="true"
+        ></i>
+        {{ i18n.t('ownerForm.dashboard') }}
       </a>
     </div>
 
     @if (status() === 'Rejected' && decisionReason()) {
       <div class="alert alert-warning" role="status">
-        <strong>Rejected:</strong> {{ decisionReason() }}
-        <div class="small mt-1">Update the campaign and resubmit when ready.</div>
+        <strong>{{ i18n.t('ownerForm.rejected') }}</strong>
+        <bdi>{{ decisionReason() }}</bdi>
+        <div class="small mt-1">
+          {{ i18n.t('ownerForm.rejectedHint') }}
+        </div>
       </div>
     }
 
     @if (!isEditable() && mode() === 'edit') {
       <div class="alert alert-info" role="status">
-        This campaign cannot be edited while its status is
-        <strong>{{ status() }}</strong>. Only Draft and Rejected campaigns can be changed.
+        {{ i18n.format(
+          'ownerForm.readOnlyMessage',
+          { status: statusLabel(status()) }
+        ) }}
       </div>
     }
 
-    <form class="card border-0 cf-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <form
+      class="card border-0 cf-card"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
       <div class="card-body p-4">
         @if (formError()) {
-          <div class="alert alert-danger alert-dismissible" role="alert">{{ formError() }}<button type="button" class="btn-close" aria-label="Dismiss" (click)="formError.set('')"></button></div>
+          <div class="alert alert-danger alert-dismissible" role="alert">
+            <bdi>{{ formError() }}</bdi>
+            <button
+              type="button"
+              class="btn-close"
+              [attr.aria-label]="i18n.t('ownerForm.dismiss')"
+              (click)="formError.set('')"
+            ></button>
+          </div>
         }
 
         <div class="row g-3">
-          <!-- Title -->
           <div class="col-12">
-            <label class="form-label fw-semibold" for="cf-title">Title</label>
+            <label class="form-label fw-semibold" for="cf-title">
+              {{ i18n.t('ownerForm.title') }}
+            </label>
             <input
               id="cf-title"
               type="text"
@@ -98,16 +124,18 @@
               maxlength="200"
               [class.is-invalid]="controlInvalid('title')"
               autocomplete="off"
+              dir="auto"
             />
             @if (controlInvalid('title')) {
               <div class="invalid-feedback">{{ controlError('title') }}</div>
             }
-            <div class="form-text">Maximum 200 characters.</div>
+            <div class="form-text">{{ i18n.t('ownerForm.titleHint') }}</div>
           </div>
 
-          <!-- Summary -->
           <div class="col-12">
-            <label class="form-label fw-semibold" for="cf-summary">Summary</label>
+            <label class="form-label fw-semibold" for="cf-summary">
+              {{ i18n.t('ownerForm.summary') }}
+            </label>
             <textarea
               id="cf-summary"
               class="form-control"
@@ -115,54 +143,65 @@
               rows="3"
               maxlength="500"
               [class.is-invalid]="controlInvalid('summary')"
+              dir="auto"
             ></textarea>
             @if (controlInvalid('summary')) {
               <div class="invalid-feedback">{{ controlError('summary') }}</div>
             }
-            <div class="form-text">Short pitch shown on the public list. Maximum 500 characters.</div>
+            <div class="form-text">{{ i18n.t('ownerForm.summaryHint') }}</div>
           </div>
 
-          <!-- Story -->
           <div class="col-12">
-            <label class="form-label fw-semibold" for="cf-story">Story</label>
+            <label class="form-label fw-semibold" for="cf-story">
+              {{ i18n.t('ownerForm.story') }}
+            </label>
             <textarea
               id="cf-story"
               class="form-control"
               formControlName="story"
               rows="8"
               [class.is-invalid]="controlInvalid('story')"
+              dir="auto"
             ></textarea>
             @if (controlInvalid('story')) {
               <div class="invalid-feedback">{{ controlError('story') }}</div>
             }
-            <div class="form-text">Full campaign description for the details page.</div>
+            <div class="form-text">{{ i18n.t('ownerForm.storyHint') }}</div>
           </div>
 
-          <!-- Category -->
           <div class="col-md-6">
-            <label class="form-label fw-semibold" for="cf-category">Category</label>
+            <label class="form-label fw-semibold" for="cf-category">
+              {{ i18n.t('ownerForm.category') }}
+            </label>
             <select
               id="cf-category"
               class="form-select"
               formControlName="categoryId"
               [class.is-invalid]="controlInvalid('categoryId')"
             >
-              <option [ngValue]="0" disabled>Select a category</option>
+              <option [ngValue]="0" disabled>
+                {{ i18n.t('ownerForm.selectCategory') }}
+              </option>
               @for (cat of categories(); track cat.id) {
-                <option [ngValue]="cat.id">{{ cat.name }}</option>
+                <option [ngValue]="cat.id">
+                  {{ i18n.categoryLabel(cat.name) }}
+                </option>
               }
             </select>
             @if (controlInvalid('categoryId')) {
-              <div class="invalid-feedback">{{ controlError('categoryId') }}</div>
+              <div class="invalid-feedback">
+                {{ controlError('categoryId') }}
+              </div>
             }
             @if (categoriesError()) {
               <div class="form-text text-danger">{{ categoriesError() }}</div>
             }
           </div>
 
-          <!-- Goal -->
           <div class="col-md-3">
-            <label class="form-label fw-semibold" for="cf-goal">Funding goal (USD)</label>
+            <label class="form-label fw-semibold" for="cf-goal">
+              {{ i18n.t('ownerForm.goal') }}
+            </label>
             <input
               id="cf-goal"
               type="text"
@@ -171,17 +210,19 @@
               formControlName="goal"
               placeholder="0.00"
               autocomplete="off"
+              dir="ltr"
               [class.is-invalid]="controlInvalid('goal')"
             />
             @if (controlInvalid('goal')) {
               <div class="invalid-feedback">{{ controlError('goal') }}</div>
             }
-            <div class="form-text">Greater than zero. Up to 16 digits and 2 decimals.</div>
+            <div class="form-text">{{ i18n.t('ownerForm.goalHint') }}</div>
           </div>
 
-          <!-- Duration -->
           <div class="col-md-3">
-            <label class="form-label fw-semibold" for="cf-duration">Duration (days)</label>
+            <label class="form-label fw-semibold" for="cf-duration">
+              {{ i18n.t('ownerForm.duration') }}
+            </label>
             <input
               id="cf-duration"
               type="number"
@@ -193,24 +234,33 @@
               [class.is-invalid]="controlInvalid('durationDays')"
             />
             @if (controlInvalid('durationDays')) {
-              <div class="invalid-feedback">{{ controlError('durationDays') }}</div>
+              <div class="invalid-feedback">
+                {{ controlError('durationDays') }}
+              </div>
             }
-            <div class="form-text">Between 7 and 60 days.</div>
+            <div class="form-text">{{ i18n.t('ownerForm.durationHint') }}</div>
           </div>
 
-          <!-- Cover image -->
           <div class="col-12">
-            <label class="form-label fw-semibold" for="cf-cover">Cover image</label>
+            <label class="form-label fw-semibold" for="cf-cover">
+              {{ i18n.t('ownerForm.cover') }}
+            </label>
+
             <div class="cf-cover-row d-flex flex-wrap gap-3 align-items-start">
               <div class="cf-cover-preview border bg-light overflow-hidden">
                 @if (coverPreviewUrl(); as url) {
-                  <img [src]="url" alt="Cover preview" class="w-100 h-100 object-fit-cover" />
+                  <img
+                    [src]="url"
+                    [alt]="i18n.t('ownerForm.coverPreview')"
+                    class="w-100 h-100 object-fit-cover"
+                  />
                 } @else {
                   <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
                     <i class="bi bi-image fs-2" aria-hidden="true"></i>
                   </div>
                 }
               </div>
+
               <div class="flex-grow-1">
                 <input
                   id="cf-cover"
@@ -220,16 +270,20 @@
                   [disabled]="!isEditable() || uploading() || saving()"
                   (change)="onCoverSelected($event)"
                 />
-                <div class="form-text">
-                  JPG, PNG or WebP. Maximum 2 MB. The image is uploaded before the campaign is saved.
-                </div>
+
+                <div class="form-text">{{ i18n.t('ownerForm.coverHint') }}</div>
+
                 <div class="d-flex flex-wrap gap-2 mt-2">
                   @if (uploading()) {
                     <span class="text-muted small">
-                      <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                      Uploading…
+                      <span
+                        class="spinner-border spinner-border-sm me-1"
+                        aria-hidden="true"
+                      ></span>
+                      {{ i18n.t('ownerForm.uploading') }}
                     </span>
                   }
+
                   @if (coverUrl() && isEditable()) {
                     <button
                       type="button"
@@ -237,7 +291,7 @@
                       [disabled]="uploading() || saving()"
                       (click)="clearCover()"
                     >
-                      Remove cover
+                      {{ i18n.t('ownerForm.removeCover') }}
                     </button>
                   }
                 </div>
@@ -254,19 +308,24 @@
           [disabled]="!isEditable() || saving() || uploading() || form.invalid"
         >
           @if (saving()) {
-            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-            Saving…
+            <span
+              class="spinner-border spinner-border-sm me-1"
+              aria-hidden="true"
+            ></span>
+            {{ i18n.t('ownerForm.saving') }}
           } @else if (mode() === 'create') {
-            Create draft
+            {{ i18n.t('ownerForm.createDraft') }}
           } @else {
-            Save changes
+            {{ i18n.t('ownerForm.save') }}
           }
         </button>
-        <a routerLink="/owner/dashboard" class="btn btn-outline-secondary">Cancel</a>
+
+        <a routerLink="/owner/dashboard" class="btn btn-outline-secondary">
+          {{ i18n.t('ownerForm.cancel') }}
+        </a>
       </div>
     </form>
 
-    <!-- FE-18: reward tiers manager (status rules come from the campaign details API) -->
     @if (mode() === 'edit' && campaignId(); as id) {
       <section
         id="reward-tiers-slot"
