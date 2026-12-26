@@ -94,9 +94,10 @@
       <h2 id="home-most-funded-title" class="h4 fw-bold mb-3">{{ i18n.t('mostFundedTitle') }}</h2>
       <div class="row g-3 g-lg-4">
         @for (c of top.data.items.slice(1); track c.id) {
-        <div class="col-12 col-sm-6 col-lg-4">
+        <div class="col-12 col-sm-6 col-lg-3">
           <app-campaign-card [campaign]="c" />
         </div>
+
         } @empty {
         <app-state-message variant="empty" [title]="i18n.t('noMostFunded')" [message]="i18n.t('checkBack')" />
         }
@@ -122,15 +123,16 @@
       [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="endingSoon.retry()" />
     }
     @case ('ready') {
-    <div class="row g-3 g-lg-4">
-      @for (c of soon.data.items; track c.id) {
-      <div class="col-12 col-sm-6 col-lg-4">
-        <app-campaign-card [campaign]="c" />
-      </div>
-      } @empty {
-      <app-state-message variant="empty" [title]="i18n.t('noEndingSoon')" [message]="i18n.t('checkBack')" />
-      }
+    <div class="row g-3">
+  @for (c of soon.data.items; track c.id) {
+    <div class="col-12 col-sm-6 col-lg-3">
+      <app-campaign-card [campaign]="c" />
     </div>
+  } @empty {
+    <app-state-message variant="empty" [title]="i18n.t('noEndingSoon')" [message]="i18n.t('checkBack')" />
+  }
+</div>
+
     }
     }
   </section>

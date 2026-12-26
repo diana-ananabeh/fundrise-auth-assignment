@@ -17,7 +17,7 @@ import { HwStatsBandComponent } from '../../components/hw-stats-band/hw-stats-ba
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
 
 /** Rows of three, plus one campaign promoted to "featured". */
-const ROW_SIZE = 3;
+const ROW_SIZE = 4;
 
 @Component({
   selector: 'app-home-page',

@@ -12,26 +12,25 @@
         {{ i18n.t('heroSubtitle') }}
       </p>
       @if (scrollTargetId(); as targetId) {
-        <button type="button" class="btn btn-success rounded-pill px-4 py-2 fw-semibold" (click)="scrollTo(targetId)">
-          {{ i18n.t('exploreCampaigns') }}
-          <i class="bi bi-arrow-down-short ms-1" aria-hidden="true"></i>
-        </button>
+      <button type="button" class="btn btn-success rounded-pill px-4 py-2 fw-semibold" (click)="scrollTo(targetId)">
+        {{ i18n.t('exploreCampaigns') }}
+        <i class="bi bi-arrow-down-short ms-1" aria-hidden="true"></i>
+      </button>
       } @else {
-        <a routerLink="/campaigns" class="btn btn-success rounded-pill px-4 py-2 fw-semibold">
-          {{ i18n.t('exploreCampaigns') }}
-        </a>
+      <a routerLink="/campaigns" class="btn btn-success rounded-pill px-4 py-2 fw-semibold">
+        {{ i18n.t('exploreCampaigns') }}
+      </a>
       }
     </div>
 
     <div class="col-lg-6">
       <div class="hw-hero-media rounded-4 overflow-hidden position-relative shadow-sm">
-        <img
-          src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
-          alt="Community fundraising impact"
-          class="w-100 h-100 object-fit-cover"
-        >
+        <img src="/images/hero_image.jpg" alt="Local community sustainability project" width="1000" height="700"
+          loading="eager" fetchpriority="high" class="w-100 h-100 object-fit-cover">
+
         @if (targetCount() !== null) {
-        <div class="hw-floating-badge bg-body text-body rounded-3 shadow p-3 d-inline-flex align-items-center gap-3 position-absolute top-0 start-0 m-3">
+        <div
+          class="hw-floating-badge bg-body text-body rounded-3 shadow p-3 d-inline-flex align-items-center gap-3 position-absolute top-0 start-0 m-3">
           <span class="hw-badge-icon rounded-2 d-flex align-items-center justify-content-center">
             <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
           </span>

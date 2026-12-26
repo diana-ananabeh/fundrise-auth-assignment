@@ -427,7 +427,7 @@ describe('CampaignListPage', () => {
         endingSoon: true,
         sort: 'EndingSoon',
         page: 2,
-        pageSize: 12,
+        pageSize: 8,
       })
     );
   });
