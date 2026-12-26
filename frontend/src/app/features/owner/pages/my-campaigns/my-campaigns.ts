@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -10,9 +10,17 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Subscription, catchError, from, map, mergeMap, of } from 'rxjs';
+import {
+  Subscription,
+  catchError,
+  from,
+  map,
+  mergeMap,
+  of,
+} from 'rxjs';
 
 import { parseProblemDetails } from '../../../../core/errors';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import type { CampaignResponse } from '../../../../core/models/campaign.models';
 import type { CampaignStatus } from '../../../../core/models/campaign-status';
 import { ToastService } from '../../../../core/toast/toast.service';
@@ -24,23 +32,15 @@ import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-
 import { CampaignService } from '../../../campaigns/services/campaign.service';
 import { OwnerCampaignService } from '../../services/owner-campaign.service';
 
-/** Page size sent to GET /api/campaigns/mine (the API allows 1-50). */
 export const MY_CAMPAIGNS_PAGE_SIZE = 10;
 
-/** How many reward-tier checks run in parallel after the list loads. */
 const TIER_CHECK_CONCURRENCY = 4;
-
-/** 4xx answers that mean our copy of a campaign may be out of date. */
 const RESYNC_STATUS_CODES: readonly number[] = [400, 403, 404, 409];
 
-/** Which review action a status offers (backend: EnsureCanSubmit / EnsureCanResubmit). */
 export type ReviewAction = 'submit' | 'resubmit';
-
-/**
- * How a status presents money. The API's raisedAmount and backersCount are not
- * reduced by refunds, so for a 'closed' campaign they are history, not funds held.
- */
 export type FundingStage = 'open' | 'closed' | 'unpublished';
+export type TableState = 'loading' | 'ready' | 'empty' | 'error';
+export type TierInfo = 'loading' | 'error' | number;
 
 const FUNDING_STAGES: Readonly<Record<CampaignStatus, FundingStage>> = {
   Draft: 'unpublished',
@@ -52,12 +52,6 @@ const FUNDING_STAGES: Readonly<Record<CampaignStatus, FundingStage>> = {
   Cancelled: 'closed',
 };
 
-/** State of the campaigns table. */
-export type TableState = 'loading' | 'ready' | 'empty' | 'error';
-
-/** Known reward-tier state of a Draft or Rejected campaign. */
-export type TierInfo = 'loading' | 'error' | number;
-
 export interface PendingConfirmation {
   readonly id: number;
   readonly action: ReviewAction;
@@ -67,7 +61,6 @@ export interface ActionFeedback {
   readonly kind: 'warning' | 'danger';
   readonly title: string;
   readonly message: string;
-  /** Field-level validation messages from the API, when there are any. */
   readonly details: readonly string[];
 }
 
@@ -82,22 +75,11 @@ function reviewActionFor(status: CampaignStatus): ReviewAction | null {
   }
 }
 
-/**
- * FE-19 / FR-10 "My campaigns" for the Campaign Owner.
- *
- * Lists the owner's campaigns with status badges and decision reasons and
- * offers exactly the actions each status allows. Submit / resubmit always ask
- * for confirmation, need a reward tier, lock while the request runs and move
- * the row to PendingReview as soon as the API accepts them. Business rules
- * (ownership, allowed transitions, the reward tier requirement) stay on the
- * backend: its messages are shown as they are.
- */
 @Component({
   selector: 'app-my-campaigns',
   standalone: true,
   imports: [
     CurrencyPipe,
-    DatePipe,
     RouterLink,
     ConfirmDialogComponent,
     PaginationComponent,
@@ -110,45 +92,51 @@ function reviewActionFor(status: CampaignStatus): ReviewAction | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyCampaignsPage implements OnInit {
+  readonly i18n = inject(LanguageService);
+
   private readonly ownerCampaigns = inject(OwnerCampaignService);
   private readonly campaigns = inject(CampaignService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** The owner's campaigns on the current page. */
   readonly items = signal<readonly CampaignResponse[]>([]);
-  /** Campaign whose submit / resubmit request is running, if any. */
   readonly busyId = signal<number | null>(null);
-  /** Loading / ready / empty / error state of the table. */
   readonly table = signal<TableState>('loading');
-  /** Message of the last failed list load. */
   readonly error = signal<string | null>(null);
 
   readonly page = signal(1);
   readonly totalPages = signal(1);
   readonly refreshing = signal(false);
 
-  /** Reward tiers known per Draft / Rejected campaign (from the details API). */
   readonly tiers = signal<Readonly<Record<number, TierInfo>>>({});
-
-  /** Submit / resubmit waiting for the owner's confirmation. */
   readonly confirm = signal<PendingConfirmation | null>(null);
-
-  /** Result of the last failed action (409, validation, missing tiers ...). */
   readonly feedback = signal<ActionFeedback | null>(null);
+
+  private readonly dateFormatter = computed(() =>
+    new Intl.DateTimeFormat(
+      this.i18n.lang() === 'ar' ? 'ar-JO' : 'en-US',
+      {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      },
+    ),
+  );
 
   readonly confirmCampaign = computed(() => {
     const pending = this.confirm();
 
     return pending
-      ? (this.items().find((c) => c.id === pending.id) ?? null)
+      ? this.items().find((campaign) => campaign.id === pending.id) ?? null
       : null;
   });
 
   readonly confirmTitle = computed(() =>
-    this.confirm()?.action === 'resubmit'
-      ? 'Resubmit campaign for review'
-      : 'Submit campaign for review'
+    this.i18n.t(
+      this.confirm()?.action === 'resubmit'
+        ? 'ownerCampaigns.resubmitTitle'
+        : 'ownerCampaigns.submitTitle',
+    ),
   );
 
   readonly confirmMessage = computed(() => {
@@ -159,13 +147,20 @@ export class MyCampaignsPage implements OnInit {
       return '';
     }
 
-    const verb = pending.action === 'resubmit' ? 'Resubmit' : 'Submit';
-
-    return `${verb} "${campaign.title}" for admin review? It cannot be edited while it is pending review.`;
+    return this.i18n.format(
+      pending.action === 'resubmit'
+        ? 'ownerCampaigns.resubmitMessage'
+        : 'ownerCampaigns.submitMessage',
+      { title: campaign.title },
+    );
   });
 
   readonly confirmText = computed(() =>
-    this.confirm()?.action === 'resubmit' ? 'Resubmit' : 'Submit'
+    this.i18n.t(
+      this.confirm()?.action === 'resubmit'
+        ? 'ownerCampaigns.resubmit'
+        : 'ownerCampaigns.submit',
+    ),
   );
 
   private loadSub: Subscription | null = null;
@@ -184,7 +179,32 @@ export class MyCampaignsPage implements OnInit {
     this.load('initial');
   }
 
-  /** Reload the current page. 'refresh' keeps the table on screen meanwhile. */
+  dateLabel(value: string | null | undefined): string {
+    if (!value) {
+      return '—';
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? '—'
+      : this.dateFormatter().format(date);
+  }
+
+  categoryLabel(name: string | null | undefined): string {
+    return name
+      ? this.i18n.categoryLabel(name)
+      : this.i18n.t('ownerCampaigns.uncategorized');
+  }
+
+  backerLabel(count: number): string {
+    return this.i18n.t(
+      count === 1
+        ? 'ownerCampaigns.backer'
+        : 'ownerCampaigns.backers',
+    );
+  }
+
   load(mode: 'initial' | 'refresh'): void {
     this.loadSub?.unsubscribe();
     this.loadGeneration += 1;
@@ -210,7 +230,6 @@ export class MyCampaignsPage implements OnInit {
 
           const totalPages = Math.max(1, result.totalPages ?? 1);
 
-          // The page vanished (campaigns removed): step back and reload.
           if ((result.items ?? []).length === 0 && this.page() > 1) {
             this.page.set(Math.min(this.page() - 1, totalPages));
             this.load(mode);
@@ -233,10 +252,9 @@ export class MyCampaignsPage implements OnInit {
             this.error.set(message);
             this.table.set('error');
           } else {
-            // Keep the last list for reading and tell the owner.
             this.feedback.set({
               kind: 'danger',
-              title: 'Could not refresh your campaigns',
+              title: this.i18n.t('ownerCampaigns.refreshError'),
               message,
               details: [],
             });
@@ -254,7 +272,6 @@ export class MyCampaignsPage implements OnInit {
     this.load('initial');
   }
 
-  /** Ask for confirmation before submitting a Draft or resubmitting a Rejected campaign. */
   askConfirmation(campaign: CampaignResponse): void {
     const action = reviewActionFor(campaign.status);
 
@@ -267,7 +284,6 @@ export class MyCampaignsPage implements OnInit {
   }
 
   cancelConfirmation(): void {
-    // The request is already on its way: the dialog closes when it finishes.
     if (this.busyId() !== null) {
       return;
     }
@@ -278,12 +294,13 @@ export class MyCampaignsPage implements OnInit {
   confirmAction(): void {
     const pending = this.confirm();
 
-    // One request at a time: a second click while one runs does nothing.
     if (!pending || this.busyId() !== null) {
       return;
     }
 
-    const campaign = this.items().find((c) => c.id === pending.id);
+    const campaign = this.items().find(
+      (item) => item.id === pending.id,
+    );
 
     if (!campaign) {
       this.confirm.set(null);
@@ -293,33 +310,36 @@ export class MyCampaignsPage implements OnInit {
     this.busyId.set(campaign.id);
     this.feedback.set(null);
 
-    const request$ =
-      pending.action === 'resubmit'
-        ? this.ownerCampaigns.resubmit(campaign.id)
-        : this.ownerCampaigns.submit(campaign.id);
+    const request$ = pending.action === 'resubmit'
+      ? this.ownerCampaigns.resubmit(campaign.id)
+      : this.ownerCampaigns.submit(campaign.id);
 
     request$.subscribe({
       next: (response) => {
-        // Update the row now: no manual reload needed.
         this.items.update((list) =>
-          list.map((c) =>
-            c.id === campaign.id
+          list.map((item) =>
+            item.id === campaign.id
               ? {
-                  ...c,
+                  ...item,
                   ...(response ?? {}),
                   status: response?.status ?? 'PendingReview',
                   decisionReason: null,
                 }
-              : c
-          )
+              : item,
+          ),
         );
+
         this.dropTierInfo(campaign.id);
         this.busyId.set(null);
         this.confirm.set(null);
+
         this.toast.showSuccess(
-          pending.action === 'resubmit'
-            ? `"${campaign.title}" was resubmitted and is now pending review.`
-            : `"${campaign.title}" was submitted and is now pending review.`
+          this.i18n.format(
+            pending.action === 'resubmit'
+              ? 'ownerCampaigns.resubmitSuccess'
+              : 'ownerCampaigns.submitSuccess',
+            { title: campaign.title },
+          ),
         );
       },
       error: (err: unknown) => {
@@ -334,7 +354,6 @@ export class MyCampaignsPage implements OnInit {
     this.feedback.set(null);
   }
 
-  /** Re-check the reward tiers of one campaign (after a failed check). */
   recheckTiers(campaign: CampaignResponse): void {
     if (this.busyId() !== null) {
       return;
@@ -348,12 +367,10 @@ export class MyCampaignsPage implements OnInit {
     return FUNDING_STAGES[campaign.status];
   }
 
-  /** Reward-tier state of a Draft / Rejected row; undefined for other statuses. */
   tierInfo(campaign: CampaignResponse): TierInfo | undefined {
     return this.tiers()[campaign.id];
   }
 
-  /** Submit / resubmit needs at least one known reward tier and no running request. */
   canSubmit(campaign: CampaignResponse): boolean {
     const info = this.tierInfo(campaign);
 
@@ -365,7 +382,6 @@ export class MyCampaignsPage implements OnInit {
     );
   }
 
-  /** All actions of the campaign whose request is running are locked. */
   isLocked(campaign: CampaignResponse): boolean {
     return this.busyId() === campaign.id;
   }
@@ -378,7 +394,6 @@ export class MyCampaignsPage implements OnInit {
     this.checkTiers(list);
   }
 
-  /** A reload can show that the campaign no longer allows the pending action. */
   private reconcileConfirmation(): void {
     const pending = this.confirm();
 
@@ -386,19 +401,34 @@ export class MyCampaignsPage implements OnInit {
       return;
     }
 
-    const campaign = this.items().find((c) => c.id === pending.id);
+    const campaign = this.items().find(
+      (item) => item.id === pending.id,
+    );
 
     if (campaign && reviewActionFor(campaign.status) === pending.action) {
       return;
     }
 
     this.confirm.set(null);
+
+    // Keep the original English status wording; localize it in Arabic.
+    const status = campaign
+      ? this.i18n.lang() === 'ar'
+        ? this.i18n.t(`shared.status.${campaign.status}`)
+        : campaign.status
+      : '';
+
     this.feedback.set({
       kind: 'warning',
-      title: 'The campaign changed',
+      title: this.i18n.t('ownerCampaigns.changed'),
       message: campaign
-        ? `"${campaign.title}" is now ${campaign.status}, so it can no longer be ${pending.action === 'resubmit' ? 'resubmitted' : 'submitted'}.`
-        : 'That campaign is no longer in your list.',
+        ? this.i18n.format(
+            pending.action === 'resubmit'
+              ? 'ownerCampaigns.changedResubmit'
+              : 'ownerCampaigns.changedSubmit',
+            { title: campaign.title, status },
+          )
+        : this.i18n.t('ownerCampaigns.missing'),
       details: [],
     });
   }
@@ -409,20 +439,20 @@ export class MyCampaignsPage implements OnInit {
     this.tierGeneration += 1;
 
     const ids = list
-      .filter((c) => reviewActionFor(c.status) !== null)
-      .map((c) => c.id);
+      .filter((campaign) => reviewActionFor(campaign.status) !== null)
+      .map((campaign) => campaign.id);
 
-    this.tiers.set(Object.fromEntries(ids.map((id) => [id, 'loading'])));
+    this.tiers.set(
+      Object.fromEntries(ids.map((id) => [id, 'loading'])),
+    );
 
     this.runTierChecks(ids, this.tierGeneration);
   }
 
-  /**
-   * The list API has no tier information, so each Draft / Rejected campaign
-   * asks the campaign details API for its tiers. Submit stays disabled until
-   * at least one tier is known.
-   */
-  private runTierChecks(ids: readonly number[], generation: number): void {
+  private runTierChecks(
+    ids: readonly number[],
+    generation: number,
+  ): void {
     if (ids.length === 0) {
       return;
     }
@@ -432,12 +462,14 @@ export class MyCampaignsPage implements OnInit {
         .pipe(
           mergeMap(
             (id) =>
-              this.campaigns.getDetails(id, { skipErrorToast: true }).pipe(
-                map((details) => ({ id, details })),
-                catchError(() => of({ id, details: null }))
-              ),
-            TIER_CHECK_CONCURRENCY
-          )
+              this.campaigns
+                .getDetails(id, { skipErrorToast: true })
+                .pipe(
+                  map((details) => ({ id, details })),
+                  catchError(() => of({ id, details: null })),
+                ),
+            TIER_CHECK_CONCURRENCY,
+          ),
         )
         .subscribe(({ id, details }) => {
           if (generation !== this.tierGeneration) {
@@ -449,15 +481,19 @@ export class MyCampaignsPage implements OnInit {
             return;
           }
 
-          // The details show the live status: fix a stale row at once.
-          const current = this.items().find((c) => c.id === id);
+          const current = this.items().find(
+            (campaign) => campaign.id === id,
+          );
 
           if (current && current.status !== details.status) {
             this.items.update((list) =>
-              list.map((c) =>
-                c.id === id ? { ...c, status: details.status } : c
-              )
+              list.map((campaign) =>
+                campaign.id === id
+                  ? { ...campaign, status: details.status }
+                  : campaign,
+              ),
             );
+
             this.reconcileConfirmation();
           }
 
@@ -467,18 +503,17 @@ export class MyCampaignsPage implements OnInit {
           }
 
           this.setTier(id, details.rewardTiers.length);
-        })
+        }),
     );
   }
 
   private setTier(id: number, info: TierInfo): void {
-    this.tiers.update((map) => ({ ...map, [id]: info }));
+    this.tiers.update((values) => ({ ...values, [id]: info }));
   }
 
   private dropTierInfo(id: number): void {
-    this.tiers.update((map) => {
-      const { [id]: _removed, ...rest } = map;
-
+    this.tiers.update((values) => {
+      const { [id]: _removed, ...rest } = values;
       return rest;
     });
   }
@@ -486,28 +521,22 @@ export class MyCampaignsPage implements OnInit {
   private handleActionError(
     campaign: CampaignResponse,
     action: ReviewAction,
-    err: unknown
+    err: unknown,
   ): void {
     const { message, fieldMessages, status } = this.describe(err);
-    const verb = action === 'resubmit' ? 'resubmitted' : 'submitted';
 
-    if (status === 409) {
-      this.feedback.set({
-        kind: 'warning',
-        title: `"${campaign.title}" could not be ${verb}`,
-        message,
-        details: [],
-      });
-    } else {
-      this.feedback.set({
-        kind: 'danger',
-        title: `"${campaign.title}" could not be ${verb}`,
-        message,
-        details: fieldMessages,
-      });
-    }
+    this.feedback.set({
+      kind: status === 409 ? 'warning' : 'danger',
+      title: this.i18n.format(
+        action === 'resubmit'
+          ? 'ownerCampaigns.resubmitError'
+          : 'ownerCampaigns.submitError',
+        { title: campaign.title },
+      ),
+      message,
+      details: status === 409 ? [] : fieldMessages,
+    });
 
-    // The status or the tiers changed under us: refresh both.
     if (status !== null && RESYNC_STATUS_CODES.includes(status)) {
       this.load('refresh');
     }
@@ -522,8 +551,7 @@ export class MyCampaignsPage implements OnInit {
 
     if (http?.status === 0) {
       return {
-        message:
-          'Unable to connect to the server. Check your connection and try again.',
+        message: this.i18n.t('ownerCampaigns.connectionError'),
         fieldMessages: [],
         status: 0,
       };
