@@ -1,0 +1,121 @@
+export const ADMIN_AUDIT_EN: Record<string, string> = {
+  'audit.description': 'Monitor administrative actions and system activity.',
+  'audit.filters': 'Filters',
+  'audit.userId': 'User ID',
+  'audit.allUsers': 'All users',
+  'audit.action': 'Action',
+  'audit.allActions': 'All actions',
+  'audit.from': 'From',
+  'audit.to': 'To',
+  'audit.dateHint':
+    'Date filters use your local time. Both boundaries are inclusive up to the selected timestamp.',
+  'audit.unapplied':
+    'You have unapplied filter changes. Apply Filters to update the results.',
+  'audit.dismiss': 'Dismiss',
+  'audit.apply': 'Apply Filters',
+  'audit.clear': 'Clear Filters',
+  'audit.history': 'Activity History',
+  'audit.records': 'records',
+  'audit.loading': 'Loading audit logs',
+  'audit.loadError': 'Unable to load audit logs',
+  'audit.retry': 'Retry',
+  'audit.empty': 'No audit logs found',
+  'audit.emptyMessage': 'Try changing or clearing your filters.',
+  'audit.region': 'Audit activity history',
+  'audit.time': 'Time (Local)',
+  'audit.user': 'User',
+  'audit.entity': 'Entity',
+  'audit.details': 'Details',
+  'audit.system': 'System',
+  'audit.unknownUser': 'Unknown user',
+  'audit.id': 'ID',
+  'audit.notAvailable': 'N/A',
+
+  'audit.validation.userId': 'Enter a valid positive integer User ID.',
+  'audit.validation.action': 'Select a valid action.',
+  'audit.validation.dates': 'Enter valid dates.',
+  'audit.validation.range':
+    'From date must be earlier than or equal to To date.',
+
+  'audit.error.forbidden':
+    'Access denied. You do not have permission to view audit logs.',
+  'audit.error.session':
+    'Your session has expired. Please sign in again.',
+  'audit.error.connection': 'Unable to connect to the server.',
+
+  'audit.action.UserRoleChanged': 'User Role Changed',
+  'audit.action.UserDeactivated': 'User Deactivated',
+  'audit.action.CampaignApproved': 'Campaign Approved',
+  'audit.action.CampaignRejected': 'Campaign Rejected',
+  'audit.action.CampaignCancelled': 'Campaign Cancelled',
+  'audit.action.CategoryCreated': 'Category Created',
+  'audit.action.CategoryUpdated': 'Category Updated',
+  'audit.action.CategoryDeleted': 'Category Deleted',
+  'audit.action.PledgeRefunded': 'Pledge Refunded',
+
+  'audit.entity.User': 'User',
+  'audit.entity.Campaign': 'Campaign',
+  'audit.entity.Category': 'Category',
+  'audit.entity.Pledge': 'Pledge',
+};
+
+export const ADMIN_AUDIT_AR: Record<string, string> = {
+  'audit.description': 'متابعة الإجراءات الإدارية ونشاط النظام.',
+  'audit.filters': 'عوامل التصفية',
+  'audit.userId': 'معرّف المستخدم',
+  'audit.allUsers': 'جميع المستخدمين',
+  'audit.action': 'الإجراء',
+  'audit.allActions': 'جميع الإجراءات',
+  'audit.from': 'من',
+  'audit.to': 'إلى',
+  'audit.dateHint':
+    'تستخدم تصفية التواريخ توقيتك المحلي، وتشمل النتائج وقت البداية والنهاية المحدّدين.',
+  'audit.unapplied':
+    'لديك تغييرات لم تُطبّق على عوامل التصفية. اضغط تطبيق التصفية لتحديث النتائج.',
+  'audit.dismiss': 'إغلاق',
+  'audit.apply': 'تطبيق التصفية',
+  'audit.clear': 'مسح التصفية',
+  'audit.history': 'سجل النشاط',
+  'audit.records': 'سجل',
+  'audit.loading': 'جارٍ تحميل سجل التدقيق',
+  'audit.loadError': 'تعذّر تحميل سجل التدقيق',
+  'audit.retry': 'إعادة المحاولة',
+  'audit.empty': 'لم يتم العثور على سجلات',
+  'audit.emptyMessage': 'جرّب تغيير عوامل التصفية أو مسحها.',
+  'audit.region': 'سجل نشاط التدقيق',
+  'audit.time': 'الوقت المحلي',
+  'audit.user': 'المستخدم',
+  'audit.entity': 'نوع السجل',
+  'audit.details': 'التفاصيل',
+  'audit.system': 'النظام',
+  'audit.unknownUser': 'مستخدم غير معروف',
+  'audit.id': 'المعرّف',
+  'audit.notAvailable': 'غير متاح',
+
+  'audit.validation.userId': 'أدخل معرّف مستخدم صحيحًا وموجبًا.',
+  'audit.validation.action': 'اختر إجراءً صالحًا.',
+  'audit.validation.dates': 'أدخل تواريخ صحيحة.',
+  'audit.validation.range':
+    'يجب أن يكون وقت البداية أسبق من وقت النهاية أو مساويًا له.',
+
+  'audit.error.forbidden':
+    'تم رفض الوصول. ليس لديك صلاحية عرض سجل التدقيق.',
+  'audit.error.session':
+    'انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.',
+  'audit.error.connection': 'تعذّر الاتصال بالخادم.',
+
+  'audit.action.UserRoleChanged': 'تغيير دور المستخدم',
+  'audit.action.UserDeactivated': 'تعطيل المستخدم',
+  'audit.action.CampaignApproved': 'الموافقة على الحملة',
+  'audit.action.CampaignRejected': 'رفض الحملة',
+  'audit.action.CampaignCancelled': 'إلغاء الحملة',
+  'audit.action.CategoryCreated': 'إنشاء تصنيف',
+  'audit.action.CategoryUpdated': 'تحديث تصنيف',
+  'audit.action.CategoryDeleted': 'حذف تصنيف',
+  'audit.action.PledgeRefunded': 'استرداد التبرع',
+
+  'audit.entity.User': 'مستخدم',
+  'audit.entity.Campaign': 'حملة',
+  'audit.entity.Category': 'تصنيف',
+  'audit.entity.Pledge': 'تبرع',
+};
