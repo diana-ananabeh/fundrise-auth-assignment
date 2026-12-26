@@ -29,3 +29,7 @@
     transition: none;
   }
 }
+
+.nav-link.active { background: rgba(5, 150, 105, 0.24) !important; color: #fff !important; box-shadow: inset 3px 0 0 #34D399; }
+.back-to-site { margin: 1rem 0.75rem; border: 1px solid #34D399; border-radius: 0.5rem; color: #34D399 !important; font-weight: 600; }
+.back-to-site:hover { background: #047857; color: #fff !important; }

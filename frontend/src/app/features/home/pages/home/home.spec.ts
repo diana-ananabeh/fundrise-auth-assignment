@@ -57,7 +57,7 @@ describe('HomePage', () => {
     );
   const section = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
 
-  function flushAll(ids: number[] = [1, 2, 3, 4]): void {
+  function flushAll(ids: number[] = [1, 2, 3, 4, 5]): void {
     http.expectOne(STATS_URL).flush(STATS);
     http.expectOne(CATEGORIES_URL).flush([{ id: 7, name: 'Education' }]);
     list(false).flush(page(ids));
@@ -119,7 +119,7 @@ describe('HomePage', () => {
     expect(section('home-most-funded').querySelector('app-hw-featured-campaign')!.textContent).toContain(
       'Campaign 1',
     );
-    expect(section('home-most-funded').querySelectorAll('app-campaign-card').length).toBe(3);
+    expect(section('home-most-funded').querySelectorAll('app-campaign-card').length).toBe(4);
     expect(section('home-ending-soon').querySelectorAll('app-campaign-card').length).toBe(1);
     expect(root.querySelector('app-hw-featured-campaign img')!.getAttribute('src')).toBe(
       `${environment.apiOrigin}/uploads/cover.jpg`,

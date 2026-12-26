@@ -49,7 +49,7 @@ const SORT_OPTIONS: readonly CampaignSort[] = [
   'EndingSoon',
 ];
 
-const DEFAULT_PAGE_SIZE = 12;
+const DEFAULT_PAGE_SIZE = 8;
 const SEARCH_DEBOUNCE_MS = 300;
 
 interface ListFilters {

@@ -6,3 +6,11 @@ button:focus-visible {
   outline: 3px solid rgba(220, 53, 69, 0.35);
   outline-offset: 2px;
 }
+
+.btn:not(:disabled) { color: #047857; border-color: #047857; }
+.btn:not(:disabled):hover { background: #047857; color: #fff; }
+.btn:disabled { color: #64748b; border-color: #cbd5e1; background: #f1f5f9; opacity: 1; }
+button:focus-visible { outline-color: #059669; }
+:host-context([data-bs-theme='dark']) .btn:not(:disabled) { color: #34D399; border-color: #34D399; }
+:host-context([data-bs-theme='dark']) .btn:not(:disabled):hover { background: #047857; color: #fff; }
+:host-context([data-bs-theme='dark']) .btn:disabled { color: #94a3b8; border-color: #334155; background: #1F2937; }

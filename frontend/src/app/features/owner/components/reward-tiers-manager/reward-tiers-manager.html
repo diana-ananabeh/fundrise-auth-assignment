@@ -210,7 +210,7 @@
     <h3 class="h6 mb-3">{{ editorTitle() }}</h3>
 
     @if (formError()) {
-      <div class="alert alert-danger" role="alert" data-testid="form-error">{{ formError() }}</div>
+      <div class="alert alert-danger alert-dismissible" role="alert" data-testid="form-error">{{ formError() }}<button type="button" class="btn-close" aria-label="Dismiss" (click)="formError.set('')"></button></div>
     }
 
     @if (createBlocked()) {

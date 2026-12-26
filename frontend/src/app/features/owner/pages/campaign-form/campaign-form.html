@@ -83,7 +83,7 @@
     <form class="card border-0 cf-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="card-body p-4">
         @if (formError()) {
-          <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+          <div class="alert alert-danger alert-dismissible" role="alert">{{ formError() }}<button type="button" class="btn-close" aria-label="Dismiss" (click)="formError.set('')"></button></div>
         }
 
         <div class="row g-3">
