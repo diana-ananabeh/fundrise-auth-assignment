@@ -109,3 +109,12 @@ app-status-badge {
   background: #1E293B !important;
   color: #94a3b8 !important;
 }
+@media (prefers-reduced-motion: reduce) {
+  :host .campaign-card-link {
+    transition: none !important;
+  }
+
+  :host .campaign-card-link:hover {
+    transform: none !important;
+  }
+}
