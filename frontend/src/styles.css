@@ -16,19 +16,6 @@
 
 /* Campaign card polish */
 
-.hw-public .campaign-card-link {
-  border-radius: 1rem;
-  transition:
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hw-public .campaign-card-link:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px
-    rgba(var(--clr-primary-rgb, 5, 150, 105), 0.14) !important;
-}
-
 .hw-public .campaign-card-link .campaign-cover .badge {
   background-color: #ffffff !important;
   color: #0f172a !important;
@@ -144,3 +131,23 @@
 [data-bs-theme='dark'] .register-card label {
   color: var(--clr-text-muted, #94a3b8) !important;
 }
+
+/* Emerald Bootstrap overrides, public and dashboard */
+.hw-public, .concept-dashboard { --bs-success: #047857; --bs-success-rgb: 4, 120, 87; }
+:is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary) {
+  --bs-btn-bg: #047857; --bs-btn-border-color: #047857; --bs-btn-color: #fff;
+  --bs-btn-hover-bg: #065F46; --bs-btn-hover-border-color: #065F46; --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #065F46; --bs-btn-active-border-color: #065F46;
+  --bs-btn-disabled-bg: #047857; --bs-btn-disabled-border-color: #047857;
+  background-color: var(--bs-btn-bg); border-color: var(--bs-btn-border-color); color: #fff;
+}
+:is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary):hover:not(:disabled) { background-color: #065F46; border-color: #065F46; }
+:is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) {
+  --bs-btn-color: #047857; --bs-btn-border-color: #047857; --bs-btn-hover-bg: #047857;
+  --bs-btn-hover-border-color: #047857; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #065F46;
+}
+[data-bs-theme='dark'] :is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) { --bs-btn-color: #34D399; --bs-btn-border-color: #34D399; }
+.page-item.active .page-link { background: #047857; border-color: #047857; color: #fff; }
+.page-item.disabled .page-link { background: #f1f5f9; border-color: #e2e8f0; color: #64748b; }
+[data-bs-theme='dark'] .page-item.disabled .page-link { background: #1F2937; border-color: #334155; color: #94a3b8; }
+[data-bs-theme='dark'] :is(.hw-featured-img, .cause-img-placeholder:not(.cd-hero__placeholder)) { background: #1E293B !important; color: #94a3b8; }
