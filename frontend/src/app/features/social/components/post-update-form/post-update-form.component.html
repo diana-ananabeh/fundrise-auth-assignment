@@ -10,9 +10,9 @@
       </p>
 
       @if (error()) {
-        <div class="alert alert-danger py-2 px-3 small" role="alert">
+        <div class="alert alert-danger py-2 px-3 small alert-dismissible" role="alert">
           {{ error() }}
-        </div>
+        <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set(null)"></button></div>
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>

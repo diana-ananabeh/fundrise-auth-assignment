@@ -118,24 +118,24 @@
 
       @if (error()) {
         <div
-          class="alert alert-danger mt-3 mb-0"
+          class="alert alert-danger mt-3 mb-0 alert-dismissible"
           role="alert"
           data-testid="question-api-error"
         >
           {{ error() }}
-        </div>
+        <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set(null)"></button></div>
       }
 
       <!-- Successful submission -->
 
       @if (success()) {
         <div
-          class="alert alert-success mt-3 mb-0"
+          class="alert alert-success mt-3 mb-0 alert-dismissible"
           role="status"
           data-testid="question-success"
         >
           {{ success() }}
-        </div>
+        <button type="button" class="btn-close" aria-label="Dismiss" (click)="success.set(null)"></button></div>
       }
 
       <div class="question-actions">

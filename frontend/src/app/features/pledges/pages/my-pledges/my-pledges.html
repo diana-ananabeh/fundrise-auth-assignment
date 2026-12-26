@@ -7,9 +7,9 @@
   </div>
 
   @if (downloadError()) {
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-danger alert-dismissible" role="alert">
       {{ downloadError() }}
-    </div>
+    <button type="button" class="btn-close" aria-label="Dismiss" (click)="downloadError.set('')"></button></div>
   }
 
   @if (loading()) {

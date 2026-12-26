@@ -97,9 +97,9 @@
       </div>
 
       @if (errorMessage()) {
-        <div class="alert alert-danger" role="alert">
+        <div class="alert alert-danger alert-dismissible" role="alert">
           {{ errorMessage() }}
-        </div>
+        <button type="button" class="btn-close" aria-label="Dismiss" (click)="errorMessage.set('')"></button></div>
       }
 
       @if (refreshing()) {

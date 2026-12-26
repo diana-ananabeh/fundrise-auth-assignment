@@ -96,9 +96,9 @@
         }
 
         @if (filterError()) {
-          <div class="alert alert-danger mt-3 mb-0" role="alert">
+          <div class="alert alert-danger mt-3 mb-0 alert-dismissible" role="alert">
             {{ filterError() }}
-          </div>
+          <button type="button" class="btn-close" aria-label="Dismiss" (click)="filterError.set('')"></button></div>
         }
 
         <div class="audit-filter-actions mt-3">

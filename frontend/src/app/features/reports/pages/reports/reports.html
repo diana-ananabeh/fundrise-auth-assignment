@@ -100,9 +100,9 @@
         </fieldset>
 
         @if (error()) {
-          <div class="alert alert-danger" role="alert">
+          <div class="alert alert-danger alert-dismissible" role="alert">
             {{ error() }}
-          </div>
+          <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set('')"></button></div>
         }
 
         <button

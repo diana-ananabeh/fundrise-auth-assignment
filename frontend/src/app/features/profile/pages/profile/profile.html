@@ -379,12 +379,12 @@
           @if (saveError()) {
 
             <div
-              class="alert alert-danger"
+              class="alert alert-danger alert-dismissible"
               role="alert">
 
               {{ saveError() }}
 
-            </div>
+            <button type="button" class="btn-close" aria-label="Dismiss" (click)="saveError.set('')"></button></div>
 
           }
 
