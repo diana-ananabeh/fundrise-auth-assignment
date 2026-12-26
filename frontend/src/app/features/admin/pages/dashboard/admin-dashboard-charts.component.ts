@@ -1,4 +1,3 @@
-
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -23,6 +22,7 @@ import {
 import { BaseChartDirective, provideCharts } from 'ng2-charts';
 import { finalize, type Observable } from 'rxjs';
 
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
 
 import type {
@@ -86,37 +86,46 @@ const percent = new Intl.NumberFormat('en-US', {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardChartsComponent implements OnInit {
+  readonly i18n = inject(LanguageService);
+
   private readonly service = inject(AdminDashboardService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly monthly = signal(initialState<RaisedPerMonthItem>());
   readonly funding = signal(initialState<CampaignFundingItem>());
 
-  // Monthly funding chart data.
+  private readonly arabicMonthFormatter =
+    new Intl.DateTimeFormat('ar-JO', {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
 
   readonly monthlyData = computed<ChartData<'bar'>>(() => ({
-    labels: this.monthly().data.map((item) => item.month),
-
+    labels: this.monthly().data.map(
+      (item) => this.monthLabel(item.month),
+    ),
     datasets: [
       {
-        label: 'Amount raised (USD)',
-        data: this.monthly().data.map((item) => item.amountRaised),
-       backgroundColor: '#38804A',
+        label: this.i18n.t('adminMetrics.dataset.raised'),
+        data: this.monthly().data.map(
+          (item) => item.amountRaised,
+        ),
+        backgroundColor: '#38804A',
         borderRadius: 6,
         maxBarThickness: 42,
       },
     ],
   }));
 
-  // Campaign funding progress chart data.
-
   readonly fundingData = computed<ChartData<'bar'>>(() => ({
     labels: this.funding().data.map((item) => item.title),
-
     datasets: [
       {
-        label: 'Funded (%)',
-        data: this.funding().data.map((item) => item.percentFunded),
+        label: this.i18n.t('adminMetrics.dataset.funded'),
+        data: this.funding().data.map(
+          (item) => item.percentFunded,
+        ),
         backgroundColor: '#38804A',
         borderRadius: 6,
         maxBarThickness: 22,
@@ -124,13 +133,9 @@ export class AdminDashboardChartsComponent implements OnInit {
     ],
   }));
 
-  // Dynamic chart height.
-
   readonly fundingHeight = computed(() =>
     Math.max(280, this.funding().data.length * 44 + 50),
   );
-
-  // Monthly funding chart configuration.
 
   readonly monthlyOptions: ChartOptions<'bar'> = {
     responsive: true,
@@ -141,7 +146,6 @@ export class AdminDashboardChartsComponent implements OnInit {
       legend: {
         display: false,
       },
-
       tooltip: {
         callbacks: {
           label: (context) =>
@@ -155,39 +159,29 @@ export class AdminDashboardChartsComponent implements OnInit {
         grid: {
           display: false,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
           maxRotation: 45,
         },
       },
-
       y: {
         beginAtZero: true,
-
         grid: {
           color: dashboardGridColor,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
-
-          callback: (value) =>
-            usd.format(Number(value)),
+          callback: (value) => usd.format(Number(value)),
         },
       },
     },
   };
-
-  // Campaign funding progress chart configuration.
 
   readonly fundingOptions: ChartOptions<'bar'> = {
     indexAxis: 'y',
@@ -199,21 +193,35 @@ export class AdminDashboardChartsComponent implements OnInit {
       legend: {
         display: false,
       },
-
       tooltip: {
         callbacks: {
           label: (context) => {
             const item =
               this.funding().data[context.dataIndex];
 
+            const funded = this.i18n.format(
+              'adminMetrics.tooltip.funded',
+              {
+                value: percent.format(
+                  context.parsed.x ?? 0,
+                ),
+              },
+            );
+
             if (!item) {
-              return `Funded: ${percent.format(context.parsed.x ?? 0)}%`;
+              return funded;
             }
 
             return [
-              `Funded: ${percent.format(context.parsed.x ?? 0)}%`,
-              `Raised: ${usd.format(item.raisedAmount)}`,
-              `Goal: ${usd.format(item.goal)}`,
+              funded,
+              this.i18n.format(
+                'adminMetrics.tooltip.raised',
+                { value: usd.format(item.raisedAmount) },
+              ),
+              this.i18n.format(
+                'adminMetrics.tooltip.goal',
+                { value: usd.format(item.goal) },
+              ),
             ];
           },
         },
@@ -224,39 +232,30 @@ export class AdminDashboardChartsComponent implements OnInit {
       x: {
         beginAtZero: true,
         suggestedMax: 100,
-
         grid: {
           color: dashboardGridColor,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
-
           callback: (value) => `${value}%`,
         },
       },
-
       y: {
         grid: {
           display: false,
         },
-
         border: {
           display: false,
         },
-
         ticks: {
           color: dashboardTickColor,
           autoSkip: false,
-
           callback: function (value) {
-            const label = this.getLabelForValue(
-              Number(value),
-            );
+            const label =
+              this.getLabelForValue(Number(value));
 
             return label.length > 22
               ? `${label.slice(0, 21)}…`
@@ -266,6 +265,31 @@ export class AdminDashboardChartsComponent implements OnInit {
       },
     },
   };
+
+  monthLabel(value: string): string {
+    if (this.i18n.lang() !== 'ar') {
+      return value;
+    }
+
+    const match = /^(\d{4})-(\d{2})$/.exec(value);
+
+    if (!match) {
+      return value;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+
+    if (month < 1 || month > 12) {
+      return value;
+    }
+
+    const date = new Date(0);
+    date.setUTCFullYear(year, month - 1, 1);
+    date.setUTCHours(0, 0, 0, 0);
+
+    return this.arabicMonthFormatter.format(date);
+  }
 
   ngOnInit(): void {
     this.loadMonthly();
@@ -303,7 +327,6 @@ export class AdminDashboardChartsComponent implements OnInit {
     request()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-
         finalize(() =>
           state.update((current) => ({
             ...current,
@@ -317,7 +340,6 @@ export class AdminDashboardChartsComponent implements OnInit {
             ...current,
             data: data ?? [],
           })),
-
         error: (error: unknown) =>
           state.update((current) => ({
             ...current,

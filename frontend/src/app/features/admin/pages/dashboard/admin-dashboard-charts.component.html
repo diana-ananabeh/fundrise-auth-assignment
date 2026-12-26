@@ -1,45 +1,41 @@
-<section class="row g-3 mt-3" aria-label="Platform funding charts">
-
-  <!-- Monthly funding chart -->
+<section
+  class="row g-3 mt-3"
+  [attr.aria-label]="i18n.t('adminMetrics.chartsRegion')"
+>
   <div class="col-12 col-xl-6">
     <article
       class="card modernize-card h-100"
       [attr.aria-busy]="monthly().loading"
     >
       <div class="card-body">
-
         <h3 class="card-title fw-semibold">
-          Raised per month (USD)
+          {{ i18n.t('adminMetrics.monthlyTitle') }}
         </h3>
 
-        <p class="text-muted">Last six months</p>
+        <p class="text-muted">
+          {{ i18n.t('adminMetrics.monthlySubtitle') }}
+        </p>
 
         @if (monthly().loading) {
-
           <app-state-message
             variant="loading"
-            title="Loading monthly funding"
+            [title]="i18n.t('adminMetrics.monthlyLoading')"
           />
-
         } @else if (monthly().error; as error) {
-
           <app-state-message
             variant="error"
-            title="Unable to load monthly funding"
+            [title]="i18n.t('adminMetrics.monthlyError')"
             [message]="error"
             [showRetry]="true"
+            [retryText]="i18n.t('adminMetrics.retry')"
             (retry)="loadMonthly()"
           />
-
         } @else if (monthly().data.length === 0) {
-
           <app-state-message
             variant="empty"
-            title="No monthly funding data"
+            [title]="i18n.t('adminMetrics.monthlyEmpty')"
           />
-
         } @else {
-
           <div class="chart-container">
             <canvas
               baseChart
@@ -47,87 +43,86 @@
               [data]="monthlyData()"
               [options]="monthlyOptions"
               role="img"
-              aria-label="Bar chart of USD raised per month"
+              [attr.aria-label]="i18n.t('adminMetrics.monthlyChart')"
               data-testid="monthly-chart"
             ></canvas>
           </div>
 
           <details class="mt-3">
-            <summary>View monthly funding data</summary>
+            <summary>
+              {{ i18n.t('adminMetrics.monthlyDetails') }}
+            </summary>
 
             <div class="table-responsive">
               <table class="table table-sm mb-0 mt-2">
-
                 <thead>
                   <tr>
-                    <th scope="col">Month</th>
-                    <th scope="col">Raised (USD)</th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.month') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.raised') }}
+                    </th>
                   </tr>
                 </thead>
 
                 <tbody>
                   @for (item of monthly().data; track item.month) {
                     <tr>
-                      <th scope="row">{{ item.month }}</th>
+                      <th scope="row">
+                        {{ monthLabel(item.month) }}
+                      </th>
+
                       <td>
-                        {{ item.amountRaised | currency: 'USD' }}
+                        <bdi dir="ltr">
+                          {{ item.amountRaised | currency: 'USD' }}
+                        </bdi>
                       </td>
                     </tr>
                   }
                 </tbody>
-
               </table>
             </div>
           </details>
-
         }
-
       </div>
     </article>
   </div>
 
-  <!-- Campaign funding chart -->
   <div class="col-12 col-xl-6">
     <article
       class="card modernize-card h-100"
       [attr.aria-busy]="funding().loading"
     >
       <div class="card-body">
-
         <h3 class="card-title fw-semibold">
-          Campaign funding progress
+          {{ i18n.t('adminMetrics.fundingTitle') }}
         </h3>
 
         <p class="text-muted">
-          Live campaigns by upcoming end date
+          {{ i18n.t('adminMetrics.fundingSubtitle') }}
         </p>
 
         @if (funding().loading) {
-
           <app-state-message
             variant="loading"
-            title="Loading campaign funding"
+            [title]="i18n.t('adminMetrics.fundingLoading')"
           />
-
         } @else if (funding().error; as error) {
-
           <app-state-message
             variant="error"
-            title="Unable to load campaign funding"
+            [title]="i18n.t('adminMetrics.fundingError')"
             [message]="error"
             [showRetry]="true"
+            [retryText]="i18n.t('adminMetrics.retry')"
             (retry)="loadFunding()"
           />
-
         } @else if (funding().data.length === 0) {
-
           <app-state-message
             variant="empty"
-            title="No live campaign funding data"
+            [title]="i18n.t('adminMetrics.fundingEmpty')"
           />
-
         } @else {
-
           <div
             class="chart-container"
             [style.height.px]="fundingHeight()"
@@ -138,54 +133,65 @@
               [data]="fundingData()"
               [options]="fundingOptions"
               role="img"
-              aria-label="Horizontal bar chart of campaign funding percentages"
+              [attr.aria-label]="i18n.t('adminMetrics.fundingChart')"
               data-testid="funding-chart"
             ></canvas>
           </div>
 
           <details class="mt-3">
-            <summary>View campaign funding data</summary>
+            <summary>
+              {{ i18n.t('adminMetrics.fundingDetails') }}
+            </summary>
 
             <div class="table-responsive">
               <table class="table table-sm mb-0 mt-2">
-
                 <thead>
                   <tr>
-                    <th scope="col">Campaign</th>
-                    <th scope="col">Raised (USD)</th>
-                    <th scope="col">Goal (USD)</th>
-                    <th scope="col">Funded</th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.campaign') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.raised') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.goal') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.funded') }}
+                    </th>
                   </tr>
                 </thead>
 
                 <tbody>
                   @for (item of funding().data; track item.campaignId) {
                     <tr>
-                      <th scope="row">{{ item.title }}</th>
+                      <th scope="row">
+                        <bdi>{{ item.title }}</bdi>
+                      </th>
 
                       <td>
-                        {{ item.raisedAmount | currency: 'USD' }}
+                        <bdi dir="ltr">
+                          {{ item.raisedAmount | currency: 'USD' }}
+                        </bdi>
                       </td>
 
                       <td>
-                        {{ item.goal | currency: 'USD' }}
+                        <bdi dir="ltr">
+                          {{ item.goal | currency: 'USD' }}
+                        </bdi>
                       </td>
 
                       <td>
-                        {{ item.percentFunded | number: '1.0-2' }}%
+                        <bdi dir="ltr">{{ item.percentFunded | number: '1.0-2' }}%</bdi>
                       </td>
                     </tr>
                   }
                 </tbody>
-
               </table>
             </div>
           </details>
-
         }
-
       </div>
     </article>
   </div>
-
 </section>

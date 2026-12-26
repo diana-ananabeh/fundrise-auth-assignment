@@ -4,56 +4,47 @@
 >
   <div class="mb-4">
     <h2 class="h4 mb-1" id="platform-overview-title">
-      Platform overview
+      {{ i18n.t('adminMetrics.overview') }}
     </h2>
 
     <p class="text-muted mb-0">
-      Campaign performance and funding activity.
+      {{ i18n.t('adminMetrics.description') }}
     </p>
   </div>
 
-  <!-- KPI cards section -->
   <section
-    aria-label="Platform key performance indicators"
+    [attr.aria-label]="i18n.t('adminMetrics.kpiRegion')"
     [attr.aria-busy]="kpisLoading()"
   >
-
     @if (kpisLoading()) {
-
       <div class="card modernize-card dashboard-state">
         <app-state-message
           variant="loading"
-          title="Loading platform statistics"
+          [title]="i18n.t('adminMetrics.loading')"
         />
       </div>
-
     } @else if (kpisError(); as error) {
-
       <div class="card modernize-card dashboard-state">
         <app-state-message
           variant="error"
-          title="Unable to load platform statistics"
+          [title]="i18n.t('adminMetrics.loadError')"
           [message]="error"
           [showRetry]="true"
+          [retryText]="i18n.t('adminMetrics.retry')"
           (retry)="loadKpis()"
         />
       </div>
-
     } @else if (kpis(); as data) {
-
       <div class="row g-3">
-
-        <!-- Live campaigns -->
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
-
               <div class="kpi-icon round-48 rounded-circle bg-light-primary">
                 <i class="bi bi-megaphone" aria-hidden="true"></i>
               </div>
 
               <h3 class="card-title fw-semibold kpi-label">
-                Live campaigns
+                {{ i18n.t('adminMetrics.liveCampaigns') }}
               </h3>
 
               <p
@@ -62,73 +53,66 @@
               >
                 {{ data.liveCampaigns | number: '1.0-0' }}
               </p>
-
             </div>
           </article>
         </div>
 
-        <!-- Raised this month -->
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
-
               <div class="kpi-icon round-48 rounded-circle bg-light-success">
                 <i class="bi bi-cash-stack" aria-hidden="true"></i>
               </div>
 
               <h3 class="card-title fw-semibold kpi-label">
-                Raised this month (USD)
+                {{ i18n.t('adminMetrics.raisedThisMonth') }}
               </h3>
 
               <p
                 class="fw-semibold kpi-value"
                 data-testid="raised-this-month"
               >
-                {{
-                  data.raisedThisMonth
-                    | currency: 'USD' : 'symbol' : '1.2-2'
-                }}
+                <bdi dir="ltr">
+                  {{
+                    data.raisedThisMonth
+                      | currency: 'USD' : 'symbol' : '1.2-2'
+                  }}
+                </bdi>
               </p>
-
             </div>
           </article>
         </div>
 
-        <!-- Success rate -->
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
-
               <div class="kpi-icon round-48 rounded-circle bg-light-warning">
                 <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
               </div>
 
               <h3 class="card-title fw-semibold kpi-label">
-                Success rate (last 90 days)
+                {{ i18n.t('adminMetrics.successRate') }}
               </h3>
 
               <p
                 class="fw-semibold kpi-value"
                 data-testid="success-rate"
               >
-                {{ data.successRate | number: '1.0-2' }}%
+                <bdi dir="ltr">{{ data.successRate | number: '1.0-2' }}%</bdi>
               </p>
-
             </div>
           </article>
         </div>
 
-        <!-- Backers this month -->
         <div class="col-12 col-sm-6 col-xl-3">
           <article class="card modernize-card kpi-card h-100">
             <div class="card-body d-flex flex-column">
-
               <div class="kpi-icon round-48 rounded-circle bg-light-info">
                 <i class="bi bi-people" aria-hidden="true"></i>
               </div>
 
               <h3 class="card-title fw-semibold kpi-label">
-                Backers this month
+                {{ i18n.t('adminMetrics.backersThisMonth') }}
               </h3>
 
               <p
@@ -137,30 +121,23 @@
               >
                 {{ data.backersThisMonth | number: '1.0-0' }}
               </p>
-
             </div>
           </article>
         </div>
-
       </div>
-
     } @else {
-
       <div class="card modernize-card dashboard-state">
         <app-state-message
           variant="error"
-          title="Platform statistics are unavailable"
-          message="No statistics were returned. Please try again."
+          [title]="i18n.t('adminMetrics.unavailable')"
+          [message]="i18n.t('adminMetrics.noStatistics')"
           [showRetry]="true"
+          [retryText]="i18n.t('adminMetrics.retry')"
           (retry)="loadKpis()"
         />
       </div>
-
     }
-
   </section>
 
-  <!-- Dashboard charts section -->
   <app-admin-dashboard-charts />
-
 </section>

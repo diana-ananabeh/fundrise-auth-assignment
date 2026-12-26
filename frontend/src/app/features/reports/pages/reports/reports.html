@@ -1,23 +1,31 @@
 <div class="container-fluid py-4">
   <div class="mb-4">
     <p class="text-muted mb-0">
-      Export campaign financial reports in Excel or PDF format.
+      {{ i18n.t('reports.description') }}
     </p>
   </div>
 
   <div class="card reports-card">
     <div class="card-body p-4">
-      <h2 class="h5 mb-3">Export Report</h2>
+      <h2 class="h5 mb-3">
+        {{ i18n.t('reports.heading') }}
+      </h2>
 
       <p class="text-muted">
-        Select a UTC date range for closed campaigns.
-        Financial values represent lifetime totals as of export time.
+        {{ i18n.t('reports.dateHint') }}
       </p>
 
-      <form [formGroup]="form" (ngSubmit)="download()" novalidate>
+      <form
+        [formGroup]="form"
+        (ngSubmit)="download()"
+        novalidate
+      >
         <div class="row g-3 mb-3">
           <div class="col-md-6">
-            <label for="startDate" class="form-label">Start Date</label>
+            <label for="startDate" class="form-label">
+              {{ i18n.t('reports.startDate') }}
+            </label>
+
             <input
               id="startDate"
               type="date"
@@ -26,20 +34,40 @@
               min="0001-01-01"
               max="9999-12-30"
               required
-              [class.is-invalid]="form.controls.startDate.touched && (form.controls.startDate.invalid || form.hasError('invalidDate'))"
-              [attr.aria-invalid]="form.controls.startDate.touched && (form.controls.startDate.invalid || form.hasError('invalidDate'))"
+              [class.is-invalid]="
+                form.controls.startDate.touched &&
+                (
+                  form.controls.startDate.invalid ||
+                  form.hasError('invalidDate')
+                )
+              "
+              [attr.aria-invalid]="
+                form.controls.startDate.touched &&
+                (
+                  form.controls.startDate.invalid ||
+                  form.hasError('invalidDate')
+                )
+              "
               aria-describedby="startDateError dateRangeError"
             />
 
             <div id="startDateError">
-              @if (form.controls.startDate.touched && form.controls.startDate.hasError('required')) {
-                <small class="text-danger">Start date is required.</small>
+              @if (
+                form.controls.startDate.touched &&
+                form.controls.startDate.hasError('required')
+              ) {
+                <small class="text-danger">
+                  {{ i18n.t('reports.startRequired') }}
+                </small>
               }
             </div>
           </div>
 
           <div class="col-md-6">
-            <label for="endDate" class="form-label">End Date</label>
+            <label for="endDate" class="form-label">
+              {{ i18n.t('reports.endDate') }}
+            </label>
+
             <input
               id="endDate"
               type="date"
@@ -48,61 +76,128 @@
               min="0001-01-01"
               max="9999-12-30"
               required
-              [class.is-invalid]="form.controls.endDate.touched && (form.controls.endDate.invalid || form.hasError('invalidDateRange') || form.hasError('invalidDate'))"
-              [attr.aria-invalid]="form.controls.endDate.touched && (form.controls.endDate.invalid || form.hasError('invalidDateRange') || form.hasError('invalidDate'))"
+              [class.is-invalid]="
+                form.controls.endDate.touched &&
+                (
+                  form.controls.endDate.invalid ||
+                  form.hasError('invalidDateRange') ||
+                  form.hasError('invalidDate')
+                )
+              "
+              [attr.aria-invalid]="
+                form.controls.endDate.touched &&
+                (
+                  form.controls.endDate.invalid ||
+                  form.hasError('invalidDateRange') ||
+                  form.hasError('invalidDate')
+                )
+              "
               aria-describedby="endDateError dateRangeError"
             />
 
             <div id="endDateError">
-              @if (form.controls.endDate.touched && form.controls.endDate.hasError('required')) {
-                <small class="text-danger">End date is required.</small>
+              @if (
+                form.controls.endDate.touched &&
+                form.controls.endDate.hasError('required')
+              ) {
+                <small class="text-danger">
+                  {{ i18n.t('reports.endRequired') }}
+                </small>
               }
             </div>
           </div>
         </div>
 
         <div id="dateRangeError" aria-live="polite">
-          @if (form.touched && form.hasError('invalidDateRange')) {
+          @if (
+            form.touched &&
+            form.hasError('invalidDateRange')
+          ) {
             <div class="alert alert-danger">
-              End date must be on or after start date.
+              {{ i18n.t('reports.invalidRange') }}
             </div>
           }
 
-          @if (form.touched && form.hasError('invalidDate')) {
+          @if (
+            form.touched &&
+            form.hasError('invalidDate')
+          ) {
             <div class="alert alert-danger">
-              Please enter valid dates within the supported range.
+              {{ i18n.t('reports.invalidDate') }}
             </div>
           }
         </div>
 
         <fieldset class="mb-4">
-          <legend class="form-label">Report Format</legend>
+          <legend class="form-label">
+            {{ i18n.t('reports.format') }}
+          </legend>
 
           <div class="format-options">
-            <label class="format-option" [class.selected]="form.controls.format.value === 'excel'">
-              <input type="radio" formControlName="format" value="excel" />
-              <i class="bi bi-file-earmark-excel text-success" aria-hidden="true"></i>
+            <label
+              class="format-option"
+              [class.selected]="form.controls.format.value === 'excel'"
+            >
+              <input
+                type="radio"
+                formControlName="format"
+                value="excel"
+              />
+
+              <i
+                class="bi bi-file-earmark-excel text-success"
+                aria-hidden="true"
+              ></i>
+
               <span>
-                <strong>Excel</strong>
-                <small class="d-block text-muted">Spreadsheet (.xlsx)</small>
+                <strong><bdi dir="ltr">Excel</bdi></strong>
+
+                <small class="d-block text-muted">
+                  {{ i18n.t('reports.spreadsheet') }}
+                </small>
               </span>
             </label>
 
-            <label class="format-option" [class.selected]="form.controls.format.value === 'pdf'">
-              <input type="radio" formControlName="format" value="pdf" />
-              <i class="bi bi-file-earmark-pdf text-danger" aria-hidden="true"></i>
+            <label
+              class="format-option"
+              [class.selected]="form.controls.format.value === 'pdf'"
+            >
+              <input
+                type="radio"
+                formControlName="format"
+                value="pdf"
+              />
+
+              <i
+                class="bi bi-file-earmark-pdf text-danger"
+                aria-hidden="true"
+              ></i>
+
               <span>
-                <strong>PDF</strong>
-                <small class="d-block text-muted">Document (.pdf)</small>
+                <strong><bdi dir="ltr">PDF</bdi></strong>
+
+                <small class="d-block text-muted">
+                  {{ i18n.t('reports.document') }}
+                </small>
               </span>
             </label>
           </div>
         </fieldset>
 
         @if (error()) {
-          <div class="alert alert-danger alert-dismissible" role="alert">
+          <div
+            class="alert alert-danger alert-dismissible"
+            role="alert"
+          >
             {{ error() }}
-          <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set('')"></button></div>
+
+            <button
+              type="button"
+              class="btn-close"
+              [attr.aria-label]="i18n.t('reports.dismiss')"
+              (click)="error.set('')"
+            ></button>
+          </div>
         }
 
         <button
@@ -112,11 +207,19 @@
           [attr.aria-busy]="downloading()"
         >
           @if (downloading()) {
-            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            Downloading...
+            <span
+              class="spinner-border spinner-border-sm me-2"
+              aria-hidden="true"
+            ></span>
+
+            {{ i18n.t('reports.downloading') }}
           } @else {
-            <i class="bi bi-download me-2" aria-hidden="true"></i>
-            Download Report
+            <i
+              class="bi bi-download me-2"
+              aria-hidden="true"
+            ></i>
+
+            {{ i18n.t('reports.download') }}
           }
         </button>
       </form>

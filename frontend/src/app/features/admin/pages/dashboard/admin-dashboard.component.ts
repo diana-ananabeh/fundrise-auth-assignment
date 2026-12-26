@@ -10,8 +10,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
 import type { AdminDashboardKpiResponse } from '../../../../core/models/dashboard.models';
+
 import { StateMessageComponent } from '../../../../shared/ui/state-message/state-message';
 import { AdminDashboardService } from '../../services/admin-dashboard.service';
 import { AdminDashboardChartsComponent } from './admin-dashboard-charts.component';
@@ -30,6 +32,8 @@ import { AdminDashboardChartsComponent } from './admin-dashboard-charts.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardComponent implements OnInit {
+  readonly i18n = inject(LanguageService);
+
   private readonly dashboardService = inject(AdminDashboardService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -60,7 +64,6 @@ export class AdminDashboardComponent implements OnInit {
         next: (response) => {
           this.kpis.set(response);
         },
-
         error: (error: unknown) => {
           this.kpisError.set(
             parseProblemDetails(error).detail,

@@ -1,15 +1,34 @@
-import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  HttpErrorResponse,
+  HttpResponse,
+} from '@angular/common/http';
+import {
+  ComponentFixture,
+  TestBed,
+} from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { ToastService } from '../../../../core/toast/toast.service';
+
 import { ReportsService } from '../../services/reports';
 import { Reports } from './reports';
 
 describe('Reports', () => {
   let fixture: ComponentFixture<Reports>;
   let component: Reports;
+
+  let savedLanguage: string | null;
+  let originalLang: string;
+  let originalDir: string;
 
   const service = {
     downloadReport: vi.fn(),
@@ -30,11 +49,17 @@ describe('Reports', () => {
     });
   }
 
-  function fileResponse(type: string, filename?: string): HttpResponse<Blob> {
+  function fileResponse(
+    type: string,
+    filename?: string,
+  ): HttpResponse<Blob> {
     return new HttpResponse({
       body: new Blob(['report'], { type }),
       headers: filename
-        ? new HttpResponse().headers.set('Content-Disposition', filename)
+        ? new HttpResponse().headers.set(
+            'Content-Disposition',
+            filename,
+          )
         : undefined,
     });
   }
@@ -42,13 +67,27 @@ describe('Reports', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
 
+    savedLanguage = localStorage.getItem('fundrise_lang');
+    originalLang = document.documentElement.lang;
+    originalDir = document.documentElement.dir;
+
+    localStorage.setItem('fundrise_lang', 'en');
+
     await TestBed.configureTestingModule({
       imports: [Reports],
       providers: [
-        { provide: ReportsService, useValue: service },
-        { provide: ToastService, useValue: toast },
+        {
+          provide: ReportsService,
+          useValue: service,
+        },
+        {
+          provide: ToastService,
+          useValue: toast,
+        },
       ],
     }).compileComponents();
+
+    TestBed.inject(LanguageService).lang.set('en');
 
     fixture = TestBed.createComponent(Reports);
     component = fixture.componentInstance;
@@ -56,6 +95,17 @@ describe('Reports', () => {
   });
 
   afterEach(() => {
+    TestBed.resetTestingModule();
+
+    if (savedLanguage === null) {
+      localStorage.removeItem('fundrise_lang');
+    } else {
+      localStorage.setItem('fundrise_lang', savedLanguage);
+    }
+
+    document.documentElement.lang = originalLang;
+    document.documentElement.dir = originalDir;
+
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
@@ -81,7 +131,10 @@ describe('Reports', () => {
 
     component.download();
 
-    expect(component.form.hasError('invalidDateRange')).toBe(true);
+    expect(
+      component.form.hasError('invalidDateRange'),
+    ).toBe(true);
+
     expect(service.downloadReport).not.toHaveBeenCalled();
   });
 
@@ -102,8 +155,8 @@ describe('Reports', () => {
     'invalid',
   ])('should reject invalid end date %s', (endDate) => {
     setDates();
-    component.form.controls.endDate.setValue(endDate);
 
+    component.form.controls.endDate.setValue(endDate);
     component.download();
 
     expect(component.form.invalid).toBe(true);
@@ -112,7 +165,9 @@ describe('Reports', () => {
 
   it('should disable the download button when dates are missing', () => {
     const button: HTMLButtonElement =
-      fixture.nativeElement.querySelector('button[type="submit"]');
+      fixture.nativeElement.querySelector(
+        'button[type="submit"]',
+      );
 
     expect(button.disabled).toBe(true);
   });
@@ -121,6 +176,7 @@ describe('Reports', () => {
     setDates();
 
     const response = new Subject<HttpResponse<Blob>>();
+
     service.downloadReport.mockReturnValue(response);
 
     component.download();
@@ -144,16 +200,20 @@ describe('Reports', () => {
     (format, contentType, filename) => {
       vi.useFakeTimers();
 
-      const createUrl = vi.spyOn(URL, 'createObjectURL')
+      const createUrl = vi
+        .spyOn(URL, 'createObjectURL')
         .mockReturnValue('blob:test-report');
 
-      const revokeUrl = vi.spyOn(URL, 'revokeObjectURL')
+      const revokeUrl = vi
+        .spyOn(URL, 'revokeObjectURL')
         .mockImplementation(() => {});
 
       let downloadedName = '';
 
       vi.spyOn(HTMLAnchorElement.prototype, 'click')
-        .mockImplementation(function (this: HTMLAnchorElement) {
+        .mockImplementation(function (
+          this: HTMLAnchorElement,
+        ) {
           downloadedName = this.download;
         });
 
@@ -161,65 +221,107 @@ describe('Reports', () => {
       component.form.controls.format.setValue(format);
 
       service.downloadReport.mockReturnValue(
-        of(fileResponse(contentType, `attachment; filename="${filename}"`)),
+        of(
+          fileResponse(
+            contentType,
+            `attachment; filename="${filename}"`,
+          ),
+        ),
       );
 
       component.download();
 
-      expect(service.downloadReport).toHaveBeenCalledWith(format, {
-        startDate: '2026-01-01',
-        endDate: '2026-12-31',
-      });
+      expect(service.downloadReport).toHaveBeenCalledWith(
+        format,
+        {
+          startDate: '2026-01-01',
+          endDate: '2026-12-31',
+        },
+      );
 
       expect(createUrl).toHaveBeenCalledTimes(1);
       expect(downloadedName).toBe(filename);
       expect(toast.showSuccess).toHaveBeenCalled();
       expect(component.downloading()).toBe(false);
-      expect(document.querySelector('a[download]')).toBeNull();
 
-     vi.advanceTimersByTime(30_000);
+      expect(
+        document.querySelector('a[download]'),
+      ).toBeNull();
 
-      expect(revokeUrl).toHaveBeenCalledWith('blob:test-report');
+      vi.advanceTimersByTime(30_000);
+
+      expect(revokeUrl).toHaveBeenCalledWith(
+        'blob:test-report',
+      );
     },
   );
 
-  it.each([
-    [undefined, 'FundRise-Financial-Report-2026-01-01-2026-12-31.pdf'],
-    ['attachment; filename="report.exe"', 'FundRise-Financial-Report-2026-01-01-2026-12-31.pdf'],
-    ["attachment; filename*=UTF-8''Report%20Test.pdf", 'Report Test.pdf'],
-    ["attachment; filename*=UTF-8''%ZZ.pdf", 'FundRise-Financial-Report-2026-01-01-2026-12-31.pdf'],
-  ])('should safely resolve the filename from %s', (header, expected) => {
-    vi.useFakeTimers();
+  const filenameCases: [
+    string | undefined,
+    string,
+  ][] = [
+    [
+      undefined,
+      'FundRise-Financial-Report-2026-01-01-2026-12-31.pdf',
+    ],
+    [
+      'attachment; filename="report.exe"',
+      'FundRise-Financial-Report-2026-01-01-2026-12-31.pdf',
+    ],
+    [
+      "attachment; filename*=UTF-8''Report%20Test.pdf",
+      'Report Test.pdf',
+    ],
+    [
+      "attachment; filename*=UTF-8''%ZZ.pdf",
+      'FundRise-Financial-Report-2026-01-01-2026-12-31.pdf',
+    ],
+  ];
 
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  it.each(filenameCases)(
+    'should safely resolve the filename from %s',
+    (header, expected) => {
+      vi.useFakeTimers();
 
-    let downloadedName = '';
+      vi.spyOn(URL, 'createObjectURL')
+        .mockReturnValue('blob:test');
 
-    vi.spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        downloadedName = this.download;
-      });
+      vi.spyOn(URL, 'revokeObjectURL')
+        .mockImplementation(() => {});
 
-    setDates();
-    component.form.controls.format.setValue('pdf');
+      let downloadedName = '';
 
-    service.downloadReport.mockReturnValue(
-      of(fileResponse(pdfType, header)),
-    );
+      vi.spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(function (
+          this: HTMLAnchorElement,
+        ) {
+          downloadedName = this.download;
+        });
 
-    component.download();
+      setDates();
+      component.form.controls.format.setValue('pdf');
 
-    expect(downloadedName).toBe(expected);
+      service.downloadReport.mockReturnValue(
+        of(fileResponse(pdfType, header)),
+      );
 
-    vi.advanceTimersByTime(1000);
-  });
+      component.download();
+
+      expect(downloadedName).toBe(expected);
+
+      vi.advanceTimersByTime(30_000);
+    },
+  );
 
   it('should reject an empty report', () => {
     setDates();
 
     service.downloadReport.mockReturnValue(
-      of(new HttpResponse({ body: new Blob([]) })),
+      of(
+        new HttpResponse({
+          body: new Blob([]),
+        }),
+      ),
     );
 
     component.download();
@@ -237,7 +339,9 @@ describe('Reports', () => {
 
     component.download();
 
-    expect(component.error()).toContain('Invalid report file format');
+    expect(component.error()).toContain(
+      'Invalid report file format',
+    );
     expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 
@@ -245,13 +349,22 @@ describe('Reports', () => {
     setDates();
 
     service.downloadReport.mockReturnValue(
-      throwError(() => new HttpErrorResponse({
-        status: 400,
-        error: new Blob(
-          [JSON.stringify({ detail: 'Invalid report dates.' })],
-          { type: 'application/problem+json' },
-        ),
-      })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: new Blob(
+              [
+                JSON.stringify({
+                  detail: 'Invalid report dates.',
+                }),
+              ],
+              {
+                type: 'application/problem+json',
+              },
+            ),
+          }),
+      ),
     );
 
     component.download();
@@ -267,16 +380,21 @@ describe('Reports', () => {
     setDates();
 
     service.downloadReport.mockReturnValue(
-      throwError(() => new HttpErrorResponse({
-        status: 0,
-        error: new ProgressEvent('error'),
-      })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 0,
+            error: new ProgressEvent('error'),
+          }),
+      ),
     );
 
     component.download();
 
     await vi.waitFor(() => {
-      expect(component.error()).toBe('Unable to connect to the server.');
+      expect(component.error()).toBe(
+        'Unable to connect to the server.',
+      );
       expect(component.downloading()).toBe(false);
     });
   });
@@ -285,8 +403,8 @@ describe('Reports', () => {
     setDates();
 
     const response = new Subject<HttpResponse<Blob>>();
-    service.downloadReport.mockReturnValue(response);
 
+    service.downloadReport.mockReturnValue(response);
     component.download();
 
     expect(response.observed).toBe(true);
@@ -294,5 +412,127 @@ describe('Reports', () => {
     fixture.destroy();
 
     expect(response.observed).toBe(false);
+  });
+
+  it('should translate validation and preserve entered dates when switching language', () => {
+    const i18n = TestBed.inject(LanguageService);
+
+    i18n.lang.set('ar');
+
+    component.download();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'تصدير تقرير',
+    );
+    expect(fixture.nativeElement.textContent).toContain(
+      'تاريخ البداية مطلوب.',
+    );
+    expect(fixture.nativeElement.textContent).toContain(
+      'تاريخ النهاية مطلوب.',
+    );
+
+    setDates();
+    fixture.detectChanges();
+
+    i18n.lang.set('en');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Download Report',
+    );
+
+    expect(component.form.getRawValue()).toEqual({
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
+      format: 'excel',
+    });
+
+    expect(service.downloadReport).not.toHaveBeenCalled();
+  });
+
+  it('should preserve format and ISO dates when downloading from Arabic', () => {
+    vi.useFakeTimers();
+
+    vi.spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:arabic-report');
+
+    const revokeUrl = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
+
+    let downloadedName = '';
+
+    vi.spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        downloadedName = this.download;
+      });
+
+    TestBed.inject(LanguageService).lang.set('ar');
+
+    setDates();
+    component.form.controls.format.setValue('pdf');
+
+    service.downloadReport.mockReturnValue(
+      of(
+        fileResponse(
+          pdfType,
+          'attachment; filename="financial-report.pdf"',
+        ),
+      ),
+    );
+
+    component.download();
+
+    expect(service.downloadReport).toHaveBeenCalledWith(
+      'pdf',
+      {
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+      },
+    );
+
+    expect(downloadedName).toBe('financial-report.pdf');
+    expect(toast.showSuccess).toHaveBeenCalledWith(
+      'التقرير جاهز.',
+    );
+
+    vi.advanceTimersByTime(30_000);
+
+    expect(revokeUrl).toHaveBeenCalledWith(
+      'blob:arabic-report',
+    );
+  });
+
+  it('should translate invalid-file feedback in Arabic', () => {
+    TestBed.inject(LanguageService).lang.set('ar');
+
+    setDates();
+
+    service.downloadReport.mockReturnValue(
+      of(fileResponse('text/html')),
+    );
+
+    component.download();
+    fixture.detectChanges();
+
+    expect(component.error()).toBe(
+      'صيغة ملف التقرير غير صحيحة.',
+    );
+
+    const dismiss: HTMLButtonElement =
+      fixture.nativeElement.querySelector(
+        'button[aria-label="إغلاق"]',
+      );
+
+    expect(dismiss).not.toBeNull();
+
+    dismiss.click();
+    fixture.detectChanges();
+
+    expect(component.error()).toBe('');
+    expect(toast.showSuccess).not.toHaveBeenCalled();
   });
 });
