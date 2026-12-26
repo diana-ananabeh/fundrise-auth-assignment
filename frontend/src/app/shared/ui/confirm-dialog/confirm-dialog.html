@@ -9,27 +9,43 @@
 >
   <div class="fundrise-confirm-dialog__content">
     <div class="d-flex align-items-start gap-3">
-      <span class="fundrise-confirm-dialog__icon" aria-hidden="true">
+      <span
+        class="fundrise-confirm-dialog__icon"
+        aria-hidden="true"
+      >
         <i class="bi bi-exclamation-triangle"></i>
       </span>
 
       <div class="flex-grow-1">
-        <h2 class="h5 mb-2" [id]="dialogId() + '-title'">
-          {{ title() }}
+        <h2
+          class="h5 mb-2"
+          [id]="dialogId() + '-title'"
+        >
+          {{ displayTitle() }}
         </h2>
 
-        <p class="text-muted mb-3" [id]="dialogId() + '-description'">
-          {{ message() }}
+        <p
+          class="text-muted mb-3"
+          [id]="dialogId() + '-description'"
+        >
+          {{ displayMessage() }}
         </p>
       </div>
     </div>
 
     @if (requireReason()) {
       <div class="mb-3">
-        <label class="form-label fw-semibold" [for]="dialogId() + '-reason'">
-          {{ reasonLabel() }}
+        <label
+          class="form-label fw-semibold"
+          [for]="dialogId() + '-reason'"
+        >
+          {{ displayReasonLabel() }}
+
           <span class="text-danger" aria-hidden="true">*</span>
-          <span class="visually-hidden">(required)</span>
+
+          <span class="visually-hidden">
+            {{ i18n.t('shared.confirm.required') }}
+          </span>
         </label>
 
         <textarea
@@ -38,7 +54,7 @@
           rows="3"
           [id]="dialogId() + '-reason'"
           [value]="reason()"
-          [placeholder]="reasonPlaceholder()"
+          [placeholder]="displayReasonPlaceholder()"
           [attr.maxlength]="maxLength()"
           [disabled]="busy()"
           [attr.aria-required]="true"
@@ -50,12 +66,17 @@
         <div [id]="dialogId() + '-reason-feedback'">
           @if (maxLength() !== null) {
             <small class="text-muted d-block text-end mt-1">
-              {{ reason().length }} / {{ maxLength() }}
+              <bdi dir="ltr">
+                {{ reason().length }} / {{ maxLength() }}
+              </bdi>
             </small>
           }
 
           @if (reasonError(); as validationError) {
-            <small class="text-danger d-block mt-1" aria-live="polite">
+            <small
+              class="text-danger d-block mt-1"
+              aria-live="polite"
+            >
               {{ validationError }}
             </small>
           }
@@ -76,7 +97,7 @@
         [disabled]="busy()"
         (click)="onCancel()"
       >
-        {{ cancelText() }}
+        {{ displayCancelText() }}
       </button>
 
       <button
@@ -87,10 +108,14 @@
         (click)="onConfirm()"
       >
         @if (busy()) {
-          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-          Processing...
+          <span
+            class="spinner-border spinner-border-sm me-1"
+            aria-hidden="true"
+          ></span>
+
+          {{ i18n.t('shared.confirm.processing') }}
         } @else {
-          {{ confirmText() }}
+          {{ displayConfirmText() }}
         }
       </button>
     </div>
