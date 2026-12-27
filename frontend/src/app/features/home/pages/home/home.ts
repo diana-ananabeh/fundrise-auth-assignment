@@ -13,16 +13,20 @@ import { HwFeaturedCampaignComponent } from '../../components/hw-featured-campai
 import { HwHeroComponent } from '../../components/hw-hero/hw-hero.component';
 import { HwHowItWorksComponent } from '../../components/hw-how-it-works/hw-how-it-works.component';
 import { HwStatsBandComponent } from '../../components/hw-stats-band/hw-stats-band.component';
+import { HwRevealDirective } from '../../components/hw-reveal.directive';
+import { HwStoriesComponent } from '../../components/hw-stories/hw-stories.component';
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
 
 /** Rows of three, plus one campaign promoted to "featured". */
-const ROW_SIZE = 4;
+const ROW_SIZE = 3;
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
   imports: [
+    HwRevealDirective,
+    HwStoriesComponent,
     RouterLink,
     CampaignCardComponent,
     StateMessageComponent,
@@ -42,6 +46,12 @@ export class HomePage {
   private readonly campaigns = inject(CampaignService);
   private readonly categoriesApi = inject(CategoryService);
   private readonly statsApi = inject(PublicStatsService);
+
+  protected readonly trust = [
+    { icon: 'bi-shield-check', title: 'trustReview' },
+    { icon: 'bi-paypal', title: 'trustPay' },
+    { icon: 'bi-chat-dots', title: 'trustUpdates' },
+  ];
 
   /** Each section loads, fails and retries on its own. */
   protected readonly stats = this.section(() => this.statsApi.getPublicStats());
@@ -63,6 +73,17 @@ export class HomePage {
     const s = this.stats.state();
     return s.status === 'ready' ? s.data.liveCampaigns : null;
   });
+    protected categoryIcon(name: string): string {
+    const key = name.trim().toLowerCase();
+    if (key.includes('communit')) return 'bi-people-fill';
+    if (key.includes('educat')) return 'bi-mortarboard-fill';
+    if (key.includes('health') || key.includes('medic')) return 'bi-heart-pulse-fill';
+    if (key.includes('environ') || key.includes('green') || key.includes('eco')) return 'bi-tree-fill';
+    if (key.includes('tech') || key.includes('innov')) return 'bi-cpu-fill';
+    if (key.includes('art') || key.includes('creat')) return 'bi-palette-fill';
+    return 'bi-compass-fill';
+  }
+
 
   private section<T>(request: () => Observable<T>) {
     const reload$ = new Subject<void>();
