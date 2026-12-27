@@ -10,4 +10,27 @@
   </main>
 
   <app-public-footer></app-public-footer>
+
+  <!-- Hopewell Global Scroll-to-Top with SVG Progress Ring -->
+  <button
+    type="button"
+    id="scrollTop"
+    class="hw-scroll-top"
+    [class.show]="showScrollTop()"
+    (click)="scrollToTop()"
+    [attr.aria-label]="i18n.t('toTop')"
+  >
+    <svg viewBox="0 0 52 52" aria-hidden="true">
+      <circle cx="26" cy="26" r="23" />
+      <circle
+        class="progress"
+        cx="26"
+        cy="26"
+        r="23"
+        [style.stroke-dasharray]="ringCircumference"
+        [style.stroke-dashoffset]="ringDashOffset()"
+      />
+    </svg>
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+  </button>
 </div>
