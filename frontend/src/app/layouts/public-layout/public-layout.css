@@ -476,3 +476,57 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* ---------- Hopewell Global Scroll-to-Top Ring ---------- */
+.hw-public .hw-scroll-top {
+  position: fixed;
+  bottom: 26px;
+  inset-inline-end: 26px;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: var(--clr-surface);
+  color: var(--clr-primary-ink);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1030;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0.35s var(--ease);
+  font-size: 1.15rem;
+}
+
+.hw-public .hw-scroll-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.hw-public .hw-scroll-top:hover {
+  transform: translateY(-4px);
+}
+
+.hw-public .hw-scroll-top svg {
+  position: absolute;
+  inset: 0;
+  width: 52px;
+  height: 52px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.hw-public .hw-scroll-top circle {
+  fill: none;
+  stroke: var(--clr-primary-light);
+  stroke-width: 3;
+}
+
+.hw-public .hw-scroll-top circle.progress {
+  stroke: var(--clr-primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+}

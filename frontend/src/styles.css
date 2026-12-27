@@ -1,4 +1,3 @@
-
 /* Global styles — FundRise */
 
 /* Public layout */
@@ -132,22 +131,67 @@
   color: var(--clr-text-muted, #94a3b8) !important;
 }
 
-/* Emerald Bootstrap overrides, public and dashboard */
-.hw-public, .concept-dashboard { --bs-success: #047857; --bs-success-rgb: 4, 120, 87; }
+/* Theme-aware Bootstrap overrides, public and dashboard */
+.hw-public,
+.concept-dashboard {
+  --bs-success: var(--clr-primary-ink, #047857);
+  --bs-success-rgb: var(--clr-primary-rgb, 4, 120, 87);
+}
+
 :is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary) {
-  --bs-btn-bg: #047857; --bs-btn-border-color: #047857; --bs-btn-color: #fff;
-  --bs-btn-hover-bg: #065F46; --bs-btn-hover-border-color: #065F46; --bs-btn-hover-color: #fff;
-  --bs-btn-active-bg: #065F46; --bs-btn-active-border-color: #065F46;
-  --bs-btn-disabled-bg: #047857; --bs-btn-disabled-border-color: #047857;
-  background-color: var(--bs-btn-bg); border-color: var(--bs-btn-border-color); color: #fff;
+  --bs-btn-bg: var(--clr-primary-ink, #047857);
+  --bs-btn-border-color: var(--clr-primary-ink, #047857);
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-bg: var(--clr-primary-dark, #065f46);
+  --bs-btn-hover-border-color: var(--clr-primary-dark, #065f46);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: var(--clr-primary-dark, #065f46);
+  --bs-btn-active-border-color: var(--clr-primary-dark, #065f46);
+  --bs-btn-disabled-bg: var(--clr-primary-ink, #047857);
+  --bs-btn-disabled-border-color: var(--clr-primary-ink, #047857);
+  background-color: var(--bs-btn-bg);
+  border-color: var(--bs-btn-border-color);
+  color: #ffffff;
 }
-:is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary):hover:not(:disabled) { background-color: #065F46; border-color: #065F46; }
+
+:is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary):hover:not(:disabled) {
+  background-color: var(--clr-primary-dark, #065f46);
+  border-color: var(--clr-primary-dark, #065f46);
+}
+
 :is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) {
-  --bs-btn-color: #047857; --bs-btn-border-color: #047857; --bs-btn-hover-bg: #047857;
-  --bs-btn-hover-border-color: #047857; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #065F46;
+  --bs-btn-color: var(--clr-primary-ink, #047857);
+  --bs-btn-border-color: var(--clr-primary-ink, #047857);
+  --bs-btn-hover-bg: var(--clr-primary-ink, #047857);
+  --bs-btn-hover-border-color: var(--clr-primary-ink, #047857);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: var(--clr-primary-dark, #065f46);
 }
-[data-bs-theme='dark'] :is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) { --bs-btn-color: #34D399; --bs-btn-border-color: #34D399; }
-.page-item.active .page-link { background: #047857; border-color: #047857; color: #fff; }
-.page-item.disabled .page-link { background: #f1f5f9; border-color: #e2e8f0; color: #64748b; }
-[data-bs-theme='dark'] .page-item.disabled .page-link { background: #1F2937; border-color: #334155; color: #94a3b8; }
-[data-bs-theme='dark'] :is(.hw-featured-img, .cause-img-placeholder:not(.cd-hero__placeholder)) { background: #1E293B !important; color: #94a3b8; }
+
+[data-bs-theme='dark'] :is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) {
+  --bs-btn-color: var(--clr-primary-ink, #34d399);
+  --bs-btn-border-color: var(--clr-primary-ink, #34d399);
+}
+
+.page-item.active .page-link {
+  background: var(--clr-primary-ink, #047857);
+  border-color: var(--clr-primary-ink, #047857);
+  color: #ffffff;
+}
+
+.page-item.disabled .page-link {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+[data-bs-theme='dark'] .page-item.disabled .page-link {
+  background: #1f2937;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+[data-bs-theme='dark'] :is(.hw-featured-img, .cause-img-placeholder:not(.cd-hero__placeholder)) {
+  background: #1e293b !important;
+  color: #94a3b8;
+}
