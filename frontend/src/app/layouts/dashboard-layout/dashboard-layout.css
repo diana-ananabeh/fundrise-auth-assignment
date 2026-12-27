@@ -1,36 +1,13 @@
-
 /* ==========================================================
-   FundRise Dashboard — Green & Slate Theme
+   FundRise Dashboard — Indigo & Peach Theme
+   Colors are inherited from styles/theme-tokens.css.
    ========================================================== */
 
-/* 1. Theme variables */
+/* ---------- Layout settings ---------- */
 
 .concept-dashboard {
-  --cd-primary: #047857;
-  --cd-primary-hover: #065F46;
   --cd-sidebar-width: 260px;
   --cd-header-height: 64px;
-
-  --cd-sidebar-bg: #1e2738;
-  --cd-sidebar-color: #c3cedb;
-  --cd-sidebar-active: #343f51;
-
-  --cd-bg: #F1F5F9;
-  --cd-background: var(--cd-bg);
-  --cd-surface: #ffffff;
-  --cd-heading: #0F172A;
-  --cd-muted: #64748b;
-  --cd-border: #CBD5E1;
-
-  --bs-primary: var(--cd-primary);
-  --bs-primary-rgb: 5, 150, 105;
-  --bs-body-bg: var(--cd-bg);
-  --bs-body-color: var(--cd-heading);
-  --bs-secondary-color: var(--cd-muted);
-  --bs-border-color: var(--cd-border);
-  --bs-link-color: var(--cd-primary);
-  --bs-link-hover-color: var(--cd-primary-hover);
-  --bs-link-color-rgb: 4, 120, 87;
 
   position: relative;
   min-height: 100vh;
@@ -41,30 +18,12 @@
   line-height: 1.5;
 }
 
-/* 2. Dark mode */
-
 [data-bs-theme="dark"] .concept-dashboard,
 .concept-dashboard[data-bs-theme="dark"] {
-  --cd-primary: #34D399;
-  --cd-primary-hover: #6EE7B7;
-
-  --cd-sidebar-bg: #1e2738;
-  --cd-sidebar-color: #c3cedb;
-  --cd-sidebar-active: #343f51;
-
-  --cd-bg: #151e2b;
-  --cd-surface: #223043;
-  --cd-heading: #F1F5F9;
-  --cd-muted: #aab9c7;
-  --cd-border: #37475a;
-
-  --bs-primary-rgb: 52, 211, 153;
-  --bs-link-color-rgb: 52, 211, 153;
-
   color-scheme: dark;
 }
 
-/* 3. Main layout */
+/* ---------- Main layout ---------- */
 
 .concept-dashboard .dashboard-wrapper {
   position: relative !important;
@@ -103,7 +62,7 @@
   padding-inline: 0;
 }
 
-/* 4. Header */
+/* ---------- Header ---------- */
 
 .concept-dashboard .dashboard-header .navbar {
   position: fixed !important;
@@ -201,7 +160,7 @@
   outline-offset: 2px;
 }
 
-/* User dropdown */
+/* ---------- User dropdown ---------- */
 
 .concept-dashboard .nav-user-dropdown {
   position: absolute;
@@ -234,7 +193,7 @@
   border-color: var(--cd-border);
 }
 
-/* 5. Sidebar positioning */
+/* ---------- Sidebar positioning ---------- */
 
 .concept-dashboard .nav-left-sidebar {
   position: fixed !important;
@@ -259,7 +218,6 @@
   box-sizing: border-box;
 
   background-color: var(--cd-sidebar-bg) !important;
-
   box-shadow: 3px 0 12px rgba(15, 23, 42, 0.08);
 
   transform: none;
@@ -277,7 +235,7 @@
   background-color: var(--cd-sidebar-bg) !important;
 
   scrollbar-width: thin;
-  scrollbar-color: #475569 transparent;
+  scrollbar-color: var(--fr-border) transparent;
 }
 
 .concept-dashboard .nav-left-sidebar .navbar {
@@ -309,7 +267,7 @@
 
 .concept-dashboard .nav-left-sidebar .nav-divider {
   padding: 18px 12px 10px;
-  color: #a7b4c6 !important;
+  color: var(--cd-sidebar-color) !important;
 
   font-size: 0.72rem;
   font-weight: 600;
@@ -317,7 +275,7 @@
   text-transform: uppercase;
 }
 
-/* Sidebar links */
+/* ---------- Sidebar links ---------- */
 
 .concept-dashboard .nav-left-sidebar .nav-link {
   display: flex !important;
@@ -345,6 +303,7 @@
   white-space: normal;
 
   box-sizing: border-box;
+
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
@@ -357,14 +316,14 @@
 }
 
 .concept-dashboard .nav-left-sidebar .nav-link:hover {
-  background-color: #2c3749 !important;
+  background-color: var(--cd-sidebar-active) !important;
   color: #ffffff !important;
 }
 
 .concept-dashboard .nav-left-sidebar .nav-link.active {
   background-color: var(--cd-sidebar-active) !important;
-  color: #b6ebc0 !important;
-  border-inline-start-color: #34D399;
+  color: var(--fr-sidebar-accent) !important;
+  border-inline-start-color: var(--fr-sidebar-accent);
   font-weight: 600;
 }
 
@@ -374,11 +333,11 @@
 }
 
 .concept-dashboard .nav-left-sidebar .nav-link:focus-visible {
-  outline: 2px solid #34D399;
+  outline: 2px solid var(--fr-sidebar-accent);
   outline-offset: -2px;
 }
 
-/* Sidebar submenu */
+/* ---------- Sidebar submenu ---------- */
 
 .concept-dashboard .nav-left-sidebar .nav .nav-link {
   padding-inline-start: 40px !important;
@@ -395,7 +354,7 @@
   transform: rotate(180deg);
 }
 
-/* 6. Page heading and breadcrumbs */
+/* ---------- Page heading and breadcrumbs ---------- */
 
 .concept-dashboard .page-header {
   margin-bottom: 28px;
@@ -434,7 +393,7 @@
   color: var(--cd-muted) !important;
 }
 
-/* 7. Text colors */
+/* ---------- Text colors ---------- */
 
 .concept-dashboard h1,
 .concept-dashboard h2,
@@ -458,7 +417,7 @@
   color: var(--cd-primary) !important;
 }
 
-/* 8. Cards and statistics */
+/* ---------- Cards and statistics ---------- */
 
 .concept-dashboard .card {
   min-width: 0;
@@ -511,18 +470,18 @@
 }
 
 .concept-dashboard .icon-circle-small.bg-success-light {
-  background-color: rgba(5, 150, 105, 0.12);
+  background-color: var(--fr-soft);
   color: var(--cd-primary);
 }
 
-/* 9. Forms */
+/* ---------- Forms ---------- */
 
 .concept-dashboard .form-control,
 .concept-dashboard .form-select,
 .concept-dashboard .input-group-text {
-  background-color: var(--cd-surface) !important;
+  background-color: var(--fr-control) !important;
   color: var(--cd-heading) !important;
-  border-color: var(--cd-border) !important;
+  border-color: var(--fr-control-border) !important;
 }
 
 .concept-dashboard .form-control::placeholder {
@@ -532,7 +491,7 @@
 .concept-dashboard .form-control:focus,
 .concept-dashboard .form-select:focus {
   border-color: var(--cd-primary) !important;
-  box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.15);
+  box-shadow: 0 0 0 0.2rem rgba(var(--fr-primary-rgb), 0.2);
 }
 
 .concept-dashboard .form-select option {
@@ -540,48 +499,9 @@
   color: var(--cd-heading);
 }
 
-/* 10. Buttons */
-
-.concept-dashboard .btn-primary {
-  --bs-btn-color: #ffffff;
-  --bs-btn-bg: #047857;
-  --bs-btn-border-color: #047857;
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: #065F46;
-  --bs-btn-hover-border-color: #065F46;
-  --bs-btn-active-bg: #24532c;
-  --bs-btn-active-border-color: #24532c;
-  --bs-btn-disabled-bg: #047857;
-  --bs-btn-disabled-border-color: #047857;
-  --bs-btn-focus-shadow-rgb: 5, 150, 105;
-}
-
-.concept-dashboard .btn-outline-primary {
-  --bs-btn-color: var(--cd-primary);
-  --bs-btn-border-color: var(--cd-primary);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: #047857;
-  --bs-btn-hover-border-color: #047857;
-  --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: #065F46;
-  --bs-btn-active-border-color: #065F46;
-}
-
-.concept-dashboard .bg-primary {
-  background-color: #047857 !important;
-}
-
-/* 11. Tables */
+/* ---------- Tables ---------- */
 
 .concept-dashboard .table {
-  --bs-table-bg: var(--cd-surface);
-  --bs-table-color: var(--cd-heading);
-  --bs-table-border-color: var(--cd-border);
-  --bs-table-striped-color: var(--cd-heading);
-  --bs-table-striped-bg: var(--cd-bg);
-  --bs-table-hover-color: var(--cd-heading);
-  --bs-table-hover-bg: var(--cd-bg);
-
   color: var(--cd-heading);
 }
 
@@ -594,7 +514,7 @@
   overflow-x: auto;
 }
 
-/* 12. Footer */
+/* ---------- Footer ---------- */
 
 .concept-dashboard .footer {
   position: static !important;
@@ -613,7 +533,7 @@
   text-decoration: none;
 }
 
-/* 13. Mobile sidebar overlay */
+/* ---------- Mobile sidebar overlay ---------- */
 
 .concept-dashboard .sidebar-overlay {
   position: fixed;
@@ -622,7 +542,7 @@
   background-color: rgba(15, 23, 42, 0.55);
 }
 
-/* 14. Desktop */
+/* ---------- Desktop ---------- */
 
 @media (min-width: 992px) {
   .concept-dashboard .sidebar-overlay {
@@ -639,7 +559,7 @@
   }
 }
 
-/* 15. Tablet and mobile */
+/* ---------- Tablet and mobile ---------- */
 
 @media (max-width: 991.98px) {
   .concept-dashboard .dashboard-wrapper {
@@ -704,7 +624,7 @@
   }
 }
 
-/* 16. Accessibility */
+/* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .concept-dashboard *,

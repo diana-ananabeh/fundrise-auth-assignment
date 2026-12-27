@@ -1,6 +1,10 @@
-/* Global styles — FundRise */
+/* FundRise global adapters.
+   Palette definitions live in styles/theme-tokens.css. */
 
-/* Public layout */
+body {
+  background: var(--fr-bg);
+  color: var(--fr-text);
+}
 
 .hw-public {
   min-height: 100vh;
@@ -13,185 +17,205 @@
   flex: 1 0 auto;
 }
 
-/* Campaign card polish */
+:is(.hw-public, .concept-dashboard) :is(.btn-primary, .btn-outline-primary),
+.hw-public :is(.btn-success, .btn-outline-success) {
+  --bs-btn-focus-shadow-rgb: var(--fr-primary-rgb);
+  --bs-btn-hover-color: var(--fr-on-primary);
+  --bs-btn-hover-bg: var(--fr-primary-hover);
+  --bs-btn-hover-border-color: var(--fr-primary-hover);
+  --bs-btn-active-color: var(--fr-on-primary);
+  --bs-btn-active-bg: var(--fr-primary-hover);
+  --bs-btn-active-border-color: var(--fr-primary-hover);
+}
+
+:is(.hw-public, .concept-dashboard) .btn-primary,
+.hw-public .btn-success {
+  --bs-btn-color: var(--fr-on-primary);
+  --bs-btn-bg: var(--fr-primary);
+  --bs-btn-border-color: var(--fr-primary);
+  --bs-btn-disabled-color: var(--fr-on-primary);
+  --bs-btn-disabled-bg: var(--fr-primary);
+  --bs-btn-disabled-border-color: var(--fr-primary);
+}
+
+:is(.hw-public, .concept-dashboard) .btn-outline-primary,
+.hw-public .btn-outline-success {
+  --bs-btn-color: var(--fr-primary);
+  --bs-btn-border-color: var(--fr-primary);
+  --bs-btn-disabled-color: var(--fr-primary);
+  --bs-btn-disabled-border-color: var(--fr-primary);
+}
+
+:is(.hw-public, .concept-dashboard) .bg-primary {
+  background-color: var(--fr-primary) !important;
+  color: var(--fr-on-primary) !important;
+}
+
+:is(.hw-public, .concept-dashboard) .text-muted {
+  color: var(--fr-muted) !important;
+}
+
+:is(.hw-public, .concept-dashboard)
+  :is(.form-control, .form-select, .input-group-text) {
+  background-color: var(--fr-control);
+  color: var(--fr-text);
+  border-color: var(--fr-control-border);
+}
+
+:is(.hw-public, .concept-dashboard) .form-control::placeholder {
+  color: var(--fr-muted);
+  opacity: 1;
+}
+
+:is(.hw-public, .concept-dashboard)
+  :is(.form-control, .form-select):focus {
+  border-color: var(--fr-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--fr-primary-rgb), 0.22);
+}
+
+.form-check-input {
+  border-color: var(--fr-control-border);
+  background-color: var(--fr-control);
+}
+
+.form-check-input:checked {
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--fr-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--fr-primary-rgb), 0.22);
+}
+
+/* Dark ink on a peach checkbox is as important as dark ink on its buttons. */
+
+[data-bs-theme='dark'] .form-check-input:checked[type='checkbox'] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%232d3250' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3E%3C/svg%3E");
+}
+
+[data-bs-theme='dark'] .form-check-input:checked[type='radio'] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='2' fill='%232d3250'/%3E%3C/svg%3E");
+}
+
+.page-link {
+  --bs-pagination-color: var(--fr-primary);
+  --bs-pagination-bg: var(--fr-surface);
+  --bs-pagination-border-color: var(--fr-border);
+  --bs-pagination-hover-color: var(--fr-primary);
+  --bs-pagination-hover-bg: var(--fr-soft);
+  --bs-pagination-hover-border-color: var(--fr-border);
+  --bs-pagination-focus-color: var(--fr-primary);
+  --bs-pagination-focus-bg: var(--fr-soft);
+}
+
+.page-item.active .page-link {
+  background: var(--fr-primary);
+  border-color: var(--fr-primary);
+  color: var(--fr-on-primary);
+}
+
+.page-item.disabled .page-link {
+  background: var(--fr-surface-alt);
+  border-color: var(--fr-border);
+  color: var(--fr-muted);
+}
+
+:is(.hw-public, .concept-dashboard) .progress {
+  background-color: var(--fr-panel);
+}
+
+:is(.hw-public, .concept-dashboard) .progress-bar {
+  background-color: var(--fr-primary);
+}
 
 .hw-public .campaign-card-link .campaign-cover .badge {
   background-color: #ffffff !important;
-  color: #0f172a !important;
+  color: #2d3250 !important;
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(45, 50, 80, 0.12);
 }
 
 .hw-public .campaign-card-link .progress {
   height: 6px;
   border-radius: 999px;
-  background-color: var(--clr-panel, #e2e8f0);
-}
-
-.hw-public .progress-bar {
-  background-color: var(--clr-primary, #059669);
-}
-
-/* Dashboard polish
-   Theme tokens are owned by dashboard-layout.css.
-*/
-
-.concept-dashboard {
-  background-color: var(--cd-bg, #f1f5f9);
 }
 
 .concept-dashboard .card {
   border-radius: 0.75rem;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 2px 10px rgba(var(--fr-shadow-rgb), 0.05);
 }
 
 .concept-dashboard .table thead th {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--cd-muted, #64748b);
+  color: var(--cd-muted);
   border-bottom-width: 1px;
 }
 
-/* Public dark mode */
-
-[data-bs-theme='dark'] .hw-public .card,
-[data-bs-theme='dark'] .hw-public .form-control,
-[data-bs-theme='dark'] .hw-public .form-select,
-[data-bs-theme='dark'] .hw-public .input-group-text {
-  background-color: var(--clr-surface, #243142) !important;
-  color: var(--clr-text, #f1f5f9) !important;
-  border-color: var(--clr-border, #334155) !important;
+.fundrise-confirm-dialog {
+  background: var(--fr-surface);
+  color: var(--fr-text);
 }
 
-[data-bs-theme='dark'] .hw-public .form-select option {
-  background-color: var(--clr-surface, #243142);
-  color: var(--clr-text, #f1f5f9);
+:is(.hw-public, .concept-dashboard)
+  :is(.form-control, .form-select):disabled {
+  background-color: var(--fr-surface-alt);
+  color: var(--fr-muted);
 }
 
-[data-bs-theme='dark'] .hw-public .navbar-hw {
-  background-color: var(--clr-nav, #1f2937) !important;
-  border-bottom: 1px solid var(--clr-border, #334155);
+:is(.hw-public, .concept-dashboard)
+  :is(.form-control, .form-select).is-invalid {
+  border-color: var(--bs-danger);
 }
 
-[data-bs-theme='dark'] .hw-public .navbar-hw .hw-logo,
-[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link {
-  color: var(--clr-text, #f1f5f9) !important;
+/* Status colors remain semantic;
+   text shades adapt without recoloring badge fills. */
+
+:is(.hw-public, .concept-dashboard) .text-success {
+  color: var(--fr-success) !important;
 }
 
-[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link.active,
-[data-bs-theme='dark'] .hw-public .navbar-hw .nav-link:hover {
-  color: var(--clr-primary-ink, #34d399) !important;
+:is(.hw-public, .concept-dashboard) .text-danger,
+:is(.hw-public, .concept-dashboard) .invalid-feedback {
+  color: var(--fr-danger) !important;
 }
 
-[data-bs-theme='dark'] .hw-public .table,
-[data-bs-theme='dark'] .hw-public .table thead th,
-[data-bs-theme='dark'] .hw-public .table tbody td {
-  background-color: var(--clr-surface, #243142) !important;
-  color: var(--clr-text, #f1f5f9) !important;
-  border-color: var(--clr-border, #334155) !important;
+:is(.hw-public, .concept-dashboard) .text-warning {
+  color: var(--fr-warning) !important;
 }
 
-/* Authentication dark mode */
-
-[data-bs-theme='dark'] .login-section,
-[data-bs-theme='dark'] .register-section {
-  background-color: var(--clr-bg, #111827) !important;
-  color: var(--clr-text, #f1f5f9) !important;
+:is(.hw-public, .concept-dashboard) .text-info {
+  color: var(--fr-info) !important;
 }
 
-[data-bs-theme='dark'] .login-card,
-[data-bs-theme='dark'] .register-card {
-  background-color: var(--clr-surface, #243142) !important;
-  color: var(--clr-text, #f1f5f9) !important;
-  border: 1px solid var(--clr-border, #334155) !important;
+.concept-dashboard .btn-outline-success {
+  --bs-btn-color: var(--fr-success);
+  --bs-btn-border-color: var(--fr-success);
 }
 
-[data-bs-theme='dark'] .login-heading h1,
-[data-bs-theme='dark'] .login-heading p,
-[data-bs-theme='dark'] .register-heading h1,
-[data-bs-theme='dark'] .register-heading p {
-  color: var(--clr-text, #f1f5f9) !important;
+:is(.hw-public, .concept-dashboard) .btn-outline-danger {
+  --bs-btn-color: var(--fr-danger);
+  --bs-btn-border-color: var(--fr-danger);
 }
 
-[data-bs-theme='dark'] .login-card input,
-[data-bs-theme='dark'] .login-card select,
-[data-bs-theme='dark'] .register-card input,
-[data-bs-theme='dark'] .register-card select {
-  background-color: var(--clr-control, #1f2937) !important;
-  color: var(--clr-text, #f1f5f9) !important;
-  border-color: var(--clr-border, #334155) !important;
+:is(.hw-public, .concept-dashboard) .btn-outline-secondary {
+  --bs-btn-color: var(--fr-muted);
+  --bs-btn-border-color: var(--fr-control-border);
+  --bs-btn-hover-color: var(--fr-text);
+  --bs-btn-hover-bg: var(--fr-soft);
+  --bs-btn-hover-border-color: var(--fr-control-border);
+  --bs-btn-active-color: var(--fr-text);
+  --bs-btn-active-bg: var(--fr-soft);
+  --bs-btn-active-border-color: var(--fr-control-border);
 }
 
-[data-bs-theme='dark'] .hw-public label,
-[data-bs-theme='dark'] .login-card label,
-[data-bs-theme='dark'] .register-card label {
-  color: var(--clr-text-muted, #94a3b8) !important;
-}
+/* Bootstrap's bg-white utility on the campaign search icon
+   must follow dark mode. */
 
-/* Theme-aware Bootstrap overrides, public and dashboard */
-.hw-public,
-.concept-dashboard {
-  --bs-success: var(--clr-primary-ink, #047857);
-  --bs-success-rgb: var(--clr-primary-rgb, 4, 120, 87);
-}
-
-:is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary) {
-  --bs-btn-bg: var(--clr-primary-ink, #047857);
-  --bs-btn-border-color: var(--clr-primary-ink, #047857);
-  --bs-btn-color: #ffffff;
-  --bs-btn-hover-bg: var(--clr-primary-dark, #065f46);
-  --bs-btn-hover-border-color: var(--clr-primary-dark, #065f46);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-active-bg: var(--clr-primary-dark, #065f46);
-  --bs-btn-active-border-color: var(--clr-primary-dark, #065f46);
-  --bs-btn-disabled-bg: var(--clr-primary-ink, #047857);
-  --bs-btn-disabled-border-color: var(--clr-primary-ink, #047857);
-  background-color: var(--bs-btn-bg);
-  border-color: var(--bs-btn-border-color);
-  color: #ffffff;
-}
-
-:is(.hw-public, .concept-dashboard) :is(.btn-success, .btn-primary):hover:not(:disabled) {
-  background-color: var(--clr-primary-dark, #065f46);
-  border-color: var(--clr-primary-dark, #065f46);
-}
-
-:is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) {
-  --bs-btn-color: var(--clr-primary-ink, #047857);
-  --bs-btn-border-color: var(--clr-primary-ink, #047857);
-  --bs-btn-hover-bg: var(--clr-primary-ink, #047857);
-  --bs-btn-hover-border-color: var(--clr-primary-ink, #047857);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-active-bg: var(--clr-primary-dark, #065f46);
-}
-
-[data-bs-theme='dark'] :is(.hw-public, .concept-dashboard) :is(.btn-outline-success, .btn-outline-primary) {
-  --bs-btn-color: var(--clr-primary-ink, #34d399);
-  --bs-btn-border-color: var(--clr-primary-ink, #34d399);
-}
-
-.page-item.active .page-link {
-  background: var(--clr-primary-ink, #047857);
-  border-color: var(--clr-primary-ink, #047857);
-  color: #ffffff;
-}
-
-.page-item.disabled .page-link {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
-  color: #64748b;
-}
-
-[data-bs-theme='dark'] .page-item.disabled .page-link {
-  background: #1f2937;
-  border-color: #334155;
-  color: #94a3b8;
-}
-
-[data-bs-theme='dark'] :is(.hw-featured-img, .cause-img-placeholder:not(.cd-hero__placeholder)) {
-  background: #1e293b !important;
-  color: #94a3b8;
+.hw-public .input-group-text.bg-white {
+  background-color: var(--fr-control) !important;
 }

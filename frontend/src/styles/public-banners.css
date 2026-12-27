@@ -1,8 +1,13 @@
 /* Shared public page banner & breadcrumb styles (POLISH-11).
    Scoped to .hw-public so nothing leaks into .concept-dashboard.
    The gradient is fixed in both themes so white text stays readable. */
+
 .hw-public .hw-page-banner {
-  background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+  background: linear-gradient(
+    135deg,
+    var(--fr-banner-end),
+    var(--fr-banner-start)
+  );
   color: #ffffff;
   padding: 36px 24px;
   border-radius: 1rem;
@@ -14,7 +19,8 @@
 }
 
 .hw-public .hw-breadcrumb {
-  --bs-breadcrumb-divider-color: #a7f3d0;
+  --bs-breadcrumb-divider-color: #d0d3e6;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -24,7 +30,7 @@
 }
 
 .hw-public .hw-breadcrumb a {
-  color: #d1fae5;
+  color: #e8e9f5;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -43,13 +49,18 @@
   color: #ffffff;
 }
 
-/* Bootstrap's LTR build floats the separator left; mirror it for Arabic. */
+/* Mirror Bootstrap's breadcrumb separator for Arabic. */
+
 [dir='rtl'] .hw-public .hw-breadcrumb .breadcrumb-item + .breadcrumb-item {
   padding-left: 0;
   padding-right: var(--bs-breadcrumb-item-padding-x, 0.5rem);
 }
 
-[dir='rtl'] .hw-public .hw-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+[dir='rtl']
+  .hw-public
+  .hw-breadcrumb
+  .breadcrumb-item
+  + .breadcrumb-item::before {
   float: right;
   padding-right: 0;
   padding-left: var(--bs-breadcrumb-item-padding-x, 0.5rem);
