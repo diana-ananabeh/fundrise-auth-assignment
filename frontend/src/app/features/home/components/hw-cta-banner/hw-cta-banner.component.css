@@ -11,15 +11,16 @@
   color: #ffffff;
   background: linear-gradient(
     -45deg,
-    var(--clr-primary, #059669),
-    var(--clr-primary-dark, #065f46),
-    color-mix(in srgb, var(--clr-accent, #f59e0b) 85%, #000000),
-    var(--clr-accent, #f59e0b)
+    var(--clr-primary-darker, #065f46),
+    var(--clr-primary-dark, #047857),
+    color-mix(in srgb, var(--clr-accent, #c5a66b) 55%, #0f172a),
+    var(--clr-primary-dark, #047857)
   );
   background-size: 300% 300%;
   animation: hwCtaGradientShift 10s ease infinite;
   box-shadow: 0 22px 50px -18px rgba(var(--clr-primary-rgb, 5, 150, 105), 0.38);
 }
+
 
 /* Subtle dot overlay matching Stats Band */
 .cta-banner::after {

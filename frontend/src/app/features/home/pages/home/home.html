@@ -119,11 +119,8 @@
     </div>
   </div>
 
-  <!-- 4. WHY FUNDRISE COLLAGE + ENDING SOON (Soft Slate Band #F1F5F9) -->
-  <div class="hw-band-slate">
-    <div class="d-flex flex-column gap-5">
-      <!-- About / Why FundRise Collage Section -->
-      <section class="py-2" hwReveal aria-labelledby="home-story-title">
+        <!-- About / Why FundRise Collage Section -->
+      <section class="py-5 my-3" hwReveal aria-labelledby="home-story-title">
         <div class="row align-items-center g-5">
           <div class="col-lg-6">
             <div class="about-collage mx-auto">
@@ -132,19 +129,29 @@
                   <span>100%</span>
                 </div>
                 <div>
-                  <div class="fw-bold small">Verified Projects</div>
-                  <div class="text-muted" style="font-size: 0.78rem;">Reviewed before launch</div>
+                  <div class="fw-bold small">{{ i18n.t('whyVerifiedBadge') }}</div>
+                  <div class="text-muted" style="font-size: 0.78rem;">{{ i18n.t('whyVerifiedSub') }}</div>
                 </div>
               </div>
 
               <div class="img-a">
-                <img src="/images/about-inset.jpg" alt="Local creators collaborating on a community project" width="700"
-                  height="520" loading="lazy" />
+                <img
+                  src="/images/about-inset.jpg"
+                  alt="City skyline at sunset representing local urban development and innovation"
+                  width="700"
+                  height="520"
+                  loading="lazy"
+                />
               </div>
 
               <div class="img-b">
-                <img src="/images/second-about.jpg" alt="Project milestone progress" width="360" height="280"
-                  loading="lazy" onerror="this.parentElement.style.display='none'" />
+                <img
+                  src="/images/second-about.jpg"
+                  alt="Young black bear cub climbing a forest tree trunk representing wildlife conservation"
+                  width="360"
+                  height="280"
+                  loading="lazy"
+                />
               </div>
             </div>
           </div>
@@ -152,51 +159,49 @@
           <div class="col-lg-6">
             <span class="hw-section-eyebrow mb-3">
               <i class="bi bi-stars" aria-hidden="true"></i>
-              Why FundRise
+              {{ i18n.t('whyEyebrow') }}
             </span>
 
             <h2 id="home-story-title" class="display-6 fw-bold lh-sm mb-3">
-              We believe great ideas thrive when funding is transparent.
+              {{ i18n.t('whyTitle') }}
             </h2>
 
-            <p class="text-muted mb-4" style="line-height: 1.7;">
-              FundRise connects local creators, entrepreneurs, and community initiatives directly with backers—combining
-              milestone updates, reward tiers, and open Q&amp;A on every campaign.
+            <p class="text-muted fs-6 mb-4" style="line-height: 1.75;">
+              {{ i18n.t('whyLead') }}
             </p>
 
             <ul class="about-list mb-4">
               <li>
                 <span class="ic"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                 <div>
-                  <div class="fw-bold">Admin-Verified Campaigns</div>
-                  <div class="text-muted small">Every campaign goes through moderation before accepting pledges.</div>
+                  <div class="fw-bold">{{ i18n.t('whyItem1Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem1Text') }}</div>
                 </div>
               </li>
               <li>
                 <span class="ic"><i class="bi bi-gift" aria-hidden="true"></i></span>
                 <div>
-                  <div class="fw-bold">Reward Tiers &amp; Live Updates</div>
-                  <div class="text-muted small">Backers choose meaningful rewards and track progress from launch to
-                    delivery.</div>
+                  <div class="fw-bold">{{ i18n.t('whyItem2Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem2Text') }}</div>
                 </div>
               </li>
               <li>
                 <span class="ic"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
                 <div>
-                  <div class="fw-bold">Open Creator Q&amp;A</div>
-                  <div class="text-muted small">Ask questions directly on any campaign page before you pledge.</div>
+                  <div class="fw-bold">{{ i18n.t('whyItem3Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem3Text') }}</div>
                 </div>
               </li>
             </ul>
 
-            <a routerLink="/about" class="btn btn-success rounded-pill px-4 py-2 fw-semibold">
-              Learn More About Us <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            <a routerLink="/about" class="btn-hw-about mt-2">
+              {{ i18n.t('whyCta') }}
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
           </div>
         </div>
       </section>
-
-      <!-- Ending soon -->
+            <!-- Ending soon -->
       <section data-testid="home-ending-soon" hwReveal aria-labelledby="home-ending-soon-title">
         <h2 id="home-ending-soon-title" class="h4 fw-bold mb-3">{{ i18n.t('endingSoonTitle') }}</h2>
         @let soon = endingSoon.state();
@@ -227,8 +232,9 @@
           }
         }
       </section>
-    </div>
-  </div>
+
+
+
 
   <!-- 5. HOW IT WORKS (Full-Bleed White Band #FFFFFF) -->
   <div class="hw-band-surface">
@@ -241,13 +247,12 @@
   <div class="hw-band-slate">
     <div class="d-flex flex-column gap-5">
       @if (mostFunded.state(); as m) {
-        @if (m.status === 'ready' && m.data.items.length) {
-          <app-hw-stories [campaigns]="m.data.items" hwReveal />
-        }
+      @if (m.status === 'ready' && m.data.items.length) {
+      <app-hw-stories [campaigns]="m.data.items" hwReveal />
+      }
       }
 
       <app-hw-cta-banner hwReveal />
     </div>
   </div>
 </section>
-
