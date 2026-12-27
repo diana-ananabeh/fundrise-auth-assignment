@@ -1,6 +1,7 @@
 import {
   Injectable,
-  inject
+  inject,
+  signal
 } from '@angular/core';
 
 import {
@@ -8,7 +9,7 @@ import {
   HttpContext
 } from '@angular/common/http';
 
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 
@@ -29,6 +30,9 @@ export class ProfileService {
   private readonly profileUrl =
     `${environment.apiUrl}/profile`;
 
+  private readonly photoUrlState = signal<string | null>(null);
+  readonly photoUrl = this.photoUrlState.asReadonly();
+
   // ==========================================
   // Get current user profile
   // ==========================================
@@ -40,6 +44,8 @@ export class ProfileService {
       {
         context: this.requestContext()
       }
+    ).pipe(
+      tap((profile) => this.syncPhotoFromProfile(profile))
     );
 
   }
@@ -58,6 +64,8 @@ export class ProfileService {
       {
         context: this.requestContext()
       }
+    ).pipe(
+      tap((profile) => this.syncPhotoFromProfile(profile))
     );
 
   }
@@ -84,8 +92,31 @@ export class ProfileService {
       {
         context: this.requestContext()
       }
+    ).pipe(
+      tap((profile) => this.syncPhotoFromProfile(profile))
     );
 
+  }
+
+  clearCachedPhoto(): void {
+    this.photoUrlState.set(null);
+  }
+
+  private syncPhotoFromProfile(profile: ProfileResponse): void {
+    const raw = profile.photoUrl?.trim();
+    if (!raw) {
+      this.photoUrlState.set(null);
+      return;
+    }
+
+    if (/^https?:\/\//i.test(raw) || raw.startsWith('data:')) {
+      this.photoUrlState.set(raw);
+      return;
+    }
+
+    const backendOrigin = environment.apiUrl.replace(/\/api\/?$/, '');
+    const normalizedPath = raw.startsWith('/') ? raw : `/${raw}`;
+    this.photoUrlState.set(`${backendOrigin}${normalizedPath}`);
   }
 
   // ==========================================

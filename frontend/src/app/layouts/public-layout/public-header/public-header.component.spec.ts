@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
@@ -12,6 +13,7 @@ describe('PublicHeaderComponent', () => {
 
   let fixture: ComponentFixture<PublicHeaderComponent>;
   let auth: AuthService;
+  let httpMock: HttpTestingController;
 
   function login(role: Role): void {
     auth.saveSession({
@@ -20,7 +22,7 @@ describe('PublicHeaderComponent', () => {
       email: 'test@example.com',
       role,
       token: 'test-token',
-      expiresAt: new Date(Date.now() + 3600000).toISOString()
+      expiresAt: new Date(Date.now() + 3600000).toISOString(),
     });
   }
 
@@ -30,23 +32,23 @@ describe('PublicHeaderComponent', () => {
   }
 
   function linkTexts(root: HTMLElement): string[] {
-    return Array.from(root.querySelectorAll('.nav-link')).map(
-      el => el.textContent?.trim() ?? ''
-    );
+    return Array.from(root.querySelectorAll('.nav-link')).map((el) => el.textContent?.trim() ?? '');
   }
 
   beforeEach(() => {
     localStorage.removeItem(storageKey);
 
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient()]
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
 
     auth = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PublicHeaderComponent);
   });
 
   afterEach(() => {
+    httpMock.match(() => true);
     TestBed.resetTestingModule();
     localStorage.removeItem(storageKey);
   });
@@ -84,7 +86,7 @@ describe('PublicHeaderComponent', () => {
 
     // Every .nav-link must be inside a .navbar-nav so Bootstrap's
     // --bs-nav-link-* variables are defined for it.
-    root.querySelectorAll('.nav-link').forEach(link => {
+    root.querySelectorAll('.nav-link').forEach((link) => {
       expect(link.closest('.navbar-nav.nav-hw')).not.toBeNull();
     });
   });
@@ -127,9 +129,9 @@ describe('PublicHeaderComponent', () => {
     login('Backer');
 
     const root = render();
-    const logout = Array.from(
-      root.querySelectorAll<HTMLButtonElement>('button.nav-link')
-    ).find(b => b.textContent?.trim() === 'Logout');
+    const logout = Array.from(root.querySelectorAll<HTMLButtonElement>('button.nav-link')).find(
+      (b) => b.textContent?.trim() === 'Logout',
+    );
 
     expect(logout).toBeDefined();
     expect(logout!.closest('.nav-hw')).not.toBeNull();
@@ -164,5 +166,44 @@ describe('PublicHeaderComponent', () => {
     toggler.click();
     fixture.detectChanges();
     expect(menu.classList.contains('show')).toBe(false);
+  });
+
+  it('should render a circular initials avatar for a signed-in user without a photo', () => {
+    expect(render().querySelector('.nav-user-avatar')).toBeNull();
+
+    login('Backer');
+    const root = render();
+    const avatar = root.querySelector('.nav-user-avatar');
+
+    expect(avatar).not.toBeNull();
+    expect(avatar!.getAttribute('data-initials')).toBe('TU');
+    expect(avatar!.querySelector('img')).toBeNull();
+  });
+
+  it('should render an avatar image from ProfileService and fall back to initials on error', () => {
+    login('CampaignOwner');
+    const root = render();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/profile'));
+    req.flush({
+      id: 1,
+      fullName: 'Test User',
+      email: 'test@example.com',
+      phoneNumber: '',
+      photoUrl: 'https://example.com',
+      role: 'CampaignOwner',
+      createdAt: new Date().toISOString(),
+    });
+    fixture.detectChanges();
+
+    const img = root.querySelector<HTMLImageElement>('.nav-user-avatar img');
+    expect(img).not.toBeNull();
+    expect(img!.getAttribute('src')).toBe('https://example.com');
+
+    img!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.nav-user-avatar img')).toBeNull();
+    expect(root.querySelector('.nav-user-avatar')!.getAttribute('data-initials')).toBe('TU');
   });
 });
