@@ -1,24 +1,96 @@
-.hw-step-num {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid var(--clr-primary, #059669);
-  color: var(--clr-primary-ink, #047857);
+:host {
+  display: block;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-hiw-section {
+  background: var(--clr-surface, #ffffff);
+  border: 1px solid var(--clr-border, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+}
+
+.hw-hiw-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clr-primary-ink, #047857);
+  background: var(--clr-primary-light, #ecfdf5);
+  border: 1px solid rgba(var(--clr-primary-rgb, 5, 150, 105), 0.25);
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+.hw-step {
+  z-index: 1;
+}
+
+/* Hopewell .hiw-num 76px circle with outer dashed ring */
+.hw-step-num {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--clr-surface, #ffffff);
+  border: 2px solid var(--clr-primary-light, #dcfce7);
+  color: var(--clr-primary-ink, #047857);
+  font-size: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1;
+  box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.14);
+  transition: transform 0.35s var(--ease), background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+.hw-step-num::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(var(--clr-primary-rgb, 5, 150, 105), 0.4);
+  transition: transform 0.6s var(--ease);
+}
+
+.hw-step:hover .hw-step-num {
+  transform: translateY(-5px);
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary, #059669),
+    var(--clr-primary-dark, #065f46)
+  );
+  color: #ffffff;
+}
+
+.hw-step:hover .hw-step-num::after {
+  transform: rotate(35deg);
+}
+
+.hw-step-desc {
+  max-width: 280px;
+  line-height: 1.65;
 }
 
 @media (min-width: 768px) {
   .hw-steps-row::before {
-    content: '';
+    content: "";
     position: absolute;
-    top: 24px;
+    top: 38px;
     left: 16%;
     right: 16%;
-    border-top: 2px dashed rgba(var(--clr-primary-rgb, 5, 150, 105), 0.25);
+    border-top: 2px dashed rgba(var(--clr-primary-rgb, 5, 150, 105), 0.28);
     z-index: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-step-num,
+  .hw-step-num::after {
+    transition: none !important;
+  }
+  .hw-step:hover .hw-step-num,
+  .hw-step:hover .hw-step-num::after {
+    transform: none !important;
   }
 }
