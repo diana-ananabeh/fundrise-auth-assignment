@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-xl navbar-hw" aria-label="Main navigation">
+<nav class="navbar navbar-expand-xl navbar-hw" [class.scrolled]="scrolled()" aria-label="Main navigation">
   <div class="container">
     <a class="hw-logo" routerLink="/" (click)="closeMenu()">
       <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
@@ -32,7 +32,6 @@
           </a>
         </li>
 
-        <!-- Backer & CampaignOwner see Back/Follow links; Admin NEVER sees them -->
         @if (auth.isLoggedIn() && (auth.role() === 'Backer' || auth.role() === 'CampaignOwner')) {
           <li class="nav-item">
             <a class="nav-link" routerLink="/my-pledges" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('myPledges') }}</a>
@@ -42,7 +41,6 @@
           </li>
         }
 
-        <!-- CampaignOwner & Admin Dashboard -->
         @if (auth.isLoggedIn() && auth.role() === 'CampaignOwner') {
           <li class="nav-item">
             <a class="nav-link" routerLink="/owner/dashboard" (click)="closeMenu()">{{ i18n.t('dashboard') }}</a>
@@ -56,8 +54,6 @@
       </ul>
     </div>
 
-    <!-- Right-hand actions live in a .navbar-nav.nav-hw list so they get the same
-         Bootstrap nav-link variables, padding and underline animation as the left links. -->
     <ul class="navbar-nav nav-hw flex-row flex-wrap justify-content-end align-items-center ms-auto">
       <li class="nav-item me-2">
         <button
@@ -86,7 +82,18 @@
           </div>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">{{ auth.userName() || 'Profile' }}</a>
+          <a class="nav-link nav-user-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+            <span
+              class="nav-user-avatar"
+              aria-hidden="true"
+              [attr.data-initials]="userPhotoUrl() ? null : userInitials()"
+            >
+              @if (userPhotoUrl(); as photo) {
+                <img [src]="photo" alt="" (error)="onAvatarError()" />
+              }
+            </span>
+            <span>{{ auth.userName() || 'Profile' }}</span>
+          </a>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" (click)="logout()">{{ i18n.t('logout') }}</button>
@@ -100,7 +107,8 @@
         </li>
         <li class="nav-item ms-2 d-none d-sm-block">
           <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">
-            {{ i18n.t('donateNow') }} <i class="bi bi-arrow-right"></i>
+            {{ i18n.t('donateNow') }}
+            <i class="bi" [class.bi-arrow-right]="i18n.lang() === 'en'" [class.bi-arrow-left]="i18n.lang() === 'ar'" aria-hidden="true"></i>
           </a>
         </li>
       }
