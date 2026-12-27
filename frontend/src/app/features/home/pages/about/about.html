@@ -1,85 +1,242 @@
 <section class="about-page">
-  <div class="hw-page-banner">
-    <nav class="hw-breadcrumb" aria-label="Breadcrumb">
-      <a routerLink="/">{{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ i18n.lang() === 'ar' ? 'من نحن' : 'About' }}</span>
-    </nav>
-    <h1 class="display-6 fw-bold mb-2">
-      {{ i18n.lang() === 'ar' ? 'عن FundRise' : 'About FundRise' }}
-    </h1>
-    <p class="lead mb-0 opacity-90">
-      {{
-        i18n.lang() === 'ar'
-          ? 'منصة تمويل جماعي شفافة تربط الداعمين مباشرةً بالحملات الموثوقة في التعليم والصحة والمجتمع والإغاثة.'
-          : 'A transparent crowdfunding platform connecting backers directly with verified campaigns across education, health, community, and relief.'
-      }}
-    </p>
-  </div>
+  <!-- 1. HERO & BREADCRUMB (Surface Band) -->
+  <div class="about-hero">
+    <div class="about-hero-glow" aria-hidden="true"></div>
+    <div class="container position-relative">
+      <nav class="about-breadcrumb mb-3" aria-label="Breadcrumb">
+        <a routerLink="/">{{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
+        <i
+          class="bi"
+          [class.bi-chevron-right]="i18n.lang() === 'en'"
+          [class.bi-chevron-left]="i18n.lang() === 'ar'"
+          aria-hidden="true"
+        ></i>
+        <span>{{ i18n.lang() === 'ar' ? 'من نحن' : 'About' }}</span>
+      </nav>
 
-  <div class="row g-4 my-4">
-    <div class="col-md-6">
-      <div class="card h-100 border-0 shadow-sm rounded-4 bg-body">
-        <div class="card-body p-4">
-          <div class="about-icon mb-3">
-            <i class="bi bi-bullseye" aria-hidden="true"></i>
-          </div>
-          <h2 class="h4 fw-bold mb-2">
-            {{ i18n.lang() === 'ar' ? 'مهمتنا' : 'Our Purpose' }}
-          </h2>
-          <p class="text-body-secondary mb-0">
-            {{
-              i18n.lang() === 'ar'
-                ? 'نؤمن أن كل مساهمة، مهما كانت صغيرة، تستحق أن تصل بوضوح وأمان إلى القضية التي تدعمها. نوفر لأصحاب الحملات أدوات بسيطة لنشر التحديثات وللداعمين متابعة الأثر لحظة بلحظة.'
-                : 'We believe every contribution, no matter how small, deserves to reach its cause safely and transparently. We give campaign owners simple tools to share updates and backers a clear view of their impact.'
-            }}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="card h-100 border-0 shadow-sm rounded-4 bg-body">
-        <div class="card-body p-4">
-          <div class="about-icon mb-3">
-            <i class="bi bi-shield-check" aria-hidden="true"></i>
-          </div>
-          <h2 class="h4 fw-bold mb-2">
-            {{ i18n.lang() === 'ar' ? 'الشفافية والثقة' : 'Transparency & Trust' }}
-          </h2>
-          <p class="text-body-secondary mb-0">
-            {{
-              i18n.lang() === 'ar'
-                ? 'تتم مراجعة الحملات قبل نشرها، وتتم المدفوعات عبر PayPal مع سجلات واضحة وتحديثات مباشرة من أصحاب الحملات.'
-                : 'Campaigns are reviewed before going live, and pledges are processed through PayPal with clear tracking and direct updates from campaign owners.'
-            }}
-          </p>
-        </div>
-      </div>
+      <span class="hw-section-eyebrow mb-3">
+        <i class="bi bi-compass" aria-hidden="true"></i>
+        {{ i18n.t('about.eyebrow') }}
+      </span>
+
+      <h1 class="display-5 fw-bold mb-3">{{ i18n.t('about.heroTitle') }}</h1>
+      <p class="about-hero-lead mb-0">{{ i18n.t('about.heroLead') }}</p>
     </div>
   </div>
 
-  <app-hw-how-it-works />
+  <!-- 2. WHY FUNDRISE / STORY COLLAGE (Slate Band) -->
+  <div class="hw-band-slate">
+    <div class="container">
+      <section hwReveal aria-labelledby="about-story-title">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <div class="about-collage mx-auto">
+              <div class="about-badge">
+                <div class="ab-ring">
+                  <span>100%</span>
+                </div>
+                <div>
+                  <div class="fw-bold small">{{ i18n.t('whyVerifiedBadge') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyVerifiedSub') }}</div>
+                </div>
+              </div>
 
-  <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary my-4">
-    <div class="card-body p-4 p-md-5 text-center">
-      <h2 class="h3 fw-bold mb-2">
-        {{ i18n.lang() === 'ar' ? 'جاهز لتصنع فرقاً؟' : 'Ready to make an impact?' }}
-      </h2>
-      <p class="text-body-secondary mb-4">
-        {{
-          i18n.lang() === 'ar'
-            ? 'تصفح الحملات النشطة اليوم أو أنشئ حسابك لتتابع القضايا التي تهمك.'
-            : 'Explore live campaigns today or create an account to follow the causes that matter to you.'
-        }}
-      </p>
-      <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a routerLink="/campaigns" class="btn btn-success rounded-pill px-4 fw-semibold">
-          {{ i18n.t('exploreCampaigns') }}
-        </a>
-        <a routerLink="/register" class="btn btn-outline-success rounded-pill px-4 fw-semibold">
-          {{ i18n.t('register') }}
-        </a>
-      </div>
+              <div class="img-a">
+                <img
+                  src="/images/about-inset.jpg"
+                  alt="Mountain lake surrounded by pine forest"
+                  width="700"
+                  height="520"
+                  loading="lazy"
+                />
+              </div>
+
+              <div class="img-b">
+                <img
+                  src="/images/second-about.jpg"
+                  alt="Young black bear cub climbing a forest tree trunk representing wildlife conservation"
+                  width="360"
+                  height="280"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <span class="hw-section-eyebrow mb-3">
+              <i class="bi bi-stars" aria-hidden="true"></i>
+              {{ i18n.t('whyEyebrow') }}
+            </span>
+
+            <h2 id="about-story-title" class="display-6 fw-bold lh-sm mb-3">
+              {{ i18n.t('whyTitle') }}
+            </h2>
+
+            <p class="text-muted fs-6 mb-4 about-lead-copy">
+              {{ i18n.t('whyLead') }}
+            </p>
+
+            <ul class="about-list mb-4">
+              <li>
+                <span class="ic"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                <div>
+                  <div class="fw-bold">{{ i18n.t('whyItem1Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem1Text') }}</div>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><i class="bi bi-gift" aria-hidden="true"></i></span>
+                <div>
+                  <div class="fw-bold">{{ i18n.t('whyItem2Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem2Text') }}</div>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+                <div>
+                  <div class="fw-bold">{{ i18n.t('whyItem3Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem3Text') }}</div>
+                </div>
+              </li>
+            </ul>
+
+            <a routerLink="/campaigns" class="btn-hw-about mt-2">
+              {{ i18n.t('about.storyCta') }}
+              <i
+                class="bi"
+                [class.bi-arrow-right]="i18n.lang() === 'en'"
+                [class.bi-arrow-left]="i18n.lang() === 'ar'"
+                aria-hidden="true"
+              ></i>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 3. CROWDFUNDING YOU CAN ACTUALLY VERIFY (Full-Bleed Surface Band) -->
+  <div class="hw-band-surface">
+    <div class="container">
+      <section hwReveal aria-labelledby="about-verify-title">
+        <div class="text-center mx-auto mb-5 about-section-head">
+          <span class="hw-section-eyebrow mb-3">
+            <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+            {{ i18n.t('about.verifyEyebrow') }}
+          </span>
+          <h2 id="about-verify-title" class="h2 fw-bold mb-3">
+            {{ i18n.t('about.verifyTitle') }}
+          </h2>
+          <p class="text-muted mb-0">{{ i18n.t('about.verifySub') }}</p>
+        </div>
+
+        <div class="row g-4">
+          @for (item of verificationPillars; track item.titleKey) {
+            <div class="col-12 col-sm-6 col-lg-3">
+              <article class="why-card h-100">
+                <div class="why-ic" [attr.data-tone]="item.tone">
+                  <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">{{ i18n.t(item.titleKey) }}</h3>
+                <p class="text-muted small mb-0">{{ i18n.t(item.textKey) }}</p>
+              </article>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 4. HOW IT WORKS (Slate Band) -->
+  <div class="hw-band-slate">
+    <div class="container">
+      <app-hw-how-it-works hwReveal />
+    </div>
+  </div>
+
+      <!-- 5. THE HANDS BEHIND EVERY DELIVERY — GROUP 04 "ODDLY SPECIFIC" (5 in One Row) -->
+  <div class="hw-band-surface">
+    <div class="container">
+      <section hwReveal aria-labelledby="about-team-title">
+        <div class="text-center mx-auto mb-5 about-section-head">
+          <span class="hw-section-eyebrow mb-3">
+            <i class="bi bi-people-fill" aria-hidden="true"></i>
+            {{ i18n.t('about.teamEyebrow') }}
+          </span>
+          <h2 id="about-team-title" class="h2 fw-bold mb-3">
+            {{ i18n.t('about.teamTitle') }}
+          </h2>
+          <p class="text-muted mb-0">{{ i18n.t('about.teamSub') }}</p>
+        </div>
+
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3 justify-content-center">
+          @for (member of teamMembers; track member.name) {
+            <div class="col">
+              <article class="vol-card h-100" [class.team-card--lead]="member.lead">
+                <div class="vol-img">
+                  @if (!failedPhotos()[member.name]) {
+                    <img
+                      [src]="member.photoUrl"
+                      [alt]="i18n.lang() === 'ar' ? member.nameAr : member.name"
+                      loading="lazy"
+                      (error)="onPhotoError(member.name)"
+                    />
+                  } @else {
+                    <div class="vol-img-fallback" aria-hidden="true">{{ member.initials }}</div>
+                  }
+                                    <span class="team-sticker">
+
+                    <i class="bi {{ member.stickerIcon }}" aria-hidden="true"></i>
+                    <span>{{ i18n.lang() === 'ar' ? member.stickerAr : member.stickerEn }}</span>
+                  </span>
+
+                  <div class="vol-overlay">
+                    @if (member.lead) {
+                      <span class="team-lead-badge mb-1">
+                        <i class="bi bi-star-fill" aria-hidden="true"></i>
+                        {{ i18n.lang() === 'ar' ? 'قائد الفريق' : 'Lead' }}
+                      </span>
+                    }
+                    <h3 class="h6 fw-bold text-white mb-0">
+                      {{ i18n.lang() === 'ar' ? member.nameAr : member.name }}
+                    </h3>
+                    <div class="vol-role">{{ i18n.t(member.roleKey) }}</div>
+
+                    <div class="vol-social">
+                      <a
+                        [href]="member.githubUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [attr.aria-label]="member.name + ' GitHub'"
+                      >
+                        <i class="bi bi-github" aria-hidden="true"></i>
+                      </a>
+                      <a
+                        [href]="member.linkedinUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [attr.aria-label]="member.name + ' LinkedIn'"
+                      >
+                        <i class="bi bi-linkedin" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+
+  <!-- 6. READY TO MAKE AN IMPACT CTA (Slate Band) -->
+  <div class="hw-band-slate">
+    <div class="container">
+      <app-hw-cta-banner hwReveal />
     </div>
   </div>
 </section>
