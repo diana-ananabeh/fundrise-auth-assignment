@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
 
 @Component({
@@ -8,53 +8,52 @@ import { LanguageService } from '../../../../core/i18n/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HwStatsBandComponent implements OnDestroy {
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly progress = signal(0);
+  private observer?: IntersectionObserver;
+  private frame = 0;
+
+  constructor() {
+    afterNextRender(() => {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || typeof IntersectionObserver === 'undefined') return this.progress.set(1);
+      this.observer = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        this.observer?.disconnect();
+        let start: number | undefined;
+        const step = (now: number) => {
+          start ??= now;
+          const t = Math.min(1, (now - start) / 1400);
+          this.progress.set(1 - Math.pow(1 - t, 3));
+          if (t < 1) this.frame = requestAnimationFrame(step);
+        };
+        this.frame = requestAnimationFrame(step);
+      });
+      this.observer.observe(this.el);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    cancelAnimationFrame(this.frame);
+  }
+
   protected readonly i18n = inject(LanguageService);
   readonly targetCampaigns = input(0);
   readonly targetBackers = input(0);
   readonly targetAvgFunded = input(0);
   readonly targetRaised = input(0);
 
-  readonly campaigns = signal(0);
-  readonly backers = signal(0);
-  readonly delivery = signal(0);
-  readonly raised = signal(0);
-
-  private timerId: ReturnType<typeof setInterval> | null = null;
-
-  constructor() {
-    effect(() => {
-      const cTarget = this.targetCampaigns();
-      const bTarget = this.targetBackers();
-      const dTarget = this.targetAvgFunded();
-      const rTarget = this.targetRaised();
-
-      if (this.timerId !== null) {
-        clearInterval(this.timerId);
-      }
-
-      const duration = 1200;
-      const start = performance.now();
-
-      this.timerId = setInterval(() => {
-        const progress = Math.min(1, (performance.now() - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-
-        this.campaigns.set(Math.round(cTarget * eased));
-        this.backers.set(Math.round(bTarget * eased));
-        this.delivery.set(Math.round(dTarget * eased));
-        this.raised.set(Math.round(rTarget * eased));
-
-        if (progress >= 1 && this.timerId !== null) {
-          clearInterval(this.timerId);
-          this.timerId = null;
-        }
-      }, 30);
-    });
-  }
-
-  ngOnDestroy(): void {
-    if (this.timerId !== null) {
-      clearInterval(this.timerId);
-    }
-  }
+  protected readonly items = computed(() =>
+    [
+      { label: 'totalCampaigns', value: this.targetCampaigns(), prefix: '', suffix: '' },
+      { label: 'totalBackers', value: this.targetBackers(), prefix: '', suffix: '' },
+      { label: 'avgFunded', value: Math.round(this.targetAvgFunded()), prefix: '', suffix: '%' },
+      { label: 'fundsRaised', value: Math.round(this.targetRaised()), prefix: '$', suffix: '' },
+    ].map((item) => ({
+      ...item,
+      shown: Math.round(item.value * this.progress()).toLocaleString('en-US'),
+      text: item.value.toLocaleString('en-US'),
+    })),
+  );
 }

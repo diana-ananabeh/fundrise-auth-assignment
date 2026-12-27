@@ -1,23 +1,15 @@
-<section class="hw-stats-band my-4">
-  <div class="container">
-    <div class="hw-stats-card row g-3 text-center text-white rounded-4 p-4">
-      <div class="col-6 col-md-3">
-        <div class="fs-2 fw-bold">{{ campaigns().toLocaleString() }}</div>
-        <div class="small opacity-75">{{ i18n.t('totalCampaigns') }}</div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="fs-2 fw-bold">{{ backers().toLocaleString() }}</div>
-        <div class="small opacity-75">{{ i18n.t('totalBackers') }}</div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="fs-2 fw-bold">{{ delivery() }}%</div>
-        <div class="small opacity-75">{{ i18n.t('avgFunded') }}</div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="fs-2 fw-bold">
-          ${{ raised().toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }}</div>
-        <div class="small opacity-75">{{ i18n.t('fundsRaised') }}</div>
-      </div>
+<section class="py-4" id="impact">
+  <div class="stats-band">
+    <div class="row g-0 position-relative z-1">
+      @for (item of items(); track item.label) {
+        <div class="col-6 col-md-3 stat-item">
+          <div class="stat-num" dir="ltr">
+            <span aria-hidden="true">{{ item.prefix }}{{ item.shown }}{{ item.suffix }}</span>
+            <span class="visually-hidden">{{ item.prefix }}{{ item.text }}{{ item.suffix }}</span>
+          </div>
+          <div class="stat-label">{{ i18n.t(item.label) }}</div>
+        </div>
+      }
     </div>
   </div>
 </section>
