@@ -41,7 +41,7 @@ const campaign = (id: number) => ({
 const page = (ids: number[]) => ({
   items: ids.map(campaign),
   page: 1,
-  pageSize: 4,
+  pageSize: 3,
   totalCount: ids.length,
   totalPages: ids.length ? 1 : 0,
 });
@@ -57,31 +57,45 @@ describe('HomePage', () => {
     );
   const section = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
 
-  function flushAll(ids: number[] = [1, 2, 3, 4, 5]): void {
+  function flushStories(): void {
+    for (const req of http.match((r) => /\/campaigns\/\d+\/(comments|updates)$/.test(r.url))) {
+      req.flush({ items: [], page: 1, pageSize: 1, totalCount: 0, totalPages: 0 });
+    }
+  }
+
+  function flushAll(ids: number[] = [1, 2, 3, 4]): void {
     http.expectOne(STATS_URL).flush(STATS);
     http.expectOne(CATEGORIES_URL).flush([{ id: 7, name: 'Education' }]);
     list(false).flush(page(ids));
     list(true).flush(page(ids.slice(0, 1)));
     fixture.detectChanges();
+    flushStories();
+    fixture.detectChanges();
   }
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HomePage],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-    });
+    }).compileComponents();
+
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     root = fixture.nativeElement as HTMLElement;
   });
 
-  afterEach(() => http.verify());
+
+  afterEach(() => {
+    flushStories();
+    http.verify();
+  });
 
   it('shows a loading state per section before the API answers', () => {
     for (const id of ['home-stats', 'home-categories', 'home-most-funded', 'home-ending-soon']) {
       expect(section(id).querySelector('[aria-busy="true"]')).not.toBeNull();
     }
-    expect(root.querySelector('.hw-floating-badge')).toBeNull();
+    expect(root.querySelector('.float-card-1')).toBeNull();
     flushAll();
   });
 
@@ -119,7 +133,7 @@ describe('HomePage', () => {
     expect(section('home-most-funded').querySelector('app-hw-featured-campaign')!.textContent).toContain(
       'Campaign 1',
     );
-    expect(section('home-most-funded').querySelectorAll('app-campaign-card').length).toBe(4);
+    expect(section('home-most-funded').querySelectorAll('app-campaign-card').length).toBe(3);
     expect(section('home-ending-soon').querySelectorAll('app-campaign-card').length).toBe(1);
     expect(root.querySelector('app-hw-featured-campaign img')!.getAttribute('src')).toBe(
       `${environment.apiOrigin}/uploads/cover.jpg`,
@@ -145,6 +159,7 @@ describe('HomePage', () => {
     list(false).flush(page([1]));
     list(true).flush(page([]));
     fixture.detectChanges();
+    flushStories();
 
     expect(section('home-stats').querySelector('[role="alert"]')).not.toBeNull();
     expect(section('home-categories').textContent).toContain('Education');
