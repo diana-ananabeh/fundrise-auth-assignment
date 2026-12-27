@@ -127,16 +127,20 @@
   color: #ffffff;
 }
 
-.testi-campaign-link {
+.testi-campaign-link,
+:host-context([data-bs-theme='dark']) .testi-campaign-link {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--clr-primary-light, #dcfce7);
-  text-decoration: none;
+  color: #ffffff !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.92;
 }
 
-.testi-campaign-link:hover {
-  text-decoration: underline;
-  color: #ffffff;
+.testi-campaign-link:hover,
+:host-context([data-bs-theme='dark']) .testi-campaign-link:hover {
+  opacity: 1;
+  color: #ffffff !important;
 }
 
 .testi-role {

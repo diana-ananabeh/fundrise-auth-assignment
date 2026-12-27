@@ -118,9 +118,8 @@
       </section>
     </div>
   </div>
-
-        <!-- About / Why FundRise Collage Section -->
-      <section class="py-5 my-3" hwReveal aria-labelledby="home-story-title">
+      <!-- About / Why FundRise Collage Section -->
+      <section class="py-4" hwReveal aria-labelledby="home-story-title">
         <div class="row align-items-center g-5">
           <div class="col-lg-6">
             <div class="about-collage mx-auto">
@@ -137,7 +136,7 @@
               <div class="img-a">
                 <img
                   src="/images/about-inset.jpg"
-                  alt="City skyline at sunset representing local urban development and innovation"
+                  alt="Mountain lake surrounded by pine forest"
                   width="700"
                   height="520"
                   loading="lazy"
@@ -201,7 +200,11 @@
           </div>
         </div>
       </section>
-            <!-- Ending soon -->
+
+
+  <!-- 5. ENDING SOON (Full-Bleed White Band #FFFFFF — separated from About) -->
+  <div class="hw-band-surface">
+    <div class="container">
       <section data-testid="home-ending-soon" hwReveal aria-labelledby="home-ending-soon-title">
         <h2 id="home-ending-soon-title" class="h4 fw-bold mb-3">{{ i18n.t('endingSoonTitle') }}</h2>
         @let soon = endingSoon.state();
@@ -232,24 +235,18 @@
           }
         }
       </section>
-
-
-
-
-  <!-- 5. HOW IT WORKS (Full-Bleed White Band #FFFFFF) -->
-  <div class="hw-band-surface">
-    <div class="container">
-      <app-hw-how-it-works hwReveal />
     </div>
   </div>
 
-  <!-- 6. COMMUNITY Q&A + CTA BANNER (Soft Slate Band #F1F5F9) -->
+  <!-- 6. HOW IT WORKS + COMMUNITY Q&A + CTA BANNER (Soft Slate Band #F1F5F9) -->
   <div class="hw-band-slate">
     <div class="d-flex flex-column gap-5">
+      <app-hw-how-it-works hwReveal />
+
       @if (mostFunded.state(); as m) {
-      @if (m.status === 'ready' && m.data.items.length) {
-      <app-hw-stories [campaigns]="m.data.items" hwReveal />
-      }
+        @if (m.status === 'ready' && m.data.items.length) {
+          <app-hw-stories [campaigns]="m.data.items" hwReveal />
+        }
       }
 
       <app-hw-cta-banner hwReveal />

@@ -249,3 +249,30 @@ app-hw-how-it-works {
 :host-context([dir='rtl']) .btn-hw-about:hover i {
   transform: translateX(-4px);
 }
+/* Scroll reveal animation */
+.hw-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.hw-reveal.hw-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-cat-card,
+  .hw-cat-card::before,
+  .hw-cat-art,
+  .btn-hw-about,
+  .btn-hw-about i,
+  .hw-reveal {
+    transition: none !important;
+  }
+
+  .hw-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

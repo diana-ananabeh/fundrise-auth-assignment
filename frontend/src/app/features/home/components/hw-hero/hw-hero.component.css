@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   margin-inline-start: calc(50% - 50vw);
-  margin-top: -4.85rem;
+  margin-top: -4.7rem;
   overflow: hidden;
   padding: 4rem 0 4.5rem;
   background: var(--clr-surface, #ffffff);
