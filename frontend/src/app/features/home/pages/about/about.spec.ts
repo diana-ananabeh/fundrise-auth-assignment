@@ -31,10 +31,17 @@ describe('AboutPage', () => {
     expect(hrefs.some((h) => h?.startsWith('#'))).toBe(false);
   });
 
+  it('renders the four verification pillars and Group 04 team cards', () => {
+    expect(root.querySelectorAll('.why-card').length).toBe(4);
+    expect(root.querySelectorAll('.vol-card').length).toBe(5);
+    expect(root.textContent).toContain('Omar Salah');
+  });
+
   it('renders Arabic copy when the language changes', () => {
     TestBed.inject(LanguageService).toggle();
     fixture.detectChanges();
 
     expect(root.querySelector('h1')!.textContent).toContain('عن FundRise');
+    expect(root.textContent).toContain('عمر صلاح');
   });
 });
