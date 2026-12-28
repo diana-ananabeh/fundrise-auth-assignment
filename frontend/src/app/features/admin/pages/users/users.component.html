@@ -124,9 +124,9 @@
             </thead>
 
             <tbody>
-              @for (row of rows(); track row.id) {
+              @for (row of rows(); track row.id; let idx = $index) {
                 <tr>
-                  <td><bdi dir="ltr">#{{ row.id }}</bdi></td>
+                  <td><bdi dir="ltr">{{ firstItem() + idx }}</bdi></td>
 
                   <td class="user-name">
                     <strong><bdi>{{ row.fullName }}</bdi></strong>

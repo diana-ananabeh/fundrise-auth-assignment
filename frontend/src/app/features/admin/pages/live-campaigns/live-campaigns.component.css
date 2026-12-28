@@ -130,6 +130,14 @@
 }
 
 /* Action buttons */
+:host .campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 :host .table .btn {
   display: inline-flex;
   align-items: center;

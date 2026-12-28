@@ -2,6 +2,13 @@
   display: block;
 }
 
+.admin-users .table-responsive {
+  max-height: none !important;
+  height: auto !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .admin-users th {
   white-space: nowrap;
 }
@@ -28,18 +35,19 @@
 }
 
 .role-admin {
-  background-color: #eee7ff;
-  color: #5925a5;
+  background-color: var(--fr-soft);
+  color: var(--fr-primary);
 }
 
 .role-owner {
-  background-color: #d1e7dd;
-  color: #065F46;
+  background-color: rgba(var(--fr-primary-rgb), 0.14);
+  color: var(--cd-heading);
 }
 
 .role-backer {
-  background-color: #dbeafe;
-  color: #1d4ed8;
+  background-color: var(--fr-surface-alt);
+  color: var(--cd-muted);
+  border: 1px solid var(--cd-border);
 }
 
 /* Management actions */
@@ -61,3 +69,4 @@
     padding: 1rem;
   }
 }
+

@@ -86,17 +86,29 @@
           </li>
         }
 
-        <li class="nav-item dropdown nav-user">
+                <li class="nav-item dropdown nav-user d-flex align-items-center">
           <button
             type="button"
-            class="nav-link nav-icons"
+            class="dashboard-avatar-btn"
             [attr.aria-label]="i18n.t('dashboard.header.userMenu')"
             aria-controls="dashboard-user-menu"
             [attr.aria-expanded]="userMenuOpen()"
             (click)="toggleUserMenu()"
           >
-            <i class="bi bi-person" aria-hidden="true"></i>
+            @if (userPhotoUrl(); as photo) {
+              <img
+                [src]="photo"
+                [alt]="userName()"
+                class="dashboard-avatar-img"
+                (error)="onAvatarError()"
+              />
+            } @else {
+              <span class="dashboard-avatar-initials" aria-hidden="true">
+                {{ userInitials() }}
+              </span>
+            }
           </button>
+
 
           <div
             id="dashboard-user-menu"

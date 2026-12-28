@@ -155,6 +155,36 @@ body {
   color: var(--cd-muted);
   border-bottom-width: 1px;
 }
+:is(.hw-public, .concept-dashboard) .table {
+  --bs-table-color: var(--fr-text);
+  --bs-table-bg: var(--fr-surface);
+  --bs-table-border-color: var(--fr-border);
+  --bs-table-striped-color: var(--fr-text);
+  --bs-table-striped-bg: var(--fr-surface-alt);
+  --bs-table-active-color: var(--fr-text);
+  --bs-table-active-bg: var(--fr-soft);
+  --bs-table-hover-color: var(--fr-text);
+  --bs-table-hover-bg: var(--fr-soft);
+  color: var(--fr-text);
+  border-color: var(--fr-border);
+}
+
+:is(.hw-public, .concept-dashboard) .table > :not(caption) > * > * {
+  background-color: var(--bs-table-bg);
+  color: var(--bs-table-color);
+  border-bottom-color: var(--fr-border);
+}
+
+:is(.hw-public, .concept-dashboard) .table thead th {
+  background-color: var(--fr-surface-alt);
+  color: var(--fr-muted);
+  border-bottom-color: var(--fr-border);
+}
+
+:is(.hw-public, .concept-dashboard) .table-hover > tbody > tr:hover > * {
+  --bs-table-accent-bg: var(--fr-soft);
+  color: var(--fr-text);
+}
 
 .fundrise-confirm-dialog {
   background: var(--fr-surface);

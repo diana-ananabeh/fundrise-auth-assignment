@@ -1,6 +1,6 @@
 <section class="my-pledges-page container py-5">
   <div class="mb-4">
-    <h1 class="page-title">{{ i18n.lang() === 'ar' ? 'تبرعاتي' : 'My Pledges' }}</h1>
+    <h1 class="page-title">{{ i18n.lang() === 'ar' ? 'مساهماتي' : 'My Pledges' }}</h1>
     <p class="text-muted">
       {{ i18n.lang() === 'ar' ? 'اعرض مساهماتك وحمّل إيصالات الدفع.' : 'View your contributions and download payment receipts.' }}
     </p>
@@ -37,21 +37,21 @@
       </a>
     </div>
   } @else {
-    <div class="row g-3 mb-4">
+        <div class="row g-3 mb-4">
       <div class="col-12 col-sm-4">
-        <div class="card border shadow-sm rounded-4 p-3 bg-body d-flex flex-row align-items-center gap-3">
-          <span class="rounded-3 bg-success bg-opacity-10 text-success p-2 d-inline-flex">
+        <div class="card border shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+          <span class="pledges-stat-icon">
             <i class="bi bi-cash-stack fs-4" aria-hidden="true"></i>
           </span>
           <div>
-            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'إجمالي تبرعاتي' : 'Total Pledged' }}</small>
-            <div class="fs-4 fw-bold text-success">{{ totalPledgedAmount() | currency:'USD':'symbol':'1.2-2' }}</div>
+            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'إجمالي مساهماتي' : 'Total Pledged' }}</small>
+            <div class="fs-4 fw-bold text-primary-hw">{{ totalPledgedAmount() | currency:'USD':'symbol':'1.2-2' }}</div>
           </div>
         </div>
       </div>
       <div class="col-6 col-sm-4">
-        <div class="card border shadow-sm rounded-4 p-3 bg-body d-flex flex-row align-items-center gap-3">
-          <span class="rounded-3 bg-success bg-opacity-10 text-success p-2 d-inline-flex">
+        <div class="card border shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+          <span class="pledges-stat-icon">
             <i class="bi bi-heart-fill fs-4" aria-hidden="true"></i>
           </span>
           <div>
@@ -61,17 +61,18 @@
         </div>
       </div>
       <div class="col-6 col-sm-4">
-        <div class="card border shadow-sm rounded-4 p-3 bg-body d-flex flex-row align-items-center gap-3">
-          <span class="rounded-3 bg-success bg-opacity-10 text-success p-2 d-inline-flex">
+        <div class="card border shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+          <span class="pledges-stat-icon">
             <i class="bi bi-check-circle-fill fs-4" aria-hidden="true"></i>
           </span>
           <div>
-            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'التبرعات الناجحة' : 'Successful Pledges' }}</small>
+            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'المساهمات الناجحة' : 'Successful Pledges' }}</small>
             <div class="fs-4 fw-bold">{{ successfulPledgesCount() }}</div>
           </div>
         </div>
       </div>
     </div>
+
 
     <div class="pledges-card card border shadow-sm rounded-4 bg-body">
       <div class="table-responsive">

@@ -282,21 +282,31 @@
   );
   box-shadow: 0 10px 20px -8px rgba(var(--clr-primary-rgb), 0.45);
 }
-
 .why-ic[data-tone="secondary"] {
   background: linear-gradient(
     135deg,
     var(--clr-secondary),
-    var(--clr-primary-dark)
+    var(--clr-primary-darker)
   );
+  color: #ffffff;
 }
 
 .why-ic[data-tone="accent"] {
   background: linear-gradient(
     135deg,
     var(--clr-accent),
+    var(--clr-primary-light)
+  );
+  color: var(--clr-primary-darker);
+}
+
+:host-context([data-bs-theme="dark"]) .why-ic[data-tone="accent"] {
+  background: linear-gradient(
+    135deg,
+    var(--clr-accent),
     var(--clr-primary)
   );
+  color: var(--fr-on-primary);
 }
 
 .why-ic[data-tone="dark"] {
@@ -305,6 +315,7 @@
     var(--clr-primary-dark),
     var(--clr-primary-darker)
   );
+  color: #ffffff;
 }
 
 /* Team portrait cards */
@@ -489,13 +500,24 @@
 }
 
 .team-sticker i {
-  color: #ffffff;
+  color: inherit;
   font-size: 0.9rem;
 }
 
 .vol-card:hover .team-sticker {
   transform: scale(1.05);
   box-shadow: 0 10px 24px -4px rgba(var(--clr-primary-rgb), 0.55);
+}
+
+/* Keep icons and badges readable in both themes */
+.why-ic i {
+  color: inherit;
+}
+
+:host-context([data-bs-theme="dark"]) .why-ic,
+:host-context([data-bs-theme="dark"]) .team-sticker,
+:host-context([data-bs-theme="dark"]) .team-lead-badge {
+  color: var(--fr-on-primary);
 }
 
 @media (max-width: 991.98px) {
@@ -514,21 +536,13 @@
   .btn-hw-about,
   .btn-hw-about i,
   .why-card,
-  .team-card,
+  .vol-card,
+  .vol-img img,
+  .vol-social,
+  .team-sticker,
   .hw-reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  /* Keep icons and badges readable in both themes */
-.why-ic i,
-.team-sticker i {
-  color: inherit;
-}
-
-:host-context([data-bs-theme="dark"]) .why-ic,
-:host-context([data-bs-theme="dark"]) .team-sticker,
-:host-context([data-bs-theme="dark"]) .team-lead-badge {
-  color: var(--fr-on-primary) !important;
-}
 }
