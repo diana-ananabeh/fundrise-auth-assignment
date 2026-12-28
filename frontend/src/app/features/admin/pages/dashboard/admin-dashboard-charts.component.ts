@@ -22,6 +22,7 @@ import {
 import { BaseChartDirective, provideCharts } from 'ng2-charts';
 import { finalize, type Observable } from 'rxjs';
 
+import { ThemeService } from '../../../../core/theme/theme.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { parseProblemDetails } from '../../../../core/errors';
 
@@ -31,6 +32,7 @@ import type {
 } from '../../../../core/models/dashboard.models';
 
 import {
+  dashboardChartColors,
   dashboardTickColor,
   dashboardGridColor,
 } from '../../../../shared/charts/dashboard-chart.config';
@@ -86,6 +88,12 @@ const percent = new Intl.NumberFormat('en-US', {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardChartsComponent implements OnInit {
+  private readonly themeService = inject(ThemeService);
+
+  readonly chartColors = computed(() =>
+    dashboardChartColors(this.themeService.theme()),
+  );
+
   readonly i18n = inject(LanguageService);
 
   private readonly service = inject(AdminDashboardService);
@@ -111,7 +119,7 @@ export class AdminDashboardChartsComponent implements OnInit {
         data: this.monthly().data.map(
           (item) => item.amountRaised,
         ),
-        backgroundColor: '#38804A',
+        backgroundColor: this.chartColors().primary,
         borderRadius: 6,
         maxBarThickness: 42,
       },
@@ -126,7 +134,7 @@ export class AdminDashboardChartsComponent implements OnInit {
         data: this.funding().data.map(
           (item) => item.percentFunded,
         ),
-        backgroundColor: '#38804A',
+        backgroundColor: this.chartColors().primary,
         borderRadius: 6,
         maxBarThickness: 22,
       },
