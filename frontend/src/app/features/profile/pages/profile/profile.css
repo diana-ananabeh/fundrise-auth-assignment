@@ -2,13 +2,7 @@
   display: block;
 }
 
-/* ==========================================
-   Main profile layout
-   ========================================== */
-
-/* The public layout owns the page background
-   and outer spacing. */
-
+/* Main profile layout */
 .profile-container {
   width: 100%;
   max-width: 1050px;
@@ -16,7 +10,6 @@
 }
 
 /* Page heading */
-
 .page-heading {
   margin-bottom: 30px;
 }
@@ -35,7 +28,6 @@
 }
 
 /* Profile grid */
-
 .profile-grid {
   display: grid;
   grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
@@ -51,10 +43,7 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* ==========================================
-   Account summary
-   ========================================== */
-
+/* Account summary */
 .account-card {
   text-align: center;
 }
@@ -103,10 +92,7 @@
   color: var(--clr-text);
 }
 
-/* ==========================================
-   Profile photo section
-   ========================================== */
-
+/* Profile photo section */
 .profile-photo-section {
   display: flex;
   flex-direction: column;
@@ -157,10 +143,7 @@
   text-align: center;
 }
 
-/* ==========================================
-   Selected image preview
-   ========================================== */
-
+/* Selected image preview */
 .photo-selection {
   width: 100%;
   padding: 12px;
@@ -210,10 +193,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ==========================================
-   Personal information heading
-   ========================================== */
-
+/* Personal information heading */
 .card-heading {
   padding-bottom: 20px;
   margin-bottom: 24px;
@@ -233,10 +213,7 @@
   margin: 0;
 }
 
-/* ==========================================
-   Form controls
-   ========================================== */
-
+/* Form controls */
 .form-group {
   margin-bottom: 22px;
 }
@@ -259,11 +236,13 @@
     var(--clr-surface)
   );
   border-radius: var(--bs-border-radius);
-  background-color: var(--clr-surface);
+  background-color: var(--fr-control);
   color: var(--clr-text);
   font-size: 14px;
   box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .form-group input:focus {
@@ -308,10 +287,7 @@ fieldset {
   min-width: 0;
 }
 
-/* ==========================================
-   Profile form actions
-   ========================================== */
-
+/* Profile form actions */
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -332,33 +308,25 @@ fieldset {
   cursor: not-allowed;
 }
 
-/* ==========================================
-   Profile-scoped Bootstrap button theme
-   ========================================== */
-
-/* Use the darker brand shade for readable
-   white button labels. */
-
+/* Profile-scoped Bootstrap button theme */
 .btn-success {
-  --bs-btn-color: #ffffff;
+  --bs-btn-color: var(--fr-on-primary);
   --bs-btn-bg: var(--clr-primary-dark);
   --bs-btn-border-color: var(--clr-primary-dark);
 
-  --bs-btn-hover-color: #ffffff;
-
+  --bs-btn-hover-color: var(--fr-on-primary);
   --bs-btn-hover-bg: color-mix(
     in srgb,
     var(--clr-primary-dark) 85%,
     var(--clr-text)
   );
-
   --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
 
-  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-color: var(--fr-on-primary);
   --bs-btn-active-bg: var(--bs-btn-hover-bg);
   --bs-btn-active-border-color: var(--bs-btn-hover-bg);
 
-  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-color: var(--fr-on-primary);
   --bs-btn-disabled-bg: var(--clr-primary-dark);
   --bs-btn-disabled-border-color: var(--clr-primary-dark);
 
@@ -373,7 +341,7 @@ fieldset {
   --bs-btn-hover-bg: var(--clr-primary-light);
   --bs-btn-hover-border-color: var(--clr-primary-dark);
 
-  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-color: var(--fr-on-primary);
   --bs-btn-active-bg: var(--clr-primary-dark);
   --bs-btn-active-border-color: var(--clr-primary-dark);
 
@@ -383,17 +351,11 @@ fieldset {
   --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
 }
 
-/* ==========================================
-   Loading and error states
-   ========================================== */
-
+/* Loading and error states */
 .state-card {
   text-align: center;
   padding: 50px 25px;
 }
-
-/* Bootstrap's text-success utility otherwise
-   uses its default green. */
 
 .state-card .text-success {
   color: var(--clr-primary-ink, #047857) !important;
@@ -404,10 +366,7 @@ fieldset {
   color: var(--clr-text-muted);
 }
 
-/* ==========================================
-   Campaign Owner role request
-   ========================================== */
-
+/* Campaign Owner role request */
 .owner-request-section {
   border-top: 1px solid var(--bs-border-color);
   margin-top: 24px;
@@ -454,12 +413,8 @@ fieldset {
   overflow-wrap: anywhere;
 }
 
-/* ==========================================
-   Responsive design
-   ========================================== */
-
+/* Responsive design */
 @media (max-width: 768px) {
-
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -479,11 +434,9 @@ fieldset {
   .photo-hint {
     font-size: 12px;
   }
-
 }
 
 @media (max-width: 480px) {
-
   .form-actions {
     flex-direction: column-reverse;
   }
@@ -497,5 +450,4 @@ fieldset {
     height: 96px;
     font-size: 32px;
   }
-
 }

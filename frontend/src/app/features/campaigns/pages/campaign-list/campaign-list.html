@@ -56,14 +56,14 @@
           </label>
 
           <div class="input-group">
-            <span class="input-group-text bg-white border-end-0">
-              <i class="bi bi-search text-muted" aria-hidden="true"></i>
+            <span class="input-group-text">
+              <i class="bi bi-search" aria-hidden="true"></i>
             </span>
 
             <input
               id="cl-search"
               type="search"
-              class="form-control border-start-0"
+              class="form-control"
               [placeholder]="
                 i18n.lang() === 'ar'
                   ? 'مثال: مياه، مدرسة…'
@@ -134,7 +134,6 @@
           </select>
         </div>
 
-        <!-- Checkbox and clear button stay together. -->
         <div class="col-12 col-lg-4">
           <div class="cl-filter-actions">
             <label class="cl-ending-soon" for="cl-ending-soon">
@@ -154,10 +153,11 @@
             @if (hasActiveFilters()) {
               <button
                 type="button"
-                class="btn btn-sm cl-clear-filters"
+                class="btn btn-primary cl-clear-filters"
                 (click)="clearFilters()"
               >
                 <i class="bi bi-x-circle" aria-hidden="true"></i>
+
                 <span>
                   {{ i18n.lang() === 'ar' ? 'مسح التصفية' : 'Clear filters' }}
                 </span>
@@ -205,7 +205,11 @@
   @if (state() === 'error') {
     <app-state-message
       variant="error"
-      [title]="i18n.lang() === 'ar' ? 'تعذّر تحميل الحملات' : 'Could not load campaigns'"
+      [title]="
+        i18n.lang() === 'ar'
+          ? 'تعذّر تحميل الحملات'
+          : 'Could not load campaigns'
+      "
       [message]="errorDetail()"
       [showRetry]="true"
       [retryText]="i18n.lang() === 'ar' ? 'إعادة المحاولة' : 'Retry'"
@@ -216,7 +220,11 @@
   @if (state() === 'empty') {
     <app-state-message
       variant="empty"
-      [title]="i18n.lang() === 'ar' ? 'لم يتم العثور على حملات' : 'No campaigns found'"
+      [title]="
+        i18n.lang() === 'ar'
+          ? 'لم يتم العثور على حملات'
+          : 'No campaigns found'
+      "
       [message]="
         i18n.lang() === 'ar'
           ? 'جرّب بحثًا مختلفًا، أو امسح التصفية، أو عُد لاحقًا للاطلاع على حملات جديدة.'
