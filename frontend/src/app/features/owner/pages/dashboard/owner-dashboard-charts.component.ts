@@ -25,6 +25,7 @@ import {
   provideCharts,
 } from 'ng2-charts';
 
+import { ThemeService } from '../../../../core/theme/theme.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
 
 import type {
@@ -33,9 +34,9 @@ import type {
 } from '../../../../core/models/dashboard.models';
 
 import {
-  DASHBOARD_CHART_COLORS,
   DASHBOARD_CHART_OPTIONS,
   dashboardUsd,
+  dashboardChartColors,
   dashboardTickColor,
   dashboardGridColor,
 } from '../../../../shared/charts/dashboard-chart.config';
@@ -69,6 +70,12 @@ import { StateMessageComponent } from '../../../../shared/ui/state-message/state
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OwnerDashboardChartsComponent {
+  private readonly themeService = inject(ThemeService);
+
+  readonly chartColors = computed(() =>
+    dashboardChartColors(this.themeService.theme()),
+  );
+
   readonly i18n = inject(LanguageService);
 
   readonly dailyFunding =
@@ -103,8 +110,8 @@ export class OwnerDashboardChartsComponent {
         data: this.orderedDays().map(
           (day) => day.amountRaised,
         ),
-        borderColor: DASHBOARD_CHART_COLORS.primary,
-        backgroundColor: DASHBOARD_CHART_COLORS.primary,
+        borderColor: this.chartColors().primary,
+        backgroundColor: this.chartColors().primary,
         borderWidth: 2,
         pointRadius: 2,
         pointHoverRadius: 5,
@@ -124,7 +131,7 @@ export class OwnerDashboardChartsComponent {
         data: this.rewardTierPledges().map(
           (tier) => tier.pledgesCount,
         ),
-        backgroundColor: DASHBOARD_CHART_COLORS.success,
+        backgroundColor: this.chartColors().success,
         borderRadius: 6,
         maxBarThickness: 32,
       },

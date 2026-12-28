@@ -1,3 +1,4 @@
+import { ThemeService } from '../../../../core/theme/theme.service';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -12,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { environment } from '../../../../../environments/environment';
 import { AdminDashboardChartsComponent } from './admin-dashboard-charts.component';
 
-// Test Angular bindings and API behavior without requiring a canvas renderer.
+// Test Angular bindings and API behavior without a canvas renderer.
 @Directive({
   selector: 'canvas[baseChart]',
   standalone: true,
@@ -286,5 +287,49 @@ describe('AdminDashboardChartsComponent', () => {
 
     expect(monthlyRequest.cancelled).toBe(true);
     expect(fundingRequest.cancelled).toBe(true);
+  });
+
+  it('recolors mounted charts on a theme toggle without changing their values', () => {
+    flushBoth();
+
+    const theme = TestBed.inject(ThemeService);
+    const initialTheme = theme.theme();
+
+    theme.theme.set('light');
+
+    const values0 = [...component.monthlyData().datasets[0].data];
+    const values1 = [...component.fundingData().datasets[0].data];
+
+    theme.theme.set('dark');
+    fixture.detectChanges();
+
+    expect(
+      component.monthlyData().datasets[0].backgroundColor,
+    ).toBe('#f9b17a');
+
+    expect(
+      component.monthlyData().datasets[0].data,
+    ).toEqual(values0);
+
+    expect(
+      component.fundingData().datasets[0].backgroundColor,
+    ).toBe('#f9b17a');
+
+    expect(
+      component.fundingData().datasets[0].data,
+    ).toEqual(values1);
+
+    theme.theme.set('light');
+    fixture.detectChanges();
+
+    expect(
+      component.monthlyData().datasets[0].backgroundColor,
+    ).toBe('#676f9d');
+
+    expect(
+      component.fundingData().datasets[0].backgroundColor,
+    ).toBe('#676f9d');
+
+    theme.theme.set(initialTheme);
   });
 });

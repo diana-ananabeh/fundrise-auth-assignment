@@ -1,17 +1,11 @@
-/* ==================================================
-   Live Campaigns — FundRise Dashboard
-   Light and Dark Mode
-   ================================================== */
+/* Live Campaigns — FundRise Dashboard */
 
 :host {
   display: block;
   min-width: 0;
 }
 
-/* =========================
-   Status tabs
-   ========================= */
-
+/* Status tabs */
 :host .nav-pills {
   gap: 0.5rem;
 }
@@ -31,15 +25,12 @@
 }
 
 :host .nav-pills .nav-link.active {
-  background-color: #38804a;
-  border-color: #38804a;
-  color: #ffffff;
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
+  color: var(--fr-on-primary);
 }
 
-/* =========================
-   Filters
-   ========================= */
-
+/* Filters */
 :host .form-label {
   color: var(--cd-heading);
   font-weight: 500;
@@ -57,14 +48,11 @@
 
 :host .form-control:focus,
 :host .form-select:focus {
-  border-color: #38804a;
-  box-shadow: 0 0 0 0.2rem rgba(56, 128, 74, 0.15);
+  border-color: var(--fr-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--fr-primary-rgb), 0.2);
 }
 
-/* =========================
-   Responsive table container
-   ========================= */
-
+/* Responsive table container */
 :host .table-responsive {
   width: 100%;
   max-width: 100%;
@@ -75,10 +63,7 @@
   border-radius: 8px;
 }
 
-/* =========================
-   Table
-   ========================= */
-
+/* Table */
 :host .table {
   width: 100%;
   margin-bottom: 0;
@@ -131,10 +116,7 @@
   color: var(--cd-muted) !important;
 }
 
-/* =========================
-   Funding progress
-   ========================= */
-
+/* Funding progress */
 :host .progress {
   height: 8px;
   min-width: 40px;
@@ -143,13 +125,18 @@
 }
 
 :host .progress-bar {
-  background-color: #38804a;
+  background-color: var(--fr-primary);
   border-radius: 10px;
 }
 
-/* =========================
-   Action buttons
-   ========================= */
+/* Action buttons */
+:host .campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
 
 :host .table .btn {
   display: inline-flex;
@@ -171,7 +158,6 @@
 }
 
 /* View button */
-
 :host .table .btn-outline-success,
 :host .table .btn-outline-secondary,
 :host .table .btn-outline-primary {
@@ -183,13 +169,12 @@
 :host .table .btn-outline-success:hover,
 :host .table .btn-outline-secondary:hover,
 :host .table .btn-outline-primary:hover {
-  color: #ffffff;
-  background-color: #38804a;
-  border-color: #38804a;
+  color: var(--fr-on-primary);
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
 }
 
 /* Cancel button */
-
 :host .table .btn-outline-danger,
 :host .table .btn-danger {
   color: #ffffff;
@@ -204,19 +189,16 @@
   border-color: #bb2d3b;
 }
 
-/* =========================
-   Pagination
-   ========================= */
-
+/* Pagination */
 :host .btn-outline-primary {
   color: var(--cd-heading);
   border-color: var(--cd-border);
 }
 
 :host .btn-outline-primary:hover:not(:disabled) {
-  color: #ffffff;
-  background-color: #38804a;
-  border-color: #38804a;
+  color: var(--fr-on-primary);
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
 }
 
 :host .btn:disabled,
@@ -227,20 +209,14 @@
   opacity: 0.65;
 }
 
-/* =========================
-   Status badges
-   ========================= */
-
+/* Status badges */
 :host .badge {
   font-weight: 600;
   padding: 0.45rem 0.7rem;
   border-radius: 20px;
 }
 
-/* =========================
-   Responsive layout
-   ========================= */
-
+/* Responsive layout */
 @media (max-width: 991.98px) {
   :host .table {
     min-width: 1000px;

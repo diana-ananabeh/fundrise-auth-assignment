@@ -1,40 +1,37 @@
-/* FE-18 Reward tiers manager — scoped to this component.
-   Visual language follows the approved Hopewell template (green primary,
-   rounded 20px cards, soft shadow, pill buttons, Poppins / Nunito Sans),
-   the same tokens as the FE-17 campaign form it sits under. */
+/* Reward tiers manager — scoped component styles. */
 
 :host {
   display: block;
 }
 
 .rt-card {
-  --rt-primary: #059669;
-  --rt-primary-dark: #047857;
-  --rt-primary-light: #ECFDF5;
-  --rt-text: #0f172a;
-  --rt-muted: #5b6b7c;
-  --rt-border: #e2e8f0;
+  --rt-primary: var(--fr-primary);
+  --rt-primary-dark: var(--fr-primary);
+  --rt-primary-light: var(--fr-soft);
+  --rt-text: var(--fr-text);
+  --rt-muted: var(--fr-muted);
+  --rt-border: var(--fr-border);
   --rt-radius: 20px;
   --rt-radius-pill: 999px;
   --rt-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
 
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: "Nunito Sans", sans-serif;
   color: var(--rt-text);
-  background: #fff;
+  background: var(--fr-surface);
   border-radius: var(--rt-radius);
   box-shadow: var(--rt-shadow);
 }
 
 .rt-card h2,
 .rt-card h3 {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-weight: 700;
 }
 
 .rt-count {
   display: inline-block;
   padding: 0.25rem 0.85rem;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--rt-primary-dark);
@@ -43,8 +40,8 @@
 }
 
 .rt-count--full {
-  color: #92400e;
-  background: #fef3c7;
+  background: var(--fr-warning-soft);
+  color: var(--fr-warning);
 }
 
 .rt-list {
@@ -64,7 +61,7 @@
 }
 
 .rt-item__title {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-weight: 600;
   font-size: 1rem;
   margin: 0;
@@ -117,7 +114,7 @@
 
 .rt-editor {
   padding: 1.1rem;
-  background: #f8fafc;
+  background: var(--fr-surface-alt);
   border: 1px solid var(--rt-border);
   border-radius: 14px;
 }
@@ -130,7 +127,7 @@
 }
 
 .rt-card .form-label {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 0.875rem;
 }
 
@@ -142,17 +139,17 @@
 
 .rt-card .form-control:focus {
   border-color: var(--rt-primary);
-  box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.2);
+  box-shadow: 0 0 0 0.2rem rgba(var(--fr-primary-rgb), 0.2);
 }
 
 .rt-card .form-text {
   color: var(--rt-muted);
 }
 
-/* Hopewell pill buttons (Bootstrap's .btn-primary hard-codes blue). */
+/* Buttons */
 .rt-card .btn {
   border-radius: var(--rt-radius-pill);
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-weight: 600;
 }
 
@@ -165,7 +162,8 @@
   --bs-btn-active-border-color: var(--rt-primary-dark);
   --bs-btn-disabled-bg: var(--rt-primary);
   --bs-btn-disabled-border-color: var(--rt-primary);
-  --bs-btn-focus-shadow-rgb: 5, 150, 105;
+  --bs-btn-focus-shadow-rgb: var(--fr-primary-rgb);
+
   padding-inline: 1.25rem;
 }
 
@@ -180,9 +178,3 @@
     width: 100%;
   }
 }
-
-:host-context([data-bs-theme='dark']) .rt-card { --rt-text: #f1f5f9; --rt-muted: #94a3b8; --rt-border: #334155; --rt-primary: #34D399; --rt-primary-dark: #34D399; --rt-primary-light: rgba(5, 150, 105, 0.22); color: #f1f5f9; }
-:host-context([data-bs-theme='dark']) :is(.rt-card, .cf-card) { background-color: var(--clr-surface, var(--cd-surface, #243142)); border-color: var(--clr-border, var(--cd-border, #334155)); color: #f1f5f9; }
-:host-context([data-bs-theme='dark']) .rt-editor { background-color: var(--clr-surface-alt, #1F2937); border-color: #334155; color: #f1f5f9; }
-:host-context([data-bs-theme='dark']) :is(.form-control, .form-select, .input-group-text) { background-color: var(--clr-surface-alt, #1F2937); border-color: #334155; color: #f1f5f9; }
-:host-context([data-bs-theme='dark']) .rt-count--full { background: #422006; color: #fde68a; }

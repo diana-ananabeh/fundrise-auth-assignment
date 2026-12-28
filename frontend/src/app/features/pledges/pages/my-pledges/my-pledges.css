@@ -10,18 +10,32 @@
   font-size: 32px;
   font-weight: 700;
   margin-bottom: 8px;
+  color: var(--clr-text);
+}
+
+:host-context(.hw-public) .pledges-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--clr-primary-light);
+  color: var(--clr-primary-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 :host-context(.hw-public) .pledges-card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-soft);
 }
 
 :host-context(.hw-public) .table th {
-  background-color: #f8f9fa;
+  background-color: var(--fr-surface-alt);
+  color: var(--clr-text-muted);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -33,6 +47,7 @@
 
 :host-context(.hw-public) .campaign-link {
   font-weight: 600;
+  color: var(--clr-primary-ink);
   text-decoration: none;
 }
 

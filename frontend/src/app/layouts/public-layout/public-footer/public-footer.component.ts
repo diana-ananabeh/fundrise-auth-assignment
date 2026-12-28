@@ -16,13 +16,16 @@ import { CategoryService } from '../../../features/campaigns/services/category.s
 })
 export class PublicFooterComponent {
   protected readonly i18n = inject(LanguageService);
+
   private readonly categoriesApi = inject(CategoryService);
 
   readonly categories = signal<CategoryResponse[]>([]);
+  readonly currentYear = new Date().getFullYear();
 
   /** The router keeps the scroll position, so footer navigation starts at the top. */
   protected onFooterClick(event: Event): void {
     const link = (event.target as Element).closest('a');
+
     if (link && !link.hasAttribute('target')) {
       document.documentElement.scrollTop = 0;
     }
@@ -33,7 +36,7 @@ export class PublicFooterComponent {
       .getAll()
       .pipe(
         catchError(() => of([])),
-        takeUntilDestroyed()
+        takeUntilDestroyed(),
       )
       .subscribe((list) => {
         this.categories.set(list.slice(0, 6));

@@ -1,6 +1,8 @@
 
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
+
 
 import {
   ChangeDetectionStrategy,
@@ -86,6 +88,8 @@ export class CampaignCommentsComponent {
 
   private readonly loadRequests =
     new Subject<CommentsPageRequest>();
+
+  private readonly failedAvatarUrls = signal<Set<string>>(new Set());
 
   // Component integration contract.
 
@@ -379,5 +383,21 @@ export class CampaignCommentsComponent {
       parseProblemDetails(error).detail ||
       'Unable to load campaign comments.'
     );
+  }
+
+  authorPhotoUrl(photoUrl: string | null | undefined): string | null {
+    const resolved = resolveApiAssetUrl(photoUrl ?? null);
+    if (!resolved || this.failedAvatarUrls().has(resolved)) {
+      return null;
+    }
+    return resolved;
+  }
+
+  onAvatarError(url: string): void {
+    this.failedAvatarUrls.update((set) => {
+      const next = new Set(set);
+      next.add(url);
+      return next;
+    });
   }
 }

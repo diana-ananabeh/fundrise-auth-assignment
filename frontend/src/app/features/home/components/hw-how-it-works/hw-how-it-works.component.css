@@ -28,7 +28,8 @@
   z-index: 1;
 }
 
-/* Hopewell .hiw-num 76px circle with outer dashed ring */
+/* Step icon circle with an outer dashed ring */
+
 .hw-step-num {
   width: 76px;
   height: 76px;
@@ -41,7 +42,10 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.14);
-  transition: transform 0.35s var(--ease), background-color 0.35s var(--ease), color 0.35s var(--ease);
+  transition:
+    transform 0.35s var(--ease),
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
 }
 
 .hw-step-num::after {
@@ -60,7 +64,7 @@
     var(--clr-primary, #059669),
     var(--clr-primary-dark, #065f46)
   );
-  color: #ffffff;
+  color: var(--fr-on-primary);
 }
 
 .hw-step:hover .hw-step-num::after {
@@ -72,6 +76,8 @@
   line-height: 1.65;
 }
 
+/* Connecting line on desktop */
+
 @media (min-width: 768px) {
   .hw-steps-row::before {
     content: "";
@@ -79,16 +85,20 @@
     top: 38px;
     left: 16%;
     right: 16%;
-    border-top: 2px dashed rgba(var(--clr-primary-rgb, 5, 150, 105), 0.28);
+    border-top: 2px dashed
+      rgba(var(--clr-primary-rgb, 5, 150, 105), 0.28);
     z-index: 0;
   }
 }
+
+/* Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
   .hw-step-num,
   .hw-step-num::after {
     transition: none !important;
   }
+
   .hw-step:hover .hw-step-num,
   .hw-step:hover .hw-step-num::after {
     transform: none !important;

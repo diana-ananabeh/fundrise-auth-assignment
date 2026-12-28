@@ -1,4 +1,3 @@
-
 /*!
  * Modernize Free Bootstrap 5 Admin Template
  * Copyright (c) 2025 AdminMart.
@@ -7,19 +6,19 @@
  */
 
 .modernize-dashboard {
-  --modernize-primary: #5d87ff;
-  --modernize-secondary: #49beff;
-  --modernize-success: #13deb9;
-  --modernize-warning: #ffae1f;
-  --modernize-info: #539bff;
-  --modernize-dark: #2a3547;
-  --modernize-muted: #5a6a85;
-  --modernize-border: #ebf1f6;
+  --modernize-primary: var(--fr-primary);
+  --modernize-secondary: #676f9d;
+  --modernize-success: var(--fr-success);
+  --modernize-warning: var(--fr-warning);
+  --modernize-info: var(--fr-info);
+  --modernize-dark: var(--fr-text);
+  --modernize-muted: var(--fr-muted);
+  --modernize-border: var(--fr-border);
 
-  --modernize-light-primary: #ecf2ff;
-  --modernize-light-success: #e6fffa;
-  --modernize-light-warning: #fef5e5;
-  --modernize-light-info: #ebf3fe;
+  --modernize-light-primary: var(--fr-soft);
+  --modernize-light-success: var(--fr-success-soft);
+  --modernize-light-warning: var(--fr-warning-soft);
+  --modernize-light-info: var(--fr-info-soft);
 
   --modernize-card-shadow:
     rgb(145 158 171 / 20%) 0 0 2px 0,
@@ -37,13 +36,14 @@
   --bs-card-border-color: var(--modernize-border);
   --bs-card-border-radius: 7px;
   --bs-card-box-shadow: var(--modernize-card-shadow);
-  --bs-card-bg: #fff;
+  --bs-card-bg: var(--fr-surface);
 
   min-width: 0;
   background-color: var(--bs-card-bg);
 
-  border: var(--bs-card-border-width)
-    solid var(--bs-card-border-color);
+  border:
+    var(--bs-card-border-width) solid
+    var(--bs-card-border-color);
 
   border-radius: var(--bs-card-border-radius);
   box-shadow: var(--bs-card-box-shadow);

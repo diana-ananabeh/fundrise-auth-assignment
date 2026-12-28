@@ -1,0 +1,172 @@
+/* Issue #238 — Indigo & Peach. Shared by public pages and both dashboards.
+   Primary fills use --fr-on-primary: white on indigo, indigo on peach.
+   Banner colors stay indigo in both modes so white copy remains readable. */
+
+:root,
+[data-bs-theme='light'] {
+  color-scheme: light;
+
+  --fr-bg: #f5f3fa;
+  --fr-section: #efedf7;
+  --fr-surface: #ffffff;
+  --fr-surface-alt: #f8f7fc;
+  --fr-panel: #e7e4f2;
+  --fr-control: #ffffff;
+  --fr-border: #d7d3e6;
+  --fr-control-border: #898dac;
+
+  --fr-text: #2d3250;
+  --fr-muted: #565c80;
+
+  --fr-primary: #424769;
+  --fr-primary-hover: #2d3250;
+  --fr-primary-rgb: 66, 71, 105;
+  --fr-on-primary: #ffffff;
+  --fr-soft: #eceaf5;
+
+  --fr-accent: #f9b17a;
+  --fr-accent-soft: #fff0e3;
+
+  --fr-banner-start: #424769;
+  --fr-banner-end: #2d3250;
+  --fr-on-banner: #ffffff;
+
+  --fr-sidebar: #2d3250;
+  --fr-sidebar-text: #e0e2f0;
+  --fr-sidebar-active: #424769;
+  --fr-sidebar-accent: #f9b17a;
+
+  --fr-footer: #2d3250;
+  --fr-footer-text: #d0d3e6;
+
+  --fr-shadow-rgb: 45, 50, 80;
+
+  --fr-success: #146c43;
+  --fr-success-soft: #e5f4eb;
+
+  --fr-info: #2459a6;
+  --fr-info-soft: #eaf1fc;
+
+  --fr-warning: #795200;
+  --fr-warning-soft: #fff3cd;
+
+  --fr-danger: #b02a37;
+  --fr-danger-soft: #fbe9ec;
+}
+
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+
+  --fr-bg: #2d3250;
+  --fr-section: #333957;
+  --fr-surface: #424769;
+  --fr-surface-alt: #383e5e;
+  --fr-panel: #50577c;
+  --fr-control: #343a59;
+  --fr-border: #676f9d;
+  --fr-control-border: #929ac5;
+
+  --fr-text: #ffffff;
+  --fr-muted: #d0d3e6;
+
+  --fr-primary: #f9b17a;
+  --fr-primary-hover: #ffc798;
+  --fr-primary-rgb: 249, 177, 122;
+  --fr-on-primary: #2d3250;
+  --fr-soft: #454a69;
+
+  --fr-accent-soft: #454a69;
+
+  --fr-sidebar: #252a44;
+
+  --fr-success: #8bdfb0;
+  --fr-success-soft: #243f39;
+
+  --fr-info: #aecbff;
+  --fr-info-soft: #2c3c60;
+
+  --fr-warning: #ffda88;
+  --fr-warning-soft: #493e2b;
+
+  --fr-danger: #ffb3bb;
+  --fr-danger-soft: #4c3046;
+}
+
+/* Compatibility aliases: existing UI components use these token families. */
+
+:root,
+[data-bs-theme] {
+  /* Public layout aliases */
+
+  --clr-bg: var(--fr-bg);
+  --clr-section: var(--fr-section);
+  --clr-nav: var(--fr-surface);
+  --clr-surface: var(--fr-surface);
+  --clr-surface-alt: var(--fr-surface-alt);
+  --clr-panel: var(--fr-panel);
+  --clr-border: var(--fr-border);
+  --clr-control: var(--fr-control);
+  --clr-control-border: var(--fr-control-border);
+
+  --clr-text: var(--fr-text);
+  --clr-text-muted: var(--fr-muted);
+
+  --clr-primary: var(--fr-primary);
+  --clr-primary-ink: var(--fr-primary);
+  --clr-primary-dark: var(--fr-primary);
+  --clr-primary-darker: var(--fr-primary-hover);
+  --clr-primary-rgb: var(--fr-primary-rgb);
+  --clr-primary-light: var(--fr-soft);
+
+  --clr-secondary: var(--fr-accent);
+  --clr-secondary-light: var(--fr-accent-soft);
+  --clr-accent: var(--fr-accent);
+
+  /* Dashboard aliases */
+
+  --cd-primary: var(--fr-primary);
+  --cd-primary-hover: var(--fr-primary-hover);
+  --cd-bg: var(--fr-bg);
+  --cd-background: var(--fr-bg);
+  --cd-surface: var(--fr-surface);
+  --cd-heading: var(--fr-text);
+  --cd-muted: var(--fr-muted);
+  --cd-border: var(--fr-border);
+
+  --cd-sidebar-bg: var(--fr-sidebar);
+  --cd-sidebar-color: var(--fr-sidebar-text);
+  --cd-sidebar-active: var(--fr-sidebar-active);
+
+  /* Bootstrap aliases */
+
+  --bs-primary: var(--fr-primary);
+  --bs-primary-rgb: var(--fr-primary-rgb);
+
+  --bs-body-bg: var(--fr-bg);
+  --bs-body-color: var(--fr-text);
+  --bs-secondary-color: var(--fr-muted);
+  --bs-secondary-bg: var(--fr-panel);
+  --bs-tertiary-bg: var(--fr-surface-alt);
+  --bs-border-color: var(--fr-border);
+
+  --bs-link-color: var(--fr-primary);
+  --bs-link-color-rgb: var(--fr-primary-rgb);
+  --bs-link-hover-color: var(--fr-primary-hover);
+  --bs-link-hover-color-rgb: var(--fr-primary-rgb);
+
+  --bs-primary-text-emphasis: var(--fr-primary);
+  --bs-primary-bg-subtle: var(--fr-soft);
+  --bs-primary-border-subtle: var(--fr-border);
+
+  --bs-success-text-emphasis: var(--fr-success);
+  --bs-success-bg-subtle: var(--fr-success-soft);
+
+  --bs-info-text-emphasis: var(--fr-info);
+  --bs-info-bg-subtle: var(--fr-info-soft);
+
+  --bs-warning-text-emphasis: var(--fr-warning);
+  --bs-warning-bg-subtle: var(--fr-warning-soft);
+
+  --bs-danger-text-emphasis: var(--fr-danger);
+  --bs-danger-bg-subtle: var(--fr-danger-soft);
+}

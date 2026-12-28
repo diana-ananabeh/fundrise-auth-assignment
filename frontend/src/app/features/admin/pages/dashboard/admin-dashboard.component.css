@@ -15,7 +15,7 @@
   flex-shrink: 0;
   font-size: 1.25rem;
   margin-bottom: 1rem;
-  color: #243d34;
+  color: var(--fr-primary);
 }
 
 .kpi-label {

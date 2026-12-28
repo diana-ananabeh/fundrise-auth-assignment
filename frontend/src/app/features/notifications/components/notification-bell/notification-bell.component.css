@@ -7,7 +7,7 @@
   height: 36px;
   border: none;
   background: transparent;
-  color: inherit;
+  color: var(--fr-text);
   font-size: 1.2rem;
   border-radius: 50%;
   cursor: pointer;
@@ -17,46 +17,37 @@
 }
 
 :host-context(.hw-public) .hw-bell-btn {
-  color: #222222;
+  color: var(--clr-text);
 }
 
-:host-context(.hw-public) .hw-bell-btn:hover {
-  color: var(--clr-primary-ink, #047857);
-  background-color: rgba(var(--clr-primary-rgb, 5, 150, 105), 0.12);
+:host-context(.hw-public) .hw-bell-btn:hover,
+:host-context(.hw-public) .hw-bell-btn:focus-visible {
+  color: var(--clr-primary-ink);
+  background-color: rgba(var(--clr-primary-rgb), 0.14);
 }
 
 :host-context(.concept-dashboard) .hw-bell-btn {
-  color: #64748b;
+  color: var(--fr-text);
 }
 
-:host-context(.concept-dashboard) .hw-bell-btn:hover {
-  color: #0f172a;
-  background-color: rgba(15, 23, 42, 0.06);
+:host-context(.concept-dashboard) .hw-bell-btn:hover,
+:host-context(.concept-dashboard) .hw-bell-btn:focus-visible {
+  color: var(--fr-primary);
+  background-color: var(--fr-soft);
 }
 
 .hw-bell-badge {
   position: absolute;
   top: 2px;
-  right: 0;
+  inset-inline-end: 0;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background-color: #f97316;
-  color: #ffffff;
+  background-color: var(--fr-accent);
+  color: #2d3250;
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
-}
-
-/* Dark mode — public layout only (.concept-dashboard keeps its own colors) */
-:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn {
-  color: var(--clr-text, #F1F5F9);
-}
-
-:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn:hover,
-:host-context([data-bs-theme='dark']):host-context(.hw-public) .hw-bell-btn:focus-visible {
-  color: var(--clr-primary-ink, #34D399);
-  background-color: rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
 }

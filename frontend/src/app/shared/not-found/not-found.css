@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: #f8f9fa;
+  background-color: var(--fr-bg);
   text-align: center;
 }
 
@@ -28,13 +28,13 @@
 h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #212529;
+  color: var(--fr-text);
   margin-bottom: 16px;
 }
 
 p {
   font-size: 16px;
-  color: #6c757d;
+  color: var(--fr-muted);
   line-height: 1.7;
   margin-bottom: 32px;
 }
@@ -47,15 +47,15 @@ p {
   padding: 12px 24px;
   border-radius: 8px;
   background-color: var(--clr-primary-dark, #047857);
-  color: #fff;
+  color: var(--fr-on-primary);
   font-weight: 600;
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
 
 .back-button:hover {
-  background-color: var(--clr-primary-darker, #065F46);
-  color: #fff;
+  background-color: var(--clr-primary-darker, #065f46);
+  color: var(--fr-on-primary);
 }
 
 .back-button:focus-visible {

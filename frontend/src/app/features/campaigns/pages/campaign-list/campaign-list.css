@@ -1,5 +1,4 @@
-/* Public campaign list — styles scoped to this page. */
-
+/* Public campaign list */
 :host {
   display: block;
 }
@@ -7,135 +6,185 @@
 .cl-header .section-title {
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--clr-text, #0f172a);
+  color: var(--fr-text);
 }
 
+/* Filter panel */
 .cl-filters {
   border-radius: var(--radius, 20px);
-  background: var(--clr-surface, #ffffff);
+  background: var(--fr-surface);
   box-shadow: var(
     --shadow-soft,
     0 10px 30px -10px rgba(15, 23, 42, 0.12)
   );
 }
 
+.cl-filters .form-label {
+  color: var(--fr-text);
+}
+
 .cl-filters .form-control,
 .cl-filters .form-select {
+  min-height: 44px;
   border-radius: 12px;
-  border-color: #e2e8f0;
+  border-color: var(--fr-control-border);
+  background-color: var(--fr-control);
+  color: var(--fr-text);
   font-size: 0.95rem;
 }
 
-.cl-filters .input-group-text {
-  border-radius: 12px 0 0 12px;
-  border-color: #e2e8f0;
+.cl-filters .form-control::placeholder {
+  color: var(--fr-muted);
+  opacity: 1;
 }
 
-.cl-filters .input-group .form-control {
-  border-radius: 0 12px 12px 0;
+/* Search field: logical corners support English and Arabic */
+.cl-filters .input-group {
+  flex-wrap: nowrap;
+}
+
+.cl-filters .input-group > .input-group-text {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--fr-control-border);
+  border-inline-end: 0;
+  border-radius: 0;
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+  background-color: var(--fr-control);
+  color: var(--fr-muted);
+}
+
+.cl-filters .input-group > .form-control {
+  min-width: 0;
+  margin: 0;
+  border-inline-start: 0;
+  border-radius: 0;
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
 }
 
 .cl-filters .form-control:focus,
 .cl-filters .form-select:focus {
-  border-color: var(--clr-primary, #059669);
-  box-shadow: 0 0 0 0.2rem
-    rgba(var(--clr-primary-rgb, 5, 150, 105), 0.18);
+  border-color: var(--fr-primary);
+  box-shadow: 0 0 0 3px rgba(var(--clr-primary-rgb), 0.18);
 }
 
-/* Keep both controls on one row in either language. */
+/* Checkbox and clear button */
 .cl-filters .cl-filter-actions {
   display: flex !important;
   flex-direction: row !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   align-items: center;
   justify-content: flex-start;
-  gap: 1rem;
-  min-height: 2.75rem;
+  gap: 12px 16px;
+  min-height: 44px;
 }
 
-/* One compact label contains the checkbox and its text. */
 .cl-filters .cl-ending-soon {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.5rem;
+  gap: 8px;
   flex: 0 0 auto;
   width: auto;
+  min-height: 44px;
   margin: 0 !important;
   padding: 0 !important;
-  white-space: nowrap;
+  color: var(--fr-text);
   font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-/* Override physical positioning from Bootstrap / global RTL rules. */
 .cl-filters .cl-ending-soon .form-check-input {
   position: static !important;
   float: none !important;
   inset: auto !important;
   transform: none !important;
-  flex: 0 0 1.125rem;
-  width: 1.125rem;
-  height: 1.125rem;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
   margin: 0 !important;
+  border-color: var(--fr-control-border);
   cursor: pointer;
 }
 
 .cl-filters .cl-ending-soon > span {
-  flex: 0 0 auto;
   margin: 0;
   padding: 0;
 }
 
 .cl-filters .form-check-input:checked {
-  background-color: var(--clr-primary, #059669);
-  border-color: var(--clr-primary, #059669);
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
 }
 
-/* Clear filters sits directly beside the checkbox group. */
-.cl-filters .cl-clear-filters {
+/* Clear filters button */
+.cl-filters .btn.cl-clear-filters {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 8px;
   flex: 0 0 auto;
+  min-height: 44px;
   margin: 0 !important;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #047857;
-  border-radius: 10px;
-  background-color: #047857;
-  color: #ffffff !important;
-  font-size: 0.875rem;
+  padding: 10px 18px;
+  border: 1px solid var(--fr-primary);
+  border-radius: 12px;
+  background: var(--fr-primary);
+  color: var(--fr-on-primary) !important;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
   white-space: nowrap;
   text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.cl-filters .cl-clear-filters > span,
-.cl-filters .cl-clear-filters > i {
+.cl-filters .btn.cl-clear-filters > i {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.cl-filters .btn.cl-clear-filters > span,
+.cl-filters .btn.cl-clear-filters > i {
   color: inherit !important;
 }
 
-.cl-filters .cl-clear-filters:hover,
-.cl-filters .cl-clear-filters:active {
-  background-color: #065f46;
-  border-color: #065f46;
-  color: #ffffff !important;
+.cl-filters .btn.cl-clear-filters:hover {
+  border-color: var(--fr-primary-hover);
+  background: var(--fr-primary-hover);
+  color: var(--fr-on-primary) !important;
+  box-shadow: 0 4px 12px rgba(var(--clr-primary-rgb), 0.2);
 }
 
-.cl-filters .cl-clear-filters:focus-visible {
-  outline: 3px solid var(--clr-primary, #059669);
+.cl-filters .btn.cl-clear-filters:active {
+  border-color: var(--fr-primary-hover);
+  background: var(--fr-primary-hover);
+  color: var(--fr-on-primary) !important;
+  box-shadow: none;
+}
+
+.cl-filters .btn.cl-clear-filters:focus-visible,
+.cl-filters .form-check-input:focus-visible {
+  outline: 2px solid var(--fr-primary);
   outline-offset: 3px;
 }
 
+/* Results */
 .cl-summary {
   font-family: var(--font-body, "Nunito Sans", sans-serif);
 }
 
 .cl-pagination {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--fr-border);
   padding-top: 1rem;
 }
 
@@ -143,23 +192,19 @@
   min-height: 8rem;
 }
 
+/* Mobile */
 @media (max-width: 575.98px) {
   .cl-filters .card-body {
     padding: 1rem !important;
   }
 
   .cl-filters .cl-filter-actions {
-    gap: 0.75rem;
+    gap: 12px;
   }
 }
 
-@media (max-width: 359.98px) {
-  .cl-filters .cl-filter-actions {
-    gap: 0.5rem;
-  }
-
-  .cl-filters .cl-clear-filters {
-    padding: 0.4rem 0.5rem;
-    font-size: 0.8rem;
+@media (prefers-reduced-motion: reduce) {
+  .cl-filters .btn.cl-clear-filters {
+    transition: none;
   }
 }
