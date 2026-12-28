@@ -8,7 +8,7 @@
   flex-direction: column;
 }
 
-/* Band Wrappers */
+/* Band wrappers */
 .hw-band-slate {
   padding-block: 4.5rem;
 }
@@ -21,7 +21,7 @@
   background: var(--clr-surface);
 }
 
-/* Hero Band */
+/* Hero */
 .about-hero {
   position: relative;
   width: 100vw;
@@ -93,7 +93,7 @@
   border-radius: 999px;
 }
 
-/* Story Collage */
+/* Story collage */
 .about-collage {
   position: relative;
   max-width: 530px;
@@ -149,7 +149,10 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: conic-gradient(var(--clr-accent) 87%, var(--clr-primary-light) 0);
+  background: conic-gradient(
+    var(--clr-accent) 87%,
+    var(--clr-primary-light) 0
+  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -211,11 +214,17 @@
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.92rem;
-  color: #ffffff;
+  color: var(--fr-on-primary);
   text-decoration: none;
-  background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary-darker));
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary-dark),
+    var(--clr-primary-darker)
+  );
   box-shadow: 0 10px 22px -8px rgba(var(--clr-primary-rgb), 0.45);
-  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
 }
 
 .btn-hw-about i {
@@ -225,18 +234,18 @@
 .btn-hw-about:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 30px -8px rgba(var(--clr-primary-rgb), 0.55);
-  color: #ffffff;
+  color: var(--fr-on-primary);
 }
 
 .btn-hw-about:hover i {
   transform: translateX(4px);
 }
 
-:host-context([dir='rtl']) .btn-hw-about:hover i {
+:host-context([dir="rtl"]) .btn-hw-about:hover i {
   transform: translateX(-4px);
 }
 
-/* 4 Verification Cards */
+/* Verification cards */
 .why-card {
   position: relative;
   overflow: hidden;
@@ -244,7 +253,10 @@
   border: 1px solid var(--clr-border);
   border-radius: 20px;
   padding: 28px 24px;
-  transition: transform 0.35s var(--ease), border-color 0.35s ease, box-shadow 0.35s var(--ease);
+  transition:
+    transform 0.35s var(--ease),
+    border-color 0.35s ease,
+    box-shadow 0.35s var(--ease);
 }
 
 .why-card:hover {
@@ -261,25 +273,41 @@
   align-items: center;
   justify-content: center;
   font-size: 1.3rem;
-  color: #ffffff;
+  color: var(--fr-on-primary);
   margin-bottom: 18px;
-  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary),
+    var(--clr-primary-dark)
+  );
   box-shadow: 0 10px 20px -8px rgba(var(--clr-primary-rgb), 0.45);
 }
 
-.why-ic[data-tone='secondary'] {
-  background: linear-gradient(135deg, var(--clr-secondary), var(--clr-primary-dark));
+.why-ic[data-tone="secondary"] {
+  background: linear-gradient(
+    135deg,
+    var(--clr-secondary),
+    var(--clr-primary-dark)
+  );
 }
 
-.why-ic[data-tone='accent'] {
-  background: linear-gradient(135deg, var(--clr-accent), var(--clr-primary));
+.why-ic[data-tone="accent"] {
+  background: linear-gradient(
+    135deg,
+    var(--clr-accent),
+    var(--clr-primary)
+  );
 }
 
-.why-ic[data-tone='dark'] {
-  background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary-darker));
+.why-ic[data-tone="dark"] {
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary-dark),
+    var(--clr-primary-darker)
+  );
 }
 
-/* Group 04 "Oddly Specific" Single-Row Portrait Cards */
+/* Team portrait cards */
 .vol-card {
   position: relative;
   overflow: hidden;
@@ -287,7 +315,10 @@
   background: var(--clr-surface);
   border: 1px solid var(--clr-border);
   box-shadow: var(--shadow-soft);
-  transition: transform 0.4s var(--ease), border-color 0.35s ease, box-shadow 0.4s var(--ease);
+  transition:
+    transform 0.4s var(--ease),
+    border-color 0.35s ease,
+    box-shadow 0.4s var(--ease);
 }
 
 .vol-card:hover {
@@ -304,7 +335,11 @@
   position: relative;
   aspect-ratio: 3 / 3.5;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary-darker));
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary-dark),
+    var(--clr-primary-darker)
+  );
 }
 
 .vol-img img {
@@ -329,8 +364,12 @@
   font-weight: 800;
   font-size: 1.75rem;
   letter-spacing: 0.04em;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-darker));
+  color: var(--fr-on-primary);
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary),
+    var(--clr-primary-darker)
+  );
 }
 
 .vol-overlay {
@@ -365,7 +404,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--clr-primary);
-  color: #ffffff;
+  color: var(--fr-on-primary);
 }
 
 .vol-social {
@@ -374,7 +413,9 @@
   margin-top: 8px;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.35s var(--ease);
 }
 
 .vol-card:hover .vol-social,
@@ -394,17 +435,18 @@
   justify-content: center;
   color: #ffffff;
   font-size: 0.82rem;
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .vol-social a:hover {
   background: var(--clr-primary);
-  color: #ffffff;
+  color: var(--fr-on-primary);
   transform: translateY(-2px);
 }
 
-
-/* Scroll Reveal */
+/* Scroll reveal */
 .hw-reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -417,8 +459,8 @@
   opacity: 1;
   transform: translateY(0);
 }
-/* Unified High-Contrast Specialty Sticker (Straight & Readable) */
-/* Colorful, Larger & High-Contrast Specialty Sticker */
+
+/* Team specialty sticker */
 .team-sticker {
   position: absolute;
   top: 12px;
@@ -433,11 +475,17 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.01em;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+  color: var(--fr-on-primary);
+  background: linear-gradient(
+    135deg,
+    var(--clr-primary),
+    var(--clr-primary-dark)
+  );
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.45);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
 }
 
 .team-sticker i {
@@ -449,9 +497,6 @@
   transform: scale(1.05);
   box-shadow: 0 10px 24px -4px rgba(var(--clr-primary-rgb), 0.55);
 }
-
-
-
 
 @media (max-width: 991.98px) {
   .about-badge {
@@ -475,4 +520,15 @@
     transform: none !important;
     transition: none !important;
   }
+  /* Keep icons and badges readable in both themes */
+.why-ic i,
+.team-sticker i {
+  color: inherit;
+}
+
+:host-context([data-bs-theme="dark"]) .why-ic,
+:host-context([data-bs-theme="dark"]) .team-sticker,
+:host-context([data-bs-theme="dark"]) .team-lead-badge {
+  color: var(--fr-on-primary) !important;
+}
 }
