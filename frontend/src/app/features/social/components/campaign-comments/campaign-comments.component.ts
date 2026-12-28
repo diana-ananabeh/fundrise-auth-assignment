@@ -1,8 +1,5 @@
-
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
-
 
 import {
   ChangeDetectionStrategy,
@@ -27,6 +24,7 @@ import {
 } from 'rxjs';
 
 import { parseProblemDetails } from '../../../../core/errors';
+import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 
 import type {
   CampaignStatus,
@@ -55,16 +53,6 @@ interface CommentsPageRequest {
   page: number;
 }
 
-/**
- * BONUS-12 — Campaign comments and nested replies.
- *
- * Displays paginated top-level comments and visible replies.
- * Supports authenticated question submission.
- *
- * BONUS-13 integration:
- * Reuses CommentActionsComponent for owner replies
- * and owner/admin moderation.
- */
 @Component({
   selector: 'app-campaign-comments',
   standalone: true,
@@ -133,14 +121,6 @@ export class CampaignCommentsComponent {
     );
   });
 
-  /**
-   * Only authenticated administrators or the actual
-   * campaign owner can access comment actions.
-   *
-   * Owner actions are limited to public campaigns
-   * because CommentActionsComponent does not
-   * currently accept a campaign-status input.
-   */
   readonly canManageComments = computed(() => {
     const userId = this.currentUserId();
 
@@ -216,9 +196,6 @@ export class CampaignCommentsComponent {
 
         this.totalPages.set(response.totalPages);
 
-        // Recover if moderation removes the last
-        // comment from the current page.
-
         if (
           response.totalPages > 0 &&
           response.page > response.totalPages
@@ -239,9 +216,6 @@ export class CampaignCommentsComponent {
         this.loading.set(false);
       });
 
-    // Reload whenever the campaign input changes.
-    // switchMap cancels previous pending requests.
-
     effect(() => {
       const campaignId = this.campaignId();
 
@@ -260,9 +234,6 @@ export class CampaignCommentsComponent {
     });
   }
 
-  /**
-   * Navigate between pages of top-level comments.
-   */
   onPageChange(newPage: number): void {
     if (
       this.loading() ||
@@ -277,18 +248,10 @@ export class CampaignCommentsComponent {
     this.loadPage(newPage);
   }
 
-  /**
-   * Reload the current page.
-   *
-   * Used by BONUS-13 reply and moderation actions.
-   */
   refreshComments(): void {
     this.loadPage(this.page());
   }
 
-  /**
-   * Reload page one after posting a new question.
-   */
   onCommentCreated(comment: CommentResponse): void {
     if (comment.campaignId !== this.campaignId()) {
       return;
@@ -297,10 +260,6 @@ export class CampaignCommentsComponent {
     this.loadPage(1);
   }
 
-  /**
-   * BONUS-13 — Refresh the current page when
-   * an owner reply is successfully created.
-   */
   onReplyCreated(reply: CommentResponse): void {
     if (reply.campaignId !== this.campaignId()) {
       return;
@@ -309,10 +268,6 @@ export class CampaignCommentsComponent {
     this.refreshComments();
   }
 
-  /**
-   * BONUS-13 — Refresh visible comments after
-   * successful moderation.
-   */
   onCommentHidden(commentId: number): void {
     const belongsToCurrentPage =
       this.comments().some(
@@ -330,9 +285,22 @@ export class CampaignCommentsComponent {
     this.refreshComments();
   }
 
-  /**
-   * Return short initials for author avatars.
-   */
+  authorPhotoUrl(photoUrl: string | null | undefined): string | null {
+    const resolved = resolveApiAssetUrl(photoUrl ?? null);
+    if (!resolved || this.failedAvatarUrls().has(resolved)) {
+      return null;
+    }
+    return resolved;
+  }
+
+  onAvatarError(url: string): void {
+    this.failedAvatarUrls.update((set) => {
+      const next = new Set(set);
+      next.add(url);
+      return next;
+    });
+  }
+
   authorInitials(name: string): string {
     return (
       name
@@ -346,9 +314,6 @@ export class CampaignCommentsComponent {
     );
   }
 
-  /**
-   * Identify comments written by the campaign owner.
-   */
   isOwnerComment(comment: CommentResponse): boolean {
     return comment.userId === this.campaignOwnerId();
   }
@@ -383,21 +348,5 @@ export class CampaignCommentsComponent {
       parseProblemDetails(error).detail ||
       'Unable to load campaign comments.'
     );
-  }
-
-  authorPhotoUrl(photoUrl: string | null | undefined): string | null {
-    const resolved = resolveApiAssetUrl(photoUrl ?? null);
-    if (!resolved || this.failedAvatarUrls().has(resolved)) {
-      return null;
-    }
-    return resolved;
-  }
-
-  onAvatarError(url: string): void {
-    this.failedAvatarUrls.update((set) => {
-      const next = new Set(set);
-      next.add(url);
-      return next;
-    });
   }
 }
