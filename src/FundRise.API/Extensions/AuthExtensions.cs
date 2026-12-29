@@ -1,11 +1,15 @@
+using System.Security.Claims;
 using System.Text;
 using FundRise.API.Services;
 using FundRise.Core.Constants;
 using FundRise.Core.Security;
+using FundRise.Infra.Data;
 using FundRise.Infra.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+
 
 namespace FundRise.API.Extensions;
 
@@ -47,6 +51,42 @@ public static class AuthExtensions
                 // These events give the same clean ProblemDetails shape as every other error.
                 options.Events = new JwtBearerEvents
                 {
+                    OnTokenValidated = async context =>
+                    {
+                        var sub = context.Principal?.FindFirstValue("sub")
+                            ?? context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                        if (!int.TryParse(sub, out var userId))
+                        {
+                            context.Fail("Invalid token subject.");
+                            return;
+                        }
+
+                        var db = context.HttpContext.RequestServices
+                            .GetRequiredService<AppDbContext>();
+
+                        var user = await db.Users
+                            .AsNoTracking()
+                            .Include(u => u.Role)
+                            .FirstOrDefaultAsync(
+                                u => u.Id == userId,
+                                context.HttpContext.RequestAborted);
+
+                        if (user is null || !user.IsActive)
+                        {
+                            context.Fail("This account is inactive.");
+                            return;
+                        }
+
+                        var tokenRole = context.Principal?.FindFirstValue("role")
+                            ?? context.Principal?.FindFirstValue(ClaimTypes.Role);
+
+                        if (!string.IsNullOrEmpty(tokenRole) &&
+                            !string.Equals(user.Role?.Name, tokenRole, StringComparison.Ordinal))
+                        {
+                            context.Fail("User role has changed. Please log in again.");
+                        }
+                    },
                     OnChallenge = async context =>
                     {
                         context.HandleResponse(); // stop the default empty response

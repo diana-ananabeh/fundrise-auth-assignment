@@ -27,36 +27,19 @@ public class LocalImageService : IImageService
     ];
 
     public async Task<string> SaveCampaignImageAsync(
-        Stream content,
-        string fileName,
-        long length)
+          Stream content,
+          string fileName,
+          long length)
     {
-        // Check image size (maximum 2 MB)
-        if (length == 0 || length > 2 * 1024 * 1024)
-            throw new InvalidFileException(
-                "Image must be less than 2 MB.");
+        var (ext, bytes) = await ReadAndValidateImageAsync(content, fileName, length);
 
-        // Check image extension
-        var ext = Path.GetExtension(fileName).ToLowerInvariant();
-
-        if (!Allowed.Contains(ext))
-            throw new InvalidFileException(
-                "Only jpg, jpeg, png and webp are allowed.");
-
-        // Create folder if it does not exist
         Directory.CreateDirectory(_folder);
 
-        // Generate a safe unique file name
         var name = $"{Guid.NewGuid()}{ext}";
-
         var filePath = Path.Combine(_folder, name);
 
-        // Save image
-        await using var file = File.Create(filePath);
+        await File.WriteAllBytesAsync(filePath, bytes);
 
-        await content.CopyToAsync(file);
-
-        // Return image URL
         return "/uploads/campaigns/" + name;
     }
 
@@ -77,67 +60,17 @@ public class LocalImageService : IImageService
 
     }
     public async Task<string> SaveProfileImageAsync(
-    Stream content,
-    string fileName,
-    long length)
+        Stream content,
+        string fileName,
+        long length)
     {
-        const int maxSize = 2 * 1024 * 1024;
+        var (ext, bytes) = await ReadAndValidateImageAsync(content, fileName, length);
 
-        // Validate file size
-        if (length <= 0 || length > maxSize)
-        {
-            throw new InvalidFileException(
-                "Image must be between 1 byte and 2 MB.");
-        }
-
-        // Validate file extension
-        var ext = Path.GetExtension(fileName)
-            .ToLowerInvariant();
-
-        if (!Allowed.Contains(ext))
-        {
-            throw new InvalidFileException(
-                "Only jpg, jpeg, png and webp are allowed.");
-        }
-
-        // Read the image content
-        using var buffer = new MemoryStream();
-
-        var chunk = new byte[8192];
-        int bytesRead;
-
-        while ((bytesRead = await content.ReadAsync(
-            chunk.AsMemory())) > 0)
-        {
-            if (buffer.Length + bytesRead > maxSize)
-            {
-                throw new InvalidFileException(
-                    "Image must not exceed 2 MB.");
-            }
-
-            await buffer.WriteAsync(
-                chunk.AsMemory(0, bytesRead));
-        }
-
-        var bytes = buffer.ToArray();
-
-        // Validate image signature
-        if (!IsValidImageSignature(bytes, ext))
-        {
-            throw new InvalidFileException(
-                "Invalid image content.");
-        }
-
-        // Create profile folder
         Directory.CreateDirectory(_profileFolder);
 
-        // Generate a unique filename
         var name = $"{Guid.NewGuid()}{ext}";
+        var filePath = Path.Combine(_profileFolder, name);
 
-        var filePath = Path.Combine(
-            _profileFolder, name);
-
-        // Save the image
         await File.WriteAllBytesAsync(filePath, bytes);
 
         return "/uploads/profiles/" + name;
@@ -212,6 +145,53 @@ public class LocalImageService : IImageService
 
         if (File.Exists(filePath))
             File.Delete(filePath);
+    }
+
+    private static async Task<(string Extension, byte[] Bytes)> ReadAndValidateImageAsync(
+        Stream content,
+        string fileName,
+        long length)
+    {
+        const int maxSize = 2 * 1024 * 1024;
+
+        if (length <= 0 || length > maxSize)
+        {
+            throw new InvalidFileException(
+                "Image must be between 1 byte and 2 MB.");
+        }
+
+        var ext = Path.GetExtension(fileName).ToLowerInvariant();
+
+        if (!Allowed.Contains(ext))
+        {
+            throw new InvalidFileException(
+                "Only jpg, jpeg, png and webp are allowed.");
+        }
+
+        using var buffer = new MemoryStream();
+        var chunk = new byte[8192];
+        int bytesRead;
+
+        while ((bytesRead = await content.ReadAsync(chunk.AsMemory())) > 0)
+        {
+            if (buffer.Length + bytesRead > maxSize)
+            {
+                throw new InvalidFileException(
+                    "Image must not exceed 2 MB.");
+            }
+
+            await buffer.WriteAsync(chunk.AsMemory(0, bytesRead));
+        }
+
+        var bytes = buffer.ToArray();
+
+        if (!IsValidImageSignature(bytes, ext))
+        {
+            throw new InvalidFileException(
+                "Invalid image content.");
+        }
+
+        return (ext, bytes);
     }
 
 }
