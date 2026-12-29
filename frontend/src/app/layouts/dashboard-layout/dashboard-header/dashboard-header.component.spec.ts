@@ -1,3 +1,5 @@
+import { EMPTY } from 'rxjs';
+import { ProfileService } from '../../../features/profile/services/profile.service';
 import {
   Component,
   signal
@@ -102,6 +104,10 @@ describe('DashboardHeaderComponent', () => {
         provideHttpClient(),
 
         provideHttpClientTesting(),
+        {
+          provide: ProfileService,
+          useValue: { photoUrl: signal(null), getProfile: () => EMPTY, clearCachedPhoto: () => undefined },
+        },
 
         {
           provide: AuthService,
