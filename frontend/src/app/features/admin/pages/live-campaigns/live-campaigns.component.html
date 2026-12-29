@@ -222,10 +222,14 @@
             </thead>
 
             <tbody>
-              @for (row of rows(); track row.id) {
+              @for (row of rows(); track row.id; let i = $index) {
                 <tr>
                   <td class="campaign-title">
                     <strong><bdi>{{ row.title }}</bdi></strong>
+
+                    <div class="small text-muted">
+                      <bdi dir="ltr">#{{ (page() - 1) * pageSize + i + 1 }}</bdi>
+                    </div>
                   </td>
 
                   <td>
