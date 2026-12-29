@@ -13,6 +13,14 @@ function lowerFirst(key: string): string {
 
 export function parseProblemDetails(error: unknown): ParsedApiError {
   const httpErr = error instanceof HttpErrorResponse ? error : null;
+
+  if (httpErr?.status === 0) {
+    return {
+      detail: 'Unable to connect to the server.',
+      fieldErrors: {},
+    };
+  }
+
   const body = (httpErr?.error ?? {}) as Partial<ProblemDetails>;
 
   const detail =
@@ -33,6 +41,7 @@ export function parseProblemDetails(error: unknown): ParsedApiError {
 
   return { detail, fieldErrors };
 }
+
 
 export function applyFieldErrors(form: FormGroup, fieldErrors: Record<string, string[]>): void {
   for (const [key, messages] of Object.entries(fieldErrors)) {
