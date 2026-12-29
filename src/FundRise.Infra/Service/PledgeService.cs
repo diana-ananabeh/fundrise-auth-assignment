@@ -43,6 +43,12 @@ public class PledgeService(
                 "Only live campaigns can receive pledges.");
         }
 
+        if (campaign.EndDate.HasValue && campaign.EndDate.Value <= DateTime.UtcNow)
+        {
+            throw new BadRequestException(
+                "This campaign has already ended.");
+        }
+
         if (request.RewardTierId.HasValue)
         {
             var tier = await pledgeRepository
@@ -170,8 +176,11 @@ public class PledgeService(
                     var capture = await payPalOrderService
                         .GetCaptureDetailsAsync(orderId);
 
-                    // Do not capture payments for non-live campaigns.
-                    if (campaign.Status != CampaignStatus.Live)
+                    // Do not capture payments for non-live or ended campaigns.
+                    var isExpired = campaign.EndDate.HasValue &&
+                        campaign.EndDate.Value <= DateTime.UtcNow;
+
+                    if (campaign.Status != CampaignStatus.Live || isExpired)
                     {
                         if (!string.IsNullOrWhiteSpace(
                             capture.CaptureId))
@@ -188,6 +197,7 @@ public class PledgeService(
 
                         return ToCaptureResponse(failedPledge);
                     }
+
 
                     // Capture only if no completed capture exists.
                     if (capture.Status != "COMPLETED")

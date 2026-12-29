@@ -1,3 +1,5 @@
+import { EMPTY } from 'rxjs';
+import { ProfileService } from '../../features/profile/services/profile.service';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, type Routes } from '@angular/router';
@@ -70,6 +72,10 @@ describe('DashboardLayout navigation', () => {
         provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
+        {
+          provide: ProfileService,
+          useValue: { photoUrl: signal(null), getProfile: () => EMPTY, clearCachedPhoto: () => undefined },
+        },
         {
           provide: AuthService,
           useValue: authMock,

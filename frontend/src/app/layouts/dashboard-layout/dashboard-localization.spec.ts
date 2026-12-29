@@ -1,3 +1,5 @@
+import { EMPTY } from 'rxjs';
+import { ProfileService } from '../../features/profile/services/profile.service';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -83,6 +85,10 @@ describe('Dashboard localization', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        {
+          provide: ProfileService,
+          useValue: { photoUrl: signal(null), getProfile: () => EMPTY, clearCachedPhoto: () => undefined },
+        },
         provideRouter([
           {
             path: '',

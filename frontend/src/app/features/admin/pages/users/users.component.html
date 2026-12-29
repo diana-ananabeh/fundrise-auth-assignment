@@ -112,7 +112,7 @@
 
             <thead>
               <tr>
-                <th scope="col">{{ i18n.t('users.id') }}</th>
+                <th scope="col">#</th>
                 <th scope="col">{{ i18n.t('users.fullName') }}</th>
                 <th scope="col">{{ i18n.t('users.email') }}</th>
                 <th scope="col">{{ i18n.t('users.phone') }}</th>
@@ -124,9 +124,9 @@
             </thead>
 
             <tbody>
-              @for (row of rows(); track row.id; let idx = $index) {
+              @for (row of rows(); track row.id; let i = $index) {
                 <tr>
-                  <td><bdi dir="ltr">{{ firstItem() + idx }}</bdi></td>
+                  <td><bdi dir="ltr">{{ firstItem() + i }}</bdi></td>
 
                   <td class="user-name">
                     <strong><bdi>{{ row.fullName }}</bdi></strong>

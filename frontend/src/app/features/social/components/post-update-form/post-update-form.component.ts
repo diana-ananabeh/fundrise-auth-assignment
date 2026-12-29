@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -73,6 +73,11 @@ export class PostUpdateFormComponent {
     text: ['', [trimmedRequired]],
     imageUrl: ['', [Validators.maxLength(500), Validators.pattern(/^https?:\/\/.+/i)]],
   });
+
+  protected readonly imageUrlValue = toSignal(this.form.controls.imageUrl.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly failedPreview = signal('');
 
   onSubmit(): void {
     if (this.form.invalid || this.isSubmitting() || !this.canPost()) {

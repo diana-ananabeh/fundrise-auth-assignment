@@ -19,8 +19,14 @@ public class FollowService(
         var status = await followerRepository.GetCampaignStatusAsync(campaignId, ct)
             ?? throw new NotFoundException($"Campaign {campaignId} was not found.");
 
-        if (status is CampaignStatus.Draft or CampaignStatus.PendingReview or CampaignStatus.Rejected)
-            throw new BadRequestException("You cannot follow a campaign that is not public yet.");
+        if (status is CampaignStatus.Draft
+            or CampaignStatus.PendingReview
+            or CampaignStatus.Rejected
+            or CampaignStatus.Cancelled)
+        {
+            throw new BadRequestException("You cannot follow this campaign.");
+        }
+
 
         var userId = currentUser.Id;
 
