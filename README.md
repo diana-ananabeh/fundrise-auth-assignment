@@ -154,7 +154,7 @@ To trigger any job immediately during a live demo without waiting for the schedu
 | **Campaign Details, Tiers & Q&A** | ![Campaign Details](docs/screenshots/03-campaign-details-qa.png) |
 | **My Pledges & PDF Receipt** | ![My Pledges](docs/screenshots/04-my-pledges-receipt.png) |
 | **Admin Dashboard & Charts** | ![Admin Dashboard](docs/screenshots/05-admin-dashboard.png) |
-| **Admin Audit Log & Jobs** | ![Admin Audit Log](docs/screenshots/06-audit-log-jobs.png) |
+| **Admin Audit Log & Jobs** | ![Admin Audit Log](docs/screenshots/06-audit-log.png) |
 
 ---
 
