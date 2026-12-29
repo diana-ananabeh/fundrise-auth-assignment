@@ -58,7 +58,7 @@
 
         <div class="mb-3">
           <label for="update-image-url" class="form-label fw-medium">
-            Image URL <span class="text-muted fw-normal">(Optional)</span>
+            Link to an image <span class="text-muted fw-normal">(Optional)</span>
           </label>
           <input
             id="update-image-url"
@@ -76,6 +76,27 @@
             <div class="invalid-feedback">Please enter a valid http:// or https:// URL.</div>
           } @else if (form.controls.imageUrl.hasError('server')) {
             <div class="invalid-feedback">{{ form.controls.imageUrl.errors?.['server'] }}</div>
+          }
+
+          <div class="form-text">
+            Paste the direct address of a photo that is already online. It appears under your update.
+          </div>
+
+          @if (imageUrlValue().trim(); as url) {
+            @if (form.controls.imageUrl.valid) {
+              @if (failedPreview() === url) {
+                <div class="text-danger small mt-2" role="alert">
+                  This link does not load as an image.
+                </div>
+              } @else {
+                <img
+                  [src]="url"
+                  alt="Image preview"
+                  class="img-fluid rounded mt-2 update-preview"
+                  (error)="failedPreview.set(url)"
+                />
+              }
+            }
           }
         </div>
 
