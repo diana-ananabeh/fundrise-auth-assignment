@@ -2,7 +2,6 @@
 import { Routes } from '@angular/router';
 
 import { PublicLayout } from './layouts/public-layout/public-layout';
-import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
 
 import { NotFound } from './shared/not-found/not-found';
 
@@ -93,7 +92,11 @@ export const routes: Routes = [
 
   {
     path: '',
-    component: DashboardLayout,
+    // Only admins and owners need this shell, so it stays out of the initial bundle.
+    loadComponent: () =>
+      import('./layouts/dashboard-layout/dashboard-layout').then(
+        (m) => m.DashboardLayout,
+      ),
 
     children: [
       // Campaign Owner dashboard.
