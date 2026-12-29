@@ -1,0 +1,255 @@
+<section class="home-page">
+  <!-- 1. HERO (Crisp White Surface) -->
+  <app-hw-hero [targetCount]="liveCount()" />
+
+  <!-- 2. STATS + FEATURED + MOST FUNDED (Soft Slate Band #F1F5F9) -->
+  <div class="hw-band-slate">
+    <div class="d-flex flex-column gap-5">
+      <!-- Platform totals: GET /api/stats/public -->
+      <div data-testid="home-stats" hwReveal>
+        @let s = stats.state();
+        @switch (s.status) {
+        @case ('loading') {
+        <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+        }
+        @case ('error') {
+        <app-state-message variant="error" [title]="i18n.t('statsError')" [message]="i18n.t('checkConnection')"
+          [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="stats.retry()" />
+        }
+        @case ('ready') {
+        <app-hw-stats-band [targetCampaigns]="s.data.publicCampaigns" [targetBackers]="s.data.totalBackers"
+          [targetAvgFunded]="s.data.averageFundedPercent" [targetRaised]="s.data.totalRaised" />
+        }
+        }
+      </div>
+
+      <!-- Featured (top result) and the rest of the most-funded row -->
+      <div data-testid="home-most-funded" hwReveal>
+        @let top = mostFunded.state();
+        @switch (top.status) {
+        @case ('loading') {
+        <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+        }
+        @case ('error') {
+        <app-state-message variant="error" [title]="i18n.t('campaignsErrorTitle')" [message]="i18n.t('checkConnection')"
+          [showRetry]="true" [retryText]="i18n.t('retry')" (retry)="mostFunded.retry()" />
+        }
+        @case ('ready') {
+        @if (top.data.items.length) {
+        <app-hw-featured-campaign [campaign]="top.data.items[0]" />
+        <section class="mt-5" hwReveal aria-labelledby="home-most-funded-title">
+          <h2 id="home-most-funded-title" class="h4 fw-bold mb-3">{{ i18n.t('mostFundedTitle') }}</h2>
+          <div class="row g-3 g-lg-4">
+            @for (c of top.data.items.slice(1); track c.id) {
+            <div class="col-12 col-md-6 col-lg-4">
+              <app-campaign-card [campaign]="c" />
+            </div>
+            } @empty {
+            <app-state-message variant="empty" [title]="i18n.t('noMostFunded')" [message]="i18n.t('checkBack')" />
+            }
+          </div>
+        </section>
+        } @else {
+        <app-state-message variant="empty" [title]="i18n.t('noLive')" [message]="i18n.t('checkBack')" />
+        }
+        }
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. BROWSE BY CATEGORY (Full-Bleed White Band #FFFFFF) -->
+  <div class="hw-band-surface">
+    <div class="container">
+      <section data-testid="home-categories" hwReveal aria-labelledby="home-categories-title">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+          <div>
+            <span class="hw-section-eyebrow mb-2">
+              <i class="bi bi-compass" aria-hidden="true"></i>
+              {{ i18n.t('allCategories') }}
+            </span>
+            <h2 id="home-categories-title" class="h3 fw-bold mb-0">{{ i18n.t('homeCategories') }}</h2>
+          </div>
+        </div>
+
+        @let cats = categories.state();
+        @switch (cats.status) {
+        @case ('loading') {
+        <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+        }
+        @case ('error') {
+        <app-state-message variant="error" [title]="i18n.t('categoriesErrorTitle')"
+          [message]="i18n.t('checkConnection')" [showRetry]="true" [retryText]="i18n.t('retry')"
+          (retry)="categories.retry()" />
+        }
+        @case ('ready') {
+        <div class="row g-3 g-md-4">
+          @for (cat of cats.data; track cat.id) {
+          <div class="col-6 col-md-4">
+            <a class="hw-cat-card h-100 text-decoration-none rounded-4 p-4 d-flex flex-column align-items-center justify-content-center text-center"
+              routerLink="/campaigns" [queryParams]="{ categoryId: cat.id }">
+              <span class="hw-cat-art rounded-4 d-flex align-items-center justify-content-center mb-3">
+                <i class="bi {{ categoryIcon(cat.name) }} fs-3" aria-hidden="true"></i>
+              </span>
+              <span class="fw-bold text-body fs-6">{{ cat.name }}</span>
+              <small class="text-muted mt-1">{{ i18n.t('exploreCauses') }}</small>
+            </a>
+          </div>
+          } @empty {
+          <app-state-message class="w-100" variant="empty" [title]="i18n.t('noCategories')"
+            [message]="i18n.t('checkBack')" />
+          }
+
+          @if (cats.data.length > 0) {
+          <div class="col-6 col-md-4">
+            <a class="hw-cat-card hw-cat-card--all h-100 text-decoration-none rounded-4 p-4 d-flex flex-column align-items-center justify-content-center text-center"
+              routerLink="/campaigns">
+              <span class="hw-cat-art rounded-4 d-flex align-items-center justify-content-center mb-3">
+                <i class="bi bi-grid-fill fs-3" aria-hidden="true"></i>
+              </span>
+              <span class="fw-bold text-body fs-6">{{ i18n.t('allCategories') }}</span>
+              <small class="text-muted mt-1">{{ i18n.t('browseAll') }}</small>
+            </a>
+          </div>
+          }
+        </div>
+        }
+        }
+      </section>
+    </div>
+  </div>
+      <!-- About / Why FundRise Collage Section -->
+      <section class="py-4" hwReveal aria-labelledby="home-story-title">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <div class="about-collage mx-auto">
+              <div class="about-badge">
+                <div class="ab-ring">
+                  <span>100%</span>
+                </div>
+                <div>
+                  <div class="fw-bold small">{{ i18n.t('whyVerifiedBadge') }}</div>
+                  <div class="text-muted" style="font-size: 0.78rem;">{{ i18n.t('whyVerifiedSub') }}</div>
+                </div>
+              </div>
+
+             <div class="img-a">
+  <img
+    src="/images/fundrise-design.jpg"
+    alt="Locally designed limestone lamp and indigo ceramics"
+    width="1402"
+    height="1122"
+    loading="lazy"
+  />
+</div>
+
+<div class="img-b">
+  <img
+    src="/images/fundrise-artisan.jpg"
+    alt="Artisan shaping a handmade ceramic bowl"
+    width="1402"
+    height="1122"
+    loading="lazy"
+  />
+</div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <span class="hw-section-eyebrow mb-3">
+              <i class="bi bi-stars" aria-hidden="true"></i>
+              {{ i18n.t('whyEyebrow') }}
+            </span>
+
+            <h2 id="home-story-title" class="display-6 fw-bold lh-sm mb-3">
+              {{ i18n.t('whyTitle') }}
+            </h2>
+
+            <p class="text-muted fs-6 mb-4" style="line-height: 1.75;">
+              {{ i18n.t('whyLead') }}
+            </p>
+
+            <ul class="about-list mb-4">
+              <li>
+                <span class="ic"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                <div>
+                  <div class="fw-bold">{{ i18n.t('whyItem1Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem1Text') }}</div>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><i class="bi bi-gift" aria-hidden="true"></i></span>
+                <div>
+                  <div class="fw-bold">{{ i18n.t('whyItem2Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem2Text') }}</div>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+                <div>
+                  <div class="fw-bold">{{ i18n.t('whyItem3Title') }}</div>
+                  <div class="text-muted small">{{ i18n.t('whyItem3Text') }}</div>
+                </div>
+              </li>
+            </ul>
+
+            <a routerLink="/about" class="btn-hw-about mt-2">
+              {{ i18n.t('whyCta') }}
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+
+  <!-- 5. ENDING SOON (Full-Bleed White Band #FFFFFF — separated from About) -->
+  <div class="hw-band-surface">
+    <div class="container">
+      <section data-testid="home-ending-soon" hwReveal aria-labelledby="home-ending-soon-title">
+        <h2 id="home-ending-soon-title" class="h4 fw-bold mb-3">{{ i18n.t('endingSoonTitle') }}</h2>
+        @let soon = endingSoon.state();
+        @switch (soon.status) {
+          @case ('loading') {
+            <app-state-message variant="loading" [title]="i18n.t('loading')" [message]="i18n.t('pleaseWait')" />
+          }
+          @case ('error') {
+            <app-state-message
+              variant="error"
+              [title]="i18n.t('campaignsErrorTitle')"
+              [message]="i18n.t('checkConnection')"
+              [showRetry]="true"
+              [retryText]="i18n.t('retry')"
+              (retry)="endingSoon.retry()"
+            />
+          }
+          @case ('ready') {
+            <div class="row g-3 g-lg-4">
+              @for (c of soon.data.items; track c.id) {
+                <div class="col-12 col-md-6 col-lg-4">
+                  <app-campaign-card [campaign]="c" />
+                </div>
+              } @empty {
+                <app-state-message variant="empty" [title]="i18n.t('noEndingSoon')" [message]="i18n.t('checkBack')" />
+              }
+            </div>
+          }
+        }
+      </section>
+    </div>
+  </div>
+
+  <!-- 6. HOW IT WORKS + COMMUNITY Q&A + CTA BANNER (Soft Slate Band #F1F5F9) -->
+  <div class="hw-band-slate">
+    <div class="d-flex flex-column gap-5">
+      <app-hw-how-it-works hwReveal />
+
+      @if (mostFunded.state(); as m) {
+        @if (m.status === 'ready' && m.data.items.length) {
+          <app-hw-stories [campaigns]="m.data.items" hwReveal />
+        }
+      }
+
+      <app-hw-cta-banner hwReveal />
+    </div>
+  </div>
+</section>

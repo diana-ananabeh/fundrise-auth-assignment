@@ -1,0 +1,15 @@
+<section class="py-4" id="impact">
+  <div class="stats-band">
+    <div class="row g-0 position-relative z-1">
+      @for (item of items(); track item.label) {
+        <div class="col-6 col-md-3 stat-item">
+          <div class="stat-num" dir="ltr">
+            <span aria-hidden="true">{{ item.prefix }}{{ item.shown }}{{ item.suffix }}</span>
+            <span class="visually-hidden">{{ item.prefix }}{{ item.text }}{{ item.suffix }}</span>
+          </div>
+          <div class="stat-label">{{ i18n.t(item.label) }}</div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

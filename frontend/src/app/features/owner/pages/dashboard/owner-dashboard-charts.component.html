@@ -1,0 +1,144 @@
+<section
+  class="row g-3"
+  [attr.aria-label]="i18n.t('ownerMetrics.charts')"
+>
+  <div class="col-12 col-xl-6">
+    <article class="card modernize-card h-100">
+      <div class="card-body">
+        <h4 class="card-title fw-semibold">
+          {{ i18n.t('ownerMetrics.dailyTitle') }}
+        </h4>
+
+        @if (orderedDays().length === 0) {
+          <app-state-message
+            variant="empty"
+            [title]="i18n.t('ownerMetrics.noFunding')"
+            [message]="i18n.t('ownerMetrics.noFundingDescription')"
+          />
+        } @else {
+          <div class="chart-container">
+            <canvas
+              baseChart
+              [type]="'line'"
+              [data]="dailyChartData()"
+              [options]="dailyChartOptions"
+              role="img"
+              [attr.aria-label]="i18n.t('ownerMetrics.dailyChartLabel')"
+              data-testid="daily-funding-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>
+              {{ i18n.t('ownerMetrics.dailyData') }}
+            </summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.date') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.raised') }}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (day of orderedDays(); track $index) {
+                    <tr>
+                      <th scope="row">
+                        <bdi>{{ dateLabel(day.date) }}</bdi>
+                      </th>
+                      <td>
+                        <bdi>{{ day.amountRaised | currency: 'USD' }}</bdi>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <article class="card modernize-card h-100">
+      <div class="card-body">
+        <h4 class="card-title fw-semibold">
+          {{ i18n.t('ownerMetrics.tiersTitle') }}
+        </h4>
+
+        @if (rewardTierPledges().length === 0) {
+          <app-state-message
+            variant="empty"
+            [title]="i18n.t('ownerMetrics.noTiers')"
+            [message]="i18n.t('ownerMetrics.noTiersDescription')"
+          />
+        } @else {
+          @if (allTierCountsZero()) {
+            <p class="text-muted mb-2">
+              {{ i18n.t('ownerMetrics.zeroTiers') }}
+            </p>
+          }
+
+          <div
+            class="chart-container"
+            [style.height.px]="tierChartHeight()"
+          >
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="tierChartData()"
+              [options]="tierChartOptions"
+              role="img"
+              [attr.aria-label]="i18n.t('ownerMetrics.tierChartLabel')"
+              data-testid="reward-tier-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>
+              {{ i18n.t('ownerMetrics.tierData') }}
+            </summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.tier') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('ownerMetrics.pledges') }}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (
+                    tier of rewardTierPledges();
+                    track tier.rewardTierId
+                  ) {
+                    <tr>
+                      <th scope="row">
+                        <bdi>{{ tier.title }}</bdi>
+                      </th>
+                      <td>
+                        <bdi>{{ tier.pledgesCount }}</bdi>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      </div>
+    </article>
+  </div>
+</section>

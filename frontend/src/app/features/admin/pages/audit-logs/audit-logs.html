@@ -1,0 +1,289 @@
+<section class="audit-logs-page">
+  <header class="mb-4">
+    <p class="text-muted mb-0">
+      {{ i18n.t('audit.description') }}
+    </p>
+  </header>
+
+  <div class="card audit-card mb-4">
+    <div class="card-body">
+      <h2 class="h5 audit-section-title mb-3">
+        <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+        {{ i18n.t('audit.filters') }}
+      </h2>
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="applyFilters()"
+        novalidate
+      >
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-xl-3">
+            <label for="audit-user-id" class="form-label">
+              {{ i18n.t('audit.userId') }}
+            </label>
+
+            <input
+              id="audit-user-id"
+              type="number"
+              min="1"
+              max="2147483647"
+              step="1"
+              class="form-control"
+              formControlName="userId"
+              [placeholder]="i18n.t('audit.allUsers')"
+            />
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <label for="audit-action" class="form-label">
+              {{ i18n.t('audit.action') }}
+            </label>
+
+            <select
+              id="audit-action"
+              class="form-select"
+              formControlName="action"
+            >
+              <option value="">
+                {{ i18n.t('audit.allActions') }}
+              </option>
+
+              @for (action of actions; track action.value) {
+                <option [value]="action.value">
+                  {{ actionLabel(action.value) }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <label for="audit-from" class="form-label">
+              {{ i18n.t('audit.from') }}
+            </label>
+
+            <input
+              id="audit-from"
+              type="datetime-local"
+              step="1"
+              class="form-control"
+              formControlName="from"
+            />
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <label for="audit-to" class="form-label">
+              {{ i18n.t('audit.to') }}
+            </label>
+
+            <input
+              id="audit-to"
+              type="datetime-local"
+              step="1"
+              class="form-control"
+              formControlName="to"
+            />
+          </div>
+        </div>
+
+        <p class="small text-muted mt-3 mb-0">
+          <i
+            class="bi bi-info-circle me-1"
+            aria-hidden="true"
+          ></i>
+          {{ i18n.t('audit.dateHint') }}
+        </p>
+
+        @if (form.dirty) {
+          <div
+            class="alert alert-info mt-3 mb-0"
+            role="status"
+          >
+            {{ i18n.t('audit.unapplied') }}
+          </div>
+        }
+
+        @if (filterError()) {
+          <div
+            class="alert alert-danger mt-3 mb-0 alert-dismissible"
+            role="alert"
+          >
+            {{ filterError() }}
+
+            <button
+              type="button"
+              class="btn-close"
+              [attr.aria-label]="i18n.t('audit.dismiss')"
+              (click)="filterError.set('')"
+            ></button>
+          </div>
+        }
+
+        <div class="audit-filter-actions mt-3">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="loading()"
+          >
+            <i
+              class="bi bi-funnel me-1"
+              aria-hidden="true"
+            ></i>
+            {{ i18n.t('audit.apply') }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary audit-clear-button"
+            [disabled]="loading()"
+            (click)="clearFilters()"
+          >
+            <i
+              class="bi bi-arrow-counterclockwise me-1"
+              aria-hidden="true"
+            ></i>
+            {{ i18n.t('audit.clear') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card audit-card">
+    <div
+      class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"
+    >
+      <h2 class="h5 audit-section-title mb-0">
+        <i
+          class="bi bi-clock-history me-2"
+          aria-hidden="true"
+        ></i>
+        {{ i18n.t('audit.history') }}
+      </h2>
+
+      @if (!loading() && !error()) {
+        <span class="audit-record-count" aria-live="polite">
+          {{ totalCount() }} {{ i18n.t('audit.records') }}
+        </span>
+      }
+    </div>
+
+    <div class="card-body" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <app-state-message
+          variant="loading"
+          [title]="i18n.t('audit.loading')"
+        />
+      } @else if (error()) {
+        <app-state-message
+          variant="error"
+          [title]="i18n.t('audit.loadError')"
+          [message]="error()"
+          [showRetry]="canRetry()"
+          [retryText]="i18n.t('audit.retry')"
+          (retry)="retry()"
+        />
+      } @else if (logs().length === 0) {
+        <app-state-message
+          variant="empty"
+          [title]="i18n.t('audit.empty')"
+          [message]="i18n.t('audit.emptyMessage')"
+        />
+      } @else {
+        <div
+          class="table-responsive audit-table-wrapper"
+          role="region"
+          [attr.aria-label]="i18n.t('audit.region')"
+          tabindex="0"
+        >
+          <table
+            class="table table-hover align-middle audit-table mb-0"
+          >
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('audit.time') }}</th>
+                <th scope="col">{{ i18n.t('audit.user') }}</th>
+                <th scope="col">{{ i18n.t('audit.action') }}</th>
+                <th scope="col">{{ i18n.t('audit.entity') }}</th>
+                <th scope="col">{{ i18n.t('audit.details') }}</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (log of logs(); track log.id) {
+                <tr>
+                  <td class="audit-time">
+                    <time [attr.datetime]="log.createdAt">
+                      {{ dateLabel(log.createdAt) }}
+                    </time>
+                  </td>
+
+                  <td class="audit-user">
+                    @if (log.userId === null) {
+                      <span class="audit-system-user">
+                        <i
+                          class="bi bi-gear me-1"
+                          aria-hidden="true"
+                        ></i>
+                        {{ i18n.t('audit.system') }}
+                      </span>
+                    } @else {
+                      <div class="audit-user-email">
+                        @if (log.userEmail) {
+                          <bdi dir="ltr">{{ log.userEmail }}</bdi>
+                        } @else {
+                          {{ i18n.t('audit.unknownUser') }}
+                        }
+                      </div>
+
+                      <small class="text-muted">
+                        {{ i18n.t('audit.id') }}:
+                        <bdi>{{ log.userId }}</bdi>
+                      </small>
+                    }
+                  </td>
+
+                  <td class="audit-action">
+                    <span
+                      class="audit-action-badge"
+                      [attr.data-action]="log.action"
+                    >
+                      {{ actionLabel(log.action) }}
+                    </span>
+                  </td>
+
+                  <td class="audit-entity">
+                    {{ entityLabel(log.entityType) }}
+
+                    @if (log.entityId !== null) {
+                      <span class="text-muted">
+                        <bdi dir="ltr">#{{ log.entityId }}</bdi>
+                      </span>
+                    }
+                  </td>
+
+                  <td class="audit-details">
+                    <bdi>
+                      {{ log.details || i18n.t('audit.notAvailable') }}
+                    </bdi>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (!loading() && !error() && totalPages() > 0) {
+        <div class="audit-pagination mt-3">
+          <app-pagination
+            [page]="page()"
+            [totalPages]="totalPages()"
+            [disabled]="loading()"
+            (pageChange)="changePage($event)"
+          />
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,94 @@
+/*!
+ * Modernize Free Bootstrap 5 Admin Template
+ * Copyright (c) 2025 AdminMart.
+ * MIT License — /assets/modernize/LICENSE.txt
+ * Adapted for the FundRise Angular dashboard.
+ */
+
+.modernize-dashboard {
+  --modernize-primary: var(--fr-primary);
+  --modernize-secondary: #676f9d;
+  --modernize-success: var(--fr-success);
+  --modernize-warning: var(--fr-warning);
+  --modernize-info: var(--fr-info);
+  --modernize-dark: var(--fr-text);
+  --modernize-muted: var(--fr-muted);
+  --modernize-border: var(--fr-border);
+
+  --modernize-light-primary: var(--fr-soft);
+  --modernize-light-success: var(--fr-success-soft);
+  --modernize-light-warning: var(--fr-warning-soft);
+  --modernize-light-info: var(--fr-info-soft);
+
+  --modernize-card-shadow:
+    rgb(145 158 171 / 20%) 0 0 2px 0,
+    rgb(145 158 171 / 12%) 0 12px 24px -4px;
+
+  color: var(--modernize-muted);
+}
+
+.modernize-dashboard .card.modernize-card {
+  --bs-card-spacer-y: 30px;
+  --bs-card-spacer-x: 30px;
+  --bs-card-title-color: var(--modernize-dark);
+  --bs-card-subtitle-color: var(--modernize-dark);
+  --bs-card-border-width: 0;
+  --bs-card-border-color: var(--modernize-border);
+  --bs-card-border-radius: 7px;
+  --bs-card-box-shadow: var(--modernize-card-shadow);
+  --bs-card-bg: var(--fr-surface);
+
+  min-width: 0;
+  background-color: var(--bs-card-bg);
+
+  border:
+    var(--bs-card-border-width) solid
+    var(--bs-card-border-color);
+
+  border-radius: var(--bs-card-border-radius);
+  box-shadow: var(--bs-card-box-shadow);
+  margin-bottom: 0;
+}
+
+.modernize-dashboard .modernize-card .card-body {
+  padding: var(--bs-card-spacer-y) var(--bs-card-spacer-x);
+  min-width: 0;
+}
+
+.modernize-dashboard .modernize-card .card-title {
+  color: var(--modernize-dark);
+  font-size: 18px;
+}
+
+.modernize-dashboard .modernize-card .card-subtitle {
+  color: var(--modernize-muted);
+  font-size: 14px;
+}
+
+.modernize-dashboard .round-48 {
+  width: 48px;
+  height: 48px;
+}
+
+.modernize-dashboard .bg-light-primary {
+  background-color: var(--modernize-light-primary);
+}
+
+.modernize-dashboard .bg-light-success {
+  background-color: var(--modernize-light-success);
+}
+
+.modernize-dashboard .bg-light-warning {
+  background-color: var(--modernize-light-warning);
+}
+
+.modernize-dashboard .bg-light-info {
+  background-color: var(--modernize-light-info);
+}
+
+@media (max-width: 575.98px) {
+  .modernize-dashboard .card.modernize-card {
+    --bs-card-spacer-y: 20px;
+    --bs-card-spacer-x: 20px;
+  }
+}

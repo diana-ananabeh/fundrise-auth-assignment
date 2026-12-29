@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.dashboard-header {
+  width: 100%;
+}
+
+.sidebar-toggler {
+  flex-shrink: 0;
+}
+
+.navbar-brand {
+  white-space: nowrap;
+}
+
+.nav-user {
+  position: relative;
+}
+
+.nav-icons {
+  cursor: pointer;
+}
+
+.nav-icons:focus-visible,
+.sidebar-toggler:focus-visible,
+.dashboard-avatar-btn:focus-visible {
+  outline: 2px solid var(--fr-primary);
+  outline-offset: 2px;
+}
+
+.dashboard-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--fr-primary);
+  background: var(--fr-soft);
+  color: var(--fr-primary);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dashboard-avatar-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(var(--fr-primary-rgb), 0.25);
+}
+
+.dashboard-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dashboard-avatar-initials {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}

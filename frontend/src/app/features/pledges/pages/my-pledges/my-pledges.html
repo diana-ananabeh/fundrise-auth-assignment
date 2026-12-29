@@ -1,0 +1,147 @@
+<section class="my-pledges-page container py-5">
+  <div class="mb-4">
+    <h1 class="page-title">{{ i18n.lang() === 'ar' ? 'مساهماتي' : 'My Pledges' }}</h1>
+    <p class="text-muted">
+      {{ i18n.lang() === 'ar' ? 'اعرض مساهماتك وحمّل إيصالات الدفع.' : 'View your contributions and download payment receipts.' }}
+    </p>
+  </div>
+
+  @if (downloadError()) {
+    <div class="alert alert-danger alert-dismissible" role="alert">
+      {{ downloadError() }}
+    <button type="button" class="btn-close" aria-label="Dismiss" (click)="downloadError.set('')"></button></div>
+  }
+
+  @if (loading()) {
+    <app-state-message
+      variant="loading"
+      message="Loading your pledges..."
+    />
+  } @else if (error()) {
+    <app-state-message
+      variant="error"
+      [message]="error()"
+      [showRetry]="true"
+      (retry)="loadPledges()"
+    />
+  } @else if (pledges().length === 0) {
+    <app-state-message
+      variant="empty"
+      title="No pledges yet"
+      message="You have not backed any campaigns yet."
+    />
+
+    <div class="text-center mt-3">
+      <a routerLink="/campaigns" class="btn btn-primary">
+        Explore Campaigns
+      </a>
+    </div>
+  } @else {
+        <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-4">
+        <div class="card border shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+          <span class="pledges-stat-icon">
+            <i class="bi bi-cash-stack fs-4" aria-hidden="true"></i>
+          </span>
+          <div>
+            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'إجمالي مساهماتي' : 'Total Pledged' }}</small>
+            <div class="fs-4 fw-bold text-primary-hw">{{ totalPledgedAmount() | currency:'USD':'symbol':'1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-4">
+        <div class="card border shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+          <span class="pledges-stat-icon">
+            <i class="bi bi-heart-fill fs-4" aria-hidden="true"></i>
+          </span>
+          <div>
+            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'الحملات المدعومة' : 'Campaigns Supported' }}</small>
+            <div class="fs-4 fw-bold">{{ supportedCampaignsCount() }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-4">
+        <div class="card border shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
+          <span class="pledges-stat-icon">
+            <i class="bi bi-check-circle-fill fs-4" aria-hidden="true"></i>
+          </span>
+          <div>
+            <small class="text-muted">{{ i18n.lang() === 'ar' ? 'المساهمات الناجحة' : 'Successful Pledges' }}</small>
+            <div class="fs-4 fw-bold">{{ successfulPledgesCount() }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="pledges-card card border shadow-sm rounded-4 bg-body">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">{{ i18n.lang() === 'ar' ? 'الحملة' : 'Campaign' }}</th>
+              <th scope="col">{{ i18n.lang() === 'ar' ? 'المبلغ' : 'Amount' }}</th>
+              <th scope="col">{{ i18n.lang() === 'ar' ? 'المكافأة' : 'Reward' }}</th>
+              <th scope="col">{{ i18n.lang() === 'ar' ? 'الحالة' : 'Status' }}</th>
+              <th scope="col">{{ i18n.lang() === 'ar' ? 'التاريخ' : 'Date' }}</th>
+              <th scope="col">{{ i18n.lang() === 'ar' ? 'الإيصال' : 'Receipt' }}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (pledge of pledges(); track pledge.pledgeId) {
+              <tr [attr.aria-busy]="downloadingId() === pledge.pledgeId">
+                <td>
+                  <a
+                    class="campaign-link"
+                    [routerLink]="['/campaigns', pledge.campaignId]"
+                  >
+                    {{ pledge.campaignTitle }}
+                  </a>
+                </td>
+
+                <td>
+                  {{ pledge.amount | currency:'USD':'symbol':'1.2-2' }}
+                </td>
+
+                <td>{{ pledge.rewardTitle || (i18n.lang() === 'ar' ? 'بدون مكافأة' : 'No reward') }}</td>
+
+                <td>
+                  <span class="badge" [class]="badgeClass(pledge.status)">
+                    {{ i18n.lang() === 'ar' ? (pledge.status === 'Paid' ? 'مدفوع' : pledge.status === 'Failed' ? 'فشل' : pledge.status === 'Pending' ? 'قيد الانتظار' : pledge.status === 'Refunded' ? 'مسترد' : pledge.status) : pledge.status }}
+                  </span>
+                </td>
+
+                <td>{{ pledge.createdAt | date:'mediumDate' }}</td>
+
+                <td>
+                  @if (pledge.canDownloadReceipt) {
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm"
+                      [disabled]="downloadingId() !== null"
+                      (click)="downloadReceipt(pledge)"
+                    >
+                      @if (downloadingId() === pledge.pledgeId) {
+                        <span
+                          class="spinner-border spinner-border-sm me-1"
+                          aria-hidden="true"
+                        ></span>
+                        Downloading...
+                      } @else {
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Receipt
+                      }
+                    </button>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

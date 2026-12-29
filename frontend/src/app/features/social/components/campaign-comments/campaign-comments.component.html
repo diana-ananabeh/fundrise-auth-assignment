@@ -1,0 +1,159 @@
+<section class="campaign-comments" aria-label="Campaign questions and answers">
+  <div class="comments-heading">
+    <h2 class="cd-section-heading mb-0">
+      Questions &amp; Answers
+    </h2>
+
+    @if (!loading() && !error()) {
+    <span class="comment-count">
+      {{ totalCount() }}
+      {{ totalCount() === 1 ? 'question' : 'questions' }}
+    </span>
+    }
+  </div>
+
+  <!-- BONUS-12: Question submission form -->
+
+  <div class="mb-4">
+    <app-post-comment-form [campaignId]="campaignId()" [campaignStatus]="campaignStatus()"
+      [currentUserId]="currentUserId()" (commentCreated)="onCommentCreated($event)" />
+  </div>
+
+  <!-- Loading state -->
+
+  @if (loading()) {
+  <app-state-message variant="loading" title="Loading comments"
+    message="Please wait while we load campaign questions." />
+  }
+
+  <!-- Error state -->
+
+  @else if (error()) {
+  <app-state-message variant="error" title="Unable to load comments" [message]="error() ?? ''" [showRetry]="true"
+    retryText="Retry" (retry)="refreshComments()" />
+  }
+
+  <!-- Empty state -->
+
+  @else if (comments().length === 0) {
+  <app-state-message variant="empty" title="No questions yet"
+    message="No questions have been posted for this campaign." />
+  }
+
+  <!-- Comments list -->
+
+  @else {
+  <ul class="comments-list list-unstyled mb-0">
+    @for (comment of comments(); track comment.id) {
+    <li class="comment-item" data-testid="top-level-comment">
+      <article>
+        <div class="comment-header">
+          <div class="comment-avatar">
+            @if (authorPhotoUrl(comment.userPhotoUrl); as photo) {
+            <img [src]="photo" [alt]="comment.userName" class="comment-avatar-img" loading="lazy"
+              (error)="onAvatarError(photo)" />
+            } @else {
+            <span aria-hidden="true">{{ authorInitials(comment.userName) }}</span>
+            }
+          </div>
+
+
+          <div class="comment-author-details">
+            <div class="comment-author-line">
+              <span class="comment-author">
+                {{ comment.userName }}
+              </span>
+
+              @if (isOwnerComment(comment)) {
+              <span class="owner-badge">
+                Campaign Owner
+              </span>
+              }
+            </div>
+
+            <time class="comment-date" [attr.datetime]="comment.createdAt">
+              {{ comment.createdAt | date: 'medium' }}
+            </time>
+          </div>
+        </div>
+
+        <p class="comment-text" data-testid="comment-text">
+          {{ comment.text }}
+        </p>
+
+        <!-- BONUS-13: Top-level comment actions -->
+
+        @if (canManageComments()) {
+        <app-comment-actions [comment]="comment" [currentUserId]="currentUserId()" [currentUserRole]="currentUserRole()"
+          [campaignOwnerId]="campaignOwnerId()" (replyCreated)="onReplyCreated($event)"
+          (commentHidden)="onCommentHidden($event)" />
+        }
+      </article>
+
+      <!-- Nested owner replies -->
+
+      @if (comment.replies.length > 0) {
+      <ul class="comment-replies list-unstyled mb-0" aria-label="Replies">
+        @for (reply of comment.replies; track reply.id) {
+        <li class="reply-item" data-testid="comment-reply">
+          <article>
+            <div class="comment-header">
+              <div class="comment-avatar reply-avatar">
+                @if (authorPhotoUrl(reply.userPhotoUrl); as photo) {
+                <img [src]="photo" [alt]="reply.userName" class="comment-avatar-img" loading="lazy"
+                  (error)="onAvatarError(photo)" />
+                } @else {
+                <span aria-hidden="true">{{ authorInitials(reply.userName) }}</span>
+                }
+              </div>
+
+
+              <div class="comment-author-details">
+                <div class="comment-author-line">
+                  <span class="comment-author">
+                    {{ reply.userName }}
+                  </span>
+
+                  @if (isOwnerComment(reply)) {
+                  <span class="owner-badge">
+                    Campaign Owner
+                  </span>
+                  }
+                </div>
+
+                <time class="comment-date" [attr.datetime]="reply.createdAt">
+                  {{ reply.createdAt | date: 'medium' }}
+                </time>
+              </div>
+            </div>
+
+            <p class="comment-text" data-testid="reply-text">
+              {{ reply.text }}
+            </p>
+
+            <!-- BONUS-13: Nested reply moderation -->
+
+            @if (canManageComments()) {
+            <app-comment-actions [comment]="reply" [currentUserId]="currentUserId()"
+              [currentUserRole]="currentUserRole()" [campaignOwnerId]="campaignOwnerId()"
+              (commentHidden)="onCommentHidden($event)" />
+            }
+          </article>
+        </li>
+        }
+      </ul>
+      }
+    </li>
+    }
+  </ul>
+
+  <!-- Pagination applies only to top-level comments -->
+
+  @if (totalPages() > 1) {
+  <div class="comments-pagination">
+    <app-pagination [page]="page()" [totalPages]="totalPages()" [disabled]="loading()"
+      (pageChange)="onPageChange($event)" />
+  </div>
+  }
+  }
+</section>

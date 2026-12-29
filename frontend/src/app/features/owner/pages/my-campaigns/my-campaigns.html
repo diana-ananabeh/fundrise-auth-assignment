@@ -1,0 +1,479 @@
+<div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
+  <div class="d-flex gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      data-testid="refresh"
+      [disabled]="table() === 'loading' || refreshing() || busyId() !== null"
+      (click)="load('refresh')"
+    >
+      <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+      {{ i18n.t('ownerCampaigns.refresh') }}
+    </button>
+
+    <a
+      routerLink="/owner/campaigns/new"
+      class="btn btn-primary btn-sm"
+      data-testid="new-campaign"
+    >
+      <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+      {{ i18n.t('ownerCampaigns.new') }}
+    </a>
+  </div>
+</div>
+
+@if (feedback(); as note) {
+  <div
+    class="alert alert-dismissible"
+    role="alert"
+    data-testid="feedback"
+    [class.alert-warning]="note.kind === 'warning'"
+    [class.alert-danger]="note.kind === 'danger'"
+  >
+    <strong class="d-block"><bdi>{{ note.title }}</bdi></strong>
+    <span data-testid="feedback-message"><bdi>{{ note.message }}</bdi></span>
+
+    @if (note.details.length > 0) {
+      <ul class="mb-0 mt-2" data-testid="feedback-details">
+        @for (detail of note.details; track $index) {
+          <li><bdi>{{ detail }}</bdi></li>
+        }
+      </ul>
+    }
+
+    @if (note.kind === 'warning') {
+      <span class="d-block small mt-1">
+        {{ i18n.t('ownerCampaigns.refreshed') }}
+      </span>
+    }
+
+    <button
+      type="button"
+      class="btn-close"
+      [attr.aria-label]="i18n.t('ownerCampaigns.dismiss')"
+      data-testid="dismiss-feedback"
+      (click)="dismissFeedback()"
+    ></button>
+  </div>
+}
+
+@switch (table()) {
+  @case ('loading') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <app-state-message
+        variant="loading"
+        [title]="i18n.t('ownerCampaigns.loading')"
+        [message]="i18n.t('ownerCampaigns.loadingMessage')"
+      />
+    </div>
+  }
+
+  @case ('error') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <app-state-message
+        variant="error"
+        [title]="i18n.t('ownerCampaigns.loadError')"
+        [message]="error() ?? ''"
+        [showRetry]="true"
+        [retryText]="i18n.t('ownerCampaigns.retry')"
+        (retry)="load('initial')"
+      />
+    </div>
+  }
+
+  @case ('empty') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <app-state-message
+        variant="empty"
+        [title]="i18n.t('ownerCampaigns.empty')"
+        [message]="i18n.t('ownerCampaigns.emptyMessage')"
+      />
+
+      <div class="text-center pb-4">
+        <a
+          routerLink="/owner/campaigns/new"
+          class="btn btn-primary btn-sm"
+          data-testid="empty-create"
+        >
+          <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+          {{ i18n.t('ownerCampaigns.create') }}
+        </a>
+      </div>
+    </div>
+  }
+
+  @case ('ready') {
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+      <div class="table-responsive">
+        <table
+          class="table table-hover align-middle mb-0"
+          [attr.aria-label]="i18n.t('ownerCampaigns.table')"
+        >
+          <thead class="table-light">
+            <tr>
+              <th scope="col">{{ i18n.t('ownerCampaigns.campaign') }}</th>
+              <th scope="col">{{ i18n.t('ownerCampaigns.status') }}</th>
+              <th scope="col">{{ i18n.t('ownerCampaigns.funding') }}</th>
+              <th scope="col">{{ i18n.t('ownerCampaigns.dates') }}</th>
+              <th scope="col" class="text-end">
+                {{ i18n.t('ownerCampaigns.actions') }}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (c of items(); track c.id) {
+              <tr
+                class="mc-row"
+                [class.mc-row--busy]="isLocked(c)"
+                [attr.data-campaign-id]="c.id"
+                [attr.aria-busy]="isLocked(c) ? 'true' : null"
+              >
+                <td>
+                  <a
+                    [routerLink]="['/campaigns', c.id]"
+                    class="mc-title"
+                    data-testid="campaign-title"
+                  ><bdi>{{ c.title }}</bdi></a>
+
+                  <div class="small text-muted" data-testid="category">
+                    <i class="bi bi-tag me-1" aria-hidden="true"></i>
+                    <bdi>{{ categoryLabel(c.categoryName) }}</bdi>
+                  </div>
+
+                  @if (c.summary) {
+                    <p class="mc-summary"><bdi>{{ c.summary }}</bdi></p>
+                  }
+                </td>
+
+                <td>
+                  <app-status-badge [status]="c.status" />
+
+                  @if (c.status === 'Rejected' || c.status === 'Cancelled') {
+                    <div
+                      class="mc-reason"
+                      [class.mc-reason--cancelled]="c.status === 'Cancelled'"
+                      data-testid="decision-reason"
+                    >
+                      <span class="mc-reason__label">
+                        {{ i18n.t(
+                          c.status === 'Rejected'
+                            ? 'ownerCampaigns.rejectionReason'
+                            : 'ownerCampaigns.cancellationReason'
+                        ) }}
+                      </span>
+
+                      @if (c.decisionReason) {
+                        <bdi>{{ c.decisionReason }}</bdi>
+                      } @else {
+                        <span class="mc-reason--empty">
+                          {{ i18n.t('ownerCampaigns.noReason') }}
+                        </span>
+                      }
+                    </div>
+                  }
+                </td>
+
+                <td class="mc-funding" data-testid="funding">
+                  @switch (fundingStage(c)) {
+                    @case ('open') {
+                      <div>
+                        <span class="fw-semibold">
+                          <bdi>{{ c.raisedAmount | currency: 'USD' : 'symbol' : '1.0-2' }}</bdi>
+                        </span>
+                        {{ i18n.t('ownerCampaigns.raisedOf') }}
+                        <bdi>{{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}</bdi>
+                      </div>
+
+                      @if (c.goal > 0) {
+                        <app-progress-bar [percent]="c.percentFunded" />
+                      } @else {
+                        <div class="small text-muted">
+                          {{ i18n.t('ownerCampaigns.noGoal') }}
+                        </div>
+                      }
+
+                      <div class="small text-muted">
+                        <bdi>{{ c.backersCount }}</bdi>
+                        {{ backerLabel(c.backersCount) }}
+                      </div>
+                    }
+
+                    @case ('closed') {
+                      <div>
+                        <span class="fw-semibold">
+                          <bdi>{{ c.raisedAmount | currency: 'USD' : 'symbol' : '1.0-2' }}</bdi>
+                        </span>
+                        {{ i18n.t('ownerCampaigns.pledgedOf') }}
+                        <bdi>{{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}</bdi>
+                      </div>
+
+                      <div class="small text-muted">
+                        @if (c.goal > 0) {
+                          {{ i18n.t('ownerCampaigns.reached') }}
+                          <bdi>{{ c.percentFunded }}%</bdi> ·
+                        }
+                        <bdi>{{ c.backersCount }}</bdi>
+                        {{ backerLabel(c.backersCount) }}
+                        {{ i18n.t('ownerCampaigns.pledged') }}
+                      </div>
+
+                      <div class="small text-muted" data-testid="funding-note">
+                        {{ i18n.t(
+                          c.status === 'Failed'
+                            ? 'ownerCampaigns.failed'
+                            : 'ownerCampaigns.cancelled'
+                        ) }}
+                        {{ i18n.t('ownerCampaigns.historical') }}
+                      </div>
+                    }
+
+                    @case ('unpublished') {
+                      <div>
+                        {{ i18n.t('ownerCampaigns.goal') }}
+                        <bdi>{{ c.goal | currency: 'USD' : 'symbol' : '1.0-2' }}</bdi>
+                      </div>
+
+                      <div class="small text-muted" data-testid="funding-note">
+                        @switch (c.status) {
+                          @case ('Draft') {
+                            {{ i18n.t('ownerCampaigns.draftNote') }}
+                          }
+                          @case ('PendingReview') {
+                            {{ i18n.t('ownerCampaigns.pendingNote') }}
+                          }
+                          @case ('Rejected') {
+                            {{ i18n.t('ownerCampaigns.rejectedNote') }}
+                          }
+                        }
+                      </div>
+                    }
+                  }
+                </td>
+
+                <td class="small text-muted">
+                  <div>
+                    {{ i18n.t('ownerCampaigns.created') }}
+                    <bdi>{{ dateLabel(c.createdAt) }}</bdi>
+                  </div>
+
+                  @if (c.submittedAt) {
+                    <div>
+                      {{ i18n.t('ownerCampaigns.submitted') }}
+                      <bdi>{{ dateLabel(c.submittedAt) }}</bdi>
+                    </div>
+                  }
+
+                  @if (c.endDate) {
+                    <div>
+                      {{ i18n.t('ownerCampaigns.ends') }}
+                      <bdi>{{ dateLabel(c.endDate) }}</bdi>
+                    </div>
+                  }
+                </td>
+
+                <td class="text-end">
+                  <div
+                    class="mc-actions d-inline-flex flex-wrap justify-content-end gap-2"
+                    role="group"
+                    [attr.aria-label]="i18n.format(
+                      'ownerCampaigns.actionsFor',
+                      { title: c.title }
+                    )"
+                  >
+                    @switch (c.status) {
+                      @case ('Draft') {
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="edit"
+                          [routerLink]="['/owner/campaigns', c.id, 'edit']"
+                          [class.disabled]="isLocked(c)"
+                          [attr.aria-disabled]="isLocked(c) ? 'true' : null"
+                          [attr.tabindex]="isLocked(c) ? -1 : null"
+                        >
+                          <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                          {{ i18n.t('ownerCampaigns.edit') }}
+                        </a>
+
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="tiers"
+                          [routerLink]="['/owner/campaigns', c.id, 'edit']"
+                          fragment="reward-tiers-slot"
+                          [class.disabled]="isLocked(c)"
+                          [attr.aria-disabled]="isLocked(c) ? 'true' : null"
+                          [attr.tabindex]="isLocked(c) ? -1 : null"
+                        >
+                          <i class="bi bi-gift me-1" aria-hidden="true"></i>
+                          {{ i18n.t('ownerCampaigns.tiers') }}
+                        </a>
+
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          data-action="submit"
+                          [disabled]="!canSubmit(c)"
+                          (click)="askConfirmation(c)"
+                        >
+                          @if (isLocked(c)) {
+                            <span
+                              class="spinner-border spinner-border-sm me-1"
+                              aria-hidden="true"
+                            ></span>
+                            {{ i18n.t('ownerCampaigns.submitting') }}
+                          } @else {
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>
+                            {{ i18n.t('ownerCampaigns.submit') }}
+                          }
+                        </button>
+                      }
+
+                      @case ('Rejected') {
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="edit"
+                          [routerLink]="['/owner/campaigns', c.id, 'edit']"
+                          [class.disabled]="isLocked(c)"
+                          [attr.aria-disabled]="isLocked(c) ? 'true' : null"
+                          [attr.tabindex]="isLocked(c) ? -1 : null"
+                        >
+                          <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                          {{ i18n.t('ownerCampaigns.edit') }}
+                        </a>
+
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          data-action="resubmit"
+                          [disabled]="!canSubmit(c)"
+                          (click)="askConfirmation(c)"
+                        >
+                          @if (isLocked(c)) {
+                            <span
+                              class="spinner-border spinner-border-sm me-1"
+                              aria-hidden="true"
+                            ></span>
+                            {{ i18n.t('ownerCampaigns.resubmitting') }}
+                          } @else {
+                            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
+                            {{ i18n.t('ownerCampaigns.resubmit') }}
+                          }
+                        </button>
+                      }
+
+                      @case ('Cancelled') {
+                        <span class="small text-muted" data-testid="no-actions">
+                          {{ i18n.t('ownerCampaigns.noActions') }}
+                        </span>
+                      }
+
+                      @default {
+                        <a
+                          class="btn btn-outline-secondary btn-sm"
+                          data-action="view"
+                          [routerLink]="['/campaigns', c.id]"
+                        >
+                          <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                          {{ i18n.t('ownerCampaigns.view') }}
+                        </a>
+
+                        @if (
+                          c.status === 'Live' ||
+                          c.status === 'Successful' ||
+                          c.status === 'Failed'
+                        ) {
+                          <a
+                            class="btn btn-outline-primary btn-sm"
+                            data-action="update"
+                            [routerLink]="['/campaigns', c.id]"
+                            fragment="updates-heading"
+                          >
+                            <i class="bi bi-megaphone me-1" aria-hidden="true"></i>
+                            {{ i18n.t('ownerCampaigns.update') }}
+                          </a>
+                        }
+
+                        @if (c.status === 'Successful' || c.status === 'Failed') {
+                          <a
+                            class="btn btn-outline-secondary btn-sm"
+                            data-action="report"
+                            routerLink="/reports"
+                            [queryParams]="{ campaignId: c.id }"
+                          >
+                            <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>
+                            {{ i18n.t('ownerCampaigns.report') }}
+                          </a>
+                        }
+                      }
+                    }
+                  </div>
+
+                  @if (c.status === 'Draft' || c.status === 'Rejected') {
+                    @switch (tierInfo(c)) {
+                      @case ('loading') {
+                        <div class="mc-hint" data-testid="tier-hint">
+                          <span
+                            class="spinner-border spinner-border-sm me-1"
+                            aria-hidden="true"
+                          ></span>
+                          {{ i18n.t('ownerCampaigns.checkingTiers') }}
+                        </div>
+                      }
+
+                      @case ('error') {
+                        <div class="mc-hint" data-testid="tier-hint">
+                          {{ i18n.t('ownerCampaigns.tierError') }}
+                          <button
+                            type="button"
+                            class="btn btn-link btn-sm p-0 align-baseline"
+                            data-testid="recheck-tiers"
+                            [disabled]="busyId() !== null"
+                            (click)="recheckTiers(c)"
+                          >
+                            {{ i18n.t('ownerCampaigns.checkAgain') }}
+                          </button>
+                        </div>
+                      }
+
+                      @case (0) {
+                        <div class="mc-hint" data-testid="tier-hint">
+                          {{ i18n.t(
+                            c.status === 'Draft'
+                              ? 'ownerCampaigns.submitTierHint'
+                              : 'ownerCampaigns.resubmitTierHint'
+                          ) }}
+                        </div>
+                      }
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="mt-3">
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          [disabled]="busyId() !== null || refreshing()"
+          (pageChange)="goToPage($event)"
+        />
+      </div>
+    }
+  }
+}
+
+<app-confirm-dialog
+  [open]="confirm() !== null"
+  [title]="confirmTitle()"
+  [message]="confirmMessage()"
+  [confirmText]="confirmText()"
+  [busy]="busyId() !== null"
+  [closeOnConfirm]="false"
+  (confirmed)="confirmAction()"
+  (cancelled)="cancelConfirmation()"
+/>

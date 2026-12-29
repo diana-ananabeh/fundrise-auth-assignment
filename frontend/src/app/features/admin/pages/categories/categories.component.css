@@ -1,0 +1,160 @@
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.categories {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Category list heading */
+.category-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Remove unnecessary internal scrolling */
+:host .table-responsive {
+  width: 100%;
+  max-height: none !important;
+  height: auto !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 0.65rem;
+}
+
+/* Table appearance */
+.categories .table {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.categories .table thead th {
+  background-color: var(--cd-border, #dde5e1);
+  color: inherit;
+  padding: 0.9rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.categories .table tbody td {
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+.categories .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.categories .table tbody td:first-child {
+  overflow-wrap: anywhere;
+}
+
+.categories .table strong {
+  font-weight: 600;
+}
+
+.categories .table strong .bi {
+  color: var(--cd-muted, #64748b);
+}
+
+/* Form controls */
+.categories .form-control-sm {
+  max-width: 280px;
+}
+
+.categories .invalid-feedback {
+  font-size: 0.875rem;
+}
+
+/* Action buttons */
+.categories .category-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.categories .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.4rem;
+  font-weight: 500;
+}
+
+.categories .category-actions .btn {
+  min-width: 100px;
+  min-height: 36px;
+}
+
+.categories .btn-outline-secondary {
+  --bs-btn-color: inherit;
+  --bs-btn-border-color: var(--cd-muted, #64748b);
+  --bs-btn-hover-bg: var(--cd-border, #dde5e1);
+  --bs-btn-hover-color: inherit;
+  --bs-btn-hover-border-color: var(--cd-muted, #64748b);
+}
+
+.categories .create-button {
+  min-width: 110px;
+}
+
+/* Keyboard accessibility */
+.categories .btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Tablet and mobile responsiveness */
+@media (max-width: 767.98px) {
+  .categories .card-body {
+    padding: 1rem;
+  }
+
+  .categories .table thead th {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .categories .table tbody td {
+    padding: 0.85rem 0.5rem;
+  }
+
+  .categories .category-actions .btn {
+    display: flex;
+    width: 100%;
+    min-width: 85px;
+    margin: 0.3rem 0 !important;
+  }
+
+  .categories .form-control-sm {
+    max-width: 100%;
+  }
+
+  .categories .category-list-heading {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .categories .create-button {
+    width: 100%;
+  }
+
+  .categories .table tbody td:first-child {
+    font-size: 0.875rem;
+  }
+
+  .categories .category-actions .btn {
+    font-size: 0.75rem;
+  }
+}

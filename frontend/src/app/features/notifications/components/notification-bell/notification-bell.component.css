@@ -1,0 +1,53 @@
+.hw-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--fr-text);
+  font-size: 1.2rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+:host-context(.hw-public) .hw-bell-btn {
+  color: var(--clr-text);
+}
+
+:host-context(.hw-public) .hw-bell-btn:hover,
+:host-context(.hw-public) .hw-bell-btn:focus-visible {
+  color: var(--clr-primary-ink);
+  background-color: rgba(var(--clr-primary-rgb), 0.14);
+}
+
+:host-context(.concept-dashboard) .hw-bell-btn {
+  color: var(--fr-text);
+}
+
+:host-context(.concept-dashboard) .hw-bell-btn:hover,
+:host-context(.concept-dashboard) .hw-bell-btn:focus-visible {
+  color: var(--fr-primary);
+  background-color: var(--fr-soft);
+}
+
+.hw-bell-badge {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--fr-accent);
+  color: #2d3250;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

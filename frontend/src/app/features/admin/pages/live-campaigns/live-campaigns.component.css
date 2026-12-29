@@ -1,0 +1,243 @@
+/* Live Campaigns — FundRise Dashboard */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Status tabs */
+:host .nav-pills {
+  gap: 0.5rem;
+}
+
+:host .nav-pills .nav-link {
+  color: var(--cd-heading);
+  background-color: transparent;
+  border: 1px solid var(--cd-border);
+  border-radius: 8px;
+  padding: 0.65rem 1.2rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+:host .nav-pills .nav-link:hover {
+  background-color: var(--cd-border);
+}
+
+:host .nav-pills .nav-link.active {
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
+  color: var(--fr-on-primary);
+}
+
+/* Filters */
+:host .form-label {
+  color: var(--cd-heading);
+  font-weight: 500;
+}
+
+:host .form-control,
+:host .form-select {
+  color: var(--cd-heading);
+  border-color: var(--cd-border);
+}
+
+:host .form-control::placeholder {
+  color: var(--cd-muted);
+}
+
+:host .form-control:focus,
+:host .form-select:focus {
+  border-color: var(--fr-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--fr-primary-rgb), 0.2);
+}
+
+/* Responsive table container */
+:host .table-responsive {
+  width: 100%;
+  max-width: 100%;
+  max-height: none !important;
+  height: auto !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 8px;
+}
+
+/* Table */
+:host .table {
+  width: 100%;
+  margin-bottom: 0;
+
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--cd-heading);
+  --bs-table-border-color: var(--cd-border);
+  --bs-table-hover-bg: rgba(128, 128, 128, 0.08);
+  --bs-table-hover-color: var(--cd-heading);
+}
+
+:host .table thead th {
+  background-color: var(--cd-border);
+  color: var(--cd-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: middle;
+  padding: 0.85rem 0.5rem;
+  white-space: nowrap;
+}
+
+:host .table tbody td {
+  color: var(--cd-heading);
+  padding: 0.65rem 0.5rem;
+  vertical-align: middle;
+  border-color: var(--cd-border);
+  font-size: 0.875rem;
+}
+
+:host .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:host .table tbody td:first-child {
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+:host .table tbody td:nth-child(2) {
+  min-width: 110px;
+}
+
+:host .table .fw-semibold,
+:host .table .fw-bold {
+  color: var(--cd-heading);
+}
+
+:host .text-muted {
+  color: var(--cd-muted) !important;
+}
+
+/* Funding progress */
+:host .progress {
+  height: 8px;
+  min-width: 40px;
+  background-color: var(--cd-border);
+  border-radius: 10px;
+}
+
+:host .progress-bar {
+  background-color: var(--fr-primary);
+  border-radius: 10px;
+}
+
+/* Action buttons */
+:host .campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+:host .table .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.65rem;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+
+:host .table tbody td:last-child .btn {
+  min-width: 90px;
+}
+
+:host .table tbody td:last-child .btn + .btn {
+  margin-top: 0.35rem;
+}
+
+/* View button */
+:host .table .btn-outline-success,
+:host .table .btn-outline-secondary,
+:host .table .btn-outline-primary {
+  color: var(--cd-heading);
+  border-color: var(--cd-muted);
+  background-color: transparent;
+}
+
+:host .table .btn-outline-success:hover,
+:host .table .btn-outline-secondary:hover,
+:host .table .btn-outline-primary:hover {
+  color: var(--fr-on-primary);
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
+}
+
+/* Cancel button */
+:host .table .btn-outline-danger,
+:host .table .btn-danger {
+  color: #ffffff;
+  background-color: #dc3545;
+  border-color: #dc3545;
+}
+
+:host .table .btn-outline-danger:hover,
+:host .table .btn-danger:hover {
+  color: #ffffff;
+  background-color: #bb2d3b;
+  border-color: #bb2d3b;
+}
+
+/* Pagination */
+:host .btn-outline-primary {
+  color: var(--cd-heading);
+  border-color: var(--cd-border);
+}
+
+:host .btn-outline-primary:hover:not(:disabled) {
+  color: var(--fr-on-primary);
+  background-color: var(--fr-primary);
+  border-color: var(--fr-primary);
+}
+
+:host .btn:disabled,
+:host .btn.disabled {
+  color: var(--cd-muted);
+  border-color: var(--cd-border);
+  background-color: transparent;
+  opacity: 0.65;
+}
+
+/* Status badges */
+:host .badge {
+  font-weight: 600;
+  padding: 0.45rem 0.7rem;
+  border-radius: 20px;
+}
+
+/* Responsive layout */
+@media (max-width: 991.98px) {
+  :host .table {
+    min-width: 1000px;
+  }
+
+  :host .table-responsive {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  :host .nav-pills {
+    flex-wrap: wrap;
+  }
+
+  :host .nav-pills .nav-link {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  :host .card-body {
+    padding: 1rem;
+  }
+}

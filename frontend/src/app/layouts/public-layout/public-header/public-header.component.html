@@ -1,0 +1,117 @@
+<nav class="navbar navbar-expand-xl navbar-hw" [class.scrolled]="scrolled()" aria-label="Main navigation">
+  <div class="container">
+    <a class="hw-logo" routerLink="/" (click)="closeMenu()">
+      <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
+      <span>Fund<span class="dot">Rise</span></span>
+    </a>
+
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      aria-controls="hwNavMenu"
+      aria-label="Toggle navigation"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      <i class="bi fs-2" [class.bi-list]="!menuOpen()" [class.bi-x-lg]="menuOpen()"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="hwNavMenu" [class.show]="menuOpen()">
+      <ul class="navbar-nav nav-hw mx-auto mt-3 mt-xl-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+            {{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/campaigns" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('campaigns') }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
+            {{ i18n.lang() === 'ar' ? 'من نحن' : 'About' }}
+          </a>
+        </li>
+
+        @if (auth.isLoggedIn() && (auth.role() === 'Backer' || auth.role() === 'CampaignOwner')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/my-pledges" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('myPledges') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/followed" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('followed') }}</a>
+          </li>
+        }
+
+        @if (auth.isLoggedIn() && auth.role() === 'CampaignOwner') {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/owner/dashboard" (click)="closeMenu()">{{ i18n.t('dashboard') }}</a>
+          </li>
+        }
+        @if (auth.isLoggedIn() && auth.role() === 'Admin') {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/dashboard" (click)="closeMenu()">{{ i18n.t('adminDashboard') }}</a>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <ul class="navbar-nav nav-hw flex-row flex-wrap justify-content-end align-items-center ms-auto">
+      <li class="nav-item me-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill px-2"
+          aria-label="Toggle theme"
+          (click)="theme.toggle()"
+        >
+          <i class="bi" [class.bi-moon-stars]="theme.theme() === 'light'" [class.bi-sun]="theme.theme() === 'dark'" aria-hidden="true"></i>
+        </button>
+      </li>
+      <li class="nav-item me-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-success rounded-pill px-2"
+          aria-label="Toggle language"
+          (click)="i18n.toggle()"
+        >
+          {{ i18n.lang() === 'en' ? 'عربي' : 'EN' }}
+        </button>
+      </li>
+      @if (auth.isLoggedIn()) {
+        <li class="nav-item d-flex align-items-center">
+          <div class="bell-slot" aria-label="Notification bell">
+            <app-notification-bell />
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-user-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+            <span
+              class="nav-user-avatar"
+              aria-hidden="true"
+              [attr.data-initials]="userPhotoUrl() ? null : userInitials()"
+            >
+              @if (userPhotoUrl(); as photo) {
+                <img [src]="photo" alt="" (error)="onAvatarError()" />
+              }
+            </span>
+            <span>{{ auth.userName() || 'Profile' }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" (click)="logout()">{{ i18n.t('logout') }}</button>
+        </li>
+      } @else {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('login') }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/register" routerLinkActive="active" (click)="closeMenu()">{{ i18n.t('register') }}</a>
+        </li>
+        <li class="nav-item ms-2 d-none d-sm-block">
+          <a routerLink="/campaigns" class="btn-hw-primary" (click)="closeMenu()">
+            {{ i18n.t('donateNow') }}
+            <i class="bi" [class.bi-arrow-right]="i18n.lang() === 'en'" [class.bi-arrow-left]="i18n.lang() === 'ar'" aria-hidden="true"></i>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</nav>

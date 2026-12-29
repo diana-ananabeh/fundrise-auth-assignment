@@ -1,0 +1,363 @@
+<div class="d-flex justify-content-end mb-3">
+  <button
+    type="button"
+    class="btn btn-outline-secondary btn-sm"
+    (click)="loadPending()"
+    [disabled]="loading() || busyId() !== null"
+  >
+    <i
+      class="bi bi-arrow-clockwise me-1"
+      aria-hidden="true"
+    ></i>
+
+    {{ i18n.t('reviewQueue.refresh') }}
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="card border-0 shadow-sm rounded-3 p-5 text-center">
+    <div
+      class="spinner-border text-success mx-auto"
+      role="status"
+    >
+      <span class="visually-hidden">
+        {{ i18n.t('reviewQueue.loading') }}
+      </span>
+    </div>
+
+    <p class="text-muted mt-3 mb-0">
+      {{ i18n.t('reviewQueue.loadingCampaigns') }}
+    </p>
+  </div>
+} @else if (error()) {
+  <div class="card border-0 shadow-sm rounded-3 p-5 text-center">
+    <i
+      class="bi bi-exclamation-triangle text-danger fs-1"
+      aria-hidden="true"
+    ></i>
+
+    <h5 class="mt-3 mb-1">
+      {{ i18n.t('reviewQueue.loadError') }}
+    </h5>
+
+    <p class="text-muted mb-3">{{ error() }}</p>
+
+    <div>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="loadPending()"
+      >
+        {{ i18n.t('reviewQueue.retry') }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('reviewQueue.campaign') }}</th>
+            <th scope="col">{{ i18n.t('reviewQueue.created') }}</th>
+            <th scope="col">{{ i18n.t('reviewQueue.category') }}</th>
+            <th scope="col">{{ i18n.t('reviewQueue.goal') }}</th>
+            <th scope="col">{{ i18n.t('reviewQueue.endDate') }}</th>
+            <th scope="col">{{ i18n.t('reviewQueue.status') }}</th>
+            <th scope="col" class="text-end">
+              {{ i18n.t('reviewQueue.actions') }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (campaign of items(); track campaign.id) {
+            <tr
+              [class.table-warning]="highlightedId() === campaign.id"
+            >
+              <td>
+                <a
+                  [routerLink]="['/campaigns', campaign.id]"
+                  class="campaign-title"
+                >
+                  <bdi>{{ campaign.title }}</bdi>
+                </a>
+              </td>
+
+              <td class="campaign-date">
+                {{
+                  dateLabel(
+                    campaign.submittedAt || campaign.createdAt
+                  )
+                }}
+              </td>
+
+              <td>
+                <span class="category-badge">
+                  <i class="bi bi-tag" aria-hidden="true"></i>
+                  {{ categoryLabel(campaign) }}
+                </span>
+              </td>
+
+              <td class="campaign-goal">
+                <bdi dir="ltr">
+                  ${{ campaign.goal | number: '1.0-0' }}
+                </bdi>
+              </td>
+
+              <td class="campaign-date">
+                {{ dateLabel(campaign.endDate) }}
+              </td>
+
+              <td>
+                <span class="review-status">
+                  {{ statusLabel(campaign.status) }}
+                </span>
+              </td>
+
+              <td class="text-end">
+                <div class="review-actions">
+                  <a
+                    [routerLink]="['/campaigns', campaign.id]"
+                    class="btn btn-outline-secondary btn-sm"
+                  >
+                    <i
+                      class="bi bi-eye me-1"
+                      aria-hidden="true"
+                    ></i>
+
+                    {{ i18n.t('reviewQueue.view') }}
+                  </a>
+
+                  <button
+                    type="button"
+                    class="btn btn-success btn-sm"
+                    [disabled]="busyId() === campaign.id"
+                    (click)="openApproveConfirm(campaign)"
+                  >
+                    <i
+                      class="bi bi-check-circle me-1"
+                      aria-hidden="true"
+                    ></i>
+
+                    {{ i18n.t('reviewQueue.approve') }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    [disabled]="busyId() === campaign.id"
+                    (click)="openRejectDialog(campaign)"
+                  >
+                    <i
+                      class="bi bi-x-circle me-1"
+                      aria-hidden="true"
+                    ></i>
+
+                    {{ i18n.t('reviewQueue.reject') }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="7"
+                class="text-center py-5 text-muted"
+              >
+                <i
+                  class="bi bi-inbox fs-2 d-block mb-2"
+                  aria-hidden="true"
+                ></i>
+
+                {{ i18n.t('reviewQueue.empty') }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (totalPages() > 1) {
+    <nav
+      class="d-flex justify-content-center align-items-center gap-3 mt-3"
+      [attr.aria-label]="i18n.t('pagination.navigation')"
+    >
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="page() <= 1 || loading()"
+        [attr.aria-label]="i18n.t('pagination.previousLabel')"
+        (click)="prevPage()"
+      >
+        <i
+          class="bi me-1"
+          [class.bi-chevron-left]="i18n.lang() === 'en'"
+          [class.bi-chevron-right]="i18n.lang() === 'ar'"
+          aria-hidden="true"
+        ></i>
+
+        {{ i18n.t('pagination.previous') }}
+      </button>
+
+      <span class="text-muted small" aria-live="polite">
+        {{ i18n.t('pagination.page') }}
+        <bdi>{{ page() }}</bdi>
+        {{ i18n.t('pagination.of') }}
+        <bdi>{{ totalPages() }}</bdi>
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="page() >= totalPages() || loading()"
+        [attr.aria-label]="i18n.t('pagination.nextLabel')"
+        (click)="nextPage()"
+      >
+        {{ i18n.t('pagination.next') }}
+
+        <i
+          class="bi ms-1"
+          [class.bi-chevron-right]="i18n.lang() === 'en'"
+          [class.bi-chevron-left]="i18n.lang() === 'ar'"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </nav>
+  }
+}
+
+@if (confirmApproveItem(); as item) {
+  <div
+    class="cd-modal-backdrop"
+    (click)="closeApproveConfirm()"
+  >
+    <div
+      class="cd-modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-approve-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h5 id="review-approve-title" class="fw-bold mb-2">
+        {{ i18n.t('reviewQueue.approveTitle') }}
+      </h5>
+
+      <p class="text-muted mb-4">
+        {{
+          i18n.format(
+            'reviewQueue.approveMessage',
+            { name: item.title }
+          )
+        }}
+      </p>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="closeApproveConfirm()"
+          [disabled]="busyId() !== null"
+        >
+          {{ i18n.t('reviewQueue.cancel') }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-success"
+          (click)="confirmApprove()"
+          [disabled]="busyId() !== null"
+        >
+          <i
+            class="bi bi-check-circle me-1"
+            aria-hidden="true"
+          ></i>
+
+          {{ i18n.t('reviewQueue.confirmApprove') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (rejectItem(); as item) {
+  <div
+    class="cd-modal-backdrop"
+    (click)="closeRejectDialog()"
+  >
+    <div
+      class="cd-modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-reject-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h5 id="review-reject-title" class="fw-bold mb-2">
+        {{ i18n.t('reviewQueue.rejectTitle') }}
+      </h5>
+
+      <p class="text-muted mb-3">
+        {{
+          i18n.format(
+            'reviewQueue.rejectMessage',
+            { name: item.title }
+          )
+        }}
+      </p>
+
+      <div class="mb-3">
+        <label
+          for="review-reject-reason"
+          class="visually-hidden"
+        >
+          {{ i18n.t('reviewQueue.rejectReason') }}
+        </label>
+
+        <textarea
+          id="review-reject-reason"
+          class="form-control"
+          rows="3"
+          maxlength="1000"
+          [placeholder]="i18n.t('reviewQueue.reasonPlaceholder')"
+          [ngModel]="rejectReason()"
+          (ngModelChange)="
+            rejectReason.set($event);
+            rejectError.set(null)
+          "
+        ></textarea>
+
+        @if (rejectError()) {
+          <div class="text-danger small mt-1" role="alert">
+            {{ rejectError() }}
+          </div>
+        }
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="closeRejectDialog()"
+          [disabled]="busyId() !== null"
+        >
+          {{ i18n.t('reviewQueue.cancel') }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="busyId() !== null || !rejectReason().trim()"
+          (click)="submitReject()"
+        >
+          <i
+            class="bi bi-x-circle me-1"
+            aria-hidden="true"
+          ></i>
+
+          {{ i18n.t('reviewQueue.confirmReject') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

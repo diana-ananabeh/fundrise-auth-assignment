@@ -1,0 +1,197 @@
+<section
+  class="row g-3 mt-3"
+  [attr.aria-label]="i18n.t('adminMetrics.chartsRegion')"
+>
+  <div class="col-12 col-xl-6">
+    <article
+      class="card modernize-card h-100"
+      [attr.aria-busy]="monthly().loading"
+    >
+      <div class="card-body">
+        <h3 class="card-title fw-semibold">
+          {{ i18n.t('adminMetrics.monthlyTitle') }}
+        </h3>
+
+        <p class="text-muted">
+          {{ i18n.t('adminMetrics.monthlySubtitle') }}
+        </p>
+
+        @if (monthly().loading) {
+          <app-state-message
+            variant="loading"
+            [title]="i18n.t('adminMetrics.monthlyLoading')"
+          />
+        } @else if (monthly().error; as error) {
+          <app-state-message
+            variant="error"
+            [title]="i18n.t('adminMetrics.monthlyError')"
+            [message]="error"
+            [showRetry]="true"
+            [retryText]="i18n.t('adminMetrics.retry')"
+            (retry)="loadMonthly()"
+          />
+        } @else if (monthly().data.length === 0) {
+          <app-state-message
+            variant="empty"
+            [title]="i18n.t('adminMetrics.monthlyEmpty')"
+          />
+        } @else {
+          <div class="chart-container">
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="monthlyData()"
+              [options]="monthlyOptions"
+              role="img"
+              [attr.aria-label]="i18n.t('adminMetrics.monthlyChart')"
+              data-testid="monthly-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>
+              {{ i18n.t('adminMetrics.monthlyDetails') }}
+            </summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.month') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.raised') }}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (item of monthly().data; track item.month) {
+                    <tr>
+                      <th scope="row">
+                        {{ monthLabel(item.month) }}
+                      </th>
+
+                      <td>
+                        <bdi dir="ltr">
+                          {{ item.amountRaised | currency: 'USD' }}
+                        </bdi>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <article
+      class="card modernize-card h-100"
+      [attr.aria-busy]="funding().loading"
+    >
+      <div class="card-body">
+        <h3 class="card-title fw-semibold">
+          {{ i18n.t('adminMetrics.fundingTitle') }}
+        </h3>
+
+        <p class="text-muted">
+          {{ i18n.t('adminMetrics.fundingSubtitle') }}
+        </p>
+
+        @if (funding().loading) {
+          <app-state-message
+            variant="loading"
+            [title]="i18n.t('adminMetrics.fundingLoading')"
+          />
+        } @else if (funding().error; as error) {
+          <app-state-message
+            variant="error"
+            [title]="i18n.t('adminMetrics.fundingError')"
+            [message]="error"
+            [showRetry]="true"
+            [retryText]="i18n.t('adminMetrics.retry')"
+            (retry)="loadFunding()"
+          />
+        } @else if (funding().data.length === 0) {
+          <app-state-message
+            variant="empty"
+            [title]="i18n.t('adminMetrics.fundingEmpty')"
+          />
+        } @else {
+          <div
+            class="chart-container"
+            [style.height.px]="fundingHeight()"
+          >
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="fundingData()"
+              [options]="fundingOptions"
+              role="img"
+              [attr.aria-label]="i18n.t('adminMetrics.fundingChart')"
+              data-testid="funding-chart"
+            ></canvas>
+          </div>
+
+          <details class="mt-3">
+            <summary>
+              {{ i18n.t('adminMetrics.fundingDetails') }}
+            </summary>
+
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 mt-2">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.campaign') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.raised') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.goal') }}
+                    </th>
+                    <th scope="col">
+                      {{ i18n.t('adminMetrics.funded') }}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (item of funding().data; track item.campaignId) {
+                    <tr>
+                      <th scope="row">
+                        <bdi>{{ item.title }}</bdi>
+                      </th>
+
+                      <td>
+                        <bdi dir="ltr">
+                          {{ item.raisedAmount | currency: 'USD' }}
+                        </bdi>
+                      </td>
+
+                      <td>
+                        <bdi dir="ltr">
+                          {{ item.goal | currency: 'USD' }}
+                        </bdi>
+                      </td>
+
+                      <td>
+                        <bdi dir="ltr">{{ item.percentFunded | number: '1.0-2' }}%</bdi>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      </div>
+    </article>
+  </div>
+</section>

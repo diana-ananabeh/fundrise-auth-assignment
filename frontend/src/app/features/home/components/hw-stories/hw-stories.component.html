@@ -1,0 +1,60 @@
+<section class="testi-section my-4 p-4 p-md-5" aria-labelledby="hw-stories-title">
+  <div class="position-relative z-1">
+    <div class="text-center mb-4 mb-md-5">
+      <span class="testi-eyebrow mb-3">
+        <i class="bi bi-chat-heart-fill" aria-hidden="true"></i>
+        {{ i18n.t('storiesTitle') }}
+      </span>
+      <h2 id="hw-stories-title" class="h3 fw-bold text-white mb-0">
+        {{ i18n.t('storiesTitle') }}
+      </h2>
+    </div>
+
+    <div class="row g-4">
+      @for (s of stories(); track s.campaign.id) {
+      <div class="col-md-4">
+        <figure class="testi-card d-flex flex-column mb-0">
+
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <span class="testi-quote-ic" aria-hidden="true">
+              <i class="bi bi-chat-left-quote-fill"></i>
+            </span>
+            <span class="testi-kind-pill">{{ i18n.t(s.kind) }}</span>
+          </div>
+
+
+          <blockquote class="testi-quote flex-grow-1 mb-0" dir="auto">
+            “{{ s.text }}”
+          </blockquote>
+
+          <figcaption class="testi-person">
+            <span class="testi-avatar overflow-hidden" aria-hidden="true">
+              @if (s.photoUrl && !brokenPhotos()[s.campaign.id]) {
+              <img [src]="s.photoUrl" [alt]="s.author" class="w-100 h-100 object-fit-cover" loading="lazy"
+                (error)="onPhotoError(s.campaign.id)" />
+              } @else {
+              {{ initials(s.author) }}
+              }
+            </span>
+
+            <div class="min-w-0">
+              <div class="testi-name text-truncate" dir="auto">{{ s.author }}</div>
+              <a [routerLink]="['/campaigns', s.campaign.id]" class="testi-campaign-link d-block text-truncate"
+                dir="auto">
+                {{ s.campaign.title }}
+              </a>
+              <div class="testi-role">
+                @if (s.date) {
+                {{ s.date | date: 'mediumDate' }}
+                } @else {
+                {{ s.campaign.backersCount }} {{ i18n.t('backers') }}
+                }
+              </div>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,88 @@
+<section
+  class="owner-dashboard modernize-dashboard"
+  aria-labelledby="owner-dashboard-title"
+  [attr.aria-busy]="loading()"
+>
+  <div class="mb-4">
+    <h2 class="h4 mb-1" id="owner-dashboard-title">
+      {{ i18n.t('ownerMetrics.overview') }}
+    </h2>
+
+    <p class="text-muted mb-0">
+      {{ i18n.t('ownerMetrics.description') }}
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="card modernize-card dashboard-state">
+      <app-state-message
+        variant="loading"
+        [title]="i18n.t('ownerMetrics.loading')"
+      />
+    </div>
+  } @else if (error(); as message) {
+    <div class="card modernize-card dashboard-state">
+      <app-state-message
+        variant="error"
+        [title]="i18n.t('ownerMetrics.loadError')"
+        [message]="message"
+      />
+
+      <div class="text-center mt-3">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          (click)="loadDashboard()"
+        >
+          {{ i18n.t('ownerMetrics.retry') }}
+        </button>
+      </div>
+    </div>
+  } @else if (campaigns().length === 0) {
+    <div class="card modernize-card dashboard-state">
+      <app-state-message
+        variant="empty"
+        [title]="i18n.t('ownerMetrics.empty')"
+        [message]="i18n.t('ownerMetrics.emptyDescription')"
+      />
+    </div>
+  } @else {
+    <div class="card modernize-card mb-4">
+      <div class="card-body">
+        <div class="campaign-selector">
+          <label
+            for="campaign-select"
+            class="form-label fw-semibold"
+          >
+            {{ i18n.t('ownerMetrics.selectCampaign') }}
+          </label>
+
+          <select
+            #campaignSelect
+            id="campaign-select"
+            class="form-select"
+            [value]="selectedCampaignId()"
+            (change)="selectCampaign(campaignSelect.value)"
+          >
+            @for (campaign of campaigns(); track campaign.id) {
+              <option [value]="campaign.id">
+                {{ campaign.title }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    @if (selectedCampaign(); as campaign) {
+      <h3 class="h5 mb-3 campaign-title">
+        <bdi>{{ campaign.title }}</bdi>
+      </h3>
+
+      <app-owner-dashboard-charts
+        [dailyFunding]="dailyFunding()"
+        [rewardTierPledges]="rewardTierPledges()"
+      />
+    }
+  }
+</section>

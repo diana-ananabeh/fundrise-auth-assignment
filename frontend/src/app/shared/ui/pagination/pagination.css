@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--fr-primary);
+  outline-offset: 2px;
+}
+
+.btn:not(:disabled) {
+  color: var(--fr-primary);
+  border-color: var(--fr-primary);
+}
+
+.btn:not(:disabled):hover {
+  background: var(--fr-primary);
+  color: var(--fr-on-primary);
+}
+
+.btn:disabled {
+  color: var(--fr-muted);
+  border-color: var(--fr-border);
+  background: var(--fr-surface-alt);
+  opacity: 1;
+}

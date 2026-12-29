@@ -1,0 +1,372 @@
+<section class="live-campaigns container-fluid py-4">
+  <div class="mb-4">
+    <p class="text-muted mb-0">
+      {{ language.t('adminCampaignList.description') }}
+    </p>
+  </div>
+
+  <div class="alert alert-warning" role="note">
+    <i
+      class="bi bi-exclamation-triangle me-2"
+      aria-hidden="true"
+    ></i>
+
+    {{ language.t('adminCampaignList.warning') }}
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div
+        class="nav nav-pills gap-2 mb-3"
+        role="group"
+        [attr.aria-label]="language.t('adminCampaignList.statusGroup')"
+      >
+        @for (item of statuses; track item) {
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="status() === item"
+            [attr.aria-pressed]="status() === item"
+            [disabled]="filtersLocked()"
+            (click)="changeStatus(item)"
+          >
+            {{ statusLabel(item) }}
+          </button>
+        }
+      </div>
+
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label for="campaign-search" class="form-label">
+            {{ language.t('adminCampaignList.search') }}
+          </label>
+
+          <input
+            id="campaign-search"
+            type="search"
+            class="form-control"
+            [placeholder]="language.t('adminCampaignList.searchPlaceholder')"
+            [value]="search()"
+            [disabled]="filtersLocked()"
+            (input)="changeSearch($any($event.target).value)"
+          />
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label for="campaign-category" class="form-label">
+            {{ language.t('adminCampaignList.category') }}
+          </label>
+
+          <select
+            id="campaign-category"
+            class="form-select"
+            [value]="categoryId() ?? ''"
+            [disabled]="filtersLocked() || categoriesError()"
+            (change)="changeCategory($any($event.target).value)"
+          >
+            <option value="">
+              {{ language.t('adminCampaignList.allCategories') }}
+            </option>
+
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">
+                {{ language.categoryLabel(category.name) }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label for="campaign-sort" class="form-label">
+            {{ language.t('adminCampaignList.sort') }}
+          </label>
+
+          <select
+            id="campaign-sort"
+            class="form-select"
+            [value]="sort()"
+            [disabled]="filtersLocked()"
+            (change)="changeSort($any($event.target).value)"
+          >
+            <option value="Newest">
+              {{ language.t('adminCampaignList.sort.Newest') }}
+            </option>
+
+            <option value="MostFunded">
+              {{ language.t('adminCampaignList.sort.MostFunded') }}
+            </option>
+
+            <option value="EndingSoon">
+              {{ language.t('adminCampaignList.sort.EndingSoon') }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-2">
+          <button
+            type="button"
+            class="btn btn-outline-secondary w-100"
+            [disabled]="filtersLocked()"
+            (click)="clearFilters()"
+          >
+            <i
+              class="bi bi-arrow-counterclockwise me-1"
+              aria-hidden="true"
+            ></i>
+
+            {{ language.t('adminCampaignList.clear') }}
+          </button>
+        </div>
+      </div>
+
+      @if (categoriesError()) {
+        <div
+          class="alert alert-warning mt-3 mb-0"
+          role="alert"
+        >
+          {{ language.t('adminCampaignList.categoriesError') }}
+
+          <button
+            type="button"
+            class="btn btn-link p-0"
+            (click)="loadCategories()"
+          >
+            {{ language.t('adminCampaignList.retry') }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="card" [attr.aria-busy]="loading()">
+    <div class="card-body">
+      @if (loading() && rows().length === 0) {
+        <app-state-message
+          variant="loading"
+          [title]="language.t('adminCampaignList.loading.' + status())"
+        />
+      } @else if (error(); as message) {
+        <app-state-message
+          variant="error"
+          [title]="language.t('adminCampaignList.loadError')"
+          [message]="message"
+          [showRetry]="busyId() === null && selected() === null"
+          [retryText]="language.t('adminCampaignList.retry')"
+          (retry)="reload()"
+        />
+      } @else if (rows().length === 0) {
+        <app-state-message
+          variant="empty"
+          [title]="language.t('adminCampaignList.empty.' + status())"
+          [message]="language.t('adminCampaignList.emptyMessage')"
+        />
+      } @else {
+        <div
+          class="live-campaigns__refresh-status"
+          role="status"
+        >
+          @if (loading()) {
+            <span
+              class="spinner-border spinner-border-sm me-1"
+              aria-hidden="true"
+            ></span>
+
+            {{
+              language.t(
+                'adminCampaignList.refreshing.' + status()
+              )
+            }}
+          }
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">
+              {{ language.t('dashboard.page.campaigns') }}
+              — {{ statusLabel(status()) }}
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.campaign') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.owner') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.category') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.raised') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.goal') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.funding') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.backers') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.endDate') }}
+                </th>
+                <th scope="col">
+                  {{ language.t('adminCampaignList.column.status') }}
+                </th>
+                <th scope="col" class="text-end">
+                  {{ language.t('adminCampaignList.column.actions') }}
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr>
+                  <td class="campaign-title">
+                    <strong><bdi>{{ row.title }}</bdi></strong>
+                  </td>
+
+                  <td>
+                    <bdi>{{ row.ownerName }}</bdi>
+                  </td>
+
+                  <td>
+                    {{
+                      language.categoryLabel(
+                        row.categoryName ?? ''
+                      )
+                    }}
+                  </td>
+
+                  <td class="text-nowrap">
+                    <bdi dir="ltr">
+                      {{ row.raisedAmount | currency: 'USD' }}
+                    </bdi>
+                  </td>
+
+                  <td class="text-nowrap">
+                    <bdi dir="ltr">
+                      {{ row.goal | currency: 'USD' }}
+                    </bdi>
+                  </td>
+
+                  <td class="campaign-funding">
+                    <app-progress-bar
+                      [percent]="row.percentFunded"
+                    />
+                  </td>
+
+                  <td>{{ row.backersCount }}</td>
+
+                  <td>{{ dateLabel(row.endDate) }}</td>
+
+                  <td>
+                    <app-status-badge [status]="row.status" />
+                  </td>
+
+                  <td>
+                    <div class="campaign-actions">
+                      <a
+                        class="btn btn-sm btn-outline-primary"
+                        [routerLink]="['/campaigns', row.id]"
+                      >
+                        <i
+                          class="bi bi-eye me-1"
+                          aria-hidden="true"
+                        ></i>
+
+                        {{ language.t('adminCampaignList.view') }}
+                      </a>
+
+                      @if (row.status === 'Live') {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger"
+                          [disabled]="
+                            loading() ||
+                            busyId() !== null ||
+                            selected() !== null
+                          "
+                          [attr.aria-label]="
+                            language.format(
+                              busyId() === row.id
+                                ? 'adminCampaignList.cancellingLabel'
+                                : 'adminCampaignList.cancelLabel',
+                              { name: row.title }
+                            )
+                          "
+                          (click)="openCancel(row)"
+                        >
+                          @if (busyId() === row.id) {
+                            <span
+                              class="spinner-border spinner-border-sm me-1"
+                              aria-hidden="true"
+                            ></span>
+
+                            {{ language.t('adminCampaignList.cancelling') }}
+                          } @else {
+                            <i
+                              class="bi bi-x-circle me-1"
+                              aria-hidden="true"
+                            ></i>
+
+                            {{ language.t('adminCampaignList.cancel') }}
+                          }
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3"
+        >
+          <span class="small text-muted">
+            {{
+              language.format(
+                'adminCampaignList.count.' + status(),
+                { count: totalCount() }
+              )
+            }}
+          </span>
+
+          <app-pagination
+            [page]="page()"
+            [totalPages]="totalPages()"
+            [disabled]="
+              loading() ||
+              busyId() !== null ||
+              selected() !== null
+            "
+            (pageChange)="changePage($event)"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="selected() !== null"
+    [title]="language.t('adminCampaignList.dialog.title')"
+    [message]="cancelMessage()"
+    [confirmText]="language.t('adminCampaignList.dialog.title')"
+    [cancelText]="language.t('adminCampaignList.dialog.keep')"
+    [requireReason]="true"
+    [maxLength]="1000"
+    [busy]="busyId() !== null"
+    [confirmDisabled]="loading()"
+    [errorMessage]="cancelError()"
+    [closeOnConfirm]="false"
+    [reasonLabel]="language.t('adminCampaignList.dialog.reason')"
+    [reasonPlaceholder]="language.t('adminCampaignList.dialog.placeholder')"
+    (reasonChanged)="cancelError.set(null)"
+    (confirmed)="confirmCancel($event)"
+    (cancelled)="closeDialog()"
+  />
+</section>

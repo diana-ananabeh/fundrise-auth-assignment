@@ -1,0 +1,209 @@
+<div
+  id="dashboard-sidebar"
+  class="nav-left-sidebar sidebar-dark"
+  [class.active]="sidebarOpen()"
+  (keydown.escape)="onSidebarEscape()"
+>
+  <div class="menu-list">
+    <nav
+      class="navbar navbar-expand navbar-light"
+      [attr.aria-label]="i18n.t('dashboard.sidebar.navigation')"
+    >
+      <ul class="navbar-nav flex-column w-100">
+        <li class="nav-divider">
+          @if (isAdmin()) {
+            {{ i18n.t('dashboard.sidebar.adminManagement') }}
+          } @else if (isOwner()) {
+            {{ i18n.t('dashboard.sidebar.ownerWorkspace') }}
+          } @else {
+            {{ i18n.t('dashboard.sidebar.menu') }}
+          }
+        </li>
+
+        @if (isAdmin() || isOwner()) {
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link"
+              aria-controls="submenu-dashboard"
+              [attr.aria-expanded]="dashboardMenuOpen()"
+              (click)="toggleDashboardMenu()"
+            >
+              <i class="bi bi-graph-up" aria-hidden="true"></i>
+
+              {{ i18n.t('dashboard.breadcrumb.home') }}
+
+              <i
+                class="bi bi-chevron-down chevron"
+                aria-hidden="true"
+                [class.open]="dashboardMenuOpen()"
+              ></i>
+            </button>
+
+            <div
+              id="submenu-dashboard"
+              class="collapse"
+              [class.show]="dashboardMenuOpen()"
+            >
+              <ul class="nav flex-column">
+                <li class="nav-item">
+                  <a
+                    class="nav-link"
+                    [routerLink]="dashboardLink()"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="exactLinkOptions"
+                    ariaCurrentWhenActive="page"
+                    (click)="closeSidebar()"
+                  >
+                    {{ i18n.t('dashboard.breadcrumb.overview') }}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
+        }
+
+        @if (isAdmin()) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/users"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-people" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.users') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/review"
+              [class.active]="campaignReviewCurrent() !== null"
+              [attr.aria-current]="campaignReviewCurrent()"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.review') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/campaigns"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-flag" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.campaigns') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/jobs"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.breadcrumb.jobs') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/categories"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-tags" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.categories') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/audit-logs"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-journal-text" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.auditLogs') }}
+            </a>
+          </li>
+        }
+
+        @if (isOwner()) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/owner/campaigns"
+              [class.active]="myCampaignsCurrent() !== null"
+              [attr.aria-current]="myCampaignsCurrent()"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-folder" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.myCampaigns') }}
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/owner/campaigns/new"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-plus-circle" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.page.createCampaign') }}
+            </a>
+          </li>
+        }
+
+        @if (isAdmin() || isOwner()) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/reports"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="exactLinkOptions"
+              ariaCurrentWhenActive="page"
+              (click)="closeSidebar()"
+            >
+              <i class="bi bi-bar-chart" aria-hidden="true"></i>
+              {{ i18n.t('dashboard.breadcrumb.reports') }}
+            </a>
+          </li>
+        }
+
+        <li class="nav-item">
+          <a
+            class="nav-link back-to-site"
+            routerLink="/"
+            (click)="closeSidebar()"
+          >
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            {{ i18n.t('dashboard.header.backToPublic') }}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

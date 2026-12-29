@@ -1,0 +1,101 @@
+<header class="hero" id="home">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <span class="blob blob-1" aria-hidden="true"></span>
+  <span class="blob blob-2" aria-hidden="true"></span>
+  <span class="blob blob-3" aria-hidden="true"></span>
+
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <!-- Start Column -->
+      <div class="col-lg-6 hw-anim-enter-start">
+        <span class="eyebrow">
+          <i class="bi bi-stars" aria-hidden="true"></i>
+          {{ i18n.t('heroBadge') }}
+        </span>
+
+        <h1 class="hero-title mt-4">
+          {{ i18n.t('heroTitle') }}
+          <span class="accent-underline" aria-hidden="true">
+            <svg viewBox="0 0 200 14" preserveAspectRatio="none">
+              <path d="M2 10 Q 50 2 100 8 T 198 6" stroke="currentColor" stroke-width="5" fill="none"
+                stroke-linecap="round" />
+            </svg>
+          </span>
+        </h1>
+
+        <p class="hero-lead mt-4">
+          {{ i18n.t('heroSubtitle') }}
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          @if (scrollTargetId(); as targetId) {
+          <button type="button" class="btn-hw-primary" (click)="scrollTo(targetId)">
+            {{ i18n.t('exploreCampaigns') }}
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+          } @else {
+          <a routerLink="/campaigns" class="btn-hw-primary">
+            {{ i18n.t('exploreCampaigns') }}
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+          }
+
+          <a routerLink="/about" class="btn-hw-outline">
+            <i class="bi bi-play-circle" aria-hidden="true"></i>
+            {{ i18n.t('learnMore') }}
+          </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 mt-5">
+          <div class="hero-trust-icons" aria-hidden="true">
+            <span class="trust-chip"><i class="bi bi-shield-check"></i></span>
+            <span class="trust-chip"><i class="bi bi-rocket-takeoff"></i></span>
+            <span class="trust-chip"><i class="bi bi-people-fill"></i></span>
+          </div>
+          <div>
+            <div class="fw-bold small">
+              {{ i18n.t('heroTrustTitle') === 'heroTrustTitle' ? 'Verified Local Campaigns' : i18n.t('heroTrustTitle') }}
+            </div>
+            <div class="text-muted small">
+              {{ i18n.t('heroTrustSub') === 'heroTrustSub' ? '100% transparent milestone tracking' : i18n.t('heroTrustSub') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- End Column: Tall Portrait Frame + Both Floating Cards -->
+      <div class="col-lg-6 hw-anim-enter-end">
+        <div class="hero-media">
+          <div class="hero-media-frame">
+            <img src="images/fundrise-hero.jpg" alt="Local community crowdfunding projects" width="900" height="1000"
+              loading="eager" fetchpriority="high" />
+          </div>
+
+          <!-- Top-Start Floating Card (Always visible, counts up when targetCount arrives) -->
+          @if (targetCount() !== null) {
+          <div class="float-card float-card-1">
+            <span class="fc-icon">
+              <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
+            </span>
+            <div>
+              <div class="fc-val">{{ fundedCount().toLocaleString() }}</div>
+              <div class="fc-label">{{ i18n.t('campaignsLive') }}</div>
+            </div>
+          </div>
+          }
+
+          <!-- Bottom-End Floating Card -->
+          <div class="float-card float-card-2">
+            <span class="fc-icon">
+              <i class="bi bi-shield-check" aria-hidden="true"></i>
+            </span>
+            <div>
+              <div class="fc-val">100%</div>
+              <div class="fc-label">{{ i18n.t('verifiedProjects') }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

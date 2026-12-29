@@ -1,0 +1,65 @@
+<div class="concept-dashboard">
+  <app-dashboard-header
+    [sidebarOpen]="sidebarOpen()"
+    (sidebarToggle)="toggleSidebar()"
+  />
+
+  <app-dashboard-sidebar
+    [sidebarOpen]="sidebarOpen()"
+    (sidebarClose)="closeSidebar()"
+  />
+
+  @if (sidebarOpen()) {
+    <div
+      class="sidebar-overlay"
+      aria-hidden="true"
+      (click)="closeSidebar()"
+    ></div>
+  }
+
+  <div class="dashboard-wrapper">
+    <main class="dashboard-content">
+      <div class="container-fluid">
+        <div class="page-header">
+          <h1 class="pageheader-title">
+            {{ dashboardTitle() }}
+          </h1>
+
+          <div class="page-breadcrumb">
+            <nav
+              [attr.aria-label]="i18n.t('dashboard.breadcrumb.label')"
+            >
+              <ol class="breadcrumb">
+                @if (isDashboardHome()) {
+                  <li
+                    class="breadcrumb-item active"
+                    aria-current="page"
+                  >
+                    {{ i18n.t('dashboard.breadcrumb.home') }}
+                  </li>
+                } @else {
+                  <li class="breadcrumb-item">
+                    <a [routerLink]="dashboardLink()">
+                      {{ i18n.t('dashboard.breadcrumb.home') }}
+                    </a>
+                  </li>
+
+                  <li
+                    class="breadcrumb-item active"
+                    aria-current="page"
+                  >
+                    {{ dashboardBreadcrumb() }}
+                  </li>
+                }
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <router-outlet />
+      </div>
+    </main>
+
+    <app-dashboard-footer />
+  </div>
+</div>

@@ -1,0 +1,233 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Cards */
+
+.card {
+  background-color: var(--cd-surface, var(--bs-body-bg));
+  color: var(--cd-heading);
+  border: 1px solid var(--cd-border) !important;
+  border-radius: 14px !important;
+}
+
+/* Review table */
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--cd-heading);
+  --bs-table-border-color: var(--cd-border);
+  --bs-table-hover-bg: rgba(128, 145, 160, 0.1);
+  --bs-table-hover-color: var(--cd-heading);
+
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table thead th {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--cd-heading);
+
+  background-color: color-mix(
+    in srgb,
+    var(--cd-heading) 10%,
+    var(--cd-surface, var(--bs-body-bg))
+  ) !important;
+
+  color: var(--cd-heading) !important;
+  padding: 16px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--cd-border);
+}
+
+.table tbody td {
+  padding: 16px 14px;
+  border-color: var(--cd-border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Campaign title */
+
+.campaign-title {
+  color: var(--cd-heading) !important;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.campaign-title:hover {
+  color: var(--cd-primary, #38804a) !important;
+  text-decoration: underline;
+}
+
+/* Secondary information */
+
+.text-muted,
+.campaign-date {
+  color: var(--cd-muted) !important;
+}
+
+.campaign-date {
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+/* Funding amount */
+
+.campaign-goal {
+  color: var(--cd-primary, #38804a);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Category badge */
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(128, 145, 160, 0.15);
+  color: var(--cd-heading);
+  border: 1px solid var(--cd-border);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Pending review badge */
+
+.review-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background-color: #ffc107;
+  color: #392b00;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Highlighted campaign */
+
+.table-warning {
+  --bs-table-bg: rgba(255, 193, 7, 0.12);
+  --bs-table-color: var(--cd-heading);
+  --bs-table-hover-bg: rgba(255, 193, 7, 0.18);
+  --bs-table-hover-color: var(--cd-heading);
+}
+
+/* Action buttons */
+
+.review-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--cd-heading);
+  --bs-btn-border-color: var(--cd-muted);
+  --bs-btn-hover-color: var(--cd-heading);
+  --bs-btn-hover-bg: rgba(128, 145, 160, 0.15);
+  --bs-btn-hover-border-color: var(--cd-muted);
+  --bs-btn-disabled-color: var(--cd-muted);
+  --bs-btn-disabled-border-color: var(--cd-border);
+}
+
+.btn-success {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #38804a;
+  --bs-btn-border-color: #38804a;
+  --bs-btn-hover-bg: #2d693c;
+  --bs-btn-hover-border-color: #2d693c;
+  --bs-btn-active-bg: #285c35;
+  --bs-btn-active-border-color: #285c35;
+}
+
+.btn {
+  white-space: nowrap;
+  border-radius: 6px;
+}
+
+/* Confirmation dialogs */
+
+.cd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2050;
+  padding: 16px;
+}
+
+.cd-modal-card {
+  background-color: var(--cd-surface, var(--bs-body-bg));
+  color: var(--cd-heading);
+  border: 1px solid var(--cd-border);
+  border-radius: 14px;
+  padding: 24px;
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+}
+
+.cd-modal-card .form-control {
+  background-color: var(--cd-surface, var(--bs-body-bg));
+  color: var(--cd-heading);
+  border-color: var(--cd-border);
+}
+
+.cd-modal-card .form-control::placeholder {
+  color: var(--cd-muted);
+}
+
+.cd-modal-card .form-control:focus {
+  border-color: var(--cd-primary, #38804a);
+  box-shadow: 0 0 0 3px rgba(56, 128, 74, 0.15);
+}
+
+.cd-modal-card strong {
+  color: var(--cd-heading);
+}
+
+/* Responsive design */
+
+@media (max-width: 991.98px) {
+  .table {
+    min-width: 950px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cd-modal-card {
+    padding: 18px;
+  }
+
+  .cd-modal-card .btn {
+    font-size: 0.85rem;
+  }
+}

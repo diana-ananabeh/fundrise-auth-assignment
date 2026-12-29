@@ -1,0 +1,55 @@
+<nav
+  class="d-flex align-items-center justify-content-between flex-wrap gap-2"
+  [attr.aria-label]="i18n.t('pagination.navigation')"
+>
+  <p class="mb-0 small text-muted" aria-live="polite">
+    @if (pageCount() > 0) {
+      {{ i18n.t('pagination.page') }}
+      <span class="fw-semibold">
+        <bdi>{{ currentPage() }}</bdi>
+      </span>
+      {{ i18n.t('pagination.of') }}
+      <span class="fw-semibold">
+        <bdi>{{ pageCount() }}</bdi>
+      </span>
+    } @else {
+      {{ i18n.t('pagination.empty') }}
+    }
+  </p>
+
+  <div class="d-flex align-items-center gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      [attr.aria-label]="i18n.t('pagination.previousLabel')"
+      [disabled]="isPreviousDisabled()"
+      (click)="goToPrevious()"
+    >
+      <i
+        class="bi me-1"
+        [class.bi-chevron-left]="i18n.lang() === 'en'"
+        [class.bi-chevron-right]="i18n.lang() === 'ar'"
+        aria-hidden="true"
+      ></i>
+
+      {{ i18n.t('pagination.previous') }}
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-sm"
+      [attr.aria-label]="i18n.t('pagination.nextLabel')"
+      [disabled]="isNextDisabled()"
+      (click)="goToNext()"
+    >
+      {{ i18n.t('pagination.next') }}
+
+      <i
+        class="bi ms-1"
+        [class.bi-chevron-right]="i18n.lang() === 'en'"
+        [class.bi-chevron-left]="i18n.lang() === 'ar'"
+        aria-hidden="true"
+      ></i>
+    </button>
+  </div>
+</nav>

@@ -1,0 +1,267 @@
+<section class="admin-users container-fluid py-4">
+  <div class="mb-4">
+    <p class="text-muted mb-0">
+      {{ i18n.t('users.description') }}
+    </p>
+  </div>
+
+  <div
+    class="card"
+    [attr.aria-busy]="loading() || busyId() !== null"
+  >
+    <div class="card-body">
+      <div
+        class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"
+      >
+        <h2 class="h5 mb-0">
+          {{ i18n.t('users.heading') }}
+        </h2>
+
+        @if (!loading() && !error()) {
+          <span class="small text-muted">
+            {{ totalCount() }} {{ i18n.t('users.count') }}
+          </span>
+        }
+      </div>
+
+      <div class="row g-3 align-items-end mb-4">
+        <div class="col-12 col-md-8">
+          <label for="user-search" class="form-label">
+            {{ i18n.t('users.search') }}
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search" aria-hidden="true"></i>
+            </span>
+
+            <input
+              #searchInput
+              id="user-search"
+              type="search"
+              class="form-control"
+              [placeholder]="i18n.t('users.searchPlaceholder')"
+              [value]="search()"
+              [readOnly]="actionLocked()"
+              (input)="onSearchChange(searchInput.value)"
+            />
+
+            @if (search()) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="actionLocked()"
+                (click)="clearSearch()"
+              >
+                {{ i18n.t('users.clear') }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="page-size" class="form-label">
+            {{ i18n.t('users.pageSize') }}
+          </label>
+
+          <select
+            #pageSizeSelect
+            id="page-size"
+            class="form-select"
+            [value]="requestedPageSize()"
+            [disabled]="actionLocked()"
+            (change)="changePageSize(pageSizeSelect.value)"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <app-state-message
+          variant="loading"
+          [title]="i18n.t('users.loading')"
+        />
+      } @else if (error(); as message) {
+        <app-state-message
+          variant="error"
+          [title]="i18n.t('users.loadError')"
+          [message]="message"
+          [showRetry]="true"
+          [retryText]="i18n.t('users.retry')"
+          (retry)="reload()"
+        />
+      } @else if (rows().length === 0) {
+        <app-state-message
+          variant="empty"
+          [title]="i18n.t('users.empty')"
+          [message]="
+            search().trim()
+              ? i18n.t('users.emptySearch')
+              : i18n.t('users.emptyList')
+          "
+        />
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">
+              {{ i18n.t('users.caption') }}
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('users.id') }}</th>
+                <th scope="col">{{ i18n.t('users.fullName') }}</th>
+                <th scope="col">{{ i18n.t('users.email') }}</th>
+                <th scope="col">{{ i18n.t('users.phone') }}</th>
+                <th scope="col">{{ i18n.t('users.role') }}</th>
+                <th scope="col">{{ i18n.t('users.status') }}</th>
+                <th scope="col">{{ i18n.t('users.joined') }}</th>
+                <th scope="col">{{ i18n.t('users.actions') }}</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (row of rows(); track row.id; let idx = $index) {
+                <tr>
+                  <td><bdi dir="ltr">{{ firstItem() + idx }}</bdi></td>
+
+                  <td class="user-name">
+                    <strong><bdi>{{ row.fullName }}</bdi></strong>
+
+                    @if (isCurrentUser(row)) {
+                      <div class="small text-muted">
+                        {{ i18n.t('users.yourAccount') }}
+                      </div>
+                    }
+                  </td>
+
+                  <td class="user-email">
+                    <bdi dir="ltr">{{ row.email }}</bdi>
+                  </td>
+
+                  <td>
+                    <bdi dir="ltr">{{ row.phoneNumber || '—' }}</bdi>
+                  </td>
+
+                  <td>
+                    <span
+                      class="badge role-badge"
+                      [class.role-admin]="row.role === 'Admin'"
+                      [class.role-owner]="row.role === 'CampaignOwner'"
+                      [class.role-backer]="row.role === 'Backer'"
+                    >
+                      {{ roleLabel(row.role) }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span
+                      class="badge"
+                      [class.bg-success]="row.isActive"
+                      [class.bg-danger]="!row.isActive"
+                    >
+                      {{
+                        row.isActive
+                          ? i18n.t('users.active')
+                          : i18n.t('users.inactive')
+                      }}
+                    </span>
+                  </td>
+
+                  <td>{{ dateLabel(row.createdAt) }}</td>
+
+                  <td class="user-actions">
+                    @if (isCurrentUser(row)) {
+                      <span class="small text-muted">
+                        <i
+                          class="bi bi-shield-lock me-1"
+                          aria-hidden="true"
+                        ></i>
+                        {{ i18n.t('users.protected') }}
+                      </span>
+                    } @else if (canManageUser(row)) {
+                      <div class="d-flex flex-column gap-2">
+                        <select
+                          #roleSelect
+                          class="form-select form-select-sm"
+                          [disabled]="actionLocked()"
+                          [attr.aria-label]="
+                            i18n.t('users.changeRoleFor') + ' ' + row.fullName
+                          "
+                          (change)="onRoleSelection(row, roleSelect)"
+                        >
+                          @for (role of roles; track role) {
+                            <option
+                              [value]="role"
+                              [selected]="role === row.role"
+                            >
+                              {{ roleLabel(role) }}
+                            </option>
+                          }
+                        </select>
+
+                        @if (row.isActive) {
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="actionLocked()"
+                            [attr.aria-label]="
+                              i18n.t('users.deactivate') + ' ' + row.fullName
+                            "
+                            (click)="openDeactivate(row)"
+                          >
+                            {{ i18n.t('users.deactivate') }}
+                          </button>
+                        } @else {
+                          <span class="small text-muted">
+                            {{ i18n.t('users.alreadyInactive') }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3"
+        >
+          <span class="small text-muted">
+            {{ i18n.t('users.showing') }}
+            <bdi>{{ firstItem() }}–{{ lastItem() }}</bdi>
+            {{ i18n.t('users.of') }}
+            {{ totalCount() }}
+            {{ i18n.t('users.userPlural') }}
+          </span>
+
+          <app-pagination
+            [page]="page()"
+            [totalPages]="totalPages()"
+            (pageChange)="changePage($event)"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="selected() !== null"
+    [title]="dialogTitle()"
+    [message]="dialogMessage()"
+    [confirmText]="dialogConfirmText()"
+    [cancelText]="i18n.t('users.cancel')"
+    [requireReason]="false"
+    [busy]="busyId() !== null"
+    [confirmDisabled]="actionError() !== null || loading()"
+    [errorMessage]="actionError()"
+    [closeOnConfirm]="false"
+    (confirmed)="confirmAction()"
+    (cancelled)="closeDialog()"
+  />
+</section>

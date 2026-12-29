@@ -1,0 +1,281 @@
+
+<section class="register-section">
+  <div class="register-container">
+    <div class="register-card">
+
+      <div class="register-heading">
+        <div class="d-inline-flex align-items-center gap-2 mb-3 fw-bold fs-4">
+          <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
+          <span>Fund<span class="dot text-primary-hw">Rise</span></span>
+        </div>
+        <h1>{{ i18n.lang() === 'ar' ? 'إنشاء حساب جديد' : 'Create Your Account' }}</h1>
+        <p>
+          {{ i18n.lang() === 'ar' ? 'انضم إلى FundRise وادعم القضايا التي تهمك.' : 'Join FundRise and support causes that matter.' }}
+        </p>
+      </div>
+
+      <!-- API Error Message -->
+      <div aria-live="polite" aria-atomic="true">
+      @if (apiError()) {
+        <div class="register-error">
+          <i
+            class="bi bi-exclamation-circle me-2"
+            aria-hidden="true"
+          ></i>
+
+          {{ apiError() }}
+        </div>
+      }
+      </div>
+
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+        [attr.aria-busy]="isSubmitting()"
+        novalidate
+      >
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label for="fullName">{{ i18n.lang() === 'ar' ? 'الاسم الكامل' : 'Full Name' }}</label>
+
+          <input
+            id="fullName"
+            type="text"
+            formControlName="fullName"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+            [readOnly]="isSubmitting()"
+            [class.is-invalid]="!!fieldError('fullName')"
+            [attr.aria-invalid]="!!fieldError('fullName')"
+            [attr.aria-describedby]="
+              fieldError('fullName')
+                ? 'fullName-error'
+                : null
+            "
+          />
+
+          <small
+            id="fullName-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('fullName') }}</small>
+        </div>
+
+        <!-- Email Address -->
+        <div class="form-group">
+          <label for="email">{{ i18n.lang() === 'ar' ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            (blur)="normalizeField('email')"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            required
+            [readOnly]="isSubmitting()"
+            [class.is-invalid]="!!fieldError('email')"
+            [attr.aria-invalid]="!!fieldError('email')"
+            [attr.aria-describedby]="
+              fieldError('email')
+                ? 'email-error'
+                : null
+            "
+          />
+
+          <small
+            id="email-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('email') }}</small>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="form-group">
+          <label for="phoneNumber">{{ i18n.lang() === 'ar' ? 'رقم الهاتف' : 'Phone Number' }}</label>
+
+          <input
+            id="phoneNumber"
+            type="tel"
+            formControlName="phoneNumber"
+            (blur)="normalizeField('phoneNumber')"
+            placeholder="0791234567"
+            autocomplete="tel"
+            required
+            [readOnly]="isSubmitting()"
+            [class.is-invalid]="!!fieldError('phoneNumber')"
+            [attr.aria-invalid]="!!fieldError('phoneNumber')"
+            [attr.aria-describedby]="
+              fieldError('phoneNumber')
+                ? 'phone-hint phone-error'
+                : 'phone-hint'
+            "
+          />
+
+          <small id="phone-hint" class="field-hint">
+            Accepted formats: 0791234567,
+            +962791234567 or 079-123-4567.
+          </small>
+
+          <small
+            id="phone-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('phoneNumber') }}</small>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">{{ i18n.lang() === 'ar' ? 'كلمة المرور' : 'Password' }}</label>
+
+          <div class="password-wrapper">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              required
+              [readOnly]="isSubmitting()"
+              [class.is-invalid]="!!fieldError('password')"
+              [attr.aria-invalid]="!!fieldError('password')"
+              [attr.aria-describedby]="
+                fieldError('password')
+                  ? 'password-hint password-error'
+                  : 'password-hint'
+              "
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [disabled]="isSubmitting()"
+              aria-controls="password"
+              [attr.aria-label]="
+                showPassword()
+                  ? 'Hide password'
+                  : 'Show password'
+              "
+            >
+              {{ showPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
+            </button>
+          </div>
+
+          <small id="password-hint" class="field-hint">
+            Use at least 8 characters and no more than
+            72 UTF-8 bytes.
+          </small>
+
+          <small
+            id="password-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('password') }}</small>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label for="confirmPassword">
+            {{ i18n.lang() === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm Password' }}
+          </label>
+
+          <div class="password-wrapper">
+            <input
+              id="confirmPassword"
+              [type]="
+                showConfirmPassword()
+                  ? 'text'
+                  : 'password'
+              "
+              formControlName="confirmPassword"
+              placeholder="Confirm your password"
+              autocomplete="new-password"
+              required
+              [readOnly]="isSubmitting()"
+              [class.is-invalid]="!!fieldError('confirmPassword')"
+              [attr.aria-invalid]="!!fieldError('confirmPassword')"
+              [attr.aria-describedby]="
+                fieldError('confirmPassword')
+                  ? 'confirmPassword-error'
+                  : null
+              "
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="toggleConfirmPassword()"
+              [disabled]="isSubmitting()"
+              aria-controls="confirmPassword"
+              [attr.aria-label]="
+                showConfirmPassword()
+                  ? 'Hide confirmation password'
+                  : 'Show confirmation password'
+              "
+            >
+              {{ showConfirmPassword() ? (i18n.lang() === 'ar' ? 'إخفاء' : 'Hide') : (i18n.lang() === 'ar' ? 'إظهار' : 'Show') }}
+            </button>
+          </div>
+
+          <small
+            id="confirmPassword-error"
+            class="validation-error"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ fieldError('confirmPassword') }}</small>
+        </div>
+
+        <!-- Submit Button -->
+        <p id="register-submit-hint" class="field-hint submit-hint">
+          Complete all five fields with valid information to enable Create Account.
+        </p>
+        <button
+          type="submit"
+          class="register-button"
+          aria-describedby="register-submit-hint"
+          [disabled]="
+            registerForm.invalid || isSubmitting()
+          "
+        >
+          @if (isSubmitting()) {
+            <span
+              class="register-spinner"
+              aria-hidden="true"
+            ></span>
+
+            Creating Account...
+          } @else {
+            {{ i18n.lang() === 'ar' ? 'إنشاء الحساب' : 'Create Account' }}
+          }
+        </button>
+
+        <!-- Accessible Loading Announcement -->
+        <span
+          class="visually-hidden"
+          role="status"
+          aria-live="polite"
+        >
+          {{
+            isSubmitting()
+              ? 'Creating your account. Please wait.'
+              : ''
+          }}
+        </span>
+
+      </form>
+
+      <div class="login-link">
+        {{ i18n.lang() === 'ar' ? 'عندك حساب بالفعل؟' : 'Already have an account?' }}
+        <a routerLink="/login">{{ i18n.lang() === 'ar' ? 'تسجيل الدخول' : 'Sign In' }}</a>
+      </div>
+
+    </div>
+  </div>
+</section>

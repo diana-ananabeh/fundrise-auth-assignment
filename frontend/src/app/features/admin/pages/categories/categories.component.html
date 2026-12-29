@@ -1,0 +1,274 @@
+﻿<section class="categories">
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h6 mb-3">
+        {{ i18n.t('categories.add') }}
+      </h2>
+
+      <form
+        class="row g-2 align-items-start"
+        (ngSubmit)="onCreate()"
+        novalidate
+      >
+        <div class="col-sm">
+          <label
+            class="visually-hidden"
+            for="category-name"
+          >
+            {{ i18n.t('categories.name') }}
+          </label>
+
+          <input
+            id="category-name"
+            type="text"
+            class="form-control"
+            [placeholder]="i18n.t('categories.name')"
+            maxlength="100"
+            [ngModel]="newName()"
+            (ngModelChange)="newName.set($event); createError.set(null)"
+            [disabled]="
+              isBusy() ||
+              editingId() !== null ||
+              deleteTarget() !== null
+            "
+            name="newName"
+            autocomplete="off"
+          />
+
+          @if (createError(); as message) {
+            <div
+              class="invalid-feedback d-block"
+              role="alert"
+            >
+              {{ message }}
+            </div>
+          }
+        </div>
+
+        <div class="col-sm-auto">
+          <button
+            type="submit"
+            class="btn btn-primary create-button"
+            [disabled]="
+              isBusy() ||
+              editingId() !== null ||
+              deleteTarget() !== null ||
+              !newName().trim()
+            "
+          >
+            @if (creating()) {
+              <span
+                class="spinner-border spinner-border-sm me-1"
+                aria-hidden="true"
+              ></span>
+
+              {{ i18n.t('categories.creating') }}
+            } @else {
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              {{ i18n.t('categories.create') }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" [attr.aria-busy]="isBusy()">
+    <div class="card-body">
+      @if (loading() && categories().length === 0) {
+        <app-state-message
+          variant="loading"
+          [title]="i18n.t('categories.loading')"
+        />
+      } @else if (error(); as message) {
+        <app-state-message
+          variant="error"
+          [title]="i18n.t('categories.loadError')"
+          [message]="message"
+          [showRetry]="!isBusy()"
+          [retryText]="i18n.t('categories.retry')"
+          (retry)="reload()"
+        />
+      } @else {
+        <div class="category-list-heading">
+          <h2 class="h5 mb-0">
+            {{ i18n.t('categories.available') }}
+          </h2>
+
+          <span class="text-muted small">
+            {{ categories().length }}
+            {{ i18n.t('categories.count') }}
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">
+              {{ i18n.t('categories.caption') }}
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">
+                  {{ i18n.t('categories.column.name') }}
+                </th>
+
+                <th scope="col" class="text-end">
+                  {{ i18n.t('categories.column.actions') }}
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (category of categories(); track category.id) {
+                <tr>
+                  <td>
+                    @if (editingId() === category.id) {
+                      <div class="d-flex flex-column gap-1">
+                        <input
+                          type="text"
+                          class="form-control form-control-sm"
+                          maxlength="100"
+                          [ngModel]="editName()"
+                          (ngModelChange)="
+                            editName.set($event);
+                            editError.set(null)
+                          "
+                          [disabled]="saving()"
+                          name="editName"
+                          [attr.aria-label]="i18n.t('categories.editName')"
+                        />
+
+                        @if (editError(); as message) {
+                          <div
+                            class="invalid-feedback d-block"
+                            role="alert"
+                          >
+                            {{ message }}
+                          </div>
+                        }
+                      </div>
+                    } @else {
+                      <strong>
+                        <i
+                          class="bi bi-tag me-2"
+                          aria-hidden="true"
+                        ></i>
+
+                        <bdi>{{ category.name }}</bdi>
+                      </strong>
+
+                      <div class="small text-muted">
+                        <bdi dir="ltr">#{{ category.id }}</bdi>
+                      </div>
+                    }
+                  </td>
+
+                  <td class="text-end category-actions">
+                    @if (editingId() === category.id) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary me-1"
+                        [disabled]="isBusy() || !editName().trim()"
+                        (click)="onSave()"
+                      >
+                        @if (saving()) {
+                          <span
+                            class="spinner-border spinner-border-sm me-1"
+                            aria-hidden="true"
+                          ></span>
+
+                          {{ i18n.t('categories.saving') }}
+                        } @else {
+                          <i
+                            class="bi bi-check-lg"
+                            aria-hidden="true"
+                          ></i>
+
+                          {{ i18n.t('categories.save') }}
+                        }
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        [disabled]="saving()"
+                        (click)="cancelEdit()"
+                      >
+                        <i
+                          class="bi bi-x-lg"
+                          aria-hidden="true"
+                        ></i>
+
+                        {{ i18n.t('categories.cancel') }}
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary me-1"
+                        [disabled]="
+                          isBusy() ||
+                          editingId() !== null ||
+                          deleteTarget() !== null
+                        "
+                        (click)="startEdit(category)"
+                      >
+                        <i
+                          class="bi bi-pencil"
+                          aria-hidden="true"
+                        ></i>
+
+                        {{ i18n.t('categories.rename') }}
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-danger"
+                        [disabled]="
+                          isBusy() ||
+                          editingId() !== null ||
+                          deleteTarget() !== null
+                        "
+                        (click)="openDelete(category)"
+                      >
+                        <i
+                          class="bi bi-trash"
+                          aria-hidden="true"
+                        ></i>
+
+                        {{ i18n.t('categories.delete') }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2">
+                    <app-state-message
+                      variant="empty"
+                      [title]="i18n.t('categories.empty')"
+                      [message]="i18n.t('categories.emptyMessage')"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="deleteTarget() !== null"
+    [title]="i18n.t('categories.deleteTitle')"
+    [message]="deleteMessage()"
+    [confirmText]="i18n.t('categories.delete')"
+    [cancelText]="i18n.t('categories.keep')"
+    [busy]="deleting()"
+    [errorMessage]="deleteError()"
+    [closeOnConfirm]="false"
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDelete()"
+  />
+</section>

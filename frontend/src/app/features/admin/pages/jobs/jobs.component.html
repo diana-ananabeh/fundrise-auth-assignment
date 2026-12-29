@@ -1,0 +1,96 @@
+<div class="jobs-page">
+  <div class="card jobs-card">
+    <div class="card-header">
+      <h5 class="mb-0">
+        {{ i18n.t('jobs.heading') }}
+      </h5>
+    </div>
+
+    <div class="card-body">
+      <p class="text-muted small mb-4">
+        {{ i18n.t('jobs.description') }}
+      </p>
+
+      <div class="list-group jobs-list">
+        @for (job of jobs; track job.id) {
+          <div class="list-group-item job-item">
+            <div class="job-row">
+              <div class="job-info">
+                <div
+                  class="icon-circle"
+                  [class.bg-primary-light]="job.id === 'close-ended-campaigns'"
+                  [class.text-primary]="job.id === 'close-ended-campaigns'"
+                  [class.bg-warning-light]="job.id === 'ending-soon'"
+                  [class.text-warning]="job.id === 'ending-soon'"
+                  [class.bg-success-light]="job.id === 'cleanup-pending-pledges'"
+                  [class.text-success]="job.id === 'cleanup-pending-pledges'"
+                >
+                  @switch (job.id) {
+                    @case ('close-ended-campaigns') {
+                      <i
+                        class="bi bi-flag-fill"
+                        aria-hidden="true"
+                      ></i>
+                    }
+
+                    @case ('ending-soon') {
+                      <i
+                        class="bi bi-bell-fill"
+                        aria-hidden="true"
+                      ></i>
+                    }
+
+                    @case ('cleanup-pending-pledges') {
+                      <i
+                        class="bi bi-trash3-fill"
+                        aria-hidden="true"
+                      ></i>
+                    }
+                  }
+                </div>
+
+                <div class="job-details">
+                  <h6 class="job-title mb-1">
+                    {{ jobTitle(job) }}
+                  </h6>
+
+                  <small class="job-description text-muted d-block">
+                    {{ jobDescription(job) }}
+                  </small>
+
+                  <code class="job-id">
+                    <bdi dir="ltr">{{ job.id }}</bdi>
+                  </code>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-sm job-trigger"
+                [disabled]="runningJobId() !== null"
+                [attr.aria-busy]="isRunning(job.id)"
+                (click)="trigger(job.id)"
+              >
+                @if (isRunning(job.id)) {
+                  <span
+                    class="spinner-border spinner-border-sm me-2"
+                    aria-hidden="true"
+                  ></span>
+
+                  {{ i18n.t('jobs.queuing') }}
+                } @else {
+                  <i
+                    class="bi bi-play-fill me-1"
+                    aria-hidden="true"
+                  ></i>
+
+                  {{ i18n.t('jobs.trigger') }}
+                }
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

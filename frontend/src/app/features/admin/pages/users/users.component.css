@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.admin-users .table-responsive {
+  max-height: none !important;
+  height: auto !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.admin-users th {
+  white-space: nowrap;
+}
+
+.admin-users td {
+  vertical-align: middle;
+}
+
+/* User information */
+.admin-users .user-name {
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.admin-users .user-email {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+
+/* Role badges */
+.role-badge {
+  font-weight: 600;
+  padding: 0.45rem 0.7rem;
+}
+
+.role-admin {
+  background-color: var(--fr-soft);
+  color: var(--fr-primary);
+}
+
+.role-owner {
+  background-color: rgba(var(--fr-primary-rgb), 0.14);
+  color: var(--cd-heading);
+}
+
+.role-backer {
+  background-color: var(--fr-surface-alt);
+  color: var(--cd-muted);
+  border: 1px solid var(--cd-border);
+}
+
+/* Management actions */
+.admin-users .user-actions {
+  min-width: 165px;
+}
+
+.admin-users .user-actions .form-select {
+  min-width: 150px;
+}
+
+.admin-users .user-actions .btn {
+  white-space: nowrap;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+  .admin-users .card-body {
+    padding: 1rem;
+  }
+}
+

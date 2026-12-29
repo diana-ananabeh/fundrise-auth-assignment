@@ -1,0 +1,217 @@
+<footer class="footer-hw frf-footer" (click)="onFooterClick($event)">
+  <div class="container">
+    <div class="frf-intro">
+      <div>
+        <span class="frf-eyebrow">
+          {{
+            i18n.lang() === 'ar'
+              ? 'أفكار محلية، وطموح يجمعنا'
+              : 'Local ideas. Shared ambition.'
+          }}
+        </span>
+
+        <h2>
+          {{
+            i18n.lang() === 'ar'
+              ? 'كن جزءًا من الفكرة القادمة.'
+              : 'Be part of what comes next.'
+          }}
+        </h2>
+
+        <p>
+          {{
+            i18n.lang() === 'ar'
+              ? 'اكتشف المبدعين والمشاريع التي تصنع مستقبل مجتمعاتنا.'
+              : 'Discover the creators and projects shaping our communities.'
+          }}
+        </p>
+      </div>
+
+      <a class="frf-cta" routerLink="/campaigns">
+        {{ i18n.lang() === 'ar' ? 'استكشف الحملات' : 'Explore campaigns' }}
+        <i
+          class="bi"
+          [class.bi-arrow-right]="i18n.lang() === 'en'"
+          [class.bi-arrow-left]="i18n.lang() === 'ar'"
+          aria-hidden="true"
+        ></i>
+      </a>
+    </div>
+
+    <div class="frf-grid">
+      <div class="frf-brand">
+        <a class="frf-logo" routerLink="/" aria-label="FundRise">
+          <span class="frf-logo-mark" aria-hidden="true">
+            <i class="bi bi-heart-fill"></i>
+          </span>
+          <span>Fund<span class="frf-accent">Rise</span></span>
+        </a>
+
+        <p>
+          {{
+            i18n.lang() === 'ar'
+              ? 'نربط الأفكار المحلية بالداعمين الذين يؤمنون بها، من الخطوة الأولى حتى الإنجاز.'
+              : 'Connecting local ideas with people who believe in them, from the first step to the finished project.'
+          }}
+        </p>
+
+        <span class="frf-location">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          {{
+            i18n.lang() === 'ar'
+              ? 'أفكار تنطلق من مجتمعنا'
+              : 'Rooted in our community'
+          }}
+        </span>
+      </div>
+
+      <nav
+        class="frf-column"
+        [attr.aria-label]="i18n.lang() === 'ar' ? 'روابط الاستكشاف' : 'Explore links'"
+      >
+        <h2>{{ i18n.lang() === 'ar' ? 'استكشف' : 'Explore' }}</h2>
+
+        <ul>
+          <li>
+            <a routerLink="/">
+              {{ i18n.lang() === 'ar' ? 'الرئيسية' : 'Home' }}
+            </a>
+          </li>
+          <li>
+            <a routerLink="/campaigns">{{ i18n.t('campaigns') }}</a>
+          </li>
+          <li>
+            <a routerLink="/about">
+              {{ i18n.lang() === 'ar' ? 'عن FundRise' : 'About FundRise' }}
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav
+        class="frf-column"
+        [attr.aria-label]="i18n.lang() === 'ar'
+          ? 'تصنيفات الحملات'
+          : 'Campaign categories'"
+      >
+        <h2>{{ i18n.lang() === 'ar' ? 'التصنيفات' : 'Categories' }}</h2>
+
+        @if (categories().length > 0) {
+          <ul>
+            @for (cat of categories(); track cat.id) {
+              <li>
+                <a
+                  routerLink="/campaigns"
+                  [queryParams]="{ categoryId: cat.id }"
+                >
+                  {{ i18n.categoryLabel(cat.name) }}
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <ul>
+            <li>
+              <a routerLink="/campaigns">
+                {{ i18n.lang() === 'ar' ? 'جميع الحملات' : 'All campaigns' }}
+              </a>
+            </li>
+          </ul>
+        }
+      </nav>
+
+      <nav
+        class="frf-column"
+        [attr.aria-label]="i18n.lang() === 'ar' ? 'ابدأ رحلتك' : 'Get involved'"
+      >
+        <h2>{{ i18n.lang() === 'ar' ? 'ابدأ رحلتك' : 'Get involved' }}</h2>
+
+        <ul>
+          <li>
+            <a routerLink="/register">
+              {{ i18n.lang() === 'ar' ? 'أنشئ حسابًا' : 'Create an account' }}
+            </a>
+          </li>
+          <li>
+            <a routerLink="/login">{{ i18n.t('login') }}</a>
+          </li>
+          <li>
+            <a routerLink="/about">
+              {{
+                i18n.lang() === 'ar'
+                  ? 'تعرّف على المنصة'
+                  : 'Meet the platform'
+              }}
+            </a>
+          </li>
+        </ul>
+
+        <p class="frf-creator-note">
+          {{
+            i18n.lang() === 'ar'
+              ? 'فكرة تستحق أن ترى النور؟ تبدأ رحلتها بخطوة.'
+              : 'An idea worth bringing to life? Every project starts with a first step.'
+          }}
+        </p>
+      </nav>
+    </div>
+
+    <div
+      class="frf-values"
+      [attr.aria-label]="i18n.lang() === 'ar' ? 'مزايا المنصة' : 'Platform features'"
+    >
+      <span>
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        {{
+          i18n.lang() === 'ar'
+            ? 'حملات تخضع للمراجعة'
+            : 'Reviewed campaigns'
+        }}
+      </span>
+
+      <span>
+        <i class="bi bi-gift" aria-hidden="true"></i>
+        {{
+          i18n.lang() === 'ar'
+            ? 'مكافآت وتحديثات'
+            : 'Rewards & updates'
+        }}
+      </span>
+
+      <span>
+        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        {{
+          i18n.lang() === 'ar'
+            ? 'تواصل مباشر مع المبدعين'
+            : 'Open creator Q&A'
+        }}
+      </span>
+    </div>
+
+    <div class="frf-bottom">
+      <p>
+        &copy; {{ currentYear }} FundRise.
+        {{
+          i18n.lang() === 'ar'
+            ? 'أفكار محلية، وإمكانات أكبر.'
+            : 'Local ideas. Greater possibilities.'
+        }}
+      </p>
+
+      <p class="frf-credits">
+        Template: Hopewell &copy; 2026
+        <a
+          href="https://www.templatemonster.com/authors/k29solutions/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >K29Solutions</a> (MIT).
+        {{ i18n.lang() === 'ar' ? 'توزيع' : 'Distributed by' }}
+        <a
+          href="https://www.themewagon.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >ThemeWagon</a>.
+      </p>
+    </div>
+  </div>
+</footer>

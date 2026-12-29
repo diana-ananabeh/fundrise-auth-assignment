@@ -1,0 +1,123 @@
+<dialog
+  #dialogElement
+  class="fundrise-confirm-dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="dialogId() + '-title'"
+  [attr.aria-describedby]="dialogId() + '-description'"
+  [attr.aria-busy]="busy()"
+  (cancel)="onEscape($event)"
+>
+  <div class="fundrise-confirm-dialog__content">
+    <div class="d-flex align-items-start gap-3">
+      <span
+        class="fundrise-confirm-dialog__icon"
+        aria-hidden="true"
+      >
+        <i class="bi bi-exclamation-triangle"></i>
+      </span>
+
+      <div class="flex-grow-1">
+        <h2
+          class="h5 mb-2"
+          [id]="dialogId() + '-title'"
+        >
+          {{ displayTitle() }}
+        </h2>
+
+        <p
+          class="text-muted mb-3"
+          [id]="dialogId() + '-description'"
+        >
+          {{ displayMessage() }}
+        </p>
+      </div>
+    </div>
+
+    @if (requireReason()) {
+      <div class="mb-3">
+        <label
+          class="form-label fw-semibold"
+          [for]="dialogId() + '-reason'"
+        >
+          {{ displayReasonLabel() }}
+
+          <span class="text-danger" aria-hidden="true">*</span>
+
+          <span class="visually-hidden">
+            {{ i18n.t('shared.confirm.required') }}
+          </span>
+        </label>
+
+        <textarea
+          #reasonField
+          class="form-control"
+          rows="3"
+          [id]="dialogId() + '-reason'"
+          [value]="reason()"
+          [placeholder]="displayReasonPlaceholder()"
+          [attr.maxlength]="maxLength()"
+          [disabled]="busy()"
+          [attr.aria-required]="true"
+          [attr.aria-invalid]="reasonError() !== null"
+          [attr.aria-describedby]="dialogId() + '-reason-feedback'"
+          (input)="onReasonChange(reasonField.value)"
+        ></textarea>
+
+        <div [id]="dialogId() + '-reason-feedback'">
+          @if (maxLength() !== null) {
+            <small class="text-muted d-block text-end mt-1">
+              <bdi dir="ltr">
+                {{ reason().length }} / {{ maxLength() }}
+              </bdi>
+            </small>
+          }
+
+          @if (reasonError(); as validationError) {
+            <small
+              class="text-danger d-block mt-1"
+              aria-live="polite"
+            >
+              {{ validationError }}
+            </small>
+          }
+        </div>
+      </div>
+    }
+
+    @if (errorMessage(); as error) {
+      <div class="alert alert-danger" role="alert">
+        {{ error }}
+      </div>
+    }
+
+    <div class="d-flex justify-content-end flex-wrap gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="busy()"
+        (click)="onCancel()"
+      >
+        {{ displayCancelText() }}
+      </button>
+
+      <button
+        #confirmButton
+        type="button"
+        class="btn btn-danger"
+        [disabled]="!canConfirm()"
+        (click)="onConfirm()"
+      >
+        @if (busy()) {
+          <span
+            class="spinner-border spinner-border-sm me-1"
+            aria-hidden="true"
+          ></span>
+
+          {{ i18n.t('shared.confirm.processing') }}
+        } @else {
+          {{ displayConfirmText() }}
+        }
+      </button>
+    </div>
+  </div>
+</dialog>

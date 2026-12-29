@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+/* Visible keyboard focus for sidebar links and buttons. */
+#dashboard-sidebar .nav-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+  color: #ffffff;
+}
+
+/* Keep closed mobile navigation out of the keyboard tab order. */
+@media (max-width: 991.98px) {
+  #dashboard-sidebar {
+    visibility: hidden;
+  }
+
+  #dashboard-sidebar.active {
+    visibility: visible;
+  }
+}
+
+/* Respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  #dashboard-sidebar,
+  #dashboard-sidebar .nav-link,
+  #dashboard-sidebar .chevron {
+    transition: none;
+  }
+}
+
+/* Selected navigation item */
+.nav-link.active {
+  background: var(--cd-sidebar-active) !important;
+  color: #ffffff !important;
+}
+
+/* Back to public site */
+.back-to-site {
+  margin: 1rem 0.75rem;
+  border: 1px solid var(--fr-sidebar-accent);
+  border-radius: 0.5rem;
+  color: var(--fr-sidebar-accent) !important;
+  font-weight: 600;
+}
+
+.back-to-site:hover {
+  background: var(--cd-sidebar-active);
+  color: #ffffff !important;
+}

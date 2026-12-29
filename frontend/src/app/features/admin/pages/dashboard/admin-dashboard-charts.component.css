@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card-title {
+  color: var(--cd-heading) !important;
+}
+
+.card-body {
+  min-width: 0;
+  color: var(--cd-heading);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+}
+
+summary {
+  color: var(--cd-primary) !important;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+summary:hover {
+  text-decoration: underline;
+}
+
+summary:focus-visible {
+  outline: 2px solid var(--cd-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+th[scope='row'] {
+  overflow-wrap: anywhere;
+}
+
+.text-muted {
+  color: var(--cd-muted) !important;
+}
+
+.table-responsive {
+  max-width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .chart-container {
+    height: 260px;
+  }
+}

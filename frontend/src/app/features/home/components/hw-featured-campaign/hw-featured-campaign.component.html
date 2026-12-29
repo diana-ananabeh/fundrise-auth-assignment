@@ -1,0 +1,70 @@
+@if (campaign(); as c) {
+  <section class="my-3" aria-labelledby="hw-featured-heading">
+    <div class="hw-featured-card overflow-hidden">
+      <div class="row g-0 align-items-stretch">
+        <!-- Media Column -->
+        <div class="col-md-5 p-0 position-relative">
+          <div class="hw-featured-img w-100 h-100 overflow-hidden">
+            @if (coverUrl(); as url) {
+              <img
+                [src]="url"
+                [alt]="c.title"
+                class="w-100 h-100 object-fit-cover d-block"
+              />
+            } @else {
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-image fs-1 opacity-75" aria-hidden="true"></i>
+              </div>
+            }
+          </div>
+
+          @if (c.categoryName) {
+            <span class="hw-featured-cat-tag">{{ c.categoryName }}</span>
+          }
+        </div>
+
+        <!-- Content Column -->
+        <div class="col-md-7 p-4 p-lg-5 d-flex flex-column justify-content-center">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="hw-featured-eyebrow">
+              <i class="bi bi-stars" aria-hidden="true"></i>
+              {{ i18n.t('featuredLabel') }}
+            </span>
+            @if (daysLeftText(); as days) {
+              <span class="text-muted small fw-medium">
+                <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ days }}
+              </span>
+            }
+          </div>
+
+          <h2 id="hw-featured-heading" class="h4 fw-bold mb-2" dir="auto">
+            {{ c.title }}
+          </h2>
+
+          <p class="text-muted small mb-3 hw-featured-summary" dir="auto">
+            {{ c.summary }}
+          </p>
+
+          <app-progress-bar [percent]="c.percentFunded" class="mb-3" />
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-4">
+            <span>
+              <strong class="hw-raised-val fs-6">{{ c.raisedAmount | currency:'USD':'symbol':'1.0-0' }}</strong>
+              <span class="text-muted"> {{ i18n.t('raised') }} {{ i18n.t('of') }} {{ c.goal | currency:'USD':'symbol':'1.0-0' }}</span>
+            </span>
+            <span class="text-muted fw-semibold">
+              <i class="bi bi-people me-1" aria-hidden="true"></i>{{ c.backersCount }} {{ i18n.t('backers') }}
+            </span>
+          </div>
+
+          <div>
+            <a [routerLink]="['/campaigns', c.id]" class="btn-hw-featured">
+              {{ i18n.t('viewCampaign') }}
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

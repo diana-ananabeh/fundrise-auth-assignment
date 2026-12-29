@@ -1,0 +1,75 @@
+name: Bug
+description: Something does not work as the brief or the acceptance criteria say. One bug = one branch = one PR.
+title: "Bug: short description"
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Branch name for a bug: `fix/<issue-number>-short-name` (for example `fix/44-progress-bar-rounding`).
+        Write `Closes #<issue-number>` in the PR. Assign yourself and move the card through the usual columns.
+
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID (if the bug breaks one)
+      placeholder: "FR-17"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the bug?
+      options:
+        - Frontend (Angular)
+        - Backend (.NET)
+        - Both / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: role
+    attributes:
+      label: Logged in as (role and demo account)
+      placeholder: "Backer - demo.backer1"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen (and which requirement or acceptance criterion says so)
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens instead
+      description: Add a screenshot, the browser console error, or the API response (status code and `detail`). Never paste tokens or secrets.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Does it block the demo journey?
+      description: Journey = owner creates and submits, admin approves, backers pay, owner posts an update, admin runs the closing job.
+      options:
+        - "Yes - blocks the demo journey"
+        - "No - other page or feature"
+    validations:
+      required: true

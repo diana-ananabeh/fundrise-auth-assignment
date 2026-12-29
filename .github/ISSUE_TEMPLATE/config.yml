@@ -1,0 +1,3 @@
+# Forces everyone to use a template (task or bug).
+# Set to true if the team decides blank issues are needed.
+blank_issues_enabled: false
