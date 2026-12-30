@@ -141,21 +141,21 @@ The brief says the extra credit goes to "whoever builds them". So we split both 
 
 | Piece | Owner | What |
 |---|---|---|
-| BONUS-01 | A. Leader | AuditLog entity, migration, `IAuditLogger` service |
-| BONUS-02 | B. Identity | Log role changes, account deactivation, category changes |
-| BONUS-03 | C. Campaigns | Log campaign approve, reject and cancel |
-| BONUS-04 | D. Payments | Log refunds |
-| BONUS-05 | E. Social | Admin endpoint: list the log with filters (user, action, date range) and pagination |
+| BONUS-01 & BONUS-02 | Obieda (`@obeida048`) | AuditLog entity, migration, `IAuditLogger` service, and logging identity & category changes |
+| BONUS-03 & BONUS-04 | Bayan (`@bayan-ishtaiwi`) | Log campaign approve, reject, cancel, and PayPal refunds |
+| BONUS-05 | Diana (`@diana-ananabeh`) | Admin endpoint: list the log with filters (user, action, date range) and pagination |
+| BONUS-11 | Obieda (`@obeida048`) | Admin Audit Log frontend page (`/admin/audit-log`) |
 
 ### Comments and Q&A
 
 | Piece | Owner | What |
 |---|---|---|
-| BONUS-06 | C. Campaigns | Comment entity, migration, post and list comments |
-| BONUS-07 | D. Payments | Owner replies (`ParentId`) shown under the question |
-| BONUS-08 | E. Social | Hide a comment (owner and admins only) |
-| BONUS-09 | B. Identity | Notifications: new question to owner, reply to author |
-| BONUS-10 | A. Leader | Swagger docs, QA of both bonuses, README section |
+| BONUS-06 & BONUS-07 | Hayat (`@hayatobeidat`) | Comment entity, migration, post/list top-level comments, and owner replies (`ParentId`) |
+| BONUS-08 | Diana (`@diana-ananabeh`) | Hide a comment moderation endpoint (owner and admins only) |
+| BONUS-09 | Omar (`@OmarSalah885`) | Notifications: new question to campaign owner and reply to question author |
+| BONUS-12 & BONUS-13 | Hayat & Diana | Campaign Q&A frontend UI (`BONUS-12`) + owner reply & hide moderation actions (`BONUS-13`) |
+| BONUS-10 | Omar (`@OmarSalah885`) | Swagger verification of both bonuses and README documentation |
+
 
 **How we keep it fair:**
 - Everyone has one audit piece and one comments piece. The leader's pieces are the entity work and the wrap-up.
@@ -307,7 +307,7 @@ cd src/FundRise.API
 dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "your-long-random-key"
 dotnet user-secrets set "PayPal:ClientId" "..."
-dotnet user-secrets set "PayPal:Secret" "..."
+dotnet user-secrets set "PayPal:ClientSecret" "..."
 ```
 
 In Visual Studio you can also right-click the Api project → **Manage User Secrets**. The settings we need are listed in `appsettings.Example.json`.
