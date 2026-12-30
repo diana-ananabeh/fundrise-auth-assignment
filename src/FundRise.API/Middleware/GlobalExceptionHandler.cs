@@ -24,6 +24,8 @@ public class GlobalExceptionHandler(
             NotFoundException => (404, "Resource not found"),
             ConflictException => (409, "Conflict"),
             ExternalServiceException => (502, "External service error"),
+            AiRateLimitException => (StatusCodes.Status429TooManyRequests, "AI Rate Limit Exceeded"),
+            AiServiceUnavailableException => (StatusCodes.Status503ServiceUnavailable, "AI Assistant Unavailable"),
             _ => (500, "An unexpected error occurred")
         };
 
@@ -32,13 +34,16 @@ public class GlobalExceptionHandler(
 
         context.Response.StatusCode = status;
 
-        var problem = new ProblemDetails
+        var problem = new ProblemDetails 
         {
             Status = status,
             Title = title,
             // Our own exceptions carry a message written for the client.
             // Unexpected errors (500) never leak details.
-            Detail = exception is AppException ? exception.Message : null
+            Detail = exception is AppException || 
+            exception is AiRateLimitException || 
+            exception is AiServiceUnavailableException ?
+            exception.Message : null
         };
 
         if (exception is ExternalServiceException externalException &&

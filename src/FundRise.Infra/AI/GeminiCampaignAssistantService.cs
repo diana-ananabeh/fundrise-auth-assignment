@@ -1,11 +1,12 @@
-﻿using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using FundRise.Core.DTOs.AI;
+﻿using FundRise.Core.DTOs.AI;
+using FundRise.Core.Exceptions;
 using FundRise.Core.Service;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace FundRise.Infra.AI;
 
@@ -27,7 +28,7 @@ public sealed class GeminiCampaignAssistantService(
     {
         if (string.IsNullOrWhiteSpace(_settings.ApiKey))
         {
-            throw new InvalidOperationException(
+            throw new AiServiceUnavailableException(
                 "AI assistant is not configured. Set AiSettings:ApiKey in user-secrets.");
         }
 
@@ -46,11 +47,11 @@ public sealed class GeminiCampaignAssistantService(
 
             if (httpResponse.StatusCode == HttpStatusCode.TooManyRequests)
             {
-                throw new InvalidOperationException(
+                throw new AiRateLimitException(
                     "AI rate limit reached on free tier. Please wait a few seconds and try again.");
             }
 
-            throw new InvalidOperationException("Failed to generate campaign draft from AI provider.");
+            throw new AiServiceUnavailableException("AI provider could not generate a campaign draft right now.");
         }
 
         var geminiEnvelope = await httpResponse.Content.ReadFromJsonAsync<GeminiGenerateResponse>(JsonOptions,cancellationToken);

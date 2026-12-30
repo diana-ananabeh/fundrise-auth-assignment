@@ -29,3 +29,6 @@ public class ExternalServiceException(
 {
     public string? Code { get; } = code;
 }
+public sealed class AiRateLimitException(string message) : Exception(message);
+
+public sealed class AiServiceUnavailableException(string message) : Exception(message);
