@@ -92,3 +92,15 @@ _At least 5, stored in `docs/screenshots/`._
 Every task is an issue titled with its ID (`FR-16 Back a campaign`). One branch per issue, a pull request with one approval, no direct pushes to `main`.
 
 
+
+
+---
+
+## Authentication Assignment Addendum (Forgot & Reset Password)
+
+- **Backend Endpoints (`AuthController.cs`):**
+  - `POST /api/auth/forgot-password`: Generates a 15-minute single-use token (stored as a SHA-256 hash in `PasswordResetTokens`) and sends the reset link via `IEmailSender` (MailKit / `smtp4dev`). Returns a generic success message regardless of whether the email exists.
+  - `POST /api/auth/reset-password`: Validates the token (not expired, not used) and password rules (8+ characters, matching confirmation), hashes the new password with BCrypt, and marks the token as used.
+- **Frontend Routes (`auth.routes.ts`):**
+  - `/forgot-password` and `/reset-password?token=...`, linked from `/login` (`Forgot password?`), with custom emerald-accented styling on `/login` and `/register`.
+- **Required User Secrets (no real values committed):** `ConnectionStrings:DefaultConnection`, `Jwt:Key`, `Smtp:Host`, `Smtp:Port`, `Smtp:PublicBaseUrl`.
