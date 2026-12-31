@@ -20,10 +20,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, catchError, finalize, of, switchMap, tap } from 'rxjs';
 
-import {
-  applyFieldErrors,
-  parseProblemDetails,
-} from '../../../../core/errors';
+import { applyFieldErrors, parseProblemDetails } from '../../../../core/errors';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { resolveApiAssetUrl } from '../../../../core/models/api-helpers';
 import type { CampaignResponse } from '../../../../core/models/campaign.models';
@@ -38,6 +35,9 @@ import {
   OwnerCampaignService,
   type CampaignWriteRequest,
 } from '../../services/owner-campaign.service';
+import type { SuggestedRewardTier } from '../../../../core/models/ai.models';
+import { OwnerAiService } from '../../services/owner-ai.service';
+import { OwnerRewardTierService } from '../../services/owner-reward-tier.service';
 
 type PageMode = 'create' | 'edit';
 type LoadState = 'loading' | 'ready' | 'error' | 'forbidden' | 'not-found';
@@ -54,9 +54,7 @@ function integerValidator(): ValidatorFn {
 
     const num = Number(value);
 
-    return !Number.isFinite(num) || !Number.isInteger(num)
-      ? { integer: true }
-      : null;
+    return !Number.isFinite(num) || !Number.isInteger(num) ? { integer: true } : null;
   };
 }
 
@@ -88,9 +86,7 @@ function monetaryPrecisionValidator(): ValidatorFn {
     const effectiveFractionDigits = fracPart.replace(/0+$/, '').length;
     const integerDigits = intPart.replace(/^0+(?=\d)/, '').length;
 
-    return effectiveFractionDigits > 2 || integerDigits > 16
-      ? { monetary: true }
-      : null;
+    return effectiveFractionDigits > 2 || integerDigits > 16 ? { monetary: true } : null;
   };
 }
 
@@ -108,9 +104,7 @@ function positiveMoneyValidator(): ValidatorFn {
       return null;
     }
 
-    return /[1-9]/.test(raw)
-      ? null
-      : { min: { min: 0.01, actual: raw } };
+    return /[1-9]/.test(raw) ? null : { min: { min: 0.01, actual: raw } };
   };
 }
 
@@ -140,12 +134,7 @@ function goalToString(goal: number | string | null | undefined): string {
 @Component({
   selector: 'app-campaign-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    StateMessageComponent,
-    RewardTiersManagerComponent,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, StateMessageComponent, RewardTiersManagerComponent],
   templateUrl: './campaign-form.html',
   styleUrl: './campaign-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -160,6 +149,8 @@ export class CampaignFormPage implements OnInit {
   private readonly categoriesApi = inject(CategoryService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly aiApi = inject(OwnerAiService);
+  private readonly tiersApi = inject(OwnerRewardTierService);
 
   readonly mode = signal<PageMode>('create');
   readonly campaignId = signal<number | null>(null);
@@ -177,6 +168,14 @@ export class CampaignFormPage implements OnInit {
   readonly categoriesError = signal('');
   readonly decisionReason = signal<string | null>(null);
 
+  readonly aiIdea = signal('');
+  readonly aiTone = signal('Inspiring');
+  readonly aiGenerating = signal(false);
+  readonly aiError = signal('');
+  readonly aiSuggestedTiers = this.aiApi.suggestedTiers;
+  readonly addingAiTierIndex = signal<number | null>(null);
+  readonly tiersRefreshKey = signal(0);
+
   private loadGeneration = 0;
   private saveGeneration = 0;
   private uploadGeneration = 0;
@@ -192,38 +191,31 @@ export class CampaignFormPage implements OnInit {
   });
 
   readonly pageTitle = computed(() =>
-    this.i18n.t(
-      this.mode() === 'create'
-        ? 'ownerForm.createTitle'
-        : 'ownerForm.editTitle',
-    ),
+    this.i18n.t(this.mode() === 'create' ? 'ownerForm.createTitle' : 'ownerForm.editTitle'),
   );
 
-  readonly coverPreviewUrl = computed(() =>
-    resolveApiAssetUrl(this.coverUrl()),
-  );
+  readonly coverPreviewUrl = computed(() => resolveApiAssetUrl(this.coverUrl()));
+
+  readonly canGenerateAi = computed(() => {
+    const trimmed = this.aiIdea().trim();
+    return (
+      this.isEditable() &&
+      !this.aiGenerating() &&
+      !this.saving() &&
+      trimmed.length >= 3 &&
+      trimmed.length <= 120
+    );
+  });
 
   readonly form = this.fb.nonNullable.group({
     title: ['', [noWhitespaceOnly(), Validators.maxLength(200)]],
     summary: ['', [noWhitespaceOnly(), Validators.maxLength(500)]],
     story: ['', [noWhitespaceOnly()]],
     categoryId: [0 as number, [Validators.required, Validators.min(1)]],
-    goal: [
-      '',
-      [
-        noWhitespaceOnly(),
-        monetaryPrecisionValidator(),
-        positiveMoneyValidator(),
-      ],
-    ],
+    goal: ['', [noWhitespaceOnly(), monetaryPrecisionValidator(), positiveMoneyValidator()]],
     durationDays: [
       30,
-      [
-        Validators.required,
-        integerValidator(),
-        Validators.min(7),
-        Validators.max(60),
-      ],
+      [Validators.required, integerValidator(), Validators.min(7), Validators.max(60)],
     ],
   });
 
@@ -233,9 +225,7 @@ export class CampaignFormPage implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         catchError(() => {
-          this.categoriesError.set(
-            this.i18n.t('ownerForm.categoriesError'),
-          );
+          this.categoriesError.set(this.i18n.t('ownerForm.categoriesError'));
           return of([] as CategoryResponse[]);
         }),
       )
@@ -264,6 +254,7 @@ export class CampaignFormPage implements OnInit {
             this.loadState.set('ready');
             this.loadError.set('');
             this.resetFormForCreate();
+            this.aiApi.syncForCampaign(null);
 
             return EMPTY;
           }
@@ -273,12 +264,11 @@ export class CampaignFormPage implements OnInit {
           if (!Number.isInteger(id) || id <= 0) {
             this.mode.set('edit');
             this.loadState.set('not-found');
-            this.loadError.set(
-              this.i18n.t('ownerForm.invalidAddress'),
-            );
+            this.loadError.set(this.i18n.t('ownerForm.invalidAddress'));
 
             return EMPTY;
           }
+          this.aiApi.syncForCampaign(id);
 
           this.mode.set('edit');
           this.campaignId.set(id);
@@ -352,9 +342,7 @@ export class CampaignFormPage implements OnInit {
           }
 
           this.coverUrl.set(imageUrl);
-          this.toast.showSuccess(
-            this.i18n.t('ownerForm.coverUploaded'),
-          );
+          this.toast.showSuccess(this.i18n.t('ownerForm.coverUploaded'));
         },
         error: (err: unknown) => {
           if (generation !== this.uploadGeneration) {
@@ -420,15 +408,10 @@ export class CampaignFormPage implements OnInit {
               return;
             }
 
-            this.toast.showSuccess(
-              this.i18n.t('ownerForm.created'),
-            );
+            this.aiApi.retainTiersForCampaign(created.id);
+            this.toast.showSuccess(this.i18n.t('ownerForm.created'));
 
-            void this.router.navigate([
-              '/owner/campaigns',
-              created.id,
-              'edit',
-            ]);
+            void this.router.navigate(['/owner/campaigns', created.id, 'edit']);
           },
           error: (err: unknown) => {
             if (generation === this.saveGeneration) {
@@ -460,9 +443,7 @@ export class CampaignFormPage implements OnInit {
           }
 
           this.applyCampaign(updated);
-          this.toast.showSuccess(
-            this.i18n.t('ownerForm.saved'),
-          );
+          this.toast.showSuccess(this.i18n.t('ownerForm.saved'));
         },
         error: (err: unknown) => {
           if (generation === this.saveGeneration) {
@@ -579,17 +560,13 @@ export class CampaignFormPage implements OnInit {
 
     if (http?.status === 403) {
       this.loadState.set('forbidden');
-      this.loadError.set(
-        parsed.detail || this.i18n.t('ownerForm.forbidden'),
-      );
+      this.loadError.set(parsed.detail || this.i18n.t('ownerForm.forbidden'));
       return;
     }
 
     if (http?.status === 404) {
       this.loadState.set('not-found');
-      this.loadError.set(
-        parsed.detail || this.i18n.t('ownerForm.notFoundMessage'),
-      );
+      this.loadError.set(parsed.detail || this.i18n.t('ownerForm.notFoundMessage'));
       return;
     }
 
@@ -628,14 +605,104 @@ export class CampaignFormPage implements OnInit {
   }
 
   private extractUploadError(err: unknown): string {
-    if (
-      err instanceof HttpErrorResponse &&
-      typeof err.error === 'string' &&
-      err.error.trim()
-    ) {
+    if (err instanceof HttpErrorResponse && typeof err.error === 'string' && err.error.trim()) {
       return err.error.trim();
     }
 
     return parseProblemDetails(err).detail;
+  }
+
+  generateWithAi(): void {
+    if (!this.canGenerateAi()) {
+      return;
+    }
+
+    const allCategories = this.categories();
+    const selectedCategoryId = Number(this.form.controls.categoryId.value);
+    const selectedCategory = allCategories.find((c) => c.id === selectedCategoryId);
+
+    const rawGoal = this.form.controls.goal.value.trim();
+    const parsedGoal = rawGoal !== '' ? Number(rawGoal) : null;
+    const targetAmount =
+      parsedGoal !== null && Number.isFinite(parsedGoal) && parsedGoal >= 50 ? parsedGoal : null;
+
+    this.aiGenerating.set(true);
+    this.aiError.set('');
+
+    this.aiApi
+      .generateDraft({
+        ideaSummary: this.aiIdea().trim(),
+        categoryName: selectedCategory?.name ?? null,
+        targetAmount,
+        tone: this.aiTone(),
+        availableCategories: allCategories.map((c) => c.name),
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.aiGenerating.set(false)),
+      )
+      .subscribe({
+        next: (draft) => {
+          const matchedCategory = draft.suggestedCategoryName
+            ? allCategories.find(
+                (c) =>
+                  c.name.trim().toLowerCase() === draft.suggestedCategoryName!.trim().toLowerCase(),
+              )
+            : undefined;
+
+          this.form.patchValue({
+            title: draft.suggestedTitle.slice(0, 200),
+            summary: draft.suggestedShortTagline.slice(0, 500),
+            story: draft.suggestedDescription,
+            goal: goalToString(draft.recommendedGoalAmount),
+            ...(matchedCategory ? { categoryId: matchedCategory.id } : {}),
+          });
+
+          this.form.markAllAsTouched();
+          this.aiApi.setSuggestedTiers(draft.suggestedRewardTiers ?? []);
+          this.toast.showSuccess(this.i18n.t('ownerForm.aiApplied'));
+        },
+        error: (err: unknown) => {
+          this.aiError.set(parseProblemDetails(err).detail);
+        },
+      });
+  }
+
+  applySuggestedTier(tier: SuggestedRewardTier, index: number): void {
+    const id = this.campaignId();
+
+    if (id === null || !this.isEditable() || this.addingAiTierIndex() !== null) {
+      return;
+    }
+
+    this.addingAiTierIndex.set(index);
+    this.aiError.set('');
+
+    const deliveryNote = this.i18n.format('ownerForm.aiTierDelivery', {
+      days: tier.estimatedDeliveryDays,
+    });
+    const fullDescription = `${tier.description.trim()} (${deliveryNote})`.slice(0, 1000);
+
+    this.tiersApi
+      .create(id, {
+        title: tier.title.slice(0, 150),
+        description: fullDescription,
+        minAmount: goalToString(tier.minimumPledgeAmount),
+        limit: null,
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.addingAiTierIndex.set(null)),
+      )
+      .subscribe({
+        next: () => {
+          this.aiApi.removeSuggestedTierAt(index);
+          this.tiersRefreshKey.update((k) => k + 1);
+          this.toast.showSuccess(this.i18n.t('ownerForm.aiTierAdded'));
+        },
+        error: (err: unknown) => {
+          this.aiError.set(parseProblemDetails(err).detail);
+        },
+      });
   }
 }

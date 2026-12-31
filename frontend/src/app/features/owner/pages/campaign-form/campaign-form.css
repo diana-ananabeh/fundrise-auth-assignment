@@ -125,3 +125,71 @@
   background: var(--fr-warning-soft);
   color: var(--fr-warning);
 }
+/* AI Assistant & Suggested Reward Tier Cards (Theme & Dark-Mode Native) */
+.cf-ai-panel {
+  background: var(--fr-surface);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  box-shadow: var(--cf-shadow);
+}
+
+.cf-ai-divider {
+  border-top: 1px solid var(--cf-border);
+}
+
+.cf-ai-tier-card {
+  background: var(--fr-surface-alt);
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
+  color: var(--cf-text);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cf-ai-tier-card:hover {
+  border-color: var(--cf-primary);
+}
+
+.cf-ai-tier-title {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--cf-text);
+}
+
+.cf-ai-tier-price {
+  display: inline-block;
+  padding: 0.15rem 0.65rem;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cf-primary-dark);
+  background: var(--cf-primary-light);
+  border-radius: var(--cf-radius-pill);
+  white-space: nowrap;
+}
+
+.cf-ai-tier-desc {
+  color: var(--cf-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.cf-ai-tier-footer {
+  border-top: 1px solid var(--cf-border);
+  color: var(--cf-muted);
+  font-size: 0.8rem;
+}
+
+.cf-page .btn-outline-primary {
+  --bs-btn-color: var(--cf-primary);
+  --bs-btn-border-color: var(--cf-primary);
+  --bs-btn-hover-bg: var(--cf-primary);
+  --bs-btn-hover-border-color: var(--cf-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: var(--cf-primary-dark);
+  --bs-btn-active-border-color: var(--cf-primary-dark);
+  --bs-btn-disabled-color: var(--cf-primary);
+  --bs-btn-disabled-border-color: var(--cf-primary);
+  --bs-btn-focus-shadow-rgb: var(--fr-primary-rgb);
+}
+
