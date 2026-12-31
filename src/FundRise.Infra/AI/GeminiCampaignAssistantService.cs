@@ -76,9 +76,15 @@ public sealed class GeminiCampaignAssistantService(
 
     private static object BuildGeminiPayload(GenerateCampaignDraftRequest request)
     {
-        var categoryText = string.IsNullOrWhiteSpace(request.CategoryName)
-            ? "General Innovation"
-            : request.CategoryName.Trim();
+        var categories = request.AvailableCategories is { Count: > 0 }
+            ? request.AvailableCategories
+            : ["Community", "Education", "Health", "Environment", "Technology"];
+
+        var categoriesListText = string.Join(", ", categories);
+
+        var categoryHint = string.IsNullOrWhiteSpace(request.CategoryName)
+            ? $"Choose the single best matching category from this exact list: [{categoriesListText}]."
+            : $"Creator pre-selected '{request.CategoryName.Trim()}', or choose a better match from: [{categoriesListText}].";
 
         var goalHint = request.TargetAmount.HasValue
             ? $"Creator's target funding goal: ${request.TargetAmount.Value:0.##} USD."
@@ -94,12 +100,13 @@ public sealed class GeminiCampaignAssistantService(
             "project milestones, and tangible backer reward tiers. " +
             "CRITICAL LANGUAGE RULE: Detect the language of the user's Project Idea. If it is written in Arabic, " +
             "write ALL generated text values (title, tagline, description, and reward tier titles/descriptions) in clear, natural Modern Standard Arabic. " +
-            "If it is written in English, write them in English. Keep JSON property keys strictly in English matching the schema.";
-
+            "If it is written in English, write them in English. " +
+            "EXCEPTION FOR CATEGORY: Always return suggestedCategoryName strictly in English matching one of the provided category names. " +
+            "Keep all JSON property keys strictly in English matching the schema.";
 
         var userPrompt =
             $"Project Idea: {request.IdeaSummary.Trim()}\n" +
-            $"Category: {categoryText}\n" +
+            $"{categoryHint}\n" +
             $"{goalHint}\n" +
             $"Desired Tone: {toneText}\n\n" +
             "Generate:\n" +
@@ -107,7 +114,8 @@ public sealed class GeminiCampaignAssistantService(
             "2. A punchy 1-sentence tagline (max 140 chars).\n" +
             "3. A structured campaign description (2-3 short paragraphs covering the problem/vision, how funds will be used across milestones, and why backers should join early).\n" +
             "4. A realistic recommended goal amount in USD.\n" +
-            "5. Exactly 3 progressive backer reward tiers (Early Bird, Core Supporter, VIP/Collector) with realistic pledge amounts and delivery days.";
+            $"5. The exact English category name from [{categoriesListText}] that best fits this idea.\n" +
+            "6. Exactly 3 progressive backer reward tiers (Early Bird, Core Supporter, VIP/Collector) with realistic pledge amounts and delivery days.";
 
         return new
         {
@@ -136,6 +144,7 @@ public sealed class GeminiCampaignAssistantService(
                         suggestedShortTagline = new { type = "STRING" },
                         suggestedDescription = new { type = "STRING" },
                         recommendedGoalAmount = new { type = "NUMBER" },
+                        suggestedCategoryName = new { type = "STRING" },
                         suggestedRewardTiers = new
                         {
                             type = "ARRAY",
@@ -165,12 +174,14 @@ public sealed class GeminiCampaignAssistantService(
                         "suggestedShortTagline",
                         "suggestedDescription",
                         "recommendedGoalAmount",
+                        "suggestedCategoryName",
                         "suggestedRewardTiers"
                     }
                 }
             }
         };
     }
+
 
     private sealed record GeminiGenerateResponse(
         [property: JsonPropertyName("candidates")] List<GeminiCandidate>? Candidates);

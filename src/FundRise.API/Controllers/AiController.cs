@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace FundRise.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/ai")]
 [Authorize]
 public sealed class AiController(IAiCampaignAssistantService aiAssistantService) : ControllerBase
 {
