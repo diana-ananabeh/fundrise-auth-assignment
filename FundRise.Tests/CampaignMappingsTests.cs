@@ -82,7 +82,7 @@ public class CampaignMappingsTests
     [InlineData(100, 150, "over-funded is above 100")]
     [InlineData(1000, 0, "nothing raised")]
     public void CampaignResponse_PercentFunded_MatchesListItemResponse(
-        int goal, int raisedAmount, string scenario)
+        int goal, int raisedAmount, string _)
     {
         var response = new CampaignResponse(
             1, "t", "s", "st", 1, goal, 30, null,
@@ -95,6 +95,7 @@ public class CampaignMappingsTests
 
         Assert.Equal(listItem.PercentFunded, response.PercentFunded);
     }
+
 
     [Theory]
     [InlineData(0, 50, 0.0)]

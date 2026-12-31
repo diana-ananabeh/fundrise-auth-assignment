@@ -66,12 +66,12 @@ public sealed class GeminiCampaignAssistantService(
 
         if (string.IsNullOrWhiteSpace(rawJsonText))
         {
-            throw new InvalidOperationException("AI provider returned an empty response.");
+            throw new AiServiceUnavailableException("AI provider returned an empty response.");
         }
 
         var draft = JsonSerializer.Deserialize<GenerateCampaignDraftResponse>(rawJsonText, JsonOptions);
 
-        return draft ?? throw new InvalidOperationException("AI response could not be parsed.");
+        return draft ?? throw new AiServiceUnavailableException("AI response could not be parsed.");
     }
 
     private static object BuildGeminiPayload(GenerateCampaignDraftRequest request)
