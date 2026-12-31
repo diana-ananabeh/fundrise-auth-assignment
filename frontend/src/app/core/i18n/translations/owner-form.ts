@@ -69,6 +69,27 @@ export const OWNER_FORM_EN: Record<string, string> = {
   'ownerForm.notFoundMessage': 'Campaign not found.',
   'ownerForm.signIn':
     'Please sign in as a Campaign Owner to continue.',
+      'ownerForm.aiBadge': 'AI Assistant',
+  'ownerForm.aiTitle': 'Generate pitch & reward tiers with AI',
+  'ownerForm.aiHint':
+    'Describe your project idea in English or Arabic (3–120 characters) and AI will draft your title, summary, story, goal, and 3 reward tiers.',
+  'ownerForm.aiIdeaLabel': 'Project idea',
+  'ownerForm.aiIdeaPlaceholder':
+    'e.g., Solar-powered smart irrigation sensor for small farms',
+  'ownerForm.aiToneLabel': 'Tone',
+  'ownerForm.aiToneInspiring': 'Inspiring',
+  'ownerForm.aiToneProfessional': 'Professional',
+  'ownerForm.aiToneFriendly': 'Friendly',
+  'ownerForm.aiGenerate': 'Generate with AI',
+  'ownerForm.aiGenerating': 'Generating…',
+  'ownerForm.aiApplied': 'AI draft applied to your campaign fields.',
+  'ownerForm.aiTiersTitle': 'AI-Suggested Reward Tiers',
+  'ownerForm.aiTiersCreateNote':
+    'Save your campaign draft first, then add any of these suggested reward tiers with one click.',
+  'ownerForm.aiAddTier': 'Add tier',
+  'ownerForm.aiTierAdded': 'Suggested reward tier added.',
+  'ownerForm.aiTierDelivery': 'Est. delivery: {days} days',
+
 };
 
 export const OWNER_FORM_AR: Record<string, string> = {
@@ -136,4 +157,24 @@ export const OWNER_FORM_AR: Record<string, string> = {
   'ownerForm.forbidden': 'غير مسموح لك بعرض هذه الحملة.',
   'ownerForm.notFoundMessage': 'الحملة غير موجودة.',
   'ownerForm.signIn': 'يرجى تسجيل الدخول كصاحب حملة للمتابعة.',
+    'ownerForm.aiBadge': 'مساعد الذكاء الاصطناعي',
+  'ownerForm.aiTitle': 'توليد وصف الحملة وفئات المكافآت بالذكاء الاصطناعي',
+  'ownerForm.aiHint':
+    'اكتب فكرة مشروعك بالعربية أو الإنجليزية (3–120 حرفًا) وسيقترح الذكاء الاصطناعي العنوان والملخص والقصة والهدف و3 فئات مكافآت.',
+  'ownerForm.aiIdeaLabel': 'فكرة المشروع',
+  'ownerForm.aiIdeaPlaceholder':
+    'مثال: مستشعر ري ذكي يعمل بالطاقة الشمسية للمزارع الصغيرة',
+  'ownerForm.aiToneLabel': 'أسلوب الكتابة',
+  'ownerForm.aiToneInspiring': 'مُلهم',
+  'ownerForm.aiToneProfessional': 'احترافي',
+  'ownerForm.aiToneFriendly': 'ودود',
+  'ownerForm.aiGenerate': 'توليد بالذكاء الاصطناعي',
+  'ownerForm.aiGenerating': 'جارٍ التوليد…',
+  'ownerForm.aiApplied': 'تم تعبئة حقول الحملة بمسودة الذكاء الاصطناعي.',
+  'ownerForm.aiTiersTitle': 'فئات المكافآت المقترحة من الذكاء الاصطناعي',
+  'ownerForm.aiTiersCreateNote':
+    'احفظ مسودة الحملة أولًا، ثم أضف أيًا من فئات المكافآت المقترحة بنقرة واحدة.',
+  'ownerForm.aiAddTier': 'إضافة الفئة',
+  'ownerForm.aiTierAdded': 'تمت إضافة فئة المكافأة المقترحة.',
+  'ownerForm.aiTierDelivery': 'التسليم المتوقع: {days} يومًا',
 };
