@@ -16,7 +16,7 @@ public class PdfReceiptService : IPdfReceiptService
             {
                 page.Size(PageSizes.A4);
                 page.Margin(40);
-                page.DefaultTextStyle(x => x.FontSize(12));
+                page.DefaultTextStyle(x => x.FontSize(12).FontFamily("Lato", "Noto Sans Arabic"));
 
                 page.Header()
                     .Text("FundRise - Payment Receipt")

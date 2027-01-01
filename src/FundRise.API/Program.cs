@@ -95,8 +95,10 @@ builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddIdentityModule();
 builder.Services.AddCampaignsModule();
 builder.Services.AddPaymentsModule();
+builder.Services.AddAiModule();
 builder.Services.AddSocialModule();
 builder.Services.AddPlatformModule();
+
 
 // Build Application
 var app = builder.Build();

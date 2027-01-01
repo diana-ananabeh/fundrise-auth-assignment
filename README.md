@@ -128,10 +128,15 @@ To trigger any job immediately during a live demo without waiting for the schedu
 - **System Audit Log (`BONUS-01`–`BONUS-05`, `BONUS-11`):** Records critical actions (`UserRegistered`, `UserRoleChanged`, `UserDeactivated`, `CategoryCreated/Updated/Deleted`, `CampaignApproved/Rejected/Cancelled`, `PledgeRefunded`) with actor, entity, details, and UTC timestamps; queryable by Admin via `GET /api/admin/audit-logs` (filtered by action, user, entity, and date range) and `/admin/audit-log`.
 - **Campaign Q&A Comments, Notifications & Moderation (`BONUS-06`–`BONUS-10`, `BONUS-12`, `BONUS-13`):** Authenticated backers can post top-level questions on live campaigns (`POST /api/campaigns/{campaignId}/comments`), campaign owners can post nested replies (`POST /api/comments/{commentId}/replies`), automatic in-app and email notifications alert campaign owners on new questions and backers on owner replies (`BONUS-09`), and campaign owners or admins can moderate/hide comments (`PATCH /api/comments/{commentId}/hide`).
 
+
+
 ### Extra Enhancements (`POLISH-01`–`27`, `NEW-01`–`05`, `UI-ENHANCEMENTS-01`–`04`)
 - **Full English & Arabic Localization (`EN` / `AR` + RTL — `NEW-05`, `POLISH-23`):** Instant language switcher with mirrored CSS logical properties across public pages, forms, tables, and admin/owner dashboards, backed by automated translation parity tests.
 - **Light & Dark Mode — Indigo & Peach Design System (`POLISH-01`, `UI-ENHANCEMENTS-04`):** Shared CSS custom properties (`#2D3250`, `#424769`, `#676F9D`, `#F9B17A`, `#FFFFFF`) with theme-reactive charts, high-contrast badges, and a custom Indigo & Peach SVG favicon.
 - **Public & Dashboard Experience (`POLISH-02`–`27`, `UI-ENHANCEMENTS-01`–`03`, `FE-26`, `FE-27`):** Live public stats band, Hopewell-inspired landing page, `/about` showcase with team portraits, synced user avatars in both public and dashboard headers, clickable reward tiers, live image preview on campaign update forms, and lazy-loaded dashboard routing.
+
+- **AI Campaign Pitch & Reward Tier Assistant (`AI-01`–`AI-06`):** Authenticated campaign owners can generate bilingual (English/Arabic) campaign titles, taglines, full descriptions, funding goal recommendations, live category matches, and 3 progressive backer reward tiers via `POST /api/ai/campaign-draft` (powered by Google Gemini Structured Outputs) and apply them directly inside the Create/Edit Campaign form.
+
 
 
 ---
