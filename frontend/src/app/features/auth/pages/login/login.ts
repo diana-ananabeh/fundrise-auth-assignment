@@ -142,7 +142,7 @@ export class Login {
         : '/admin/dashboard';
     }
 
-    return safeReturnUrl ?? '/campaigns';
+    return safeReturnUrl ?? '/my-pledges';
   }
 
   private isAdminArea(safeReturnUrl: string): boolean {

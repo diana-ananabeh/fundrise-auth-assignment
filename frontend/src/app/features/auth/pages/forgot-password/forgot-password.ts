@@ -11,7 +11,7 @@ import { environment } from '../../../../../environments/environment';
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <section class="container py-5" style="max-width: 460px;">
-      <div class="card border-0 shadow-sm rounded-4 p-4 bg-body">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-body" style="border-top: 5px solid #1e3a8a !important;">
         <div class="text-center mb-3">
           <div class="d-inline-flex align-items-center gap-2 mb-2 fw-bold fs-4">
             <span class="hw-logo-mark"><i class="bi bi-heart-fill"></i></span>
