@@ -1,8 +1,18 @@
 # FundRise
 
-A local crowdfunding platform. Campaign owners create campaigns with a goal, a deadline and reward tiers. An admin approves them, backers pay through PayPal (sandbox), and when the deadline passes the system closes the campaign automatically: Successful if the goal was reached, Failed (with refunds) if not.
+A simple local crowdfunding platform. Campaign owners create campaigns with a goal, a deadline and reward tiers. An admin approves them, backers pay through PayPal (sandbox), and when the deadline passes the system closes the campaign automatically: Successful if the goal was reached, Failed (with refunds) if not.
 
-**Author:** Diana Ananabeh (`@diana-ananabeh`)
+Built for the Dalil Academy "Software Beyond Borders" final project.
+
+## Team
+
+| Member | GitHub | What they owned |
+|---|---|---|
+| (leader) | @OmarSalah885 | Foundation (FND-01 to 05), admin dashboard (FR-25, FR-26), ERD, README |
+| | @hayatobeidat | Identity: FR-01, 02, 05, 06, FR-28 reports, demo seed data |
+| | @bayan-ishtaiwi | Campaigns: FR-07 to 12, FR-27 |
+| | @obeida048 | Payments: FR-16 to 19, 21, 22 |
+| | @diana-ananabeh | Social, notifications, jobs: FR-13 to 15, 20, 23, 24, Hangfire jobs |
 
 ## Tech stack
 
