@@ -96,11 +96,15 @@ Every task is an issue titled with its ID (`FR-16 Back a campaign`). One branch 
 
 ---
 
-## Authentication Assignment Addendum (Forgot & Reset Password)
+## Authentication Assignment Addendum (Login, Register & Forgot/Reset Password)
 
-- **Backend Endpoints (`AuthController.cs`):**
+- **Registration with Role Selection (`RegisterRequest` / `AuthService`):**
+  - Users can register as either `Backer` or `CampaignOwner` (`Admin` is strictly rejected by `RegisterRequestValidator`), with `BCrypt` password hashing, duplicate email protection (`409 Conflict`), and `OwnerRoleGrantedAt` recorded for owners.
+- **Login & Protected Page Redirect (`Login` / `authGuard`):**
+  - Signing in issues a JWT persisted across page refreshes and redirects to the protected `/my-pledges` page (displaying the user's name and `Logout` button). Logging out clears the session and redirects to `/login`.
+- **Forgot & Reset Password (`AuthController.cs`):**
   - `POST /api/auth/forgot-password`: Generates a 15-minute single-use token (stored as a SHA-256 hash in `PasswordResetTokens`) and sends the reset link via `IEmailSender` (MailKit / `smtp4dev`). Returns a generic success message regardless of whether the email exists.
   - `POST /api/auth/reset-password`: Validates the token (not expired, not used) and password rules (8+ characters, matching confirmation), hashes the new password with BCrypt, and marks the token as used.
-- **Frontend Routes (`auth.routes.ts`):**
-  - `/forgot-password` and `/reset-password?token=...`, linked from `/login` (`Forgot password?`), with custom emerald-accented styling on `/login` and `/register`.
+- **Frontend Routes & Navy Theme (`auth.routes.ts`):**
+  - `/login`, `/register`, `/forgot-password`, and `/reset-password?token=...` with a coordinated navy gradient theme and navy `favicon.svg`.
 - **Required User Secrets (no real values committed):** `ConnectionStrings:DefaultConnection`, `Jwt:Key`, `Smtp:Host`, `Smtp:Port`, `Smtp:PublicBaseUrl`.
