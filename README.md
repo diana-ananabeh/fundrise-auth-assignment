@@ -96,17 +96,35 @@ Every task is an issue titled with its ID (`FR-16 Back a campaign`). One branch 
 
 ---
 
-## Authentication Assignment Addendum (Login, Register & Forgot/Reset Password)
+## FundRise – Authentication System Enhancement
 
-**Author:** Diana Ananabeh (`@diana-ananabeh`)
+**Developed by:** Diana Ananabeh (`@diana-ananabeh`)  
+**Project:** FundRise – Crowdfunding Management System  
+**Repository:** [fundrise-auth-assignment](https://github.com/diana-ananabeh/fundrise-auth-assignment)
 
-- **Registration with Role Selection (`RegisterRequest` / `AuthService`):**
-  - Users can register as either `Backer` or `CampaignOwner` (`Admin` is strictly rejected by `RegisterRequestValidator`), with `BCrypt` password hashing, duplicate email protection (`409 Conflict`), and `OwnerRoleGrantedAt` recorded for owners.
-- **Login & Protected Page Redirect (`Login` / `authGuard`):**
-  - Signing in issues a JWT persisted across page refreshes and redirects to the protected `/my-pledges` page (displaying the user's name and `Logout` button). Logging out clears the session and redirects to `/login`.
-- **Forgot & Reset Password (`AuthController.cs`):**
-  - `POST /api/auth/forgot-password`: Generates a 15-minute single-use token (stored as a SHA-256 hash in `PasswordResetTokens`) and sends the reset link via `IEmailSender` (MailKit / `smtp4dev`). Returns a generic success message regardless of whether the email exists.
-  - `POST /api/auth/reset-password`: Validates the token (not expired, not used) and password rules (8+ characters, matching confirmation), hashes the new password with BCrypt, and marks the token as used.
-- **Frontend Routes & Navy Theme (`auth.routes.ts`):**
-  - `/login`, `/register`, `/forgot-password`, and `/reset-password?token=...` with a coordinated navy gradient theme and navy `favicon.svg`.
+### Project Overview
+This work enhances the authentication module of the FundRise crowdfunding platform—improving registration and login, introducing role-based registration, implementing secure password recovery, and upgrading the authentication UI across frontend, backend, validation, database, and security.
+
+### Key Features & Implementations
+
+1. **Role-Based User Registration**
+   - Users select their account type during registration: **Backer** (supports campaigns) or **CampaignOwner** (creates and manages campaigns).
+   - Backend validation (`RegisterRequestValidator`) allows only `Backer` and `CampaignOwner`, strictly rejecting `Admin` during public registration.
+   - Records `OwnerRoleGrantedAt` when a `CampaignOwner` account is created, hashes passwords with `BCrypt`, and blocks duplicate emails (`409 Conflict`).
+
+2. **Forgot & Reset Password**
+   - `POST /api/auth/forgot-password`: Generates a cryptographically random 15-minute token, stores its **SHA-256 hash** in `PasswordResetTokens`, sends the reset link via **MailKit / smtp4dev**, and returns a consistent generic message regardless of whether the email is registered.
+   - `POST /api/auth/reset-password`: Validates token expiration and single-use (`IsUsed`), enforces password rules (8+ characters, matching confirmation), hashes the new password with `BCrypt`, and marks the token as used.
+
+3. **Login Redirection & Protected Pages**
+   - Redirects `Backer` users to `/my-pledges` after successful login (protected by Angular `authGuard` and backend `[Authorize]`, displaying user info and `Logout`).
+
+4. **Authentication UI Improvements**
+   - Consistent navy-themed gradient backgrounds and cards across `/login`, `/register`, `/forgot-password`, and `/reset-password`, with light/dark mode support and an updated navy `favicon.svg`.
+
+### Technical Stack & Secrets
+- **Frontend:** Angular 22, TypeScript, HTML5, CSS3, Bootstrap 5
+- **Backend:** ASP.NET Core (.NET 10), C#, Entity Framework Core, FluentValidation
+- **Database & Security:** PostgreSQL, BCrypt, SHA-256 reset tokens, JWT
+- **Email:** MailKit, `smtp4dev`
 - **Required User Secrets (no real values committed):** `ConnectionStrings:DefaultConnection`, `Jwt:Key`, `Smtp:Host`, `Smtp:Port`, `Smtp:PublicBaseUrl`.
