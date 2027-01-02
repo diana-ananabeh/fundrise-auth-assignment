@@ -98,6 +98,8 @@ Every task is an issue titled with its ID (`FR-16 Back a campaign`). One branch 
 
 ## Authentication Assignment Addendum (Login, Register & Forgot/Reset Password)
 
+**Author:** Diana Ananabeh (`@diana-ananabeh`)
+
 - **Registration with Role Selection (`RegisterRequest` / `AuthService`):**
   - Users can register as either `Backer` or `CampaignOwner` (`Admin` is strictly rejected by `RegisterRequestValidator`), with `BCrypt` password hashing, duplicate email protection (`409 Conflict`), and `OwnerRoleGrantedAt` recorded for owners.
 - **Login & Protected Page Redirect (`Login` / `authGuard`):**
