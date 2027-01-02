@@ -33,5 +33,12 @@ public class RegisterRequestValidator
             .Must(password =>
                 Encoding.UTF8.GetByteCount(password) <= 72)
             .WithMessage("Password must not exceed 72 bytes.");
+
+        RuleFor(x => x.Role)
+            .Must(role =>
+                string.IsNullOrWhiteSpace(role) ||
+                role.Trim() == "Backer" ||
+                role.Trim() == "CampaignOwner")
+            .WithMessage("Role must be either Backer or CampaignOwner.");
     }
 }

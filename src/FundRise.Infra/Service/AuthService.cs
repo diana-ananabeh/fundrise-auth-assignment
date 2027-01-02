@@ -41,9 +41,13 @@ public class AuthService(
             throw new ConflictException("Email already exists.");
         }
 
+        var requestedRole = string.IsNullOrWhiteSpace(request.Role)
+            ? Roles.Backer
+            : request.Role.Trim();
+
         var role = await roleRepository
-            .GetByNameAsync(Roles.Backer)
-            ?? throw new NotFoundException("Backer role not found.");
+            .GetByNameAsync(requestedRole)
+            ?? throw new NotFoundException($"{requestedRole} role not found.");
 
         var user = new User
         {
@@ -52,6 +56,7 @@ public class AuthService(
             PhoneNumber = request.PhoneNumber.Trim(),
             PasswordHash = passwordHasher.Hash(request.Password),
             RoleId = role.Id,
+            OwnerRoleGrantedAt = requestedRole == Roles.CampaignOwner ? DateTime.UtcNow : null,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };

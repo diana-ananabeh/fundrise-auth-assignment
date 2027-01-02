@@ -133,6 +133,8 @@ export class Register {
         ],
       ],
 
+      role: ['Backer' as 'Backer' | 'CampaignOwner'],
+
       password: [
         '',
         [
@@ -294,6 +296,7 @@ export class Register {
       email: formValue.email,
       phoneNumber: formValue.phoneNumber,
       password: formValue.password,
+      role: formValue.role,
     };
 
     this.showPassword.set(false);

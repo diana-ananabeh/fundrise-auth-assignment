@@ -22,6 +22,7 @@ export interface RegisterRequest {
   email: string;
   phoneNumber: string;
   password: string;
+  role?: 'Backer' | 'CampaignOwner';
 }
 
 /** FundRise.Core.DTOs.Auth.RegisterResponse */

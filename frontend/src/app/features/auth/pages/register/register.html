@@ -94,6 +94,15 @@
           >{{ fieldError('email') }}</small>
         </div>
 
+        <!-- Account Type -->
+        <div class="form-group">
+          <label for="role">{{ i18n.lang() === 'ar' ? 'نوع الحساب' : 'Account Type' }}</label>
+          <select id="role" class="form-select" formControlName="role">
+            <option value="Backer">{{ i18n.lang() === 'ar' ? 'داعم (Backer)' : 'Backer — Support campaigns' }}</option>
+            <option value="CampaignOwner">{{ i18n.lang() === 'ar' ? 'صاحب حملة (Campaign Owner)' : 'Campaign Owner — Launch campaigns' }}</option>
+          </select>
+        </div>
+
         <!-- Phone Number -->
         <div class="form-group">
           <label for="phoneNumber">{{ i18n.lang() === 'ar' ? 'رقم الهاتف' : 'Phone Number' }}</label>
